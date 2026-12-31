@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateJsonAgainstSchema } from "./v2-schema-validator.mjs";
+import { validateWearCompanionTokens } from "./wear-companion-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,6 +21,15 @@ export const REQUIRED_ANDROID_DRAWABLES = [
   "ic_shortcut_home.xml",
   "ic_shortcut_landmark.xml",
   "ic_shortcut_upload.xml",
+];
+
+export const REQUIRED_WEARABLE_DRAWABLES = [
+  "ic_wear_complication_presence.xml",
+  "ic_wear_complication_im.xml",
+  "ic_wear_complication_offline.xml",
+  "ic_wear_tile_preview.xml",
+  "ic_wear_tile_action_voice.xml",
+  "ic_wear_tile_action_camera.xml",
 ];
 
 export const REQUIRED_NAV_CHROME = [
@@ -130,6 +140,132 @@ export const REQUIRED_CHROME_ENUMS = {
     "PSP_XMB_FROSTED",
   ],
 };
+
+export const REQUIRED_CHAMFER_MODES = [
+  "NONE",
+  "SYMMETRIC_FOUR_CORNER",
+  "ASYMMETRIC_TWO_CORNER",
+];
+
+export const REQUIRED_SKIN_CONTROL_ENUMS = {
+  SliderTrackStyle: [
+    "ROUNDED",
+    "SHARP",
+    "HAIRLINE",
+    "TACTILE_GROOVE",
+    "CHAMFERED",
+    "SEGMENTED_BLOCKS",
+    "SEGMENTED_PILLS",
+  ],
+  SwitchControlStyle: [
+    "TERMINAL_BRACKET",
+    "METRO_BLOCK",
+    "LCARS_PILL",
+    "STARGATE_CHAMFER",
+    "WINAMP_LED",
+    "WIN95_BEVEL",
+    "AQUA_GEL",
+    "FROSTED_GLASS",
+    "AERO_GLOSS",
+    "XMB_LINE",
+    "SWISS_HAIRLINE",
+    "BRUTALIST_BLOCK",
+    "SKEUOMORPH_GROOVE",
+    "CYBERPUNK_HUD",
+    "ART_DECO_DIAMOND",
+    "EDITORIAL_RULE",
+    "ORBITAL_BEACON",
+    "COMPACT_CAPSULE",
+    "M3_EXPRESSIVE_PILL",
+    "DOCK_PILL",
+  ],
+  CheckboxControlStyle: [
+    "TERMINAL_BOX",
+    "METRO_SQUARE",
+    "LCARS_PILL",
+    "STARGATE_CHAMFER",
+    "WIN95_INSET",
+    "WINAMP_LED",
+    "AQUA_GEL",
+    "FROSTED_GLASS",
+    "AERO_GLOSS",
+    "ART_DECO_DIAMOND",
+    "XMB_GLOW",
+    "SWISS_HAIRLINE",
+    "BRUTALIST_BLOCK",
+    "SKEUOMORPH_WELL",
+    "CYBERPUNK_HUD",
+    "EDITORIAL_RULE",
+    "ORBITAL_BEACON",
+    "COMPACT_ROUNDED",
+    "M3_EXPRESSIVE_BOX",
+    "DOCK_ROUNDED",
+  ],
+  RadioControlStyle: [
+    "TERMINAL_RING",
+    "METRO_RING",
+    "LCARS_PILL",
+    "STARGATE_CHAMFER",
+    "WIN95_INSET",
+    "WINAMP_LED",
+    "AQUA_GEL",
+    "FROSTED_GLASS",
+    "AERO_GLOSS",
+    "ART_DECO_DIAMOND",
+    "XMB_RING",
+    "SWISS_SQUARE",
+    "BRUTALIST_SQUARE",
+    "SKEUOMORPH_WELL",
+    "CYBERPUNK_HUD",
+    "EDITORIAL_SQUARE",
+    "ORBITAL_BEACON",
+    "COMPACT_RING",
+    "M3_EXPRESSIVE_RING",
+    "DOCK_RING",
+  ],
+  SliderThumbStyle: [
+    "TERMINAL_BLOCK",
+    "METRO_BAR",
+    "LCARS_PILL",
+    "STARGATE_CHAMFER",
+    "WINAMP_FADER",
+    "WIN95_BEVEL",
+    "AQUA_ORB",
+    "FROSTED_GLASS",
+    "XMB_ORB",
+    "ART_DECO_DIAMOND",
+    "EDITORIAL_MARKER",
+    "M3_EXPRESSIVE_BAR",
+    "SWISS_BAR",
+    "BRUTALIST_BLOCK",
+    "SKEUOMORPH_KNOB",
+    "CYBERPUNK_HUD",
+    "ORBITAL_BEACON",
+    "COMPACT_DOT",
+    "DOCK_ORB",
+  ],
+  SkinProgressStyle: [
+    "RETRO_BEVEL",
+    "MAC_AQUA_GEL",
+    "SKEUOMORPH_GROOVE",
+    "SEGMENTED_BLOCKS",
+    "SEGMENTED_PILLS",
+    "CHAMFERED_HUD",
+    "HAIRLINE_RULE",
+    "SHARP_BLOCK",
+    "GLASS_SPECULAR",
+    "SOFT_ROUNDED",
+  ],
+};
+
+export const SKIN_CONTROL_PROFILE_AXES = [
+  ["switchStyle", "SwitchControlStyle"],
+  ["checkboxStyle", "CheckboxControlStyle"],
+  ["radioStyle", "RadioControlStyle"],
+  ["sliderThumbStyle", "SliderThumbStyle"],
+  ["sliderTrackStyle", "SliderTrackStyle"],
+  ["progressStyle", "SkinProgressStyle"],
+];
 
 export const REQUIRED_SHADER_UNIFORMS = {
   REFRACTIVE_GLASS_AGSL: [
@@ -259,6 +395,36 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
     (data.androidSystemDrawables || []).map((d) => d.resourceName)
   );
 
+  const wearableDefaults = data.defaults?.wearable;
+  if (!wearableDefaults) {
+    errors.push(
+      `docs/icon-registry.v1.json: missing defaults.wearable specification`
+    );
+  } else {
+    if (wearableDefaults.minOpticalSizeDp > wearableDefaults.maxOpticalSizeDp) {
+      errors.push(
+        `docs/icon-registry.v1.json: defaults.wearable.minOpticalSizeDp (${wearableDefaults.minOpticalSizeDp}) exceeds maxOpticalSizeDp (${wearableDefaults.maxOpticalSizeDp})`
+      );
+    }
+    if (
+      wearableDefaults.complicationSizeDp < wearableDefaults.minOpticalSizeDp ||
+      wearableDefaults.complicationSizeDp > wearableDefaults.maxOpticalSizeDp
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: defaults.wearable.complicationSizeDp (${wearableDefaults.complicationSizeDp}) must fall within [${wearableDefaults.minOpticalSizeDp}, ${wearableDefaults.maxOpticalSizeDp}]`
+      );
+    }
+    if (
+      wearableDefaults.tileIconSizeDp < wearableDefaults.minOpticalSizeDp ||
+      wearableDefaults.tileIconSizeDp > wearableDefaults.maxOpticalSizeDp
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: defaults.wearable.tileIconSizeDp (${wearableDefaults.tileIconSizeDp}) must fall within [${wearableDefaults.minOpticalSizeDp}, ${wearableDefaults.maxOpticalSizeDp}]`
+      );
+    }
+  }
+
+  let wearableIconCount = 0;
   for (const entry of data.icons || []) {
     if (seenKeys.has(entry.key)) {
       errors.push(
@@ -283,9 +449,39 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
         `docs/icon-registry.v1.json: icon "${entry.key}" references unknown androidDrawable "${entry.androidDrawable}"`
       );
     }
+
+    if (entry.wearable) {
+      wearableIconCount += 1;
+      if (
+        wearableDefaults &&
+        (entry.wearable.opticalSizeDp < wearableDefaults.minOpticalSizeDp ||
+          entry.wearable.opticalSizeDp > wearableDefaults.maxOpticalSizeDp)
+      ) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" wearable.opticalSizeDp (${entry.wearable.opticalSizeDp}) must fall within [${wearableDefaults.minOpticalSizeDp}, ${wearableDefaults.maxOpticalSizeDp}]`
+        );
+      }
+    }
+
+    if (
+      !entry.appleSfSymbol ||
+      typeof entry.appleSfSymbol.name !== "string" ||
+      entry.appleSfSymbol.name.length === 0
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: icon "${entry.key}" is missing required appleSfSymbol.name`
+      );
+    } else if (
+      entry.strokeGuidance?.mirrorInRtl === false &&
+      entry.appleSfSymbol.requiresExplicitRtlFlip === true
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: icon "${entry.key}" sets appleSfSymbol.requiresExplicitRtlFlip=true while strokeGuidance.mirrorInRtl=false`
+      );
+    }
   }
 
-  // Verify all 10 Android system drawables are registered
+  // Verify all required Android system and wearable drawables are registered
   const registeredFiles = new Set();
   for (const drawable of data.androidSystemDrawables || []) {
     if (registeredFiles.has(drawable.fileName)) {
@@ -300,7 +496,10 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       );
     }
   }
-  for (const reqFile of REQUIRED_ANDROID_DRAWABLES) {
+  for (const reqFile of [
+    ...REQUIRED_ANDROID_DRAWABLES,
+    ...REQUIRED_WEARABLE_DRAWABLES,
+  ]) {
     if (!registeredFiles.has(reqFile)) {
       errors.push(
         `docs/icon-registry.v1.json: missing required Android drawable "${reqFile}"`
@@ -325,6 +524,7 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
     counts: {
       totalIcons: (data.icons || []).length,
       directReactIcons: direct.size,
+      wearableIcons: wearableIconCount,
       androidDrawables: (data.androidSystemDrawables || []).length,
     },
   };
@@ -654,6 +854,190 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
 }
 
 /**
+ * Validates docs/wearable-ergonomics.v1.json against
+ * docs/wearable-ergonomics-schema.v1.json and cross-checks all referenced
+ * wearable icon keys and system drawables against docs/icon-registry.v1.json.
+ */
+export function validateWearableErgonomics(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "wearable-ergonomics-schema.v1.json");
+  const dataPath = path.join(docsDir, "wearable-ergonomics.v1.json");
+  const iconRegPath = path.join(docsDir, "icon-registry.v1.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+  const iconReg = JSON.parse(fs.readFileSync(iconRegPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/wearable-ergonomics.v1.json: $schema (${data.$schema}) does not match wearable-ergonomics-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/wearable-ergonomics.v1.json: ${err}`);
+  }
+
+  const iconsByKey = new Map((iconReg.icons || []).map((i) => [i.key, i]));
+  const drawablesByName = new Map(
+    (iconReg.androidSystemDrawables || []).map((d) => [d.resourceName, d])
+  );
+
+  function verifyWearableIconKey(
+    iconKey,
+    contextLabel,
+    { requireComplication = false, requireTile = false } = {}
+  ) {
+    const entry = iconsByKey.get(iconKey);
+    if (!entry) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} references unknown icon key "${iconKey}" not in docs/icon-registry.v1.json`
+      );
+      return;
+    }
+    if (!entry.wearable) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} references icon "${iconKey}" which is missing wearable metadata in docs/icon-registry.v1.json`
+      );
+      return;
+    }
+    if (!entry.wearable.monochrome) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} icon "${iconKey}" must have wearable.monochrome = true`
+      );
+    }
+    if (requireComplication && !entry.wearable.complicationEligible) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} icon "${iconKey}" must have wearable.complicationEligible = true`
+      );
+    }
+    if (requireTile && !entry.wearable.tileEligible) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} icon "${iconKey}" must have wearable.tileEligible = true`
+      );
+    }
+  }
+
+  // Verify 192dp reference viewport stacks binary actions vertically
+  if (
+    typeof data.binaryActions?.stackBelowViewportDp === "number" &&
+    typeof data.roundSafeInsets?.referenceViewportDp === "number" &&
+    data.binaryActions.stackBelowViewportDp <=
+      data.roundSafeInsets.referenceViewportDp
+  ) {
+    errors.push(
+      `docs/wearable-ergonomics.v1.json: binaryActions.stackBelowViewportDp (${data.binaryActions.stackBelowViewportDp}) must exceed roundSafeInsets.referenceViewportDp (${data.roundSafeInsets.referenceViewportDp})`
+    );
+  }
+
+  // Cross-check Overview grouped section icon keys
+  let overviewActionCount = 0;
+  const seenActionIds = new Set();
+  for (const section of data.overviewGroups?.sections || []) {
+    for (const item of section.items || []) {
+      overviewActionCount += 1;
+      if (seenActionIds.has(item.actionId)) {
+        errors.push(
+          `docs/wearable-ergonomics.v1.json: duplicate overviewGroups actionId "${item.actionId}"`
+        );
+      }
+      seenActionIds.add(item.actionId);
+      verifyWearableIconKey(
+        item.iconKey,
+        `overviewGroups.sections["${section.id}"].items["${item.actionId}"]`
+      );
+    }
+  }
+
+  // Cross-check binary action icons
+  if (data.binaryActions?.acceptIconKey) {
+    verifyWearableIconKey(
+      data.binaryActions.acceptIconKey,
+      "binaryActions.acceptIconKey"
+    );
+  }
+  if (data.binaryActions?.declineIconKey) {
+    verifyWearableIconKey(
+      data.binaryActions.declineIconKey,
+      "binaryActions.declineIconKey"
+    );
+  }
+
+  // Cross-check complication states, drawables, and IM deep-link invariant
+  const seenComplicationStates = new Set();
+  for (const comp of data.complications?.states || []) {
+    seenComplicationStates.add(comp.state);
+    verifyWearableIconKey(
+      comp.iconKey,
+      `complications.states["${comp.state}"]`,
+      { requireComplication: true }
+    );
+    const drawable = drawablesByName.get(comp.drawableResource);
+    if (!drawable) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complication state "${comp.state}" references unknown drawable "${comp.drawableResource}"`
+      );
+    } else if (drawable.semanticRole !== "complication") {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complication state "${comp.state}" drawable "${comp.drawableResource}" must have semanticRole "complication" (got "${drawable.semanticRole}")`
+      );
+    }
+    if (comp.state === "unread_im" && comp.deepLinkRoute !== "IM") {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complication state "unread_im" must target deepLinkRoute "IM" (got "${comp.deepLinkRoute}")`
+      );
+    }
+  }
+  for (const reqState of ["unread_im", "online_friends", "offline"]) {
+    if (!seenComplicationStates.has(reqState)) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complications.states missing required state "${reqState}"`
+      );
+    }
+  }
+
+  // Cross-check Tile preview asset and quick-action icon keys
+  const previewRes = data.tilePreview?.previewDrawableResource;
+  if (previewRes) {
+    const previewDrawable = drawablesByName.get(previewRes);
+    if (!previewDrawable) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: tilePreview.previewDrawableResource "${previewRes}" not found in docs/icon-registry.v1.json`
+      );
+    } else if (previewDrawable.semanticRole !== "tile") {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: tilePreview.previewDrawableResource "${previewRes}" must have semanticRole "tile" (got "${previewDrawable.semanticRole}")`
+      );
+    }
+    if (
+      data.tilePreview?.disallowLauncherIconReuse &&
+      /launcher/i.test(previewRes)
+    ) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: tilePreview.previewDrawableResource "${previewRes}" must not reuse a launcher icon`
+      );
+    }
+  }
+  for (const key of data.tilePreview?.quickActionIconKeys || []) {
+    verifyWearableIconKey(key, "tilePreview.quickActionIconKeys", {
+      requireTile: true,
+    });
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      overviewSections: (data.overviewGroups?.sections || []).length,
+      overviewActions: overviewActionCount,
+      complicationStates: seenComplicationStates.size,
+      tileQuickActions: (data.tilePreview?.quickActionIconKeys || []).length,
+    },
+  };
+}
+
+/**
  * Validates docs/wearable-component-states.v1.json against
  * docs/wearable-component-states-schema.v1.json and verifies semantic invariants
  * for offline mutation gating, non-voice token separation, ordered staleness
@@ -907,23 +1291,348 @@ export function validateWearableComponentStates(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+/**
+ * Validates docs/skin-contracts.v2.json against docs/skin-contracts-schema.v2.json
+ * and enforces exhaustive 21-pack, 96-control-variant, 3-ChamferMode, border-floor,
+ * and search-preset coverage.
+ */
+export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "skin-contracts-schema.v2.json");
+  const dataPath = path.join(docsDir, "skin-contracts.v2.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/skin-contracts.v2.json: $schema (${data.$schema}) does not match skin-contracts-schema.v2.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/skin-contracts.v2.json: ${err}`);
+  }
+
+  // Validate AGSL shaders & uniform presence
+  for (const [shaderId, reqUniforms] of Object.entries(
+    REQUIRED_SHADER_UNIFORMS
+  )) {
+    const shader = data.shaders?.[shaderId];
+    if (!shader) {
+      errors.push(`docs/skin-contracts.v2.json: missing shader "${shaderId}"`);
+      continue;
+    }
+    const uniformNames = new Set((shader.uniforms || []).map((u) => u.name));
+    for (const reqU of reqUniforms) {
+      if (!uniformNames.has(reqU)) {
+        errors.push(
+          `docs/skin-contracts.v2.json: shader "${shaderId}" missing required uniform "${reqU}"`
+        );
+      }
+    }
+  }
+
+  // Validate all 5 surface treatments
+  const looksByTreatment = new Map();
+  const mappedCardLooks = new Set();
+  for (const st of data.surfaceTreatments || []) {
+    if (looksByTreatment.has(st.name)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: duplicate surfaceTreatment "${st.name}"`
+      );
+    }
+    const lookSet = new Set(st.webCardLooks || []);
+    looksByTreatment.set(st.name, lookSet);
+    for (const look of lookSet) {
+      mappedCardLooks.add(look);
+    }
+  }
+  for (const reqTreatment of REQUIRED_SURFACE_TREATMENTS) {
+    if (!looksByTreatment.has(reqTreatment)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: missing required surfaceTreatment "${reqTreatment}"`
+      );
+    }
+  }
+
+  // Validate all 6 SkinControlProfile enums (96 variants) + ChamferMode (3) + v1 chromeEnums
+  const allRequiredV2Enums = {
+    ChamferMode: REQUIRED_CHAMFER_MODES,
+    ...REQUIRED_SKIN_CONTROL_ENUMS,
+    LoginHeaderStyle: REQUIRED_CHROME_ENUMS.LoginHeaderStyle,
+    PreviewCardChrome: REQUIRED_CHROME_ENUMS.PreviewCardChrome,
+  };
+  const enumValueSets = new Map();
+  let controlVariantTotal = 0;
+
+  for (const [enumName, requiredValues] of Object.entries(allRequiredV2Enums)) {
+    const entries = data.chromeEnums?.[enumName] || [];
+    const seen = new Set();
+    for (const e of entries) {
+      if (seen.has(e.name)) {
+        errors.push(
+          `docs/skin-contracts.v2.json: duplicate ${enumName} value "${e.name}"`
+        );
+      }
+      seen.add(e.name);
+    }
+    for (const reqVal of requiredValues) {
+      if (!seen.has(reqVal)) {
+        errors.push(
+          `docs/skin-contracts.v2.json: missing ${enumName} value "${reqVal}"`
+        );
+      }
+    }
+    enumValueSets.set(enumName, seen);
+    if (Object.hasOwn(REQUIRED_SKIN_CONTROL_ENUMS, enumName)) {
+      controlVariantTotal += seen.size;
+    }
+  }
+
+  if (controlVariantTotal !== 96) {
+    errors.push(
+      `docs/skin-contracts.v2.json: expected 96 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
+    );
+  }
+
+  const chamferModeSet = enumValueSets.get("ChamferMode") || new Set();
+
+  function validateProfile(profile, label) {
+    if (!profile || typeof profile !== "object") {
+      errors.push(`docs/skin-contracts.v2.json: missing ${label}`);
+      return;
+    }
+    for (const [axisField, enumName] of SKIN_CONTROL_PROFILE_AXES) {
+      const val = profile[axisField];
+      const allowed = enumValueSets.get(enumName) || new Set();
+      if (!allowed.has(val)) {
+        errors.push(
+          `docs/skin-contracts.v2.json: ${label}.${axisField} "${val}" is not a declared ${enumName} value`
+        );
+      }
+    }
+  }
+
+  // Validate all 21 NavChrome entries with chamferMode and controlProfile
+  const navNames = new Set();
+  const navEntriesByName = new Map();
+  for (const entry of data.navChrome || []) {
+    if (navNames.has(entry.name)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: duplicate NavChrome "${entry.name}"`
+      );
+    }
+    navNames.add(entry.name);
+    navEntriesByName.set(entry.name, entry);
+
+    const allowedLooks = looksByTreatment.get(entry.surfaceTreatment);
+    if (!allowedLooks) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "${entry.name}" references unknown surfaceTreatment "${entry.surfaceTreatment}"`
+      );
+    } else if (!allowedLooks.has(entry.webCardLook)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "${entry.name}" webCardLook "${entry.webCardLook}" is not in surfaceTreatments["${entry.surfaceTreatment}"].webCardLooks`
+      );
+    }
+
+    if (!chamferModeSet.has(entry.chamferMode)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "${entry.name}" has invalid chamferMode "${entry.chamferMode}"`
+      );
+    } else if (
+      entry.name === "CYBERPUNK" &&
+      entry.chamferMode !== "ASYMMETRIC_TWO_CORNER"
+    ) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "CYBERPUNK" must use chamferMode "ASYMMETRIC_TWO_CORNER"`
+      );
+    } else if (
+      entry.name === "STARGATE_COMMAND" &&
+      entry.chamferMode !== "SYMMETRIC_FOUR_CORNER"
+    ) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "STARGATE_COMMAND" must use chamferMode "SYMMETRIC_FOUR_CORNER"`
+      );
+    } else if (
+      entry.name !== "CYBERPUNK" &&
+      entry.name !== "STARGATE_COMMAND" &&
+      entry.chamferMode !== "NONE"
+    ) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "${entry.name}" must use chamferMode "NONE"`
+      );
+    }
+
+    validateProfile(
+      entry.controlProfile,
+      `NavChrome "${entry.name}".controlProfile`
+    );
+    if (entry.highContrastControlProfile !== undefined) {
+      validateProfile(
+        entry.highContrastControlProfile,
+        `NavChrome "${entry.name}".highContrastControlProfile`
+      );
+    }
+  }
+
+  for (const reqNav of REQUIRED_NAV_CHROME) {
+    if (!navNames.has(reqNav)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: missing required NavChrome "${reqNav}"`
+      );
+    }
+  }
+
+  // Enforce LIQUID_GLASS high-contrast frosted downgrade rule
+  const liquidGlass = navEntriesByName.get("LIQUID_GLASS");
+  if (liquidGlass) {
+    const hc = liquidGlass.highContrastControlProfile;
+    if (!hc) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "LIQUID_GLASS" must declare highContrastControlProfile for frosted downgrade`
+      );
+    } else if (
+      hc.switchStyle === "FROSTED_GLASS" ||
+      hc.checkboxStyle === "FROSTED_GLASS" ||
+      hc.radioStyle === "FROSTED_GLASS" ||
+      hc.sliderThumbStyle === "FROSTED_GLASS" ||
+      hc.progressStyle === "GLASS_SPECULAR"
+    ) {
+      errors.push(
+        `docs/skin-contracts.v2.json: NavChrome "LIQUID_GLASS" highContrastControlProfile must downgrade frosted/specular controls to opaque dock styles`
+      );
+    }
+  }
+
+  // Validate chamferGeometry bounds
+  const tickBounds = data.chamferGeometry?.cornerTickStrokeBoundsDp;
+  if (
+    !tickBounds ||
+    tickBounds.baseMinDp < 1 ||
+    tickBounds.highContrastMinDp < 2 ||
+    tickBounds.highContrastMinDp < tickBounds.baseMinDp
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: chamferGeometry.cornerTickStrokeBoundsDp must enforce baseMinDp >= 1 and highContrastMinDp >= 2`
+    );
+  }
+
+  // Validate controlBorderFloorPolicy
+  const borderPolicy = data.controlBorderFloorPolicy;
+  if (
+    !borderPolicy ||
+    borderPolicy.baseMinWidthDp !== 1 ||
+    borderPolicy.highContrastMinWidthDp !== 2
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: controlBorderFloorPolicy must specify baseMinWidthDp=1 and highContrastMinWidthDp=2`
+    );
+  } else if (
+    (borderPolicy.controlOverrides?.editorialRadio?.selectedMinWidthDp ?? 0) <
+    1.5
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: controlBorderFloorPolicy.controlOverrides.editorialRadio.selectedMinWidthDp must be >= 1.5`
+    );
+  }
+
+  // Validate searchInputPreset
+  const searchPreset = data.searchInputPreset;
+  if (
+    !searchPreset ||
+    searchPreset.singleLineDefault !== true ||
+    searchPreset.submitAction !== "search" ||
+    searchPreset.resolveUnspecifiedActionTo !== "search" ||
+    searchPreset.defaultSubmitBehavior?.dismissKeyboard !== true ||
+    searchPreset.defaultSubmitBehavior?.clearFocus !== true ||
+    searchPreset.defaultSubmitBehavior?.preservesQuery !== true ||
+    searchPreset.supportsCustomOnSearch !== true
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: searchInputPreset must enforce singleLineDefault=true, submitAction="search", default dismissKeyboard+clearFocus+preservesQuery, and supportsCustomOnSearch=true`
+    );
+  }
+
+  // Verify layout-variations.json cardLook parity
+  const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
+  if (fs.existsSync(layoutVariationsPath)) {
+    const lv = JSON.parse(fs.readFileSync(layoutVariationsPath, "utf8"));
+    const layoutCardLookById = new Map();
+    for (const layout of lv.layouts || []) {
+      layoutCardLookById.set(layout.id, layout.cardLook);
+      if (!mappedCardLooks.has(layout.cardLook)) {
+        errors.push(
+          `docs/skin-contracts.v2.json: layout "${layout.id}" cardLook "${layout.cardLook}" is not mapped in surfaceTreatments`
+        );
+      }
+    }
+    for (const [navName, layoutId] of Object.entries(NAV_CHROME_TO_LAYOUT_ID)) {
+      const navEntry = navEntriesByName.get(navName);
+      if (!navEntry) continue;
+      if (!layoutCardLookById.has(layoutId)) {
+        errors.push(
+          `docs/skin-contracts.v2.json: NavChrome "${navName}" maps to missing layout "${layoutId}" in docs/layout-variations.json`
+        );
+        continue;
+      }
+      const expectedCardLook = layoutCardLookById.get(layoutId);
+      if (navEntry.webCardLook !== expectedCardLook) {
+        errors.push(
+          `docs/skin-contracts.v2.json: NavChrome "${navName}" webCardLook "${navEntry.webCardLook}" does not match docs/layout-variations.json layout "${layoutId}" cardLook "${expectedCardLook}"`
+        );
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      shaders: Object.keys(data.shaders || {}).length,
+      navChrome: navNames.size,
+      controlVariants: controlVariantTotal,
+      chamferModes: chamferModeSet.size,
+      surfaceTreatments: (data.surfaceTreatments || []).length,
+    },
+  };
+}
+
 export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const icons = validateIconRegistry(repoRoot);
   const skins = validateSkinContracts(repoRoot);
+  const skinsV2 = validateSkinContractsV2(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
-  const wearable = validateWearableComponentStates(repoRoot);
+  const wearable = validateWearableErgonomics(repoRoot);
+  const wearableStates = validateWearableComponentStates(repoRoot);
+  const wear = validateWearCompanionTokens(repoRoot);
   return {
-    valid: icons.valid && skins.valid && declutter.valid && wearable.valid,
+    valid:
+      icons.valid &&
+      skins.valid &&
+      skinsV2.valid &&
+      declutter.valid &&
+      wearable.valid &&
+      wearableStates.valid &&
+      wear.valid,
     errors: [
       ...icons.errors,
       ...skins.errors,
+      ...skinsV2.errors,
       ...declutter.errors,
       ...wearable.errors,
+      ...wearableStates.errors,
+      ...wear.errors,
     ],
     icons,
     skins,
+    skinsV2,
     declutter,
     wearable,
+    wearableStates,
+    wear,
   };
 }
 
@@ -939,6 +1648,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.wearable.counts.screens} wearable screens (${result.wearable.counts.bidiSlots} BiDi slots, ${result.wearable.counts.freshnessTiers} freshness tiers).`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }

@@ -6,12 +6,77 @@ import React, {
   useCallback,
   useId,
   useEffect,
+  useLayoutEffect,
 } from "react";
 
 export const TabContext = createContext(null);
 
 export function useTabContext() {
   return useContext(TabContext);
+}
+
+// Lightweight ref-counted registry keyed by baseId so TabPanel instances that
+// live outside their TabGroup subtree (e.g. Chat's <TabPanel baseId="chat-threads">)
+// still notify the matching TabGroup without polluting an enclosing TabContext.
+const panelRegistryCounts = new Map();
+const panelRegistryListeners = new Map();
+
+function notifyBaseIdListeners(baseId) {
+  const listeners = panelRegistryListeners.get(baseId);
+  if (!listeners) return;
+  listeners.forEach((fn) => fn());
+}
+
+function registerPanelInRegistry(baseId, index) {
+  if (!baseId) return;
+  let counts = panelRegistryCounts.get(baseId);
+  if (!counts) {
+    counts = new Map();
+    panelRegistryCounts.set(baseId, counts);
+  }
+  const prev = counts.get(index) || 0;
+  counts.set(index, prev + 1);
+  if (prev === 0) {
+    notifyBaseIdListeners(baseId);
+  }
+}
+
+function unregisterPanelInRegistry(baseId, index) {
+  if (!baseId) return;
+  const counts = panelRegistryCounts.get(baseId);
+  if (!counts) return;
+  const prev = counts.get(index) || 0;
+  if (prev <= 1) {
+    counts.delete(index);
+    if (counts.size === 0) {
+      panelRegistryCounts.delete(baseId);
+    }
+    notifyBaseIdListeners(baseId);
+  } else {
+    counts.set(index, prev - 1);
+  }
+}
+
+function isRegisteredInRegistry(baseId, index) {
+  if (!baseId) return false;
+  const counts = panelRegistryCounts.get(baseId);
+  return Boolean(counts && (counts.get(index) || 0) > 0);
+}
+
+function subscribeToRegistry(baseId, listener) {
+  if (!baseId) return () => {};
+  let listeners = panelRegistryListeners.get(baseId);
+  if (!listeners) {
+    listeners = new Set();
+    panelRegistryListeners.set(baseId, listeners);
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      panelRegistryListeners.delete(baseId);
+    }
+  };
 }
 
 let fallbackCounter = 0;
@@ -51,6 +116,38 @@ export function TabGroup({
   const tabRefs = useRef([]);
   const registeredTabsCount = useRef(0);
   const isKeyboardNav = useRef(false);
+  const [mountedPanels, setMountedPanels] = useState(() => new Set());
+  const [, setRegistryVersion] = useState(0);
+
+  useLayoutEffect(() => {
+    return subscribeToRegistry(baseId, () => {
+      setRegistryVersion((v) => v + 1);
+    });
+  }, [baseId]);
+
+  const registerPanel = useCallback((index) => {
+    setMountedPanels((prev) => {
+      if (prev.has(index)) return prev;
+      const next = new Set(prev);
+      next.add(index);
+      return next;
+    });
+  }, []);
+
+  const unregisterPanel = useCallback((index) => {
+    setMountedPanels((prev) => {
+      if (!prev.has(index)) return prev;
+      const next = new Set(prev);
+      next.delete(index);
+      return next;
+    });
+  }, []);
+
+  const isPanelMounted = useCallback(
+    (index) =>
+      mountedPanels.has(index) || isRegisteredInRegistry(baseId, index),
+    [mountedPanels, baseId]
+  );
 
   const handleSelect = useCallback(
     (index) => {
@@ -97,6 +194,9 @@ export function TabGroup({
     registeredTabsCount,
     isKeyboardNav,
     registerTab,
+    registerPanel,
+    unregisterPanel,
+    isPanelMounted,
     getTabId,
     getPanelId,
   };
@@ -258,6 +358,7 @@ export function Tab({
   const isSelected = context ? context.activeIndex === index : false;
   const tabId = context ? context.getTabId(index) : undefined;
   const panelId = context ? context.getPanelId(index) : undefined;
+  const hasMountedPanel = context ? context.isPanelMounted(index) : false;
   const accessibleLabel = ariaLabelProp || ariaLabel;
 
   const handleClick = (e) => {
@@ -281,7 +382,7 @@ export function Tab({
     <Component
       role="tab"
       id={tabId}
-      aria-controls={panelId}
+      aria-controls={hasMountedPanel ? panelId : undefined}
       aria-selected={isSelected}
       aria-disabled={disabled || undefined}
       aria-label={accessibleLabel}
@@ -317,6 +418,34 @@ export function TabPanel({
   const panelIndex =
     index !== undefined ? index : context ? context.activeIndex : 0;
   const resolvedBaseId = explicitBaseId || (context ? context.baseId : null);
+  const belongsToContext = Boolean(
+    context && (!explicitBaseId || explicitBaseId === context.baseId)
+  );
+  const registerPanel = context?.registerPanel;
+  const unregisterPanel = context?.unregisterPanel;
+
+  useLayoutEffect(() => {
+    if (belongsToContext && registerPanel) {
+      registerPanel(panelIndex);
+    }
+    if (resolvedBaseId) {
+      registerPanelInRegistry(resolvedBaseId, panelIndex);
+    }
+    return () => {
+      if (belongsToContext && unregisterPanel) {
+        unregisterPanel(panelIndex);
+      }
+      if (resolvedBaseId) {
+        unregisterPanelInRegistry(resolvedBaseId, panelIndex);
+      }
+    };
+  }, [
+    belongsToContext,
+    registerPanel,
+    unregisterPanel,
+    resolvedBaseId,
+    panelIndex,
+  ]);
 
   const panelId = resolvedBaseId
     ? `${resolvedBaseId}-panel-${panelIndex}`

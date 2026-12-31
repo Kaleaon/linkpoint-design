@@ -92,12 +92,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Clone Ktheme repository
-        run: |
-          if [ ! -d "../Ktheme" ]; then
-            git clone --depth 1 https://github.com/Kaleaon/Ktheme.git ../Ktheme
-          fi
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -138,6 +132,11 @@ jobs:
       - name: Install Playwright System Dependencies
         if: inputs.install-playwright
         run: npx playwright install-deps chromium
+
+      - name: Validate Platform-Neutral Canonical Token Bundle
+        run: |
+          node scripts/export-canonical-tokens.mjs --validate --check-deterministic
+          node --test scripts/export-canonical-tokens.test.mjs scripts/export-android-tokens.test.mjs
 
       - name: Run Unified Validation CLI
         env:
