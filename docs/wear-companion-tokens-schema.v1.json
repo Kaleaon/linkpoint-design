@@ -1,0 +1,775 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/wear-companion-tokens-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint Wear OS companion design tokens contract schema (v1)",
+  "description": "Schema for docs/wear-companion-tokens.v1.json: defines the OLED-safe 27-property WearResolvedPalette semantic token model, luminance caps, WCAG 2.1 AA contrast rules, AWAY/BUSY visual distinction, Wear Compose M3 & ProtoLayout M3 color-scheme mappings, named spacing & tile geometry tokens, accessibility primitives, and glanceable companion patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "id",
+    "description",
+    "sourceProvenance",
+    "paletteResolution",
+    "spacingTokens",
+    "accessibilityPrimitives",
+    "glanceablePatterns"
+  ],
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-F]{6}$"
+    },
+    "wearRoleName": {
+      "type": "string",
+      "enum": [
+        "tileBackground",
+        "cardSurface",
+        "chipSurface",
+        "chipDisabled",
+        "outline",
+        "primary",
+        "onPrimary",
+        "primaryContainer",
+        "onPrimaryContainer",
+        "secondary",
+        "onSecondary",
+        "online",
+        "away",
+        "onAway",
+        "busy",
+        "onBusy",
+        "offline",
+        "error",
+        "textPrimary",
+        "textSecondary",
+        "voiceLive",
+        "onVoiceLive",
+        "voiceMuted",
+        "onVoiceMuted",
+        "danger",
+        "onDanger"
+      ]
+    },
+    "m3ColorSchemeMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "primaryDim",
+        "primaryContainer",
+        "onPrimary",
+        "onPrimaryContainer",
+        "secondary",
+        "secondaryDim",
+        "secondaryContainer",
+        "onSecondary",
+        "onSecondaryContainer",
+        "tertiary",
+        "tertiaryDim",
+        "tertiaryContainer",
+        "onTertiary",
+        "onTertiaryContainer",
+        "surfaceContainerLow",
+        "surfaceContainer",
+        "surfaceContainerHigh",
+        "onSurface",
+        "onSurfaceVariant",
+        "outline",
+        "outlineVariant",
+        "background",
+        "onBackground",
+        "error",
+        "errorDim",
+        "errorContainer",
+        "onError",
+        "onErrorContainer"
+      ],
+      "properties": {
+        "primary": { "$ref": "#/$defs/wearRoleName" },
+        "primaryDim": { "$ref": "#/$defs/wearRoleName" },
+        "primaryContainer": { "$ref": "#/$defs/wearRoleName" },
+        "onPrimary": { "$ref": "#/$defs/wearRoleName" },
+        "onPrimaryContainer": { "$ref": "#/$defs/wearRoleName" },
+        "secondary": { "$ref": "#/$defs/wearRoleName" },
+        "secondaryDim": { "$ref": "#/$defs/wearRoleName" },
+        "secondaryContainer": { "$ref": "#/$defs/wearRoleName" },
+        "onSecondary": { "$ref": "#/$defs/wearRoleName" },
+        "onSecondaryContainer": { "$ref": "#/$defs/wearRoleName" },
+        "tertiary": { "$ref": "#/$defs/wearRoleName" },
+        "tertiaryDim": { "$ref": "#/$defs/wearRoleName" },
+        "tertiaryContainer": { "$ref": "#/$defs/wearRoleName" },
+        "onTertiary": { "$ref": "#/$defs/wearRoleName" },
+        "onTertiaryContainer": { "$ref": "#/$defs/wearRoleName" },
+        "surfaceContainerLow": { "$ref": "#/$defs/wearRoleName" },
+        "surfaceContainer": { "$ref": "#/$defs/wearRoleName" },
+        "surfaceContainerHigh": { "$ref": "#/$defs/wearRoleName" },
+        "onSurface": { "$ref": "#/$defs/wearRoleName" },
+        "onSurfaceVariant": { "$ref": "#/$defs/wearRoleName" },
+        "outline": { "$ref": "#/$defs/wearRoleName" },
+        "outlineVariant": { "$ref": "#/$defs/wearRoleName" },
+        "background": { "$ref": "#/$defs/wearRoleName" },
+        "onBackground": { "$ref": "#/$defs/wearRoleName" },
+        "error": { "$ref": "#/$defs/wearRoleName" },
+        "errorDim": { "$ref": "#/$defs/wearRoleName" },
+        "errorContainer": { "$ref": "#/$defs/wearRoleName" },
+        "onError": { "$ref": "#/$defs/wearRoleName" },
+        "onErrorContainer": { "$ref": "#/$defs/wearRoleName" }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/wear-companion-tokens-schema.v1.json"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "const": "linkpoint-wear-companion-tokens-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "modulePath", "sourceCommits", "sourceFiles"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "const": "Kaleaon/Linkpoint-Android"
+        },
+        "modulePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceCommits": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          }
+        },
+        "sourceFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "paletteResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultPaletteKey",
+        "oledConstants",
+        "luminanceCaps",
+        "contrastRules",
+        "awayBusyDistinction",
+        "lightToDarkFallback",
+        "resolvedPaletteModel",
+        "defaultResolvedPalette",
+        "contrastAuditMatrix",
+        "colorSchemeMappings"
+      ],
+      "properties": {
+        "defaultPaletteKey": {
+          "type": "string",
+          "const": "cobalt"
+        },
+        "oledConstants": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oledBackground",
+            "onLight",
+            "onDark",
+            "binarySearchIterations"
+          ],
+          "properties": {
+            "oledBackground": {
+              "type": "string",
+              "const": "#000000"
+            },
+            "onLight": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "onDark": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "binarySearchIterations": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 32
+            }
+          }
+        },
+        "luminanceCaps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxCardLuminance",
+            "maxChipLuminance",
+            "maxMutedLuminance"
+          ],
+          "properties": {
+            "maxCardLuminance": {
+              "type": "number",
+              "minimum": 0.005,
+              "maximum": 0.05
+            },
+            "maxChipLuminance": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 0.1
+            },
+            "maxMutedLuminance": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 0.2
+            }
+          }
+        },
+        "contrastRules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "standard",
+            "minAaContrast",
+            "wcagAaVerificationFloor",
+            "linearizationThreshold"
+          ],
+          "properties": {
+            "standard": {
+              "type": "string",
+              "const": "WCAG 2.1 AA"
+            },
+            "minAaContrast": {
+              "type": "number",
+              "minimum": 4.5,
+              "maximum": 7.0
+            },
+            "wcagAaVerificationFloor": {
+              "type": "number",
+              "minimum": 4.5,
+              "maximum": 7.0
+            },
+            "linearizationThreshold": {
+              "type": "number",
+              "minimum": 0.03,
+              "maximum": 0.045
+            }
+          }
+        },
+        "awayBusyDistinction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metric",
+            "minRgbManhattanDelta",
+            "candidateOrder",
+            "monochromeFallbackShift"
+          ],
+          "properties": {
+            "metric": {
+              "type": "string",
+              "const": "rgbManhattanDelta"
+            },
+            "minRgbManhattanDelta": {
+              "type": "integer",
+              "minimum": 48,
+              "maximum": 255
+            },
+            "candidateOrder": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["error", "info", "secondary"]
+              }
+            },
+            "monochromeFallbackShift": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["redDelta", "greenDelta", "greenMin", "blueDelta"],
+              "properties": {
+                "redDelta": { "type": "integer" },
+                "greenDelta": { "type": "integer" },
+                "greenMin": { "type": "integer", "minimum": 0, "maximum": 255 },
+                "blueDelta": { "type": "integer" }
+              }
+            }
+          }
+        },
+        "lightToDarkFallback": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resolvedPaletteModel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["totalProperties", "metadataFields", "colorRoles"],
+          "properties": {
+            "totalProperties": {
+              "type": "integer",
+              "const": 27
+            },
+            "metadataFields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "string",
+                "const": "paletteKey"
+              }
+            },
+            "colorRoles": {
+              "type": "array",
+              "minItems": 26,
+              "maxItems": 26,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "argbField",
+                  "sourceToken",
+                  "resolutionRule",
+                  "category"
+                ],
+                "properties": {
+                  "name": { "$ref": "#/$defs/wearRoleName" },
+                  "argbField": { "type": "string", "minLength": 1 },
+                  "sourceToken": { "type": "string", "minLength": 1 },
+                  "resolutionRule": { "type": "string", "minLength": 1 },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "surface",
+                      "chrome",
+                      "brand",
+                      "presence",
+                      "text",
+                      "voice",
+                      "danger"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "defaultResolvedPalette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "paletteKey",
+            "tileBackground",
+            "cardSurface",
+            "chipSurface",
+            "chipDisabled",
+            "outline",
+            "primary",
+            "onPrimary",
+            "primaryContainer",
+            "onPrimaryContainer",
+            "secondary",
+            "onSecondary",
+            "online",
+            "away",
+            "onAway",
+            "busy",
+            "onBusy",
+            "offline",
+            "error",
+            "textPrimary",
+            "textSecondary",
+            "voiceLive",
+            "onVoiceLive",
+            "voiceMuted",
+            "onVoiceMuted",
+            "danger",
+            "onDanger"
+          ],
+          "properties": {
+            "paletteKey": { "type": "string", "const": "cobalt" },
+            "tileBackground": { "type": "string", "const": "#000000" },
+            "cardSurface": { "$ref": "#/$defs/hexColor" },
+            "chipSurface": { "$ref": "#/$defs/hexColor" },
+            "chipDisabled": { "$ref": "#/$defs/hexColor" },
+            "outline": { "$ref": "#/$defs/hexColor" },
+            "primary": { "$ref": "#/$defs/hexColor" },
+            "onPrimary": { "$ref": "#/$defs/hexColor" },
+            "primaryContainer": { "$ref": "#/$defs/hexColor" },
+            "onPrimaryContainer": { "$ref": "#/$defs/hexColor" },
+            "secondary": { "$ref": "#/$defs/hexColor" },
+            "onSecondary": { "$ref": "#/$defs/hexColor" },
+            "online": { "$ref": "#/$defs/hexColor" },
+            "away": { "$ref": "#/$defs/hexColor" },
+            "onAway": { "$ref": "#/$defs/hexColor" },
+            "busy": { "$ref": "#/$defs/hexColor" },
+            "onBusy": { "$ref": "#/$defs/hexColor" },
+            "offline": { "$ref": "#/$defs/hexColor" },
+            "error": { "$ref": "#/$defs/hexColor" },
+            "textPrimary": { "$ref": "#/$defs/hexColor" },
+            "textSecondary": { "$ref": "#/$defs/hexColor" },
+            "voiceLive": { "$ref": "#/$defs/hexColor" },
+            "onVoiceLive": { "$ref": "#/$defs/hexColor" },
+            "voiceMuted": { "$ref": "#/$defs/hexColor" },
+            "onVoiceMuted": { "$ref": "#/$defs/hexColor" },
+            "danger": { "$ref": "#/$defs/hexColor" },
+            "onDanger": { "$ref": "#/$defs/hexColor" }
+          }
+        },
+        "contrastAuditMatrix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foregroundRoles",
+            "surfaceBackgroundRoles",
+            "interactivePairs"
+          ],
+          "properties": {
+            "foregroundRoles": {
+              "type": "array",
+              "minItems": 7,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/wearRoleName" }
+            },
+            "surfaceBackgroundRoles": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/wearRoleName" }
+            },
+            "interactivePairs": {
+              "type": "array",
+              "minItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["label", "foreground", "background"],
+                "properties": {
+                  "label": { "type": "string", "minLength": 1 },
+                  "foreground": { "$ref": "#/$defs/wearRoleName" },
+                  "background": { "$ref": "#/$defs/wearRoleName" }
+                }
+              }
+            }
+          }
+        },
+        "colorSchemeMappings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wearComposeM3", "wearProtoLayoutM3"],
+          "properties": {
+            "wearComposeM3": { "$ref": "#/$defs/m3ColorSchemeMapping" },
+            "wearProtoLayoutM3": { "$ref": "#/$defs/m3ColorSchemeMapping" }
+          }
+        }
+      }
+    },
+    "spacingTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "tokens", "composites"],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "const": "dp"
+        },
+        "tokens": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "generatedConstant",
+              "valueDp",
+              "target",
+              "usage"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ScreenHorizontalPadding",
+                  "ScreenVerticalPadding",
+                  "ListItemSpacing",
+                  "ActionRowSpacing",
+                  "TilePillCornerRadius",
+                  "TilePillHorizontalPadding",
+                  "TilePillVerticalPadding",
+                  "TileSpacer"
+                ]
+              },
+              "generatedConstant": { "type": "string", "minLength": 1 },
+              "valueDp": { "type": "number", "minimum": 0, "maximum": 64 },
+              "target": {
+                "type": "string",
+                "enum": ["wearCompose", "wearProtoLayout"]
+              },
+              "usage": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "composites": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ScreenContentPadding"],
+          "properties": {
+            "ScreenContentPadding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["horizontalToken", "verticalToken"],
+              "properties": {
+                "horizontalToken": {
+                  "type": "string",
+                  "const": "ScreenHorizontalPadding"
+                },
+                "verticalToken": {
+                  "type": "string",
+                  "const": "ScreenVerticalPadding"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "accessibilityPrimitives": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "autoDismissTimeout",
+        "nonInteractiveContainers",
+        "liveRegionSemantics"
+      ],
+      "properties": {
+        "autoDismissTimeout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resolverFunction",
+            "effectComposable",
+            "wcagCriterion",
+            "wcagTechniques",
+            "sentFeedbackDurationMs",
+            "clampMinMs",
+            "preserveInfiniteTimeout"
+          ],
+          "properties": {
+            "resolverFunction": {
+              "type": "string",
+              "const": "resolveWearAccessibleTimeoutMs"
+            },
+            "effectComposable": {
+              "type": "string",
+              "const": "WearAccessibleAutoDismissEffect"
+            },
+            "wcagCriterion": {
+              "type": "string",
+              "const": "WCAG 2.2 SC 2.2.1"
+            },
+            "wcagTechniques": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "type": "string", "enum": ["G180", "G198"] }
+            },
+            "sentFeedbackDurationMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 30000
+            },
+            "clampMinMs": {
+              "type": "integer",
+              "const": 0
+            },
+            "preserveInfiniteTimeout": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        },
+        "nonInteractiveContainers": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "replaces",
+              "mergeDescendants",
+              "preservesSurfaceTransformation",
+              "supportsLiveRegion",
+              "defaultContainerRole",
+              "defaultPrimaryTextRole",
+              "defaultSecondaryTextRole"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": ["WearInfoCard", "WearReadOnlyRow"]
+              },
+              "replaces": { "type": "string", "minLength": 1 },
+              "mergeDescendants": { "type": "boolean", "const": true },
+              "preservesSurfaceTransformation": {
+                "type": "boolean",
+                "const": true
+              },
+              "supportsLiveRegion": { "type": "boolean", "const": true },
+              "defaultContainerRole": { "$ref": "#/$defs/wearRoleName" },
+              "defaultPrimaryTextRole": { "$ref": "#/$defs/wearRoleName" },
+              "defaultSecondaryTextRole": { "$ref": "#/$defs/wearRoleName" }
+            }
+          }
+        },
+        "liveRegionSemantics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["polite", "assertive"],
+          "properties": {
+            "polite": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "assertive": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "glanceablePatterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screens", "tile", "pairingStatus"],
+      "properties": {
+        "screens": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "destination",
+              "screenName",
+              "primaryPrimitives",
+              "summary"
+            ],
+            "properties": {
+              "destination": {
+                "type": "string",
+                "enum": [
+                  "OVERVIEW",
+                  "RADAR",
+                  "IM",
+                  "OUTFITS",
+                  "ROUTINES",
+                  "CAMERA",
+                  "OFFERS"
+                ]
+              },
+              "screenName": { "type": "string", "minLength": 1 },
+              "primaryPrimitives": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "summary": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "tile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serviceName",
+            "backgroundRole",
+            "spacingTokens",
+            "quickActions"
+          ],
+          "properties": {
+            "serviceName": { "type": "string", "minLength": 1 },
+            "backgroundRole": { "type": "string", "const": "tileBackground" },
+            "spacingTokens": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "TilePillCornerRadius",
+                  "TilePillHorizontalPadding",
+                  "TilePillVerticalPadding",
+                  "TileSpacer"
+                ]
+              }
+            },
+            "quickActions": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "pairingStatus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disconnectedStatusRole",
+            "noConnectedPhoneFeedback",
+            "noConnectedPhoneLiveRegion",
+            "retryContainerRole",
+            "retryContentRole",
+            "bidiIsolationHelper"
+          ],
+          "properties": {
+            "disconnectedStatusRole": { "type": "string", "const": "offline" },
+            "noConnectedPhoneFeedback": { "type": "string", "minLength": 1 },
+            "noConnectedPhoneLiveRegion": {
+              "type": "string",
+              "const": "Assertive"
+            },
+            "retryContainerRole": { "type": "string", "const": "danger" },
+            "retryContentRole": { "type": "string", "const": "onDanger" },
+            "bidiIsolationHelper": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}
