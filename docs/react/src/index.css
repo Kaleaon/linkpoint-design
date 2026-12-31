@@ -217,12 +217,12 @@ textarea:focus-visible {
 }
 
 /* D76: the worn-HUD panel close × exposes a real 24x24px DOM button in the
-   title bar and expands its touch halo to 44x44 via an asymmetric ::after
-   without spilling above or past the smallest panel's bottom edge. */
+   title bar and expands its vertical touch halo without spilling left over
+   the adjacent Move HUD button or past the smallest panel's bottom edge. */
 [aria-label="Close panel"]::after {
   content: "";
   position: absolute;
-  inset: -2px 0 -18px -20px;
+  inset: -2px 0 -18px 0;
 }
 
 /* Accessible skip navigation link */
