@@ -2566,26 +2566,30 @@ export function useAppState() {
           payload.amount > 0;
         if (payload.actionId === "TOP_UP_LINDEN") {
           screenPick("Transactions");
-          notify("Transactions — Top up L$");
+          if (!payload.suppressToast) {
+            notify("Transactions — Top up L$");
+          }
         } else {
           setDialog(null);
           if (hasCustomAmount) {
             setLindenBalance((prev) => Math.max(0, prev - payload.amount));
           }
-          const buttonLabel =
-            payload.label ||
-            (hasCustomAmount
-              ? `L$ ${payload.amount.toLocaleString("en-US")}`
-              : "") ||
-            payload.actionId ||
-            "";
-          const dlgTitle = payload.title || "";
-          if (dlgTitle && buttonLabel) {
-            notify(
-              dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
-            );
-          } else if (buttonLabel) {
-            notify(buttonLabel);
+          if (!payload.suppressToast) {
+            const buttonLabel =
+              payload.label ||
+              (hasCustomAmount
+                ? `L$ ${payload.amount.toLocaleString("en-US")}`
+                : "") ||
+              payload.actionId ||
+              "";
+            const dlgTitle = payload.title || "";
+            if (dlgTitle && buttonLabel) {
+              notify(
+                dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
+              );
+            } else if (buttonLabel) {
+              notify(buttonLabel);
+            }
           }
         }
       } else if (type === "DIALOG_CLOSE" || type === "DIALOG_DISMISS") {

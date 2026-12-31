@@ -241,7 +241,12 @@ export default function MenuBar() {
         }}
       >
         <span>
-          {"L$ 2 480   ·   Heliotrope (Adult)   ·   64 FPS   ·   14:32"}
+          {`L$ ${(typeof state.lindenBalance === "number"
+            ? state.lindenBalance
+            : 4250
+          ).toLocaleString(
+            "en-US"
+          )}   ·   Heliotrope (Adult)   ·   64 FPS   ·   14:32`}
         </span>
         <KInteractive
           as="button"
