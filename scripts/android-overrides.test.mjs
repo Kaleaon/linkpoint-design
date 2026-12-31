@@ -5,15 +5,24 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { applyOverrides, difference, overlay } from "./android-overrides.mjs";
+import {
+  applyOverrides,
+  difference,
+  findRedundantOverrides,
+  overlay,
+  validateOverrides,
+} from "./android-overrides.mjs";
 import {
   computeSkinContractsHash,
   exportAndroidTokens,
+  loadAndroidOverrides,
+  serializeAndroidTokenBundle,
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 import {
   checkAgainstAndroid,
   computeJsonContentHash,
+  computeOverridesFromBundles,
   mergeIconRegistry,
   pullToAndroid,
 } from "./sync-android.mjs";
@@ -322,5 +331,172 @@ describe("Android design token overrides", () => {
     } finally {
       fs.rmSync(tmpAndroidRoot, { recursive: true, force: true });
     }
+  });
+
+  it("rejects redundant no-op overrides, empty override containers, unknown IDs, and unused exceptions", () => {
+    const basePayload = {
+      desktopAdaptation: { windowChrome: { titleBarHeightDp: 26 } },
+      layoutAliases: { sweep: "lcars" },
+      paletteAliases: { pipboy: "pipboy_green" },
+      layouts: [{ canonicalId: "terminal", borderWidthDp: 1 }],
+      palettes: [
+        {
+          canonicalId: "ink",
+          colors: { surf2: "#1B2A2D" },
+          colorScheme: {
+            surfaceVariant: "#1B2A2D",
+            outline: "#6E8D82",
+          },
+        },
+      ],
+    };
+
+    // Valid non-redundant override passes
+    const validOverride = {
+      schemaVersion: 6,
+      palettes: {
+        ink: {
+          colorScheme: {
+            outline: "#779988",
+          },
+        },
+      },
+    };
+    assert.deepEqual(findRedundantOverrides(basePayload, validOverride), []);
+    assert.equal(validateOverrides(basePayload, validOverride).valid, true);
+
+    // Redundant leaf matching base value fails
+    const redundantLeaf = {
+      schemaVersion: 6,
+      palettes: {
+        ink: {
+          colorScheme: {
+            surfaceVariant: "#1B2A2D",
+          },
+        },
+      },
+    };
+    const redundantRes = validateOverrides(basePayload, redundantLeaf);
+    assert.equal(redundantRes.valid, false);
+    assert.ok(
+      redundantRes.errors.some((e) =>
+        e.includes("palettes.ink.colorScheme.surfaceVariant")
+      ),
+      `Expected error naming palettes.ink.colorScheme.surfaceVariant, got: ${redundantRes.errors.join(
+        "; "
+      )}`
+    );
+
+    // Empty override containers fail
+    assert.equal(validateOverrides(basePayload, { palettes: {} }).valid, false);
+    assert.equal(
+      validateOverrides(basePayload, { palettes: { ink: {} } }).valid,
+      false
+    );
+    assert.equal(
+      validateOverrides(basePayload, { palettes: { ink: { colorScheme: {} } } })
+        .valid,
+      false
+    );
+
+    // Unknown canonical IDs fail
+    assert.equal(
+      validateOverrides(basePayload, {
+        palettes: { nonexistent: { colorScheme: { outline: "#112233" } } },
+      }).valid,
+      false
+    );
+    assert.equal(
+      validateOverrides(basePayload, {
+        layouts: { nonexistent: { borderWidthDp: 2 } },
+      }).valid,
+      false
+    );
+
+    // Unused or blank surfaceVariantExceptions fail
+    assert.equal(
+      validateOverrides(basePayload, {
+        surfaceVariantExceptions: {
+          ink: "Documented exception without matching override",
+        },
+      }).valid,
+      false
+    );
+    assert.equal(
+      validateOverrides(basePayload, {
+        palettes: {
+          ink: { colorScheme: { surfaceVariant: "#112233" } },
+        },
+        surfaceVariantExceptions: {
+          ink: "   ",
+        },
+      }).valid,
+      false
+    );
+
+    // Valid documented surfaceVariantException passes override validation
+    assert.equal(
+      validateOverrides(basePayload, {
+        palettes: {
+          ink: { colorScheme: { surfaceVariant: "#112233" } },
+        },
+        surfaceVariantExceptions: {
+          ink: "Reviewed Android elevation contrast adjustment",
+        },
+      }).valid,
+      true
+    );
+  });
+
+  it("keeps docs/shared/android-overrides.json free of redundant overrides and byte-for-byte equal to base export", async () => {
+    const fixedCommit = "0123456789abcdef0123456789abcdef01234567";
+    const baseBundle = await exportAndroidTokens({
+      repoRoot: REPO_ROOT,
+      sourceCommit: fixedCommit,
+      includeAndroidOverrides: false,
+    });
+    const defaultBundle = await exportAndroidTokens({
+      repoRoot: REPO_ROOT,
+      sourceCommit: fixedCommit,
+      includeAndroidOverrides: true,
+    });
+    const overrides = loadAndroidOverrides(REPO_ROOT);
+
+    assert.ok(
+      overrides,
+      "Expected docs/shared/android-overrides.json to exist"
+    );
+    assert.equal(overrides.schemaVersion, 6);
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(overrides, "palettes"),
+      false,
+      "Expected pruned docs/shared/android-overrides.json to omit empty palettes map"
+    );
+
+    const overrideCheck = validateOverrides(baseBundle, overrides);
+    assert.equal(
+      overrideCheck.valid,
+      true,
+      `Redundant override errors:\n${overrideCheck.errors.join("\n")}`
+    );
+
+    assert.equal(
+      defaultBundle.contentHash,
+      baseBundle.contentHash,
+      "Default export contentHash must match base export when no active overrides exist"
+    );
+    assert.equal(
+      serializeAndroidTokenBundle(defaultBundle),
+      serializeAndroidTokenBundle(baseBundle),
+      "Default export must match base export byte-for-byte when no active overrides exist"
+    );
+
+    // computeOverridesFromBundles omits redundant entries and produces clean minimal diffs
+    const computedNoDiff = computeOverridesFromBundles(baseBundle, baseBundle);
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(computedNoDiff, "palettes"),
+      false
+    );
+    assert.equal(validateOverrides(baseBundle, computedNoDiff).valid, true);
   });
 });

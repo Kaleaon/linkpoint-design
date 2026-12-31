@@ -22,12 +22,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { difference } from "./android-overrides.mjs";
+import {
+  applyOverrides,
+  difference,
+  validateOverrides,
+} from "./android-overrides.mjs";
 import {
   SCHEMA_VERSION,
   canonicalizeJsonForContentHash,
   computeContentHash,
   exportAndroidTokens,
+  loadAndroidOverrides,
   resolveSourceCommit,
   serializeAndroidTokenBundle,
   validateAndroidTokenBundle,
@@ -398,6 +403,34 @@ export async function promoteFromAndroid(
   );
 
   const overrides = computeOverridesFromBundles(baseBundle, androidTokens);
+  const overrideValidation = validateOverrides(baseBundle, overrides);
+  if (!overrideValidation.valid) {
+    throw new Error(
+      `Computed Android overrides failed validation:\n  - ${overrideValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+
+  const candidateBundle = applyOverrides(baseBundle, overrides);
+  const candidateValidation = validateAndroidTokenBundle(
+    candidateBundle,
+    paths.schemas.canonicalTokens,
+    { baseBundle, overrides }
+  );
+  if (!candidateValidation.valid) {
+    throw new Error(
+      `Candidate bundle with promoted overrides failed validation:\n  - ${candidateValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  validateWithSchema(
+    candidateBundle,
+    paths.schemas.canonicalTokens,
+    "candidate canonical-tokens.json"
+  );
+
   writeJsonFile(paths.design.overrides, overrides);
 
   const roundTripBundle = await exportAndroidTokens({
@@ -406,7 +439,8 @@ export async function promoteFromAndroid(
   });
   const roundTripValidation = validateAndroidTokenBundle(
     roundTripBundle,
-    paths.schemas.canonicalTokens
+    paths.schemas.canonicalTokens,
+    { baseBundle, overrides }
   );
   if (!roundTripValidation.valid) {
     throw new Error(
@@ -505,13 +539,21 @@ export async function pullToAndroid(
   );
 
   // 1. Export canonical tokens with overrides
+  const overrides = loadAndroidOverrides(designRoot);
+  const baseBundle = overrides
+    ? await exportAndroidTokens({
+        repoRoot: designRoot,
+        includeAndroidOverrides: false,
+      })
+    : null;
   const exportedTokens = await exportAndroidTokens({
     repoRoot: designRoot,
     includeAndroidOverrides: true,
   });
   const tokenValidation = validateAndroidTokenBundle(
     exportedTokens,
-    paths.schemas.canonicalTokens
+    paths.schemas.canonicalTokens,
+    { baseBundle, overrides }
   );
   if (!tokenValidation.valid) {
     throw new Error(
@@ -640,6 +682,13 @@ export async function checkAgainstAndroid(
     "Design navigation-taxonomy.v1.json"
   );
 
+  const overrides = loadAndroidOverrides(designRoot);
+  const baseBundle = overrides
+    ? await exportAndroidTokens({
+        repoRoot: designRoot,
+        includeAndroidOverrides: false,
+      })
+    : null;
   const expectedTokens = await exportAndroidTokens({
     repoRoot: designRoot,
     includeAndroidOverrides: true,
@@ -650,7 +699,8 @@ export async function checkAgainstAndroid(
 
   const expectedTokenValidation = validateAndroidTokenBundle(
     expectedTokens,
-    paths.schemas.canonicalTokens
+    paths.schemas.canonicalTokens,
+    { baseBundle, overrides }
   );
   if (!expectedTokenValidation.valid) {
     throw new Error(
