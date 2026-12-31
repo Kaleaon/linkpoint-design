@@ -27,7 +27,7 @@ const SETTINGS_PANELS = [
     category: "GRAPHICS",
     title: "RENDER QUALITY & DRAW DISTANCE",
     keywords:
-      "graphics draw distance quality preset framerate fps complexity shadows battery",
+      "graphics draw distance quality preset framerate fps complexity shadows battery telemetry pause live",
   },
   {
     id: "audio",
@@ -664,7 +664,37 @@ export default function Settings() {
                 onChange={() => actions.toggleSetting("battery")}
                 aria-label="Battery & Thermal Throttle Protection"
               />
-              <span>Battery & Thermal Throttle Protection</span>
+              <span>Battery &amp; Thermal Throttle Protection</span>
+            </label>
+
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                minHeight: "44px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "500",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              <FormSwitch
+                checked={Boolean(
+                  state.telemetryPaused ?? toggles.telemetryPaused
+                )}
+                onChange={() =>
+                  actions.toggleTelemetryPaused
+                    ? actions.toggleTelemetryPaused()
+                    : actions.toggleSetting("telemetryPaused")
+                }
+                aria-label="Pause live telemetry"
+              />
+              <span>Pause live telemetry</span>
             </label>
           </div>
         </SettingsAccordionPanel>

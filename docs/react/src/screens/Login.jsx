@@ -527,7 +527,7 @@ export default function Login() {
             </FormField>
           ) : null}
 
-          <FormField label="AVATAR NAME">
+          <FormField label="AVATAR NAME" autoComplete="username">
             <FormInput
               value={state.loginAvatarName || ""}
               onChange={(e) => actions.setLoginAvatarName(e.target.value)}
@@ -556,7 +556,7 @@ export default function Login() {
           </FormField>
 
           {isGrid ? (
-            <FormField label="PASSWORD">
+            <FormField label="PASSWORD" autoComplete="current-password">
               <FormInput
                 type="password"
                 value={state.loginPassword || ""}

@@ -66,7 +66,11 @@ export default function SegmentedTabs({
     segLook === "fill"
       ? { ...on, color: V.onpriC }
       : segLook === "pivot"
-        ? { color: V.pri, fontWeight: 400 }
+        ? {
+            color: V.pri,
+            fontWeight: 400,
+            boxShadow: "inset 0 -2px 0 " + V.pri,
+          }
         : {
             color: V.pri,
             boxShadow: "inset 0 -2px 0 " + V.pri,

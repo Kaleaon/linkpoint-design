@@ -360,7 +360,7 @@ export const CSUB = {
   Friends: [
     ["ALL", "· 01"],
     ["ONLINE", "· 02"],
-    ["NEARBY", "· 03"],
+    ["OFFLINE", "· 03"],
   ],
   Radar: [
     ["AVATAR", "· 01"],
@@ -374,6 +374,9 @@ export const CSUB = {
     ["ALL", "· 01"],
     ["RECENT", "· 02"],
     ["WORN", "· 03"],
+    ["INBOX", "· 04"],
+    ["MARKETPLACE", "· 05"],
+    ["LIBRARY", "· 06"],
   ],
   Profile: [
     ["2ND LIFE", "· 01"],
@@ -382,6 +385,7 @@ export const CSUB = {
   Groups: [
     ["GROUPS", "· 01"],
     ["ROLES", "· 02"],
+    ["NOTICES", "· 03"],
   ],
   Notices: [
     ["IM", "· 01"],
@@ -406,6 +410,9 @@ export const CSUB = {
   Outfits: [
     ["WORN", "· 01"],
     ["SAVED", "· 02"],
+    ["FAVORITES", "· 03"],
+    ["STARTERS", "· 04"],
+    ["APPEARANCE", "· 05"],
   ],
   Objects: [
     ["NEARBY", "· 01"],
@@ -414,14 +421,23 @@ export const CSUB = {
   Parcel: [
     ["GENERAL", "· 01"],
     ["MEDIA", "· 02"],
+    ["PERMISSIONS", "· 03"],
+    ["OBJECTS", "· 04"],
+    ["ACCESS", "· 05"],
+    ["TERRAFORM", "· 06"],
+    ["ESTATE", "· 07"],
+    ["EXPERIENCES", "· 08"],
   ],
   Transactions: [
     ["ALL", "· 01"],
     ["PAYMENTS", "· 02"],
+    ["RECEIPTS", "· 03"],
   ],
   "Mute List": [
-    ["AVATARS", "· 01"],
-    ["OBJECTS", "· 02"],
+    ["ALL", "· 01"],
+    ["RESIDENTS", "· 02"],
+    ["OBJECTS", "· 03"],
+    ["SOUNDS", "· 04"],
   ],
   "Offline Grid": [
     ["STATUS", "· 01"],
@@ -435,9 +451,13 @@ export const CSUB = {
     ["ERRORS", "· 02"],
   ],
   Search: [
-    ["FRIENDS", "· 01"],
-    ["NEARBY", "· 02"],
-    ["SEARCH", "· 03"],
+    ["DESTINATIONS", "· 01"],
+    ["PLACES", "· 02"],
+    ["LAND SALES", "· 03"],
+    ["EVENTS", "· 04"],
+    ["GROUPS", "· 05"],
+    ["PEOPLE", "· 06"],
+    ["CLASSIFIEDS", "· 07"],
   ],
 };
 

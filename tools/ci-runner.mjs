@@ -7,6 +7,7 @@ import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
+import { isValidAutoComplete } from "../docs/react/src/components/autocompleteValidation.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
 import { validateBrandSkinContracts } from "./contracts-validator.mjs";
 
@@ -14,10 +15,12 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "layout-variations.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "skin-contracts.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
 ]);
 
@@ -1611,9 +1614,166 @@ async function taskPaletteCheck() {
   }
 }
 
+// Static & HTML autocomplete attribute audit (WCAG 2.2 SC 1.3.5 / H98 / F107)
+function walkSourceFiles(dir, extensions, results = []) {
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name === "dist") continue;
+      walkSourceFiles(full, extensions, results);
+    } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function extractFormFieldBlock(content, labelText) {
+  const escaped = labelText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(
+    `<FormField\\b[^>]*label=["']${escaped}["'][^>]*>[\\s\\S]*?<\\/FormField>`
+  );
+  const match = content.match(pattern);
+  return match ? match[0] : null;
+}
+
+function auditAutocompleteSources() {
+  const errors = [];
+
+  // 1. Verify required personal-data inputs in React screens
+  const requiredReactFields = [
+    {
+      file: "docs/react/src/screens/Login.jsx",
+      label: "AVATAR NAME",
+      expectedToken: "username",
+    },
+    {
+      file: "docs/react/src/screens/Login.jsx",
+      label: "PASSWORD",
+      expectedToken: "current-password",
+    },
+    {
+      file: "docs/react/src/screens/OfflineGrid.jsx",
+      label: "FIRST NAME",
+      expectedToken: "given-name",
+    },
+    {
+      file: "docs/react/src/screens/OfflineGrid.jsx",
+      label: "LAST NAME",
+      expectedToken: "family-name",
+    },
+    {
+      file: "docs/react/src/screens/OfflineGrid.jsx",
+      label: "LOCAL PASSWORD",
+      expectedToken: "new-password",
+    },
+  ];
+
+  for (const req of requiredReactFields) {
+    const fullPath = path.join(cwd, req.file);
+    if (!fs.existsSync(fullPath)) continue;
+    const content = fs.readFileSync(fullPath, "utf8");
+    const block = extractFormFieldBlock(content, req.label);
+    if (!block) {
+      errors.push(
+        `[autocomplete] Missing FormField "${req.label}" in ${req.file}`
+      );
+      continue;
+    }
+    const tokenMatch = block.match(/\bautoComplete=["']([^"']*)["']/);
+    if (!tokenMatch) {
+      errors.push(
+        `[autocomplete] Personal-data field "${req.label}" in ${req.file} is missing autoComplete="${req.expectedToken}"`
+      );
+    } else if (tokenMatch[1] !== req.expectedToken) {
+      errors.push(
+        `[autocomplete] Personal-data field "${req.label}" in ${req.file} has autoComplete="${tokenMatch[1]}", expected "${req.expectedToken}"`
+      );
+    } else if (!isValidAutoComplete(tokenMatch[1])) {
+      errors.push(
+        `[autocomplete] Personal-data field "${req.label}" in ${req.file} has invalid WHATWG token "${tokenMatch[1]}"`
+      );
+    }
+  }
+
+  // 2. Verify server config fields in Login.jsx do not receive personal autocomplete tokens
+  const loginPath = path.join(cwd, "docs/react/src/screens/Login.jsx");
+  if (fs.existsSync(loginPath)) {
+    const loginContent = fs.readFileSync(loginPath, "utf8");
+    for (const serverLabel of ["GRID NAME", "LOGIN URI"]) {
+      const block = extractFormFieldBlock(loginContent, serverLabel);
+      if (block && /\bautoComplete=["'][^"']+["']/.test(block)) {
+        errors.push(
+          `[autocomplete] Server config field "${serverLabel}" in docs/react/src/screens/Login.jsx must not declare a personal autoComplete token`
+        );
+      }
+    }
+  }
+
+  // 3. Validate all literal JSX autoComplete="..." tokens across docs/react/src/ (excluding tests)
+  const reactSrcDir = path.join(cwd, "docs/react/src");
+  const reactFiles = walkSourceFiles(reactSrcDir, [
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+  ]).filter((f) => !f.includes(".test."));
+  for (const file of reactFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    const rel = path.relative(cwd, file);
+    for (const match of content.matchAll(
+      /(?<![-\w])autoComplete=["']([^"']*)["']/g
+    )) {
+      const token = match[1];
+      if (!isValidAutoComplete(token)) {
+        errors.push(
+          `[autocomplete] Invalid WHATWG autoComplete token "${token}" in ${rel}`
+        );
+      }
+    }
+  }
+
+  // 4. Validate lowercase autocomplete="..." attributes on any static HTML form inputs in docs/index.html
+  const docsIndexPath = path.join(cwd, "docs/index.html");
+  if (fs.existsSync(docsIndexPath)) {
+    const htmlContent = fs.readFileSync(docsIndexPath, "utf8");
+    for (const tagMatch of htmlContent.matchAll(
+      /<(input|select|textarea)\b([^>]*)>/gi
+    )) {
+      const attrs = tagMatch[2];
+      const acMatch = attrs.match(/(?<![-\w])autocomplete=["']([^"']*)["']/i);
+      if (acMatch) {
+        const token = acMatch[1];
+        if (!isValidAutoComplete(token)) {
+          errors.push(
+            `[autocomplete] Invalid WHATWG autocomplete token "${token}" in docs/index.html`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
 // TASK 5: WCAG 2.1 AA Accessibility Audit
 async function taskA11yAudit() {
   log("Running WCAG 2.1 AA Accessibility Audit on Live DOM Nodes...", "header");
+
+  const autocompleteSourceErrors = auditAutocompleteSources();
+  if (autocompleteSourceErrors.length > 0) {
+    log(
+      `Found ${autocompleteSourceErrors.length} autocomplete token validation errors:`,
+      "error"
+    );
+    autocompleteSourceErrors.forEach((msg) => console.log(`  - ${msg}`));
+  } else {
+    log(
+      "Static autocomplete token validation passed (React screens & docs/index.html).",
+      "success"
+    );
+  }
 
   let server;
   let targetUrl;
@@ -1832,7 +1992,22 @@ async function taskA11yAudit() {
             }
           }
 
-          return { auditedNodes, issues, contrastCandidates };
+          const autocompleteCandidates = Array.from(
+            document.querySelectorAll("input, select, textarea")
+          )
+            .filter((el) => el.hasAttribute("autocomplete"))
+            .map((el) => ({
+              element: el.tagName.toLowerCase(),
+              value: el.getAttribute("autocomplete"),
+              snippet: el.outerHTML.slice(0, 100),
+            }));
+
+          return {
+            auditedNodes,
+            issues,
+            contrastCandidates,
+            autocompleteCandidates,
+          };
         });
 
         await browser.close();
@@ -1846,6 +2021,26 @@ async function taskA11yAudit() {
         );
         await new Promise((r) => setTimeout(r, 500));
       }
+    }
+
+    for (const ac of auditResults.autocompleteCandidates || []) {
+      if (!isValidAutoComplete(ac.value)) {
+        auditResults.issues.push({
+          type: "wcag-invalid-autocomplete",
+          element: ac.element,
+          snippet: ac.snippet,
+          message: `Invalid WHATWG autocomplete attribute "${ac.value}" on <${ac.element}> (WCAG 2.2 SC 1.3.5 / F107)`,
+        });
+      }
+    }
+
+    for (const msg of autocompleteSourceErrors) {
+      auditResults.issues.push({
+        type: "wcag-autocomplete-source",
+        element: "source",
+        snippet: "n/a",
+        message: msg,
+      });
     }
 
     for (const candidate of auditResults.contrastCandidates) {

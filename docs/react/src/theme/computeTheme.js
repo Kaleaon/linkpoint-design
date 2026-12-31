@@ -143,6 +143,7 @@ export function computeThemeTokens(state) {
     nav: L.nav,
     font: L.font,
     dfont: L.dfont,
+    mfont: L.mfont,
     note: L.note + "   Colour pack: " + P.note + ".",
     v: { ...spatialTokens, ...P.c, ...L.s, ...derivedRadii, z, elevation },
   };
@@ -439,23 +440,27 @@ export function computeThemeRuntime(state, cf, tokens) {
   const tNav = tokens ? tokens.t.nav : L.nav;
   const isKeypad = Boolean(d.keypad);
 
+  const isStargate = L.id === "stargate";
+  const isXmb = L.id === "psp_xmb";
+
   let nav;
   if (d.desk) nav = "floaters";
   else if (isKeypad) nav = "tabs";
-  else if (tNav === "SWEEP") nav = "sweep";
+  else if (tNav === "SWEEP") nav = isStargate ? "stargate" : "sweep";
   else if (d.split) nav = "rail";
   else
     nav =
       tNav === "TILES"
-        ? "tiles"
+        ? isXmb
+          ? "xmb"
+          : "tiles"
         : tNav === "RAIL" && d.w > 700
           ? "rail"
           : "tabs";
 
   const C = cf();
-  const isStargate = L.id === "stargate";
-  const isConsole = nav === "sweep" && !isStargate;
-  const isStargateConsole = nav === "sweep" && isStargate;
+  const isConsole = nav === "sweep";
+  const isStargateConsole = nav === "stargate";
   const consoleScene =
     isConsole && state.screen === "3D View" && state.cond === "normal";
   const isFloat = nav === "floaters";
@@ -480,9 +485,8 @@ export function computeThemeRuntime(state, cf, tokens) {
   const norm = !stateBlockActive;
   const bare = ["3D View", "Login", "Search"].includes(scr);
   const immersive = scr === "3D View" && norm;
-  // Metro exception: the pivot header IS how you tab through screens, so
-  // 3D View keeps its top bar in pivot layouts instead of going bare —
-  // without it there was no pivot title and no tab-through from 3D.
+  // Metro & PSP XMB exception: the top pivot/cross-axis header IS how you tab
+  // through screens, so 3D View keeps its top bar instead of going bare.
   const layoutHead = tokens ? tokens.LK.head : L.look?.head;
   const keepPivotBar = scr === "3D View" && norm && layoutHead === "pivot";
   const headLook =
@@ -490,7 +494,11 @@ export function computeThemeRuntime(state, cf, tokens) {
       ? "none"
       : nav === "sweep"
         ? "sweep"
-        : layoutHead;
+        : nav === "stargate"
+          ? "stargate"
+          : isXmb && layoutHead === "pivot"
+            ? "xmb"
+            : layoutHead;
 
   return {
     d,
@@ -503,11 +511,11 @@ export function computeThemeRuntime(state, cf, tokens) {
     immersive,
     headLook,
     isStargate,
-    isStargateConsole,
-    isStargateDesk,
     isSweepDesk,
+    isStargateDesk,
     C,
     isConsole,
+    isStargateConsole,
     consoleScene,
     isFloat,
     bleed,
