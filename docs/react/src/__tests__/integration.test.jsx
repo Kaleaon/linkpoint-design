@@ -668,7 +668,9 @@ describe("Event Bus Integration Tests across React Runtime", () => {
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
     fireEvent.click(getByLabelText("Buy Linden Dollars"));
     expect(getByText("Buy Linden Dollars via LindeX")).toBeTruthy();
-    expect(getByText(/https:\/\/secondlife\.com\/my\/lindex\/buy\.php/)).toBeTruthy();
+    expect(
+      getByText(/https:\/\/secondlife\.com\/my\/lindex\/buy\.php/)
+    ).toBeTruthy();
     fireEvent.click(getByText("OPEN LINDEX PORTAL"));
     expect(openSpy).toHaveBeenCalledWith(
       "https://secondlife.com/my/lindex/buy.php",
@@ -778,7 +780,8 @@ describe("Event Bus Integration Tests across React Runtime", () => {
         </AppProvider>
       );
 
-    // Friends payment deducts shared balance
+    // Friends payment deducts shared balance (expand collapsed card disclosure first)
+    fireEvent.click(getByTestId("friend-card-toggle-fr-1"));
     const payFriendBtn = getAllByLabelText(/^Pay /)[0];
     fireEvent.click(payFriendBtn);
     fireEvent.click(getByText("PAY L$ 100"));
