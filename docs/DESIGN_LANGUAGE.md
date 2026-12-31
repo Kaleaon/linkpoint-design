@@ -1416,6 +1416,15 @@ region` caption beneath. The overlap is preserved exactly
   the row's context menu; on macOS they are trailing buttons
   on hover plus a right-click menu (A.5). No group action is
   swipe-only or long-press-only.
+- **Timed per-group chat snooze suppresses alerts without
+  dropping history.** Each group chat exposes a Snooze menu
+  defaulting to **15 minutes** alongside **30 minutes**,
+  **1 hour**, **8 hours**, and **Until turned off** presets
+  (or **Turn snooze off** while active). While snoozed,
+  incoming group messages remain visible in the group's chat
+  log, but unread counters, badges, and notification alerts
+  are suppressed until the snooze timer expires or is
+  cleared manually.
 - **CREATE GROUP (L$ 100) is a native dialog with the fee
   shown.** The port's button only notifies ("Opened Create
   Group dialog") — the dialog itself is not in the port. On
@@ -1526,6 +1535,18 @@ region` caption beneath. The overlap is preserved exactly
   native centred empty view with that copy and the settings
   button, which opens the notification preferences (the
   autoresponse itself is a session setting, not a local toggle).
+- **Presence & multi-mode IM autoresponse (`BUSY_AUTO_RESPONSE`,
+  dialog 20).** Online, Away, and Busy states synchronize with
+  the simulator via `AgentControl.AWAY` (set for Away and Busy,
+  cleared for Online) alongside posture animations. Automatic
+  inactivity and optional background auto-away restore Online
+  when the user returns, while manually selected Away or Busy
+  states are never auto-cleared. Incoming 1:1 IMs evaluate
+  multi-mode autoresponse in precedence order (**Muted > Busy >
+  Away > Online > Non-Friend**) and reply using protocol
+  `ImDialog.BUSY_AUTO_RESPONSE` (dialog 20) with a 10-minute
+  per-sender cooldown, never replying to dialog-20 autoresponses,
+  offline IMs, group IMs, object IMs, or self messages.
 - **Gap found in the port, recorded not filled:** there is no
   DECLINE action for teleport or inventory offers — DISMISS is
   the only negative path, and dismissing an inventory offer in
@@ -2665,7 +2686,7 @@ compact viewports (`>= 48dp` on Android).
 
 ### 1. World HUD Drawer (`world-hud-drawer`)
 
-- **Reference component:** `docs/react/src/components/WorldHudDrawer.jsx`
+- **Reference component:** `docs/react/src/components/WorldHudDrawerShell.jsx`
 - **Mapped Android overlays (5):** `PhototoolsDrawer.kt`, `PlacesDrawer.kt`,
   `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`.
 - **Slots:** `header-title`, `live-viewport-peek`, `control-strip`,

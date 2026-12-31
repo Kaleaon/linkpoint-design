@@ -14,14 +14,28 @@ import {
   buildCards,
 } from "../data/content.js";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import { parShift } from "./ConsoleFrame.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
-import RadialPieMenu from "./RadialPieMenu.jsx";
-import KInteractive from "./KInteractive.jsx";
+import RadialPieMenu, { RADIAL_PIE_GEOMETRY } from "./RadialPieMenu.jsx";
+import KInteractive, { KButton } from "./KInteractive.jsx";
+import DirectionalPad from "./DirectionalPad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
+
+const SR_ONLY_STYLE = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  padding: 0,
+  margin: "-1px",
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};
 
 // Ported from the `isFloat` block: desktop SL isn't a screen stack, it's N
 // resizable windows over one scene (the `FLOATERS` window model — position,
@@ -42,10 +56,22 @@ export default function FloatersDesktop() {
   const openPieMenu = (target, e) => {
     e.preventDefault();
     e.stopPropagation();
+    const rect = e.currentTarget?.getBoundingClientRect?.();
+    const rawX =
+      e.clientX ||
+      (rect && rect.width > 0
+        ? rect.left + rect.width / 2
+        : window.innerWidth / 2);
+    const rawY =
+      e.clientY ||
+      (rect && rect.height > 0
+        ? rect.top + rect.height / 2
+        : window.innerHeight / 2);
+    const margin = RADIAL_PIE_GEOMETRY.safeMargin;
     setPieMenu({
       target,
-      x: Math.max(120, Math.min(window.innerWidth - 120, e.clientX)),
-      y: Math.max(120, Math.min(window.innerHeight - 120, e.clientY)),
+      x: Math.max(margin, Math.min(window.innerWidth - margin, rawX)),
+      y: Math.max(margin, Math.min(window.innerHeight - margin, rawY)),
     });
   };
 
@@ -216,6 +242,7 @@ export default function FloatersDesktop() {
   const openFloaters = FLOATERS.filter(
     (f) => state.flOpen[f.id] && !state.flMin[f.id]
   );
+  const hasActiveFloater = openFloaters.some((f) => f.id === state.screen);
   const screenMeta = getScreenMeta(state.screen);
   const isOverlayScreen = screenMeta?.desktopMode === "overlay";
 
@@ -244,169 +271,226 @@ export default function FloatersDesktop() {
         background: V.bg,
       }}
     >
-      <div
-        onMouseDown={actions.sceneDown}
-        onMouseMove={actions.sceneMove}
-        onMouseUp={actions.sceneUp}
-        onMouseLeave={actions.sceneUp}
-        onClick={() => state.menu && actions.setMenu(null)}
-        onContextMenu={(e) =>
-          openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
-        }
-        style={flScene}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        aria-label="Main Content"
+        style={{
+          position: "absolute",
+          inset: 0,
+          overflow: "hidden",
+        }}
       >
-        <div style={flHorizon} />
-        <div style={flHillFar} />
-        <div style={flHillNear} />
-        <div style={flAvatar} />
-        <div style={flAvatarShadow} />
+        {!hasActiveFloater && (
+          <Heading level={1} className="sr-only" style={SR_ONLY_STYLE}>
+            {screenMeta?.label || state.screen || "Linkpoint Desktop Workspace"}
+          </Heading>
+        )}
         <div
-          style={{
-            position: "absolute",
-            left: "14px",
-            bottom: "52px",
-            display: "flex",
-            alignItems: "center",
-            height: "24px",
-            padding: "0 11px",
-            background: V.surf,
-            color: V.ink2,
-            ...createTypographyStyle({
-              weight: "500",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            letterSpacing: ".08em",
-            borderLeft: "5px solid " + V.sec2,
+          tabIndex={0}
+          aria-label="Desktop 3D Scene — Heliotrope Land"
+          onMouseDown={actions.sceneDown}
+          onMouseMove={actions.sceneMove}
+          onMouseUp={actions.sceneUp}
+          onMouseLeave={actions.sceneUp}
+          onClick={() => state.menu && actions.setMenu(null)}
+          onContextMenu={(e) =>
+            openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
+          }
+          onKeyDown={(e) => {
+            if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+              openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e);
+            }
           }}
+          style={flScene}
         >
-          {regionRead}
-        </div>
-
-        {/* Firestorm Camera & Orbit HUD Overlay */}
-        {showCamHud && (
+          <div style={flHorizon} />
+          <div style={flHillFar} />
+          <div style={flHillNear} />
+          <div style={flAvatar} />
+          <div style={flAvatarShadow} />
           <div
-            onClick={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
             style={{
               position: "absolute",
-              right: "16px",
+              left: "14px",
               bottom: "52px",
-              padding: "8px",
-              background: V.surf,
-              border:
-                (isSweepDesk ? "2px solid " : "1px solid ") +
-                (isSweepDesk || isStargateDesk ? V.pri : V.outv),
-              borderRadius: isSweepDesk
-                ? "18px"
-                : isStargateDesk
-                  ? "0px"
-                  : V.rp,
-              ...(isStargateDesk
-                ? {
-                    clipPath:
-                      "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
-                  }
-                : null),
-              boxShadow:
-                isSweepDesk || t.nav === "TILES"
-                  ? "none"
-                  : "0 12px 32px rgba(0,0,0,0.5)",
               display: "flex",
-              flexDirection: "column",
+              alignItems: "center",
               gap: "6px",
-              zIndex: V.z?.dock ?? "var(--ktheme-z-dock, 20)",
             }}
           >
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between",
-                gap: "12px",
-                borderBottom: "1px solid " + V.outv,
-                paddingBottom: "4px",
+                height: "24px",
+                padding: "0 11px",
+                background: V.surf,
+                color: V.ink2,
+                ...createTypographyStyle({
+                  weight: "500",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                letterSpacing: ".08em",
+                borderLeft: "5px solid " + V.sec2,
               }}
             >
-              <span
+              {regionRead}
+            </div>
+            <KButton
+              data-testid="desktop-scene-context-trigger"
+              label="Open scene context menu for Heliotrope Land"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) =>
+                openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
+              }
+              style={{
+                height: "24px",
+                minHeight:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                padding: "0 9px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                background: V.surf,
+                color: V.pri,
+                border: "1px solid " + V.outv,
+                borderRadius: isSweepDesk ? "999px" : V.rs,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".08em",
+              }}
+            >
+              <Icon name="crosshair" size={12} />
+              <span>SCENE MENU</span>
+            </KButton>
+          </div>
+
+          {/* Firestorm Camera & Orbit HUD Overlay */}
+          {showCamHud && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              style={{
+                position: "absolute",
+                right: "16px",
+                bottom: "52px",
+                padding: "8px",
+                background: V.surf,
+                border:
+                  (isSweepDesk ? "2px solid " : "1px solid ") +
+                  (isSweepDesk || isStargateDesk ? V.pri : V.outv),
+                borderRadius: isSweepDesk
+                  ? "18px"
+                  : isStargateDesk
+                    ? "0px"
+                    : V.rp,
+                ...(isStargateDesk
+                  ? {
+                      clipPath:
+                        "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+                    }
+                  : null),
+                boxShadow:
+                  isSweepDesk || state.layout === "metro"
+                    ? "none"
+                    : "0 12px 32px rgba(0,0,0,0.5)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
+                zIndex: V.z?.dock ?? "var(--ktheme-z-dock, 20)",
+              }}
+            >
+              <div
                 style={{
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.dfont,
-                  }),
-                  color: V.ink2,
-                  letterSpacing: ".08em",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  borderBottom: "1px solid " + V.outv,
+                  paddingBottom: "4px",
                 }}
               >
-                CAMERA CONTROLS
-              </span>
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    color: V.ink2,
+                    letterSpacing: ".08em",
+                  }}
+                >
+                  CAMERA CONTROLS
+                </span>
+                <KInteractive
+                  as="button"
+                  onClick={() => setShowCamHud(false)}
+                  label="Close Camera HUD"
+                  aria-label="Close Camera HUD"
+                  style={{
+                    width:
+                      V.touchTargetMinDesktop ||
+                      "var(--ktheme-touch-target-min-desktop, 24px)",
+                    height:
+                      V.touchTargetMinDesktop ||
+                      "var(--ktheme-touch-target-min-desktop, 24px)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    color: V.ink2,
+                    fontSize: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: 1,
+                  }}
+                >
+                  &times;
+                </KInteractive>
+              </div>
+              <DirectionalPad
+                round={isSweepDesk}
+                groupLabel="Camera orbit controls"
+                testIdPrefix="desktop-camera-pad"
+                gap="3px"
+                onUp={() => actions.orbitCamera(0, -10)}
+                onDown={() => actions.orbitCamera(0, 10)}
+                onLeft={() => actions.orbitCamera(-15, 0)}
+                onRight={() => actions.orbitCamera(15, 0)}
+                onReset={() => actions.resetCamera()}
+                labels={{
+                  up: "Orbit Up",
+                  down: "Orbit Down",
+                  left: "Orbit Left",
+                  right: "Orbit Right",
+                  reset: "Reset View",
+                }}
+                style={{ justifyContent: "center" }}
+              />
               <KInteractive
                 as="button"
-                onClick={() => setShowCamHud(false)}
-                label="Close Camera HUD"
-                aria-label="Close Camera HUD"
-                style={{
-                  width:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  color: V.ink2,
-                  fontSize: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: 1,
-                }}
-              >
-                &times;
-              </KInteractive>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: `repeat(3, ${
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)"
-                })`,
-                gap: "3px",
-                justifyContent: "center",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => actions.orbitCamera(0, -10)}
-                style={{
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  background: V.surf2,
-                  border: "1px solid " + V.outv,
-                  color: V.ink,
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                aria-label="Orbit Up"
-              >
-                <Icon name="chevron-up" size={12} />
-              </button>
-              <button
-                type="button"
                 onClick={() => {
                   actions.cHold("cam");
                 }}
+                label="Toggle Mode"
+                aria-label="Toggle Mode"
                 style={{
+                  minHeight:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
                   height:
                     V.touchTargetMinDesktop ||
                     "var(--ktheme-touch-target-min-desktop, 24px)",
+                  width: "100%",
                   background: V.pri,
                   border: "1px solid " + V.pri,
                   color: ink(V.pri, [V.bg, V.onpri, V.ink]),
@@ -422,123 +506,43 @@ export default function FloatersDesktop() {
                     family: t.dfont,
                   }),
                 }}
-                aria-label="Toggle Mode"
               >
                 {state.cCam === "ORBIT" ? "ORB" : "LOOK"}
-              </button>
-              <button
-                type="button"
-                onClick={() => actions.orbitCamera(0, 10)}
-                style={{
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  background: V.surf2,
-                  border: "1px solid " + V.outv,
-                  color: V.ink,
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                aria-label="Orbit Down"
-              >
-                <Icon name="chevron-down" size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => actions.orbitCamera(-15, 0)}
-                style={{
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  background: V.surf2,
-                  border: "1px solid " + V.outv,
-                  color: V.ink,
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                aria-label="Orbit Left"
-              >
-                <Icon name="chevron-left" size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => actions.resetCamera()}
-                style={{
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  background: V.surf2,
-                  border: "1px solid " + V.outv,
-                  color: V.ink,
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                aria-label="Reset View"
-              >
-                <Icon name="rotate-ccw" size={11} />
-              </button>
-              <button
-                type="button"
-                onClick={() => actions.orbitCamera(15, 0)}
-                style={{
-                  height:
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)",
-                  background: V.surf2,
-                  border: "1px solid " + V.outv,
-                  color: V.ink,
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                aria-label="Orbit Right"
-              >
-                <Icon name="chevron-right" size={12} />
-              </button>
+              </KInteractive>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      {openFloaters.map((f) => {
-        const r = actions.flR(f.id);
-        const isActive = f.id === state.screen;
-        const isTopZ = state.flZ[state.flZ.length - 1] === f.id;
-        const isShaded = !!state.flShade?.[f.id];
-        const rows = isActive || isShaded ? null : fBody[f.id] || [];
-        return (
-          <FloaterWindow
-            key={f.id}
-            floater={f}
-            rect={r}
-            isActive={isActive}
-            isTopZ={isTopZ}
-            isShaded={isShaded}
-            zIndexOffset={Math.max(0, state.flZ.indexOf(f.id))}
-            rows={rows}
-            titleBarHeight={retroTitleBarH}
-            isTitlebarChrome={isTitlebarChrome}
-            isSweepDesk={isSweepDesk}
-            isStargateDesk={isStargateDesk}
-            V={V}
-            t={t}
-            LK={LK}
-            ink={ink}
-            actions={actions}
-          />
-        );
-      })}
+        {openFloaters.map((f) => {
+          const r = actions.flR(f.id);
+          const isActive = f.id === state.screen;
+          const isTopZ = state.flZ[state.flZ.length - 1] === f.id;
+          const isShaded = !!state.flShade?.[f.id];
+          const rows = isActive || isShaded ? null : fBody[f.id] || [];
+          return (
+            <FloaterWindow
+              key={f.id}
+              floater={f}
+              rect={r}
+              isActive={isActive}
+              isTopZ={isTopZ}
+              isShaded={isShaded}
+              zIndexOffset={Math.max(0, state.flZ.indexOf(f.id))}
+              rows={rows}
+              titleBarHeight={retroTitleBarH}
+              isTitlebarChrome={isTitlebarChrome}
+              isSweepDesk={isSweepDesk}
+              isStargateDesk={isStargateDesk}
+              layoutId={state.layout}
+              V={V}
+              t={t}
+              LK={LK}
+              ink={ink}
+              actions={actions}
+            />
+          );
+        })}
+      </main>
 
       {isOverlayScreen ? (
         <AccessibleDialogPortal
@@ -651,14 +655,15 @@ export default function FloatersDesktop() {
                   overflow: "hidden",
                 }}
               >
-                <ScreenBody />
+                <ScreenBody as="div" />
               </div>
             </div>
           </div>
         </AccessibleDialogPortal>
       ) : null}
       {/* Firestorm Desktop Taskbar & Nearby Quick-Chat Dock */}
-      <div
+      <footer
+        aria-label="Desktop Taskbar"
         style={{
           position: "absolute",
           left: 0,
@@ -864,7 +869,7 @@ export default function FloatersDesktop() {
             </KInteractive>
           );
         })}
-      </div>
+      </footer>
 
       {pieMenu && (
         <RadialPieMenu

@@ -121,6 +121,23 @@ describe("Semantic HTML5 Landmark Region Wrappers", () => {
     expect(main.getAttribute("tabindex")).toBe("-1");
   });
 
+  it("ScreenBody renders a non-landmark div without #main-content when as='div'", () => {
+    const { container } = render(
+      <AppContext.Provider
+        value={{ state: mockAppState, actions: mockAppActions }}
+      >
+        <ThemeRuntimeContext.Provider value={mockRuntime}>
+          <ThemeTokensContext.Provider value={mockTokens}>
+            <ScreenBody as="div" />
+          </ThemeTokensContext.Provider>
+        </ThemeRuntimeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    expect(screen.queryByRole("main")).toBeNull();
+    expect(container.querySelector("#main-content")).toBeNull();
+  });
+
   it("RailNav renders <nav aria-label='Rail Navigation'> landmark region", () => {
     const railTokens = { ...mockTokens, nav: "rail", immersive: false };
     render(
