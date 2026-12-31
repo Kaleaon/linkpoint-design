@@ -7,7 +7,10 @@ import {
   floaterWindowChromeStyle,
   retroBevelRaised,
   resolveChromeProfile,
+  resolveCyberpunkTacticalFrameColors,
+  resolveHighContrastHairlineWidth,
 } from "../theme/look.js";
+import CyberpunkTacticalFrameOverlay from "./CyberpunkTacticalFrameOverlay.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TASKBAR_SCROLL_PADDING = "40px";
@@ -25,6 +28,7 @@ export default function FloaterWindow({
   isSweepDesk,
   isStargateDesk = false,
   layoutId,
+  highContrast = false,
   V,
   t,
   LK,
@@ -33,6 +37,7 @@ export default function FloaterWindow({
 }) {
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
   const chromeProfile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const effectiveHighContrast = Boolean(highContrast || V?.highContrast);
   const isTitlebarChrome =
     isTitlebarChromeProp ??
     (chromeProfile === "WIN95_CLASSIC" || LK?.head === "titlebar");
@@ -44,12 +49,31 @@ export default function FloaterWindow({
   const isStargate =
     !isLcarsDesk &&
     (chromeProfile === "STARGATE_COMMAND" || Boolean(isStargateDesk));
+  const isCyberpunk = chromeProfile === "CYBERPUNK";
   const isWinamp = chromeProfile === "WINAMP_CLASSIC";
   const isMacAqua = chromeProfile === "MAC_AQUA";
   const isPspXmb = chromeProfile === "PSP_XMB";
   const isOrbital = chromeProfile === "ORBITAL_HUD";
   const isPolished = chromeProfile === "BOTTOM_DOCK";
   const isCompact = chromeProfile === "COMPACT_DOCK";
+  const cyberpunkBorderWidth = resolveHighContrastHairlineWidth(
+    effectiveHighContrast,
+    1
+  );
+  const titlebarBackground = isActive
+    ? V.pri
+    : isTitlebarChrome
+      ? V.sec
+      : V.surf2;
+  const cyberpunkFrameColors = isCyberpunk
+    ? resolveCyberpunkTacticalFrameColors({
+        accentColor: isActive ? V.pri : V.outv,
+        containerColor: isShaded ? titlebarBackground : V.surf,
+        fallbackSurface: V.bg || V.surf,
+        topSurfaceColor: titlebarBackground,
+        highContrast: effectiveHighContrast,
+      })
+    : null;
   const windowRef = useRef(null);
   const previewRef = useRef(null);
   const restoreFrameFocusRef = useRef(false);
@@ -114,12 +138,21 @@ export default function FloaterWindow({
                 "polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)",
               opacity: 0.92,
             }
-          : {
-              border: "1px solid currentColor",
-              borderRadius:
-                isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
-              opacity: 0.85,
-            };
+          : isCyberpunk
+            ? {
+                border: `${cyberpunkBorderWidth}px solid currentColor`,
+                borderRadius: "0px",
+                clipPath:
+                  "polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))",
+                background: "transparent",
+                opacity: 0.96,
+              }
+            : {
+                border: "1px solid currentColor",
+                borderRadius:
+                  isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
+                opacity: 0.85,
+              };
 
   const titlebarStyle = {
     flex: "none",
@@ -135,7 +168,7 @@ export default function FloaterWindow({
           : isCompact
             ? "0 4px 0 6px"
             : "0 5px 0 9px",
-    background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
+    background: titlebarBackground,
     color: isActive
       ? ink(V.pri, [V.onpri, V.bg, V.ink])
       : isTitlebarChrome
@@ -147,7 +180,13 @@ export default function FloaterWindow({
       lineHeight: "1",
       family: t.dfont,
     }),
-    letterSpacing: isTitlebarChrome || isCompact ? ".04em" : ".14em",
+    letterSpacing:
+      isTitlebarChrome || isCompact
+        ? ".04em"
+        : isCyberpunk
+          ? ".18em"
+          : ".14em",
+    ...(isCyberpunk ? { textTransform: "uppercase" } : null),
     cursor: "move",
     userSelect: "none",
     touchAction: "none",
@@ -177,7 +216,11 @@ export default function FloaterWindow({
                   backgroundImage:
                     "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.04) 100%)",
                 }
-              : null),
+              : isCyberpunk && cyberpunkFrameColors
+                ? {
+                    borderBottom: `${cyberpunkBorderWidth}px solid ${cyberpunkFrameColors.topBorderColor}`,
+                  }
+                : null),
   };
 
   return (
@@ -209,10 +252,26 @@ export default function FloaterWindow({
           isSweepDesk: isLcarsDesk,
           isStargateDesk: isStargate,
           layoutId: resolvedLayoutId,
+          highContrast: effectiveHighContrast,
         }),
-        overflow: "hidden",
+        overflow: isCyberpunk ? "visible" : "hidden",
       }}
     >
+      {isCyberpunk && cyberpunkFrameColors && (
+        <CyberpunkTacticalFrameOverlay
+          width={rect.w}
+          height={isShaded ? titleBarHeight : rect.h}
+          cutSize={isShaded ? 4 : 8}
+          topZoneHeight={titleBarHeight}
+          topBorderColor={cyberpunkFrameColors.topBorderColor}
+          bottomBorderColor={cyberpunkFrameColors.bottomBorderColor}
+          topTickColor={cyberpunkFrameColors.tickColor}
+          bottomTickColor={cyberpunkFrameColors.bottomBorderColor}
+          strokeWidth={cyberpunkBorderWidth}
+          highContrast={effectiveHighContrast}
+          insetPx={-cyberpunkBorderWidth}
+        />
+      )}
       <div
         data-floater-titlebar="true"
         onPointerDown={(e) => actions.flDrag(floater.id, e, "move")}

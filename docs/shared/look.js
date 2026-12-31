@@ -584,7 +584,14 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
   return resolved;
 }
 
-export function actionButtonStyle(V, font, a, cardKind, layoutId) {
+export function actionButtonStyle(
+  V,
+  font,
+  a,
+  cardKind,
+  layoutId,
+  options = {}
+) {
   const resolvedLayoutId = layoutId || V?.layoutId;
   const profile = resolvedLayoutId ? CHROME_PROFILES[resolvedLayoutId] : null;
   const isWinamp = profile === "WINAMP_CLASSIC";
@@ -593,21 +600,34 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
   const isStargate = profile === "STARGATE_COMMAND";
   const isCompact = profile === "COMPACT_DOCK";
   const isPspXmb = profile === "PSP_XMB";
+  const isCyberpunk =
+    profile === "CYBERPUNK" || (!profile && cardKind === "chamfer");
+  const highContrast = Boolean(options?.highContrast || a?.highContrast);
   const isSharp = V.rs === "0px";
   const isSharpBevel = !isWinamp && cardKind === "bevel" && isSharp;
   const isBevel = !isWinamp && cardKind === "bevel" && !isSharp;
   const isGloss = cardKind === "gloss";
   const isPill = V.rs === "999px" || isMacAqua || isOrbital;
   const isFlat = cardKind === "flat";
+  const cyberpunkBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
   const borderStyle = isSharpBevel
     ? retroBevelRaised()
     : isFlat
       ? { borderWidth: 0, borderStyle: "none", borderColor: "transparent" }
-      : {
-          borderWidth: "1px",
-          borderStyle: "solid",
-          borderColor: isStargate ? V.pri || V.outv : V.outv,
-        };
+      : isCyberpunk
+        ? {
+            borderWidth: cyberpunkBorderWidth,
+            borderStyle: "solid",
+            borderColor: V.pri || V.outv,
+          }
+        : {
+            borderWidth: "1px",
+            borderStyle: "solid",
+            borderColor: isStargate ? V.pri || V.outv : V.outv,
+          };
   const base = {
     flex: 1,
     height: "44px",
@@ -619,7 +639,7 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
         ? "999px"
         : isPspXmb
           ? V.rs || "12px"
-          : isSharpBevel
+          : isSharpBevel || isCyberpunk
             ? "0px"
             : V.rs,
     display: "flex",
@@ -632,13 +652,17 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
     fontFamily: font,
     letterSpacing: isCompact
       ? ".06em"
-      : isPill
-        ? ".18em"
-        : isSharp
-          ? ".08em"
-          : ".14em",
+      : isCyberpunk
+        ? ".16em"
+        : isPill
+          ? ".18em"
+          : isSharp
+            ? ".08em"
+            : ".14em",
     textTransform:
-      isPill || isSharp || isStargate || isWinamp ? "uppercase" : "none",
+      isPill || isSharp || isStargate || isWinamp || isCyberpunk
+        ? "uppercase"
+        : "none",
     color: V.ink,
     cursor: "pointer",
     ...(isWinamp
@@ -660,21 +684,26 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
               clipPath:
                 "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)",
             }
-          : isBevel
+          : isCyberpunk
             ? {
-                backgroundImage:
-                  "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
-                boxShadow:
-                  "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+                clipPath:
+                  "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))",
               }
-            : isGloss
+            : isBevel
               ? {
                   backgroundImage:
-                    "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+                    "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
                   boxShadow:
-                    "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+                    "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
                 }
-              : null),
+              : isGloss
+                ? {
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+                    boxShadow:
+                      "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+                  }
+                : null),
   };
   if (a.primary)
     return {
@@ -1177,6 +1206,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isSweepDesk = false,
     isStargateDesk = false,
     layoutId,
+    highContrast = false,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
   const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
@@ -1194,6 +1224,16 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
       boxShadow: isActive
         ? "0 12px 32px rgba(0,0,0,.55), inset 0 2px 0 " + V.pri
         : "0 4px 14px rgba(0,0,0,.35)",
+    };
+  }
+  if (profile === "CYBERPUNK") {
+    const cut = isShaded ? "4px" : "8px";
+    const borderWidth = resolveHighContrastHairlineWidth(highContrast, 1);
+    return {
+      border: `${borderWidth}px solid ${isActive ? V.pri : V.outv}`,
+      borderRadius: "0px",
+      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
+      boxShadow: isActive ? "inset 0 1px 0 " + (V.pri || V.outv) : "none",
     };
   }
   if (profile === "WINAMP_CLASSIC") {
