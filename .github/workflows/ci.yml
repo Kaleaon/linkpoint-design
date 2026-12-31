@@ -112,6 +112,9 @@ jobs:
       - name: Run Layout Validator Unit Tests
         run: npm run test:layouts
 
+      - name: Run V2 Schema Validator Unit Tests
+        run: npm run test:schema-validator
+
       - name: Run Layout Design & Accessibility Audit
         run: node tools/validate-layouts.mjs --no-color --json-out layout-audit-report.json
 

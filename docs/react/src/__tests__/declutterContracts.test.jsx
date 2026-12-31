@@ -11,15 +11,20 @@ import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
+import { PoserDrawer } from "../components/WorldHudDrawerShell.jsx";
 import {
   DECLUTTER_CONTRACTS,
   shouldShowParcelAudioBar,
+  shouldShowParcelAudioBarForScreen,
   shouldShowVoiceChatBar,
   isMoreCategoryDefaultExpanded,
   isSettingsPanelExpanded,
   shouldShowChatAssistStrip,
   getDefaultWorldHudTopEssentials,
   isEepSectionDefaultExpanded,
+  getPoserDrawerAlwaysVisibleSections,
+  getPoserDrawerDefaultCollapsedSections,
+  isPoserSectionDefaultExpanded,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -40,12 +45,22 @@ describe("Declutter Contracts v1 React Parity", () => {
   });
 
   describe("1. Idle media & voice chrome", () => {
-    it("hides ParcelAudioBar and VoiceChatBar when idle and shows them when active", () => {
+    it("hides ParcelAudioBar and VoiceChatBar when idle, shows them when active, and suppresses ParcelAudioBar on Chat when voice is active", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "",
           playing: false,
-          status: "IDLE",
+          status: "stopped",
+          imeVisible: false,
+          availableHeightDp: 800,
+        })
+      ).toBe(false);
+      // Configured URL alone without active/error/meteredPaused stays hidden
+      expect(
+        shouldShowParcelAudioBar({
+          url: "https://radio.baycity.example/jazz.mp3",
+          playing: false,
+          status: "stopped",
           imeVisible: false,
           availableHeightDp: 800,
         })
@@ -53,8 +68,7 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "https://radio.baycity.example/jazz.mp3",
-          playing: false,
-          status: "IDLE",
+          status: "playing",
           imeVisible: true,
           availableHeightDp: 600,
         })
@@ -62,10 +76,25 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "https://radio.baycity.example/jazz.mp3",
-          playing: false,
-          status: "IDLE",
+          status: "playing",
           imeVisible: true,
           availableHeightDp: 720,
+        })
+      ).toBe(true);
+
+      // Single-bar arbitration on Chat
+      expect(
+        shouldShowParcelAudioBarForScreen({
+          screen: "Chat",
+          parcelAudio: { status: "playing" },
+          voice: { status: "connected", pttActive: false },
+        })
+      ).toBe(false);
+      expect(
+        shouldShowParcelAudioBarForScreen({
+          screen: "Radar",
+          parcelAudio: { status: "playing" },
+          voice: { status: "connected", pttActive: false },
         })
       ).toBe(true);
 
@@ -85,11 +114,12 @@ describe("Declutter Contracts v1 React Parity", () => {
             <button
               type="button"
               data-testid="start-stream"
-              onClick={() =>
+              onClick={() => {
                 actions.setParcelAudioUrl(
                   "https://radio.baycity.example/jazz.mp3"
-                )
-              }
+                );
+                actions.setParcelAudioStatus("playing", null);
+              }}
             >
               Start Stream
             </button>
@@ -114,9 +144,14 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(screen.getByTestId("start-stream"));
       expect(screen.getByTestId("parcel-audio-bar")).toBeInTheDocument();
 
+      // Connecting voice on Chat suppresses ParcelAudioBar so zero stacked bars appear
       fireEvent.click(screen.getByTestId("connect-voice"));
       expect(
         screen.getByRole("button", { name: /Toggle voice mode/i })
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("voice-chat-bar-music-indicator")
       ).toBeInTheDocument();
     });
   });
@@ -280,15 +315,14 @@ describe("Declutter Contracts v1 React Parity", () => {
   });
 
   describe("6. World 3D HUD progressive disclosure", () => {
-    it("exposes compact top essentials and keeps CAM/GFX strip collapsed by default", () => {
+    it("exposes unified SOUND top essentials on compact and tablet viewports and keeps CAM/GFX strip collapsed by default", () => {
       expect(getDefaultWorldHudTopEssentials(false)).toEqual([
-        "VOICE",
+        "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
       ]);
       expect(getDefaultWorldHudTopEssentials(true)).toEqual([
-        "AUDIO_MUTE",
-        "VOICE",
+        "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
       ]);
@@ -299,8 +333,11 @@ describe("Declutter Contracts v1 React Parity", () => {
         screen.getByTestId("world-hud-top-essentials")
       ).toBeInTheDocument();
       expect(
-        screen.getByTestId("world-hud-essential-voice")
+        screen.getByTestId("world-hud-essential-sound")
       ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("world-hud-essential-audio_mute")
+      ).not.toBeInTheDocument();
       expect(
         screen.getByTestId("world-hud-essential-quick_prefs")
       ).toBeInTheDocument();
@@ -315,6 +352,88 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(camToggle);
       expect(camToggle).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("GFX")).toBeInTheDocument();
+    });
+
+    it("enforces PoserDrawer default-collapsed secondary accordions and active-override badges", () => {
+      expect(getPoserDrawerAlwaysVisibleSections()).toEqual([
+        "quick_presets",
+        "body_group_joint",
+      ]);
+      expect(getPoserDrawerDefaultCollapsedSections()).toEqual([
+        "publish_capture",
+        "timeline",
+        "spatial_alignment",
+        "group_presets",
+      ]);
+      expect(isPoserSectionDefaultExpanded("quick_presets")).toBe(true);
+      expect(isPoserSectionDefaultExpanded("body_group_joint")).toBe(true);
+      expect(isPoserSectionDefaultExpanded("publish_capture")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("timeline")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("spatial_alignment")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("group_presets")).toBe(false);
+
+      render(withProviders(<PoserDrawer />));
+
+      // Primary Quick Presets and Reset controls are immediately visible
+      expect(screen.getByTestId("poser-preset-stand")).toBeInTheDocument();
+      expect(screen.getByTestId("poser-reset-pose")).toBeInTheDocument();
+
+      // Secondary workflows start collapsed with 44px touch targets and no active badges
+      const secondaryIds = [
+        "publish_capture",
+        "timeline",
+        "spatial_alignment",
+        "group_presets",
+      ];
+      for (const id of secondaryIds) {
+        const toggle = screen.getByTestId(`poser-accordion-toggle-${id}`);
+        expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(toggle.style.minHeight).toBe("44px");
+        expect(
+          screen.queryByTestId(`poser-accordion-active-${id}`)
+        ).not.toBeInTheDocument();
+      }
+
+      // Picking a non-default pose surfaces the Publish & Capture active-override badge while collapsed
+      fireEvent.click(screen.getByTestId("poser-preset-portrait"));
+      expect(
+        screen.getByTestId("poser-accordion-active-publish_capture")
+      ).toBeInTheDocument();
+
+      // Expanding Spatial Alignment, nudging X, and collapsing surfaces its active-override badge
+      const spatialToggle = screen.getByTestId(
+        "poser-accordion-toggle-spatial_alignment"
+      );
+      fireEvent.click(spatialToggle);
+      expect(spatialToggle).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(screen.getByTestId("poser-spatial-nudge-right"));
+      fireEvent.click(spatialToggle);
+      expect(spatialToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("poser-accordion-active-spatial_alignment")
+      ).toBeInTheDocument();
+
+      // Expanding Timeline, adding a keyframe, and collapsing surfaces its active-override badge
+      const timelineToggle = screen.getByTestId(
+        "poser-accordion-toggle-timeline"
+      );
+      fireEvent.click(timelineToggle);
+      fireEvent.click(screen.getByTestId("poser-timeline-add-keyframe"));
+      fireEvent.click(timelineToggle);
+      expect(
+        screen.getByTestId("poser-accordion-active-timeline")
+      ).toBeInTheDocument();
+
+      // Expanding Group Presets, selecting a preset, and collapsing surfaces its active-override badge
+      const groupToggle = screen.getByTestId(
+        "poser-accordion-toggle-group_presets"
+      );
+      fireEvent.click(groupToggle);
+      fireEvent.click(screen.getByTestId("poser-group-preset-couple-portrait"));
+      fireEvent.click(groupToggle);
+      expect(
+        screen.getByTestId("poser-accordion-active-group_presets")
+      ).toBeInTheDocument();
     });
   });
 

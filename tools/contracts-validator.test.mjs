@@ -10,6 +10,7 @@ import {
   validateIconRegistry,
   validateSkinContracts,
   validateSkinContractsV2,
+  validateWearableErgonomics,
 } from "./contracts-validator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,8 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v2.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "wearable-ergonomics.v1.json",
+    "wearable-ergonomics-schema.v1.json",
     "wear-companion-tokens.v1.json",
     "wear-companion-tokens-schema.v1.json",
     "layout-variations.json",
@@ -70,7 +73,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     );
     assert.ok(result.icons.counts.totalIcons >= 320);
     assert.ok(result.icons.counts.directReactIcons >= 84);
-    assert.equal(result.icons.counts.androidDrawables, 10);
+    assert.ok(result.icons.counts.wearableIcons >= 20);
+    assert.equal(result.icons.counts.androidDrawables, 16);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 44);
@@ -81,6 +85,10 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.declutter.counts.contracts, 8);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
     assert.equal(result.declutter.counts.eepEditorGroups, 6);
+    assert.equal(result.wearable.counts.overviewSections, 3);
+    assert.ok(result.wearable.counts.overviewActions >= 12);
+    assert.equal(result.wearable.counts.complicationStates, 3);
+    assert.ok(result.wearable.counts.tileQuickActions >= 4);
     assert.equal(result.wear.counts.resolvedPaletteProperties, 27);
     assert.equal(result.wear.counts.spacingTokens, 8);
     assert.equal(result.wear.counts.auditedPalettes, 64);
@@ -302,6 +310,80 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
           "; "
         )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when an icon entry has an out-of-range wearable.opticalSizeDp", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      const chatIcon = reg.icons.find((i) => i.key === "comms.chat");
+      chatIcon.wearable.opticalSizeDp = 24;
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("opticalSizeDp")),
+        `Expected wearable.opticalSizeDp error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when wearable-ergonomics.v1.json references unknown icons, ineligible complication icons, redundant Back buttons, or launcher tile preview", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearPath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-ergonomics.v1.json"
+      );
+      const wear = JSON.parse(fs.readFileSync(wearPath, "utf8"));
+      wear.navigation.allowRedundantBackButton = true;
+      wear.overviewGroups.sections[0].items[0].iconKey = "nonexistent.icon";
+      const unreadIm = wear.complications.states.find(
+        (s) => s.state === "unread_im"
+      );
+      unreadIm.deepLinkRoute = "OVERVIEW";
+      unreadIm.iconKey = "media.camera";
+      wear.tilePreview.previewDrawableResource = "ic_launcher_foreground";
+      fs.writeFileSync(wearPath, JSON.stringify(wear, null, 2));
+
+      const result = validateWearableErgonomics(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("navigation.allowRedundantBackButton")
+        ),
+        `Expected allowRedundantBackButton error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("nonexistent.icon")),
+        `Expected unknown icon error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes('deepLinkRoute "IM"')),
+        `Expected unread_im deepLinkRoute error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("complicationEligible")),
+        `Expected complicationEligible error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("ic_launcher_foreground")),
+        `Expected launcher icon reuse error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
