@@ -58,7 +58,7 @@ import DeveloperSettings from "../screens/DeveloperSettings.jsx";
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
 // pane that sits beside it on tablet/foldable devices.
-function ScreenBody() {
+function ScreenBody({ as = "main" } = {}) {
   const { state } = useAppStateContext();
   const actions = useAppActions();
   const { V } = useTheme();
@@ -93,6 +93,9 @@ function ScreenBody() {
         onReturnTab: returnTab ? () => actions?.setScreen?.(returnTab) : null,
       }
     : null;
+
+  const isMainLandmark = as === "main";
+  const ContainerTag = as || "main";
 
   const contentLayoutStyle = {
     flex: 1,
@@ -207,10 +210,10 @@ function ScreenBody() {
         position: "relative",
       }}
     >
-      <main
-        id="main-content"
-        tabIndex={-1}
-        aria-label="Main Content"
+      <ContainerTag
+        id={isMainLandmark ? "main-content" : undefined}
+        tabIndex={isMainLandmark ? -1 : undefined}
+        aria-label={isMainLandmark ? "Main Content" : undefined}
         style={{
           flex: 1,
           minWidth: 0,
@@ -240,7 +243,7 @@ function ScreenBody() {
             <div style={panelBodyStyle}>{screenContent}</div>
           </div>
         )}
-      </main>
+      </ContainerTag>
       <SplitDetail
         sidePaneVisible={Boolean(state?.sidePaneVisible)}
         onToggleSidePane={actions?.toggleSidePaneVisible}

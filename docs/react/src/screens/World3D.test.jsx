@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import World3D from "./World3D.jsx";
 import { AppContext } from "../context/AppContext.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
+import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import { useAppState } from "../hooks/useAppState.js";
 
 function TestWrapper({ children }) {
@@ -26,17 +27,25 @@ function TestWrapper({ children }) {
       sec: "#ff00ff",
       sec2: "#880088",
       touchTargetMinDesktop: "24px",
+      z: {
+        overlay: 100,
+        modal: 500,
+      },
     },
     t: { font: "sans-serif", dfont: "monospace" },
     ink: (bg, candidates) => (candidates && candidates[0]) || "#000000",
   };
 
   return (
-    <AppContext.Provider value={appState}>
-      <ThemeContext.Provider value={mockThemeContext}>
-        {children}
-      </ThemeContext.Provider>
-    </AppContext.Provider>
+    <div id="app-root">
+      <FocusStackProvider>
+        <AppContext.Provider value={appState}>
+          <ThemeContext.Provider value={mockThemeContext}>
+            {children}
+          </ThemeContext.Provider>
+        </AppContext.Provider>
+      </FocusStackProvider>
+    </div>
   );
 }
 
@@ -396,5 +405,46 @@ describe("World3D - Opt-in Collapsible CAM/GFX Strip", () => {
     expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
     fireEvent.click(screen.getByLabelText("Close navigation menu"));
     expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+  });
+
+  it("portals targetPicker and stacks modal Escape above an open WorldHudDrawerShell", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    const modalRoot = document.getElementById("modal-root");
+    const appRoot = document.getElementById("app-root");
+
+    // 1. Open Phototools drawer (non-modal portal at V.z.overlay = 100)
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-phototools"));
+    const drawerPortal = screen.getByTestId("hud-drawer-portal-Phototools");
+    expect(modalRoot.contains(drawerPortal)).toBe(true);
+    expect(drawerPortal.style.zIndex).toBe("100");
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+
+    // 2. Open targetPicker modal over the open Phototools drawer
+    const targetTrigger = screen.getByLabelText("Open target picker");
+    targetTrigger.focus();
+    fireEvent.click(targetTrigger);
+
+    const targetBackdrop = screen.getByTestId("target-picker-backdrop");
+    expect(modalRoot.contains(targetBackdrop)).toBe(true);
+    expect(targetBackdrop.style.zIndex).toBe("500");
+    expect(screen.getByRole("dialog", { name: "Pick a target" })).toBeTruthy();
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    // First Escape closes ONLY the topmost targetPicker modal and restores focus to trigger
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("target-picker-backdrop")).toBeNull();
+    expect(screen.getByTestId("hud-drawer-Phototools")).toBeTruthy();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(targetTrigger);
+
+    // Second Escape closes the Phototools drawer
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("hud-drawer-Phototools")).toBeNull();
   });
 });

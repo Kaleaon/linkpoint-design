@@ -218,7 +218,8 @@ describe("AppContext split performance regression & behavioral parity", () => {
     const workspaceEl = container.querySelector(
       '[data-floater-workspace="true"]'
     );
-    const sceneEl = workspaceEl.firstElementChild;
+    const sceneEl =
+      workspaceEl.querySelector("main > div") || workspaceEl.firstElementChild;
     expect(sceneEl).not.toBeNull();
 
     buildCardsSpy.mockClear();

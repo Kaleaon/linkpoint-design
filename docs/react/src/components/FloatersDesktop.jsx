@@ -22,6 +22,7 @@ import {
   buildCards,
 } from "../data/content.js";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import { parShift } from "./ConsoleFrame.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu from "./RadialPieMenu.jsx";
@@ -32,6 +33,18 @@ import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 
 const EMPTY_ROWS = [];
+
+const SR_ONLY_STYLE = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  padding: 0,
+  margin: "-1px",
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+};
 
 const DesktopScene = memo(function DesktopScene({
   V,
@@ -595,6 +608,7 @@ export default function FloatersDesktop() {
     () => FLOATERS.filter((f) => state.flOpen[f.id] && !state.flMin[f.id]),
     [state.flOpen, state.flMin]
   );
+  const hasActiveFloater = openFloaters.some((f) => f.id === state.screen);
   const screenMeta = getScreenMeta(state.screen);
   const isOverlayScreen = screenMeta?.desktopMode === "overlay";
 
@@ -624,40 +638,56 @@ export default function FloatersDesktop() {
         background: V.bg,
       }}
     >
-      <DesktopScene
-        V={V}
-        t={t}
-        ink={ink}
-        isSweepDesk={isSweepDesk}
-        isStargateDesk={isStargateDesk}
-        layoutId={state.layout}
-        reducedMotion={reducedMotion}
-        cCam={state.cCam}
-        menuOpen={Boolean(state.menu)}
-        showCamHud={showCamHud}
-        setShowCamHud={setShowCamHud}
-        openPieMenu={openPieMenu}
-        actions={actions}
-      />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        aria-label="Main Content"
+        style={{
+          position: "absolute",
+          inset: 0,
+          overflow: "hidden",
+        }}
+      >
+        {!hasActiveFloater && (
+          <Heading level={1} className="sr-only" style={SR_ONLY_STYLE}>
+            {screenMeta?.label || state.screen || "Linkpoint Desktop Workspace"}
+          </Heading>
+        )}
+        <DesktopScene
+          V={V}
+          t={t}
+          ink={ink}
+          isSweepDesk={isSweepDesk}
+          isStargateDesk={isStargateDesk}
+          layoutId={state.layout}
+          reducedMotion={reducedMotion}
+          cCam={state.cCam}
+          menuOpen={Boolean(state.menu)}
+          showCamHud={showCamHud}
+          setShowCamHud={setShowCamHud}
+          openPieMenu={openPieMenu}
+          actions={actions}
+        />
 
-      <FloaterLayer
-        openFloaters={openFloaters}
-        workspaceBounds={workspaceBounds}
-        activeScreen={state.screen}
-        flZ={state.flZ}
-        flShade={state.flShade}
-        fBody={fBody}
-        titleBarHeight={retroTitleBarH}
-        isTitlebarChrome={isTitlebarChrome}
-        isSweepDesk={isSweepDesk}
-        isStargateDesk={isStargateDesk}
-        layoutId={state.layout}
-        V={V}
-        t={t}
-        LK={LK}
-        ink={ink}
-        actions={actions}
-      />
+        <FloaterLayer
+          openFloaters={openFloaters}
+          workspaceBounds={workspaceBounds}
+          activeScreen={state.screen}
+          flZ={state.flZ}
+          flShade={state.flShade}
+          fBody={fBody}
+          titleBarHeight={retroTitleBarH}
+          isTitlebarChrome={isTitlebarChrome}
+          isSweepDesk={isSweepDesk}
+          isStargateDesk={isStargateDesk}
+          layoutId={state.layout}
+          V={V}
+          t={t}
+          LK={LK}
+          ink={ink}
+          actions={actions}
+        />
+      </main>
 
       {isOverlayScreen ? (
         <AccessibleDialogPortal
@@ -770,14 +800,15 @@ export default function FloatersDesktop() {
                   overflow: "hidden",
                 }}
               >
-                <ScreenBody />
+                <ScreenBody as="div" />
               </div>
             </div>
           </div>
         </AccessibleDialogPortal>
       ) : null}
       {/* Firestorm Desktop Taskbar & Nearby Quick-Chat Dock */}
-      <div
+      <footer
+        aria-label="Desktop Taskbar"
         style={{
           position: "absolute",
           left: 0,
@@ -983,7 +1014,7 @@ export default function FloatersDesktop() {
             </KInteractive>
           );
         })}
-      </div>
+      </footer>
 
       {pieMenu && (
         <RadialPieMenu

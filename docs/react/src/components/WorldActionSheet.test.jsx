@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import WorldActionSheet, { MAX_PRIMARY_ACTIONS } from "./WorldActionSheet.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
+import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 
 const mockTheme = {
   V: {
@@ -18,13 +19,21 @@ const mockTheme = {
     err: "#ff5566",
     rs: "4px",
     rl: "8px",
+    z: {
+      overlay: 100,
+      modal: 500,
+    },
   },
   t: { font: "sans-serif", dfont: "monospace" },
 };
 
 function renderWithTheme(ui) {
   return render(
-    <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+    <div id="app-root">
+      <FocusStackProvider>
+        <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+      </FocusStackProvider>
+    </div>
   );
 }
 
@@ -132,18 +141,58 @@ describe("WorldActionSheet progressive disclosure", () => {
 
     onAction.mockClear();
     rerender(
-      <ThemeContext.Provider value={mockTheme}>
-        <WorldActionSheet
-          target={{ name: "Sunset Lamp v3", type: "object" }}
-          rlvRestricted={true}
-          onAction={onAction}
-        />
-      </ThemeContext.Provider>
+      <div id="app-root">
+        <FocusStackProvider>
+          <ThemeContext.Provider value={mockTheme}>
+            <WorldActionSheet
+              target={{ name: "Sunset Lamp v3", type: "object" }}
+              rlvRestricted={true}
+              onAction={onAction}
+            />
+          </ThemeContext.Provider>
+        </FocusStackProvider>
+      </div>
     );
 
     const touchBtn = screen.getByTestId("action-touch");
     expect(touchBtn.disabled).toBe(true);
     fireEvent.click(touchBtn);
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("portals at V.z.modal (500) and dismisses destructive alertdialog before parent sheet on Escape", () => {
+    const onClose = vi.fn();
+    renderWithTheme(
+      <WorldActionSheet
+        target={{ name: "Sunset Lamp v3", type: "object" }}
+        onClose={onClose}
+      />
+    );
+
+    const modalRoot = document.getElementById("modal-root");
+    const backdrop = screen.getByTestId("world-action-sheet-backdrop");
+    expect(modalRoot.contains(backdrop)).toBe(true);
+    expect(backdrop.style.zIndex).toBe("500");
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      true
+    );
+
+    // Open destructive confirmation alertdialog
+    fireEvent.click(
+      screen.getByTestId("action-accordion-toggle-danger_moderation")
+    );
+    fireEvent.click(screen.getByTestId("action-delete"));
+    expect(
+      screen.getByRole("alertdialog", { name: "Confirm Delete" })
+    ).toBeTruthy();
+
+    // First Escape closes only the confirmation alertdialog
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("world-action-destructive-confirm")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Second Escape closes the parent action sheet
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
