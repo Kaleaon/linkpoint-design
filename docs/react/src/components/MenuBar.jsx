@@ -23,6 +23,10 @@ export default function MenuBar() {
       actions.flFocus("Settings");
     } else if (itemLabel === "Appearance…") {
       actions.setScreen("Outfits");
+    } else if (itemLabel === "Force Appearance Update (Rebake)") {
+      actions.notify("Requested avatar texture rebake");
+    } else if (itemLabel === "Reset Skeleton") {
+      actions.notify("Avatar skeleton & mesh morphs reset");
     } else if (itemLabel === "About Linkpoint") {
       actions.notify("Linkpoint Viewer v2.0 (Firestorm Edition)");
     } else if (itemLabel === "Quit") {
