@@ -44,7 +44,7 @@ repos:
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
         name: check-jsonschema (meta-schemas)
-        files: ^docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)$
+        files: ^(docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)|schemas/[^/]+\.json)$
         types: [json]
         args: ["--check-metaschema"]
       - id: check-jsonschema
@@ -57,6 +57,11 @@ repos:
         files: ^docs/skin-contracts\.v1\.json$
         types: [json]
         args: ["--schemafile", "docs/skin-contracts-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (skin contracts v2)
+        files: ^docs/skin-contracts\.v2\.json$
+        types: [json]
+        args: ["--schemafile", "docs/skin-contracts-schema.v2.json"]
       - id: check-jsonschema
         name: check-jsonschema (declutter contracts)
         files: ^docs/declutter-contracts\.v1\.json$
@@ -81,6 +86,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(docs/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json|scripts/(sync-community-themes\.mjs|theme-sync-config\.json))$
+      - id: layout-parity-check
+        name: layout-parity-check
+        entry: node tools/validate-layouts.mjs --all
+        language: system
+        pass_filenames: false
+        files: ^docs/(layout-variations\.json|shared/layouts\.js|react/src/theme/layouts\.js)$
       - id: ktheme-style-lint
         name: ktheme-style-lint
         entry: python3 scripts/ktheme-style-lint.py
