@@ -17,7 +17,15 @@
     "minTouchTargetDp": 48,
     "strokeWidth": 2,
     "strokeLineCap": "round",
-    "strokeLineJoin": "round"
+    "strokeLineJoin": "round",
+    "wearable": {
+      "minOpticalSizeDp": 16,
+      "maxOpticalSizeDp": 20,
+      "complicationSizeDp": 16,
+      "tileIconSizeDp": 20,
+      "monochromeStrokeWidth": 1.75,
+      "minTouchTargetDp": 48
+    }
   },
   "icons": [
     {
@@ -379,7 +387,14 @@
         "name": "PhotoCamera",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 20,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "camera.fill"
+      }
     },
     {
       "key": "status.confirm",
@@ -398,7 +413,14 @@
         "name": "Check",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "checkmark"
+      }
     },
     {
       "key": "comms.read_receipt",
@@ -531,7 +553,14 @@
         "name": "RadioButtonChecked",
         "autoMirrored": false
       },
-      "androidDrawable": "ic_qs_presence_online"
+      "androidDrawable": "ic_qs_presence_online",
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "circle.inset.filled"
+      }
     },
     {
       "key": "avatar.account_circle",
@@ -569,7 +598,14 @@
         "name": "Schedule",
         "autoMirrored": false
       },
-      "androidDrawable": "ic_qs_presence_away"
+      "androidDrawable": "ic_qs_presence_away",
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "clock.fill"
+      }
     },
     {
       "key": "status.cloud_offline",
@@ -1253,7 +1289,14 @@
         "name": "Home",
         "autoMirrored": false
       },
-      "androidDrawable": "ic_shortcut_home"
+      "androidDrawable": "ic_shortcut_home",
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "house.fill"
+      }
     },
     {
       "key": "world.parcel_home",
@@ -1310,7 +1353,14 @@
         "name": "Inbox",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "tray.full.fill"
+      }
     },
     {
       "key": "status.info",
@@ -1614,7 +1664,14 @@
         "name": "LocationOn",
         "autoMirrored": false
       },
-      "androidDrawable": "ic_shortcut_landmark"
+      "androidDrawable": "ic_shortcut_landmark",
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "mappin.and.ellipse"
+      }
     },
     {
       "key": "world.landmark_unavailable",
@@ -1690,7 +1747,14 @@
         "name": "ChatBubble",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "message.fill"
+      }
     },
     {
       "key": "comms.whisper_draft",
@@ -1728,7 +1792,14 @@
         "name": "Mic",
         "autoMirrored": false
       },
-      "androidDrawable": "ic_qs_voice_mic"
+      "androidDrawable": "ic_qs_voice_mic",
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "mic.fill"
+      }
     },
     {
       "key": "action.decrease",
@@ -1975,7 +2046,14 @@
         "name": "PlayArrow",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "play.fill"
+      }
     },
     {
       "key": "system.bridge_plugin",
@@ -2051,7 +2129,14 @@
         "name": "Radar",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "dot.radiowaves.left.and.right"
+      }
     },
     {
       "key": "media.audio_stream",
@@ -2108,7 +2193,14 @@
         "name": "Refresh",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "arrow.clockwise"
+      }
     },
     {
       "key": "action.reset_undo",
@@ -2336,7 +2428,14 @@
         "name": "Checkroom",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "tshirt.fill"
+      }
     },
     {
       "key": "inventory.shopping_bag",
@@ -2431,7 +2530,14 @@
         "name": "AutoAwesome",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "sparkles"
+      }
     },
     {
       "key": "action.favorite",
@@ -2697,7 +2803,14 @@
         "name": "Group",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "person.2.fill"
+      }
     },
     {
       "key": "avatar.nearby_group",
@@ -2754,7 +2867,14 @@
         "name": "VolumeUp",
         "autoMirrored": true
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "speaker.wave.2.fill"
+      }
     },
     {
       "key": "media.volume_muted",
@@ -2773,7 +2893,14 @@
         "name": "VolumeOff",
         "autoMirrored": true
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "speaker.slash.fill"
+      }
     },
     {
       "key": "system.uptime_session",
@@ -2811,7 +2938,14 @@
         "name": "WifiOff",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "wifi.slash"
+      }
     },
     {
       "key": "action.close",
@@ -2830,7 +2964,14 @@
         "name": "Close",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "xmark"
+      }
     },
     {
       "key": "world.teleport_zap",
@@ -3077,7 +3218,14 @@
         "name": "Block",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "minus.circle.fill"
+      }
     },
     {
       "key": "system.accessibility",
@@ -3210,7 +3358,14 @@
         "name": "Stop",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "stop.fill"
+      }
     },
     {
       "key": "nav.expand_more",
@@ -3647,7 +3802,14 @@
         "name": "MicOff",
         "autoMirrored": false
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "mic.slash.fill"
+      }
     },
     {
       "key": "world.pay_linden",
@@ -4578,7 +4740,14 @@
         "name": "Reply",
         "autoMirrored": true
       },
-      "androidDrawable": null
+      "androidDrawable": null,
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "arrowshape.turn.up.left.fill"
+      }
     },
     {
       "key": "comms.voice_call_end",
@@ -6191,6 +6360,60 @@
       "tintRole": "primary",
       "specReference": "docs/icon-registry.v1.json#action.upload_file",
       "description": "Launcher app shortcut icon for uploading an image or asset to Second Life."
+    },
+    {
+      "resourceName": "ic_wear_complication_presence",
+      "fileName": "ic_wear_complication_presence.xml",
+      "semanticRole": "complication",
+      "viewportDp": 16,
+      "tintRole": "fixed_white",
+      "specReference": "docs/icon-registry.v1.json#nav.friends_groups",
+      "description": "Monochrome watch face complication glyph for Linkpoint online friends presence count."
+    },
+    {
+      "resourceName": "ic_wear_complication_im",
+      "fileName": "ic_wear_complication_im.xml",
+      "semanticRole": "complication",
+      "viewportDp": 16,
+      "tintRole": "fixed_white",
+      "specReference": "docs/icon-registry.v1.json#comms.chat",
+      "description": "Monochrome watch face complication glyph for unread Linkpoint instant messages with IM deep-link target."
+    },
+    {
+      "resourceName": "ic_wear_complication_offline",
+      "fileName": "ic_wear_complication_offline.xml",
+      "semanticRole": "complication",
+      "viewportDp": 16,
+      "tintRole": "fixed_white",
+      "specReference": "docs/icon-registry.v1.json#status.offline_disconnected",
+      "description": "Monochrome watch face complication glyph for disconnected Linkpoint companion state."
+    },
+    {
+      "resourceName": "ic_wear_tile_preview",
+      "fileName": "ic_wear_tile_preview.xml",
+      "semanticRole": "tile",
+      "viewportDp": 192,
+      "tintRole": "palette_roles",
+      "specReference": "docs/wearable-ergonomics.v1.json#tilePreview",
+      "description": "Dedicated Wear OS Tile picker preview asset replacing the reused launcher icon for LinkpointTileService."
+    },
+    {
+      "resourceName": "ic_wear_tile_action_voice",
+      "fileName": "ic_wear_tile_action_voice.xml",
+      "semanticRole": "tile",
+      "viewportDp": 20,
+      "tintRole": "onSurface",
+      "specReference": "docs/icon-registry.v1.json#media.voice_mic",
+      "description": "Monochrome Wear OS Tile quick-action icon for toggling companion voice mute."
+    },
+    {
+      "resourceName": "ic_wear_tile_action_camera",
+      "fileName": "ic_wear_tile_action_camera.xml",
+      "semanticRole": "tile",
+      "viewportDp": 20,
+      "tintRole": "onSurface",
+      "specReference": "docs/icon-registry.v1.json#media.camera",
+      "description": "Monochrome Wear OS Tile quick-action icon for capturing a companion snapshot."
     }
   ]
 }

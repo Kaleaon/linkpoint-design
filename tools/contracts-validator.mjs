@@ -22,6 +22,15 @@ export const REQUIRED_ANDROID_DRAWABLES = [
   "ic_shortcut_upload.xml",
 ];
 
+export const REQUIRED_WEARABLE_DRAWABLES = [
+  "ic_wear_complication_presence.xml",
+  "ic_wear_complication_im.xml",
+  "ic_wear_complication_offline.xml",
+  "ic_wear_tile_preview.xml",
+  "ic_wear_tile_action_voice.xml",
+  "ic_wear_tile_action_camera.xml",
+];
+
 export const REQUIRED_NAV_CHROME = [
   "BOTTOM_DOCK",
   "BOTTOM_EDITORIAL",
@@ -226,6 +235,36 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
     (data.androidSystemDrawables || []).map((d) => d.resourceName)
   );
 
+  const wearableDefaults = data.defaults?.wearable;
+  if (!wearableDefaults) {
+    errors.push(
+      `docs/icon-registry.v1.json: missing defaults.wearable specification`
+    );
+  } else {
+    if (wearableDefaults.minOpticalSizeDp > wearableDefaults.maxOpticalSizeDp) {
+      errors.push(
+        `docs/icon-registry.v1.json: defaults.wearable.minOpticalSizeDp (${wearableDefaults.minOpticalSizeDp}) exceeds maxOpticalSizeDp (${wearableDefaults.maxOpticalSizeDp})`
+      );
+    }
+    if (
+      wearableDefaults.complicationSizeDp < wearableDefaults.minOpticalSizeDp ||
+      wearableDefaults.complicationSizeDp > wearableDefaults.maxOpticalSizeDp
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: defaults.wearable.complicationSizeDp (${wearableDefaults.complicationSizeDp}) must fall within [${wearableDefaults.minOpticalSizeDp}, ${wearableDefaults.maxOpticalSizeDp}]`
+      );
+    }
+    if (
+      wearableDefaults.tileIconSizeDp < wearableDefaults.minOpticalSizeDp ||
+      wearableDefaults.tileIconSizeDp > wearableDefaults.maxOpticalSizeDp
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: defaults.wearable.tileIconSizeDp (${wearableDefaults.tileIconSizeDp}) must fall within [${wearableDefaults.minOpticalSizeDp}, ${wearableDefaults.maxOpticalSizeDp}]`
+      );
+    }
+  }
+
+  let wearableIconCount = 0;
   for (const entry of data.icons || []) {
     if (seenKeys.has(entry.key)) {
       errors.push(
@@ -250,9 +289,22 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
         `docs/icon-registry.v1.json: icon "${entry.key}" references unknown androidDrawable "${entry.androidDrawable}"`
       );
     }
+
+    if (entry.wearable) {
+      wearableIconCount += 1;
+      if (
+        wearableDefaults &&
+        (entry.wearable.opticalSizeDp < wearableDefaults.minOpticalSizeDp ||
+          entry.wearable.opticalSizeDp > wearableDefaults.maxOpticalSizeDp)
+      ) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" wearable.opticalSizeDp (${entry.wearable.opticalSizeDp}) must fall within [${wearableDefaults.minOpticalSizeDp}, ${wearableDefaults.maxOpticalSizeDp}]`
+        );
+      }
+    }
   }
 
-  // Verify all 10 Android system drawables are registered
+  // Verify all required Android system and wearable drawables are registered
   const registeredFiles = new Set();
   for (const drawable of data.androidSystemDrawables || []) {
     if (registeredFiles.has(drawable.fileName)) {
@@ -267,7 +319,10 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       );
     }
   }
-  for (const reqFile of REQUIRED_ANDROID_DRAWABLES) {
+  for (const reqFile of [
+    ...REQUIRED_ANDROID_DRAWABLES,
+    ...REQUIRED_WEARABLE_DRAWABLES,
+  ]) {
     if (!registeredFiles.has(reqFile)) {
       errors.push(
         `docs/icon-registry.v1.json: missing required Android drawable "${reqFile}"`
@@ -292,6 +347,7 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
     counts: {
       totalIcons: (data.icons || []).length,
       directReactIcons: direct.size,
+      wearableIcons: wearableIconCount,
       androidDrawables: (data.androidSystemDrawables || []).length,
     },
   };
@@ -620,16 +676,207 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+/**
+ * Validates docs/wearable-ergonomics.v1.json against
+ * docs/wearable-ergonomics-schema.v1.json and cross-checks all referenced
+ * wearable icon keys and system drawables against docs/icon-registry.v1.json.
+ */
+export function validateWearableErgonomics(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "wearable-ergonomics-schema.v1.json");
+  const dataPath = path.join(docsDir, "wearable-ergonomics.v1.json");
+  const iconRegPath = path.join(docsDir, "icon-registry.v1.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+  const iconReg = JSON.parse(fs.readFileSync(iconRegPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/wearable-ergonomics.v1.json: $schema (${data.$schema}) does not match wearable-ergonomics-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/wearable-ergonomics.v1.json: ${err}`);
+  }
+
+  const iconsByKey = new Map((iconReg.icons || []).map((i) => [i.key, i]));
+  const drawablesByName = new Map(
+    (iconReg.androidSystemDrawables || []).map((d) => [d.resourceName, d])
+  );
+
+  function verifyWearableIconKey(
+    iconKey,
+    contextLabel,
+    { requireComplication = false, requireTile = false } = {}
+  ) {
+    const entry = iconsByKey.get(iconKey);
+    if (!entry) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} references unknown icon key "${iconKey}" not in docs/icon-registry.v1.json`
+      );
+      return;
+    }
+    if (!entry.wearable) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} references icon "${iconKey}" which is missing wearable metadata in docs/icon-registry.v1.json`
+      );
+      return;
+    }
+    if (!entry.wearable.monochrome) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} icon "${iconKey}" must have wearable.monochrome = true`
+      );
+    }
+    if (requireComplication && !entry.wearable.complicationEligible) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} icon "${iconKey}" must have wearable.complicationEligible = true`
+      );
+    }
+    if (requireTile && !entry.wearable.tileEligible) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: ${contextLabel} icon "${iconKey}" must have wearable.tileEligible = true`
+      );
+    }
+  }
+
+  // Verify 192dp reference viewport stacks binary actions vertically
+  if (
+    typeof data.binaryActions?.stackBelowViewportDp === "number" &&
+    typeof data.roundSafeInsets?.referenceViewportDp === "number" &&
+    data.binaryActions.stackBelowViewportDp <=
+      data.roundSafeInsets.referenceViewportDp
+  ) {
+    errors.push(
+      `docs/wearable-ergonomics.v1.json: binaryActions.stackBelowViewportDp (${data.binaryActions.stackBelowViewportDp}) must exceed roundSafeInsets.referenceViewportDp (${data.roundSafeInsets.referenceViewportDp})`
+    );
+  }
+
+  // Cross-check Overview grouped section icon keys
+  let overviewActionCount = 0;
+  const seenActionIds = new Set();
+  for (const section of data.overviewGroups?.sections || []) {
+    for (const item of section.items || []) {
+      overviewActionCount += 1;
+      if (seenActionIds.has(item.actionId)) {
+        errors.push(
+          `docs/wearable-ergonomics.v1.json: duplicate overviewGroups actionId "${item.actionId}"`
+        );
+      }
+      seenActionIds.add(item.actionId);
+      verifyWearableIconKey(
+        item.iconKey,
+        `overviewGroups.sections["${section.id}"].items["${item.actionId}"]`
+      );
+    }
+  }
+
+  // Cross-check binary action icons
+  if (data.binaryActions?.acceptIconKey) {
+    verifyWearableIconKey(
+      data.binaryActions.acceptIconKey,
+      "binaryActions.acceptIconKey"
+    );
+  }
+  if (data.binaryActions?.declineIconKey) {
+    verifyWearableIconKey(
+      data.binaryActions.declineIconKey,
+      "binaryActions.declineIconKey"
+    );
+  }
+
+  // Cross-check complication states, drawables, and IM deep-link invariant
+  const seenComplicationStates = new Set();
+  for (const comp of data.complications?.states || []) {
+    seenComplicationStates.add(comp.state);
+    verifyWearableIconKey(
+      comp.iconKey,
+      `complications.states["${comp.state}"]`,
+      { requireComplication: true }
+    );
+    const drawable = drawablesByName.get(comp.drawableResource);
+    if (!drawable) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complication state "${comp.state}" references unknown drawable "${comp.drawableResource}"`
+      );
+    } else if (drawable.semanticRole !== "complication") {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complication state "${comp.state}" drawable "${comp.drawableResource}" must have semanticRole "complication" (got "${drawable.semanticRole}")`
+      );
+    }
+    if (comp.state === "unread_im" && comp.deepLinkRoute !== "IM") {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complication state "unread_im" must target deepLinkRoute "IM" (got "${comp.deepLinkRoute}")`
+      );
+    }
+  }
+  for (const reqState of ["unread_im", "online_friends", "offline"]) {
+    if (!seenComplicationStates.has(reqState)) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: complications.states missing required state "${reqState}"`
+      );
+    }
+  }
+
+  // Cross-check Tile preview asset and quick-action icon keys
+  const previewRes = data.tilePreview?.previewDrawableResource;
+  if (previewRes) {
+    const previewDrawable = drawablesByName.get(previewRes);
+    if (!previewDrawable) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: tilePreview.previewDrawableResource "${previewRes}" not found in docs/icon-registry.v1.json`
+      );
+    } else if (previewDrawable.semanticRole !== "tile") {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: tilePreview.previewDrawableResource "${previewRes}" must have semanticRole "tile" (got "${previewDrawable.semanticRole}")`
+      );
+    }
+    if (
+      data.tilePreview?.disallowLauncherIconReuse &&
+      /launcher/i.test(previewRes)
+    ) {
+      errors.push(
+        `docs/wearable-ergonomics.v1.json: tilePreview.previewDrawableResource "${previewRes}" must not reuse a launcher icon`
+      );
+    }
+  }
+  for (const key of data.tilePreview?.quickActionIconKeys || []) {
+    verifyWearableIconKey(key, "tilePreview.quickActionIconKeys", {
+      requireTile: true,
+    });
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      overviewSections: (data.overviewGroups?.sections || []).length,
+      overviewActions: overviewActionCount,
+      complicationStates: seenComplicationStates.size,
+      tileQuickActions: (data.tilePreview?.quickActionIconKeys || []).length,
+    },
+  };
+}
+
 export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const icons = validateIconRegistry(repoRoot);
   const skins = validateSkinContracts(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
+  const wearable = validateWearableErgonomics(repoRoot);
   return {
-    valid: icons.valid && skins.valid && declutter.valid,
-    errors: [...icons.errors, ...skins.errors, ...declutter.errors],
+    valid: icons.valid && skins.valid && declutter.valid && wearable.valid,
+    errors: [
+      ...icons.errors,
+      ...skins.errors,
+      ...declutter.errors,
+      ...wearable.errors,
+    ],
     icons,
     skins,
     declutter,
+    wearable,
   };
 }
 
@@ -645,6 +892,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts.`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states).`
   );
 }
