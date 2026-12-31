@@ -8,6 +8,7 @@ import FloatersDesktop from "../components/FloatersDesktop.jsx";
 import MenuBar from "../components/MenuBar.jsx";
 import ScreenBody from "../components/ScreenBody.jsx";
 import Transactions from "../screens/Transactions.jsx";
+import Parcel from "../screens/Parcel.jsx";
 import Friends from "../screens/Friends.jsx";
 import Objects from "../screens/Objects.jsx";
 import MuteList from "../screens/MuteList.jsx";
@@ -663,18 +664,32 @@ describe("Event Bus Integration Tests across React Runtime", () => {
     expect(getByTestId("shared-balance").textContent).toBe("4250");
     expect(getByText(/L\$ 4,250\s+·\s+Heliotrope/)).toBeTruthy();
 
-    // Buy flow via BlockKeypad
+    // Buy flow opens official LindeX web portal handoff (no mock rate/card or fake local minting)
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
     fireEvent.click(getByLabelText("Buy Linden Dollars"));
-    fireEvent.click(getByText("CUSTOM AMOUNT (KEYPAD)..."));
-    expect(getByText("BUY LINDEN DOLLARS")).toBeTruthy();
-    expect(getByTestId("shared-toast").textContent).toBe("");
-
-    fireEvent.click(getByText("CONFIRM"));
-    expect(getByTestId("shared-balance").textContent).toBe("5250");
-    expect(getByText(/L\$ 5,250\s+·\s+Heliotrope/)).toBeTruthy();
-    expect(getByTestId("shared-toast").textContent).toBe(
-      "Purchased L$ 1,000 via LindeX"
+    expect(getByText("Buy Linden Dollars via LindeX")).toBeTruthy();
+    expect(getByText(/https:\/\/secondlife\.com\/my\/lindex\/buy\.php/)).toBeTruthy();
+    fireEvent.click(getByText("OPEN LINDEX PORTAL"));
+    expect(openSpy).toHaveBeenCalledWith(
+      "https://secondlife.com/my/lindex/buy.php",
+      "_blank",
+      "noopener,noreferrer"
     );
+    expect(getByTestId("shared-balance").textContent).toBe("4250");
+    expect(getByTestId("shared-toast").textContent).toBe(
+      "Opened official LindeX web portal"
+    );
+
+    // Web transaction history handoff
+    fireEvent.click(getByLabelText("Open web transaction history"));
+    expect(getByText("Second Life Web Transaction History")).toBeTruthy();
+    fireEvent.click(getByText("OPEN WEB HISTORY"));
+    expect(openSpy).toHaveBeenCalledWith(
+      "https://accounts.secondlife.com/transaction_history",
+      "_blank",
+      "noopener,noreferrer"
+    );
+    openSpy.mockRestore();
 
     // Send flow via BlockKeypad
     fireEvent.click(getByLabelText("Send Linden Dollars"));
@@ -682,11 +697,55 @@ describe("Event Bus Integration Tests across React Runtime", () => {
     expect(getByText("SEND LINDEN DOLLARS")).toBeTruthy();
 
     fireEvent.click(getByText("CONFIRM"));
-    expect(getByTestId("shared-balance").textContent).toBe("5150");
-    expect(getByText(/L\$ 5,150\s+·\s+Heliotrope/)).toBeTruthy();
+    expect(getByTestId("shared-balance").textContent).toBe("4150");
+    expect(getByText(/L\$ 4,150\s+·\s+Heliotrope/)).toBeTruthy();
     expect(getByTestId("shared-toast").textContent).toBe(
       "Sent L$ 100 to recipient"
     );
+  });
+
+  it("supports dynamic Parcel sale status, Buy Land, and Buy Pass flows with balance checks", () => {
+    let exposed = null;
+
+    function ParcelCommerceHarness() {
+      const { state, actions } = useApp();
+      exposed = { state, actions };
+      return (
+        <div>
+          <div data-testid="parcel-balance">{state.lindenBalance}</div>
+          <div data-testid="parcel-toast">{state.toast}</div>
+          <Parcel />
+          <SystemDialog />
+        </div>
+      );
+    }
+
+    const { getByTestId, getByText, getByLabelText } = render(
+      <AppProvider>
+        <FocusStackProvider>
+          <ThemeProvider>
+            <ParcelCommerceHarness />
+          </ThemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    // Default For Sale state exposes Buy Land
+    expect(getByText("For sale · L$ 2,500")).toBeTruthy();
+    fireEvent.click(getByLabelText("Buy Land"));
+    fireEvent.click(getByText("CONFIRM BUY LAND (L$ 2,500)"));
+    expect(getByTestId("parcel-balance").textContent).toBe("1750");
+    expect(getByText("Owned by you")).toBeTruthy();
+
+    // Switch to Access Pass state and buy a pass
+    fireEvent.click(getByLabelText("Preview access pass state"));
+    fireEvent.click(getByLabelText("Buy Parcel Pass"));
+    fireEvent.click(getByText("CONFIRM BUY PASS (L$ 150)"));
+    expect(getByTestId("parcel-balance").textContent).toBe("1600");
+    expect(getByTestId("parcel-toast").textContent).toBe(
+      "Parcel pass purchased (L$ 150 for 2h)"
+    );
+    expect(exposed.state.lindenBalance).toBe(1600);
   });
 
   it("executes payment, mute, and contact pick callbacks and checks insufficient funds", () => {

@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,14 +13,18 @@ import {
   validateOverrides,
 } from "./android-overrides.mjs";
 import {
+  computeSkinContractsHash,
   exportAndroidTokens,
   loadAndroidOverrides,
   serializeAndroidTokenBundle,
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 import {
+  checkAgainstAndroid,
+  computeJsonContentHash,
   computeOverridesFromBundles,
   mergeIconRegistry,
+  pullToAndroid,
 } from "./sync-android.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -246,6 +252,85 @@ describe("Android design token overrides", () => {
       false,
       "Expected schema v6 to reject invalid colorScheme hex color"
     );
+  });
+
+  it("pulls and checks all five mirrored contracts with Android-compatible canonical hashes", async () => {
+    const tmpAndroidRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-sync-android-")
+    );
+    try {
+      const pullResult = await pullToAndroid(tmpAndroidRoot, REPO_ROOT);
+      assert.match(pullResult.tokensHash, /^sha256:[0-9a-f]{64}$/);
+      assert.match(pullResult.skinsHash, /^sha256:[0-9a-f]{64}$/);
+      assert.match(pullResult.iconsHash, /^sha256:[0-9a-f]{64}$/);
+      assert.match(pullResult.screenCatalogHash, /^sha256:[0-9a-f]{64}$/);
+      assert.match(pullResult.navigationTaxonomyHash, /^sha256:[0-9a-f]{64}$/);
+
+      // Verify all four contract files have Android-compatible canonical hashes
+      for (const relPath of [
+        path.join("app", "src", "main", "design-tokens", "skin-contracts.v1.json"),
+        path.join("app", "src", "main", "design-tokens", "icon-registry.v1.json"),
+        path.join("app", "src", "test", "resources", "screen-catalog.json"),
+        path.join(
+          "app",
+          "src",
+          "test",
+          "resources",
+          "navigation",
+          "navigation-taxonomy.v1.json"
+        ),
+      ]) {
+        const doc = JSON.parse(
+          fs.readFileSync(path.join(tmpAndroidRoot, relPath), "utf8")
+        );
+        const expectedHash = computeSkinContractsHash(doc);
+        assert.equal(doc.contentHash, expectedHash, `contentHash mismatch for ${relPath}`);
+        assert.equal(
+          doc.sourceContentHash,
+          expectedHash,
+          `sourceContentHash mismatch for ${relPath}`
+        );
+        assert.equal(
+          computeJsonContentHash(
+            Object.fromEntries(
+              Object.entries(doc).filter(
+                ([k]) =>
+                  k !== "sourceCommit" &&
+                  k !== "contentHash" &&
+                  k !== "sourceContentHash"
+              )
+            )
+          ),
+          expectedHash
+        );
+      }
+
+      const okCheck = await checkAgainstAndroid(tmpAndroidRoot, REPO_ROOT);
+      assert.equal(okCheck.inSync, true, `Expected sync OK, got: ${okCheck.diffs.join("; ")}`);
+
+      // Mutate navigation-taxonomy.v1.json and verify drift is detected
+      const navPath = path.join(
+        tmpAndroidRoot,
+        "app",
+        "src",
+        "test",
+        "resources",
+        "navigation",
+        "navigation-taxonomy.v1.json"
+      );
+      const navDoc = JSON.parse(fs.readFileSync(navPath, "utf8"));
+      navDoc.description = "Drifted local taxonomy";
+      fs.writeFileSync(navPath, `${JSON.stringify(navDoc, null, 2)}\n`, "utf8");
+
+      const driftCheck = await checkAgainstAndroid(tmpAndroidRoot, REPO_ROOT);
+      assert.equal(driftCheck.inSync, false);
+      assert.ok(
+        driftCheck.diffs.some((d) => d.includes("navigation-taxonomy.v1.json")),
+        `Expected navigation-taxonomy drift, got: ${driftCheck.diffs.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpAndroidRoot, { recursive: true, force: true });
+    }
   });
 
   it("rejects redundant no-op overrides, empty override containers, unknown IDs, and unused exceptions", () => {

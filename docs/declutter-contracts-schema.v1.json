@@ -12,11 +12,13 @@
     "description",
     "parcelAudioBar",
     "voiceBar",
+    "activeAudioBarArbitration",
     "splitPane",
     "moreHub",
     "settingsPanels",
     "chatChrome",
     "worldHud",
+    "buildStudio",
     "appearanceEditors"
   ],
   "properties": {
@@ -52,11 +54,11 @@
         },
         "showWhen": {
           "type": "array",
-          "minItems": 4,
+          "minItems": 3,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["configuredUrl", "activeStream", "meteredPaused", "error"]
+            "enum": ["activeStream", "meteredPaused", "error"]
           }
         },
         "hideOnConstrainedIme": {
@@ -117,6 +119,29 @@
         },
         "visibleWhenPttActive": {
           "type": "boolean"
+        }
+      }
+    },
+    "activeAudioBarArbitration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSimultaneousBarsOnChat",
+        "voiceBarSuppressesParcelAudioBarOnChat",
+        "parcelAudioBarVisibleOnOtherNonWorldScreens"
+      ],
+      "properties": {
+        "maxSimultaneousBarsOnChat": {
+          "type": "integer",
+          "const": 1
+        },
+        "voiceBarSuppressesParcelAudioBarOnChat": {
+          "type": "boolean",
+          "const": true
+        },
+        "parcelAudioBarVisibleOnOtherNonWorldScreens": {
+          "type": "boolean",
+          "const": true
         }
       }
     },
@@ -293,7 +318,8 @@
         "defaultTopEssentialsCompact",
         "defaultTopEssentialsTablet",
         "defaultTransientOverlaysCollapsed",
-        "transientOverlayDefaults"
+        "transientOverlayDefaults",
+        "poserDrawer"
       ],
       "properties": {
         "progressiveDisclosureClusters": {
@@ -306,7 +332,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTopEssentialsTablet": {
@@ -315,7 +341,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTransientOverlaysCollapsed": {
@@ -352,6 +378,136 @@
             "chatMiniFeedExpanded": {
               "type": "boolean",
               "const": false
+            }
+          }
+        },
+        "poserDrawer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alwaysVisibleSections",
+            "defaultCollapsedSections",
+            "showActiveOverrideBadges"
+          ],
+          "properties": {
+            "alwaysVisibleSections": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["quick_presets", "body_group_joint"]
+              }
+            },
+            "defaultCollapsedSections": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "publish_capture",
+                  "timeline",
+                  "spatial_alignment",
+                  "group_presets"
+                ]
+              }
+            },
+            "showActiveOverrideBadges": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "buildStudio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxDefaultExpandedSectionsPerTab",
+        "showActiveBadgeWhenCollapsed",
+        "preserveExpandedStateAcrossTabSwitches",
+        "resetExpandedStateOnSheetClose",
+        "tabs"
+      ],
+      "properties": {
+        "maxDefaultExpandedSectionsPerTab": {
+          "type": "integer",
+          "const": 1
+        },
+        "showActiveBadgeWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "preserveExpandedStateAcrossTabSwitches": {
+          "type": "boolean",
+          "const": true
+        },
+        "resetExpandedStateOnSheetClose": {
+          "type": "boolean",
+          "const": true
+        },
+        "tabs": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "defaultExpandedSectionId", "sections"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "object",
+                  "permissions",
+                  "shape",
+                  "texture",
+                  "contents",
+                  "features",
+                  "align"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "defaultExpandedSectionId": {
+                "type": ["string", "null"]
+              },
+              "sections": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "defaultExpanded",
+                    "activeBadgeRule"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "defaultExpanded": {
+                      "type": "boolean"
+                    },
+                    "activeBadgeRule": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
             }
           }
         }
