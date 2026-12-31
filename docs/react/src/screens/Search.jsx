@@ -8,8 +8,9 @@ import {
   IM_CHIPS,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
+import KInteractive, { KButton } from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "../components/TabGroup.jsx";
 import { SkeletonCardList } from "../components/Skeletons.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -45,6 +46,10 @@ export default function Search() {
   const tab = TABS.some((x) => x.id === state.searchTab)
     ? state.searchTab
     : "FRIENDS";
+  const activeTabIndex = Math.max(
+    0,
+    TABS.findIndex((x) => x.id === tab)
+  );
   const q = (state.searchQuery || "").trim().toLowerCase();
   const friendNames = new Set(FRIEND_ROWS.map((r) => r[0]));
 
@@ -59,12 +64,10 @@ export default function Search() {
       <SurfacePanel
         key={name}
         pad="10px 12px"
-        onClick={() => startIm(name)}
         style={{
           display: "flex",
           alignItems: "center",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          cursor: "pointer",
         }}
       >
         <Icon
@@ -105,10 +108,7 @@ export default function Search() {
           compact
           variant={IM_CHIPS.includes(name) ? "primary" : "default"}
           label={`IM ${name}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            startIm(name);
-          }}
+          onClick={() => startIm(name)}
           style={{
             height: "30px",
             padding: `0 ${pad}`,
@@ -133,12 +133,10 @@ export default function Search() {
       <SurfacePanel
         key={r.id || r.name}
         pad="10px 12px"
-        onClick={() => startIm(r.name)}
         style={{
           display: "flex",
           alignItems: "center",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          cursor: "pointer",
         }}
       >
         <Icon
@@ -199,10 +197,7 @@ export default function Search() {
           compact
           variant={IM_CHIPS.includes(r.name) ? "primary" : "default"}
           label={`IM ${r.name}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            startIm(r.name);
-          }}
+          onClick={() => startIm(r.name)}
           style={{
             height: "30px",
             padding: `0 ${pad}`,
@@ -329,29 +324,24 @@ export default function Search() {
           padding: `${pad} calc(${pad} * 1.35) ${pad}`,
         }}
       >
-        <div
+        <KButton
           onClick={() => actions.setScreen(state.searchFrom || "Friends")}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.setScreen(state.searchFrom || "Friends");
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label="Go back"
+          label="Go back"
           style={{
             width: "44px",
             height: "44px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            background: "transparent",
+            border: "none",
+            padding: 0,
             color: V.pri,
             cursor: "pointer",
           }}
         >
           <Icon name="chevron-left" size={22} />
-        </div>
+        </KButton>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
@@ -410,198 +400,226 @@ export default function Search() {
         ) : null}
       </div>
 
-      <div
+      <TabGroup
+        baseId="search-mode-tabs"
+        activeIndex={activeTabIndex}
+        onSelect={(idx) => {
+          if (TABS[idx]) actions.setSearchTab(TABS[idx].id);
+        }}
         style={{
-          flex: "none",
+          flex: 1,
+          minHeight: 0,
           display: "flex",
-          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          padding: `0 calc(${pad} * 1.35) ${pad}`,
+          flexDirection: "column",
         }}
       >
-        {TABS.map((tb) => {
-          const on = tab === tb.id;
-          return (
-            <div
-              key={tb.id}
-              onClick={() => actions.setSearchTab(tb.id)}
-              style={{
-                flex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                height: "38px",
-                borderRadius: V.rs,
-                border: "1px solid " + (on ? V.pri : V.outv),
-                background: on ? V.priC : V.surf,
-                color: on ? V.onpriC : V.ink2,
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".12em",
-                cursor: "pointer",
-              }}
-            >
-              <Icon name={tb.icon} size={14} />
-              {tb.label}
-            </div>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          flex: "none",
-          margin: "0 16px 10px",
-          height: "44px",
-          display: "flex",
-          alignItems: "center",
-          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          padding: `0 ${pad}`,
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
-        }}
-      >
-        <Icon name="search" size={16} style={{ color: V.ink2 }} />
-        <SearchCombobox
-          controlsId="search-results-list"
-          resultCount={rows.length}
-          itemLabel="residents"
-          ariaLabel="Filter or search residents by name"
-          value={state.searchQuery}
-          onChange={(e) => actions.setSearchQuery(e.target.value)}
-          placeholder={
-            tab === "SEARCH" ? "resident name (min 2 chars)" : "filter by name"
-          }
+        <TabList
+          aria-label="People search modes"
           style={{
-            flex: 1,
-            minWidth: 0,
-            border: "none",
-            background: "transparent",
-            ...createTypographyStyle({
-              weight: "400",
-              size: "var(--ktheme-font-size-body, 13px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            color: V.ink,
+            flex: "none",
+            display: "flex",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            padding: `0 calc(${pad} * 1.35) ${pad}`,
           }}
-        />
-      </div>
-
-      <ScreenContainer
-        id="search-results-list"
-        padding="0 16px 16px"
-        gap={LK?.gap ?? "8px"}
-        style={{ minHeight: "300px" }}
-      >
-        {isLoading || state.asyncQueryState?.search?.status === "loading" ? (
-          <SkeletonCardList style={{ minHeight: "300px" }} />
-        ) : state.asyncQueryState?.search?.status === "timeout" ||
-          state.asyncQueryState?.search?.status === "error" ? (
-          <SurfacePanel
-            accent={V.err || "#FF6C6C"}
-            pad="20px 16px"
-            style={{
-              background: V.surf2,
-              textAlign: "center",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            <div
-              style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: V.rs,
-                border: "1px solid " + (V.err || "#FF6C6C"),
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: V.err || "#FF6C6C",
-              }}
-            >
-              <Icon name="wifi-off" size={22} />
-            </div>
-            <div>
-              <div
+        >
+          {TABS.map((tb, idx) => {
+            const on = tab === tb.id;
+            return (
+              <Tab
+                key={tb.id}
+                index={idx}
                 style={{
+                  flex: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  height: "38px",
+                  borderRadius: V.rs,
+                  border: "1px solid " + (on ? V.pri : V.outv),
+                  background: on ? V.priC : V.surf,
+                  color: on ? V.onpriC : V.ink2,
                   ...createTypographyStyle({
                     weight: "700",
-                    size: "var(--ktheme-font-size-medium, 14px)",
-                    lineHeight: "1.3",
-                    family: t.dfont,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                SEARCH QUERY TIMEOUT
-              </div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
                     family: t.font,
                   }),
-                  color: V.ink2,
-                  marginTop: "4px",
-                  maxWidth: "280px",
+                  letterSpacing: ".12em",
+                  cursor: "pointer",
                 }}
               >
-                High grid server load prevented search query from completing.
-                Centralized recovery injected.
-              </div>
-            </div>
-            <ActionButton
-              variant="primary"
-              label="Retry Search"
-              onClick={() => {
-                actions.runAsyncQuery(
-                  "search",
-                  () => new Promise((resolve) => setTimeout(resolve, 300))
-                );
-              }}
-              style={{
-                padding: `0 calc(${pad} * 1.35)`,
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                letterSpacing: ".14em",
-              }}
-            >
-              <Icon name="refresh-cw" size={14} />
-              RETRY SEARCH
-            </ActionButton>
-          </SurfacePanel>
-        ) : (
-          <>
-            {rows}
-            {rows.length === 0 ? (
-              <div
+                <Icon name={tb.icon} size={14} />
+                {tb.label}
+              </Tab>
+            );
+          })}
+        </TabList>
+
+        <div
+          style={{
+            flex: "none",
+            margin: "0 16px 10px",
+            height: "44px",
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            padding: `0 ${pad}`,
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            background: V.surf,
+          }}
+        >
+          <Icon name="search" size={16} style={{ color: V.ink2 }} />
+          <SearchCombobox
+            controlsId="search-results-list"
+            resultCount={rows.length}
+            itemLabel="residents"
+            ariaLabel="Filter or search residents by name"
+            value={state.searchQuery}
+            onChange={(e) => actions.setSearchQuery(e.target.value)}
+            placeholder={
+              tab === "SEARCH"
+                ? "resident name (min 2 chars)"
+                : "filter by name"
+            }
+            style={{
+              flex: 1,
+              minWidth: 0,
+              border: "none",
+              background: "transparent",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          />
+        </div>
+
+        <TabPanel
+          index={activeTabIndex}
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <ScreenContainer
+            id="search-results-list"
+            padding="0 16px 16px"
+            gap={LK?.gap ?? "8px"}
+            style={{ minHeight: "300px" }}
+          >
+            {isLoading ||
+            state.asyncQueryState?.search?.status === "loading" ? (
+              <SkeletonCardList style={{ minHeight: "300px" }} />
+            ) : state.asyncQueryState?.search?.status === "timeout" ||
+              state.asyncQueryState?.search?.status === "error" ? (
+              <SurfacePanel
+                accent={V.err || "#FF6C6C"}
+                pad="20px 16px"
                 style={{
-                  padding: `calc(${pad} * 2) 0`,
+                  background: V.surf2,
                   textAlign: "center",
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
-                {emptyText}
-              </div>
-            ) : null}
-          </>
-        )}
-      </ScreenContainer>
+                <div
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    borderRadius: V.rs,
+                    border: "1px solid " + (V.err || "#FF6C6C"),
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: V.err || "#FF6C6C",
+                  }}
+                >
+                  <Icon name="wifi-off" size={22} />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.3",
+                        family: t.dfont,
+                      }),
+                      color: V.ink,
+                    }}
+                  >
+                    SEARCH QUERY TIMEOUT
+                  </div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.5",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                      marginTop: "4px",
+                      maxWidth: "280px",
+                    }}
+                  >
+                    High grid server load prevented search query from
+                    completing. Centralized recovery injected.
+                  </div>
+                </div>
+                <ActionButton
+                  variant="primary"
+                  label="Retry Search"
+                  onClick={() => {
+                    actions.runAsyncQuery(
+                      "search",
+                      () => new Promise((resolve) => setTimeout(resolve, 300))
+                    );
+                  }}
+                  style={{
+                    padding: `0 calc(${pad} * 1.35)`,
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    letterSpacing: ".14em",
+                  }}
+                >
+                  <Icon name="refresh-cw" size={14} />
+                  RETRY SEARCH
+                </ActionButton>
+              </SurfacePanel>
+            ) : (
+              <>
+                {rows}
+                {rows.length === 0 ? (
+                  <div
+                    style={{
+                      padding: `calc(${pad} * 2) 0`,
+                      textAlign: "center",
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.5",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    {emptyText}
+                  </div>
+                ) : null}
+              </>
+            )}
+          </ScreenContainer>
+        </TabPanel>
+      </TabGroup>
     </div>
   );
 }

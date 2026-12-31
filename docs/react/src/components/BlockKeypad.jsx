@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
+import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
 /**
  * BlockKeypad — Authentic 24th-century LCARS block-matrix numeric keypad.
@@ -50,9 +51,10 @@ export default function BlockKeypad({
     setValue(String(preset));
   }, []);
 
-  // Keyboard navigation & direct typing
-  useEffect(() => {
-    const handleKeyDown = (e) => {
+  // Container-scoped keyboard navigation & direct numeric typing
+  const handleContainerKeyDown = useCallback(
+    (e) => {
+      if (e.defaultPrevented) return;
       if (e.key >= "0" && e.key <= "9") {
         e.preventDefault();
         handleDigit(e.key);
@@ -62,17 +64,23 @@ export default function BlockKeypad({
       } else if (e.key === "Backspace") {
         e.preventDefault();
         handleBackspace();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        if (onCancel) onCancel();
       } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (onConfirm) onConfirm(Number(value) || 0);
+        const isInteractiveTarget =
+          e.target instanceof Element &&
+          Boolean(
+            e.target.closest(
+              'button, [role="button"], a[href], input, select, textarea'
+            )
+          );
+        if (!isInteractiveTarget) {
+          e.preventDefault();
+          const currentNum = Number(value) || 0;
+          if (currentNum > 0 && onConfirm) onConfirm(currentNum);
+        }
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleDigit, handleBackspace, onCancel, onConfirm, value, allowDecimal]);
+    },
+    [handleDigit, handleBackspace, onConfirm, value, allowDecimal]
+  );
 
   const numVal = Number(value) || 0;
   const isLcars = LK?.card === "cap" || LK?.head === "sweep";
@@ -137,309 +145,324 @@ export default function BlockKeypad({
   });
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: V.z?.modal ?? "var(--ktheme-z-modal, 500)",
-        background: "rgba(0,0,0,0.72)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px",
-        backdropFilter: "blur(6px)",
-        WebkitBackdropFilter: "blur(6px)",
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && onCancel) onCancel();
-      }}
+    <AccessibleDialogPortal
+      isOpen={true}
+      isModal={true}
+      closeOnEscape={true}
+      onClose={onCancel}
+      ariaLabel={title}
+      role="dialog"
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
+        onKeyDown={handleContainerKeyDown}
         style={{
-          width: "100%",
-          maxWidth: "360px",
-          background: V.surf,
-          border: isLcars ? "none" : "1px solid " + V.outv,
-          borderLeft: isLcars ? "6px solid " + V.pri : undefined,
-          borderRadius: isLcars ? "0px" : V.rp,
-          boxShadow: "0 12px 36px rgba(0,0,0,0.45)",
-          padding: pad,
+          position: "fixed",
+          inset: 0,
+          zIndex: V.z?.modal ?? "var(--ktheme-z-modal, 500)",
+          background: "rgba(0,0,0,0.72)",
           display: "flex",
-          flexDirection: "column",
-          gap: "12px",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "16px",
+          backdropFilter: "blur(6px)",
+          WebkitBackdropFilter: "blur(6px)",
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget && onCancel) onCancel();
         }}
       >
-        {/* Header with LCARS alphanumeric subsystem code */}
         <div
           style={{
+            width: "100%",
+            maxWidth: "360px",
+            background: V.surf,
+            border: isLcars ? "none" : "1px solid " + V.outv,
+            borderLeft: isLcars ? "6px solid " + V.pri : undefined,
+            borderRadius: isLcars ? "0px" : V.rp,
+            boxShadow: "0 12px 36px rgba(0,0,0,0.45)",
+            padding: pad,
             display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            gap: "8px",
+            flexDirection: "column",
+            gap: "12px",
           }}
         >
-          <div>
-            <div
-              style={{
-                font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 9px)/1 ${dfontVar}`,
-                fontFamily: dfontVar,
-                fontSize: "var(--ktheme-font-size-small, 9px)",
-                fontWeight: "var(--ktheme-font-weight-bold, 700)",
-                lineHeight: "1",
-                letterSpacing: ".18em",
-                color: V.sec2 || V.pri,
-                textTransform: "uppercase",
-              }}
-            >
-              [{systemCode}]
-            </div>
-            <div
-              style={{
-                font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-base, 15px)/1.2 ${dfontVar}`,
-                fontFamily: dfontVar,
-                fontSize: "var(--ktheme-font-size-base, 15px)",
-                fontWeight: "var(--ktheme-font-weight-bold, 700)",
-                lineHeight: "1.2",
-                color: V.ink,
-                marginTop: "2px",
-              }}
-            >
-              {title}
-            </div>
-            {subtitle && (
+          {/* Header with LCARS alphanumeric subsystem code */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: "8px",
+            }}
+          >
+            <div>
               <div
                 style={{
-                  font: `var(--ktheme-font-weight-regular, 400) var(--ktheme-font-size-small, 12px)/1.3 ${fontVar}`,
-                  fontFamily: fontVar,
-                  fontSize: "var(--ktheme-font-size-small, 12px)",
-                  fontWeight: "var(--ktheme-font-weight-regular, 400)",
-                  lineHeight: "1.3",
-                  color: V.ink2,
+                  font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 9px)/1 ${dfontVar}`,
+                  fontFamily: dfontVar,
+                  fontSize: "var(--ktheme-font-size-small, 9px)",
+                  fontWeight: "var(--ktheme-font-weight-bold, 700)",
+                  lineHeight: "1",
+                  letterSpacing: ".18em",
+                  color: V.sec2 || V.pri,
+                  textTransform: "uppercase",
+                }}
+              >
+                [{systemCode}]
+              </div>
+              <div
+                style={{
+                  font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-base, 15px)/1.2 ${dfontVar}`,
+                  fontFamily: dfontVar,
+                  fontSize: "var(--ktheme-font-size-base, 15px)",
+                  fontWeight: "var(--ktheme-font-weight-bold, 700)",
+                  lineHeight: "1.2",
+                  color: V.ink,
                   marginTop: "2px",
                 }}
               >
-                {subtitle}
+                {title}
               </div>
-            )}
+              {subtitle && (
+                <div
+                  style={{
+                    font: `var(--ktheme-font-weight-regular, 400) var(--ktheme-font-size-small, 12px)/1.3 ${fontVar}`,
+                    fontFamily: fontVar,
+                    fontSize: "var(--ktheme-font-size-small, 12px)",
+                    fontWeight: "var(--ktheme-font-weight-regular, 400)",
+                    lineHeight: "1.3",
+                    color: V.ink2,
+                    marginTop: "2px",
+                  }}
+                >
+                  {subtitle}
+                </div>
+              )}
+            </div>
+            <KInteractive
+              as="button"
+              onClick={onCancel}
+              style={{
+                width: "44px",
+                height: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "transparent",
+                border: "none",
+                color: V.ink2,
+                cursor: "pointer",
+              }}
+              aria-label="Close keypad"
+            >
+              <Icon name="x" size={18} />
+            </KInteractive>
           </div>
-          <KInteractive
-            as="button"
-            onClick={onCancel}
-            style={{
-              width: "44px",
-              height: "44px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "transparent",
-              border: "none",
-              color: V.ink2,
-              cursor: "pointer",
-            }}
-            aria-label="Close keypad"
-          >
-            <Icon name="x" size={18} />
-          </KInteractive>
-        </div>
 
-        {/* Glowing Readout Display Well */}
-        <div
-          style={{
-            padding: "12px 14px",
-            background: V.bg || "#000",
-            border: "1px solid " + V.outv,
-            borderLeft: "4px solid " + (V.ok || V.pri),
-            borderRadius: isLcars ? "0px" : "4px",
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-          }}
-        >
-          <span
+          {/* Glowing Readout Display Well */}
+          <div
             style={{
-              font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
-              fontFamily: dfontVar,
-              fontSize: "var(--ktheme-font-size-small, 12px)",
-              fontWeight: "var(--ktheme-font-weight-bold, 700)",
-              lineHeight: "1",
-              letterSpacing: ".12em",
-              color: V.ink2,
+              padding: "12px 14px",
+              background: V.bg || "#000",
+              border: "1px solid " + V.outv,
+              borderLeft: "4px solid " + (V.ok || V.pri),
+              borderRadius: isLcars ? "0px" : "4px",
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
             }}
           >
-            {unitPosition === "prefix" ? unit : "AMOUNT"}
-          </span>
-          <div style={{ display: "flex", alignItems: "baseline", gap: "4px" }}>
             <span
               style={{
-                font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-h1, 28px)/1 ${mfontVar}`,
-                fontFamily: mfontVar,
-                fontSize: "var(--ktheme-font-size-h1, 28px)",
+                font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
+                fontFamily: dfontVar,
+                fontSize: "var(--ktheme-font-size-small, 12px)",
                 fontWeight: "var(--ktheme-font-weight-bold, 700)",
                 lineHeight: "1",
-                color: V.pri,
-                letterSpacing: ".04em",
-              }}
-            >
-              {value || "0"}
-            </span>
-            {unitPosition === "suffix" && (
-              <span
-                style={{
-                  font: `var(--ktheme-font-weight-medium, 600) var(--ktheme-font-size-small, 12px)/1 ${fontVar}`,
-                  fontFamily: fontVar,
-                  fontSize: "var(--ktheme-font-size-small, 12px)",
-                  fontWeight: "var(--ktheme-font-weight-medium, 600)",
-                  lineHeight: "1",
-                  color: V.ink2,
-                }}
-              >
-                {unit}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Quick Amount Presets */}
-        {presets && presets.length > 0 && (
-          <div style={{ display: "flex", gap: "4px" }}>
-            {presets.map((p) => (
-              <KInteractive
-                key={p}
-                as="button"
-                onClick={() => handlePreset(p)}
-                style={{
-                  flex: 1,
-                  minHeight:
-                    V.touchTargetMinMobile ||
-                    "var(--ktheme-touch-target-min-mobile, 44px)",
-                  background: Number(value) === p ? V.pri : V.surf2,
-                  color:
-                    Number(value) === p
-                      ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                      : V.ink,
-                  border: "1px solid " + (Number(value) === p ? V.pri : V.outv),
-                  borderRadius: isLcars ? "0px" : "3px",
-                  font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
-                  fontFamily: dfontVar,
-                  fontSize: "var(--ktheme-font-size-small, 12px)",
-                  fontWeight: "var(--ktheme-font-weight-bold, 700)",
-                  lineHeight: "1",
-                  letterSpacing: ".08em",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                +{p}
-              </KInteractive>
-            ))}
-          </div>
-        )}
-
-        {/* 4x3 Block Matrix Keypad */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          <div style={{ display: "flex", gap: "4px" }}>
-            {["7", "8", "9"].map((d) => (
-              <KInteractive
-                key={d}
-                as="button"
-                onClick={() => handleDigit(d)}
-                style={keyStyle}
-              >
-                {d}
-              </KInteractive>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: "4px" }}>
-            {["4", "5", "6"].map((d) => (
-              <KInteractive
-                key={d}
-                as="button"
-                onClick={() => handleDigit(d)}
-                style={keyStyle}
-              >
-                {d}
-              </KInteractive>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: "4px" }}>
-            {["1", "2", "3"].map((d) => (
-              <KInteractive
-                key={d}
-                as="button"
-                onClick={() => handleDigit(d)}
-                style={keyStyle}
-              >
-                {d}
-              </KInteractive>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: "4px" }}>
-            {allowDecimal ? (
-              <KInteractive
-                as="button"
-                onClick={() => handleDigit(".")}
-                style={keyStyle}
-              >
-                .
-              </KInteractive>
-            ) : (
-              <KInteractive
-                as="button"
-                onClick={handleClear}
-                style={{
-                  ...keyStyle,
-                  fontSize: "var(--ktheme-font-size-small, 12px)",
-                  letterSpacing: ".1em",
-                  color: V.err || "#dc2626",
-                }}
-              >
-                CLR
-              </KInteractive>
-            )}
-            <KInteractive
-              as="button"
-              onClick={() => handleDigit("0")}
-              style={keyStyle}
-            >
-              0
-            </KInteractive>
-            <KInteractive
-              as="button"
-              onClick={handleBackspace}
-              style={{
-                ...keyStyle,
-                fontSize: "var(--ktheme-font-size-medium, 14px)",
+                letterSpacing: ".12em",
                 color: V.ink2,
               }}
-              aria-label="Backspace"
             >
-              <Icon name="delete" size={18} />
+              {unitPosition === "prefix" ? unit : "AMOUNT"}
+            </span>
+            <div
+              style={{ display: "flex", alignItems: "baseline", gap: "4px" }}
+            >
+              <span
+                style={{
+                  font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-h1, 28px)/1 ${mfontVar}`,
+                  fontFamily: mfontVar,
+                  fontSize: "var(--ktheme-font-size-h1, 28px)",
+                  fontWeight: "var(--ktheme-font-weight-bold, 700)",
+                  lineHeight: "1",
+                  color: V.pri,
+                  letterSpacing: ".04em",
+                }}
+              >
+                {value || "0"}
+              </span>
+              {unitPosition === "suffix" && (
+                <span
+                  style={{
+                    font: `var(--ktheme-font-weight-medium, 600) var(--ktheme-font-size-small, 12px)/1 ${fontVar}`,
+                    fontFamily: fontVar,
+                    fontSize: "var(--ktheme-font-size-small, 12px)",
+                    fontWeight: "var(--ktheme-font-weight-medium, 600)",
+                    lineHeight: "1",
+                    color: V.ink2,
+                  }}
+                >
+                  {unit}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Quick Amount Presets */}
+          {presets && presets.length > 0 && (
+            <div style={{ display: "flex", gap: "4px" }}>
+              {presets.map((p) => (
+                <KInteractive
+                  key={p}
+                  as="button"
+                  onClick={() => handlePreset(p)}
+                  style={{
+                    flex: 1,
+                    minHeight:
+                      V.touchTargetMinMobile ||
+                      "var(--ktheme-touch-target-min-mobile, 44px)",
+                    background: Number(value) === p ? V.pri : V.surf2,
+                    color:
+                      Number(value) === p
+                        ? ink(V.pri, [V.bg, V.onpri, V.ink])
+                        : V.ink,
+                    border:
+                      "1px solid " + (Number(value) === p ? V.pri : V.outv),
+                    borderRadius: isLcars ? "0px" : "3px",
+                    font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
+                    fontFamily: dfontVar,
+                    fontSize: "var(--ktheme-font-size-small, 12px)",
+                    fontWeight: "var(--ktheme-font-weight-bold, 700)",
+                    lineHeight: "1",
+                    letterSpacing: ".08em",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  +{p}
+                </KInteractive>
+              ))}
+            </div>
+          )}
+
+          {/* 4x3 Block Matrix Keypad */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+            <div style={{ display: "flex", gap: "4px" }}>
+              {["7", "8", "9"].map((d) => (
+                <KInteractive
+                  key={d}
+                  as="button"
+                  data-primary={d === "7" ? "true" : undefined}
+                  onClick={() => handleDigit(d)}
+                  style={keyStyle}
+                >
+                  {d}
+                </KInteractive>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: "4px" }}>
+              {["4", "5", "6"].map((d) => (
+                <KInteractive
+                  key={d}
+                  as="button"
+                  onClick={() => handleDigit(d)}
+                  style={keyStyle}
+                >
+                  {d}
+                </KInteractive>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: "4px" }}>
+              {["1", "2", "3"].map((d) => (
+                <KInteractive
+                  key={d}
+                  as="button"
+                  onClick={() => handleDigit(d)}
+                  style={keyStyle}
+                >
+                  {d}
+                </KInteractive>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: "4px" }}>
+              {allowDecimal ? (
+                <KInteractive
+                  as="button"
+                  onClick={() => handleDigit(".")}
+                  style={keyStyle}
+                >
+                  .
+                </KInteractive>
+              ) : (
+                <KInteractive
+                  as="button"
+                  onClick={handleClear}
+                  style={{
+                    ...keyStyle,
+                    fontSize: "var(--ktheme-font-size-small, 12px)",
+                    letterSpacing: ".1em",
+                    color: V.err || "#dc2626",
+                  }}
+                >
+                  CLR
+                </KInteractive>
+              )}
+              <KInteractive
+                as="button"
+                onClick={() => handleDigit("0")}
+                style={keyStyle}
+              >
+                0
+              </KInteractive>
+              <KInteractive
+                as="button"
+                onClick={handleBackspace}
+                style={{
+                  ...keyStyle,
+                  fontSize: "var(--ktheme-font-size-medium, 14px)",
+                  color: V.ink2,
+                }}
+                aria-label="Backspace"
+              >
+                <Icon name="delete" size={18} />
+              </KInteractive>
+            </div>
+          </div>
+
+          {/* Actions Footer */}
+          <div style={{ display: "flex", gap: "6px", marginTop: "4px" }}>
+            <KInteractive
+              as="button"
+              onClick={onCancel}
+              style={actionBtn(false)}
+            >
+              CANCEL
+            </KInteractive>
+            <KInteractive
+              as="button"
+              onClick={() => {
+                if (numVal > 0 && onConfirm) onConfirm(numVal);
+              }}
+              style={actionBtn(true)}
+              disabled={numVal <= 0}
+            >
+              CONFIRM
             </KInteractive>
           </div>
         </div>
-
-        {/* Actions Footer */}
-        <div style={{ display: "flex", gap: "6px", marginTop: "4px" }}>
-          <KInteractive as="button" onClick={onCancel} style={actionBtn(false)}>
-            CANCEL
-          </KInteractive>
-          <KInteractive
-            as="button"
-            onClick={() => {
-              if (numVal > 0 && onConfirm) onConfirm(numVal);
-            }}
-            style={actionBtn(true)}
-            disabled={numVal <= 0}
-          >
-            CONFIRM
-          </KInteractive>
-        </div>
       </div>
-    </div>
+    </AccessibleDialogPortal>
   );
 }
