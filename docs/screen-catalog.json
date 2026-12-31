@@ -1417,7 +1417,7 @@
     {
       "id": "notecard-viewer-sheet",
       "label": "Notecard Reader",
-      "androidSource": "NotecardViewerSheet.kt",
+      "androidSource": "NotecardReaderSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
@@ -1438,7 +1438,7 @@
     {
       "id": "texture-preview-sheet",
       "label": "Texture & Snapshot Preview",
-      "androidSource": "TexturePreviewSheet.kt",
+      "androidSource": "InventoryMediaPreviewSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
@@ -1459,7 +1459,7 @@
     {
       "id": "landmark-detail-sheet",
       "label": "Landmark Detail Sheet",
-      "androidSource": "LandmarkDetailSheet.kt",
+      "androidSource": "InventoryLandmarkInspectorSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Teleport",
       "tier": "secondary",
@@ -1480,7 +1480,7 @@
     {
       "id": "script-output-sheet",
       "label": "Script Output & Debug Sheet",
-      "androidSource": "ScriptOutputSheet.kt",
+      "androidSource": "ScriptDebugConsoleSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "tooling",
@@ -1501,7 +1501,7 @@
     {
       "id": "object-inspect-sheet",
       "label": "Object Inspection Sheet",
-      "androidSource": "ObjectInspectSheet.kt",
+      "androidSource": "ObjectInspectorCards.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "secondary",
@@ -1522,7 +1522,7 @@
     {
       "id": "group-notice-reader-sheet",
       "label": "Group Notice Reader",
-      "androidSource": "GroupNoticeReaderSheet.kt",
+      "androidSource": "GroupNoticeCard.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Notices",
       "tier": "secondary",
@@ -1543,7 +1543,7 @@
     {
       "id": "parcel-info-sheet",
       "label": "Parcel Info & Media Sheet",
-      "androidSource": "ParcelInfoSheet.kt",
+      "androidSource": "UriParcelInspectorDialog.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Parcel",
       "tier": "secondary",
