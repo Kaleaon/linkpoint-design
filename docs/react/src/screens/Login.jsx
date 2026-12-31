@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
@@ -8,10 +8,23 @@ import LinkpointCanvasLogo from "../components/LinkpointCanvasLogo.tsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import FormSelect from "../components/FormSelect.jsx";
+import FormSwitch from "../components/FormSwitch.jsx";
+import CrystalLoader from "../components/CrystalLoader.jsx";
+import JoinAccountSheet from "../components/JoinAccountSheet.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import {
+  LOGIN_AUTH_PHASES,
+  MFA_MAX_LENGTH,
+  getAccountCreationUrl,
+  getForgotPasswordUrl,
+  getLoginHelpUrl,
+  isAccountCreationAvailable,
+  isForgotPasswordAvailable,
+  openExternalSafeUrl,
+} from "./loginAuthHelpers.js";
 
 /**
  * Pre-login header audio control contract (see docs/DESIGN_SYSTEM_GUIDELINES.md §3.7):
@@ -35,15 +48,42 @@ export default function Login() {
     headLook,
     isFloat,
     isConsole,
+    isStargateConsole,
     LK = {},
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
-  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const showBareThemeTrigger =
+    headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const [animatedLogo, setAnimatedLogo] = useState(true);
+  const [joinSheetOpen, setJoinSheetOpen] = useState(false);
+  const createAccountBtnRef = useRef(null);
 
   const isGrid = state.loginMode === "grid";
+  const loginBusy = Boolean(state.loginBusy);
+  const loginAuthPhase = state.loginAuthPhase || LOGIN_AUTH_PHASES.IDLE;
+  const isMfaActive =
+    isGrid &&
+    (loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
+      loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED);
+  const isBadCredentials =
+    isGrid && loginAuthPhase === LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
+  const grids =
+    typeof actions.allGrids === "function" ? actions.allGrids() : [];
+  const activeGrid =
+    grids.find((g) => g.key === state.loginGrid) || grids[0] || null;
+  const showCreateAccount = isAccountCreationAvailable(
+    activeGrid,
+    state.loginMode
+  );
+  const showForgotPassword = isForgotPasswordAvailable(
+    activeGrid,
+    state.loginMode
+  );
+  const joinUrl = getAccountCreationUrl(activeGrid);
+  const forgotPasswordUrl = getForgotPasswordUrl(activeGrid);
+  const helpUrl = getLoginHelpUrl(activeGrid);
   const hasSavedAccounts = Boolean(
     state.storedAccounts && state.storedAccounts.length > 0
   );
@@ -207,11 +247,14 @@ export default function Login() {
               return (
                 <div
                   key={x.mode}
-                  onClick={() => actions.setLoginMode(x.mode)}
+                  onClick={() => {
+                    if (!loginBusy) actions.setLoginMode(x.mode);
+                  }}
                   role="button"
-                  tabIndex={0}
+                  tabIndex={loginBusy ? -1 : 0}
+                  aria-disabled={loginBusy ? "true" : undefined}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
+                    if (!loginBusy && (e.key === "Enter" || e.key === " ")) {
                       e.preventDefault();
                       actions.setLoginMode(x.mode);
                     }
@@ -219,9 +262,14 @@ export default function Login() {
                   aria-label={x.label}
                   style={{
                     flex: 1,
+                    minHeight: "44px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                     textAlign: "center",
                     padding: `calc(${pad} * 0.65) 0`,
-                    cursor: "pointer",
+                    cursor: loginBusy ? "not-allowed" : "pointer",
+                    opacity: loginBusy ? 0.5 : 1,
                     ...createTypographyStyle({
                       weight: "600",
                       size: "var(--ktheme-font-size-small, 12px)",
@@ -268,16 +316,22 @@ export default function Login() {
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
-                {actions.allGrids().map((g) => {
+                {grids.map((g) => {
                   const active = state.loginGrid === g.key;
                   return (
                     <div
                       key={g.key}
-                      onClick={() => actions.setLoginGrid(g.key)}
+                      onClick={() => {
+                        if (!loginBusy) actions.setLoginGrid(g.key);
+                      }}
                       role="button"
-                      tabIndex={0}
+                      tabIndex={loginBusy ? -1 : 0}
+                      aria-disabled={loginBusy ? "true" : undefined}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+                        if (
+                          !loginBusy &&
+                          (e.key === "Enter" || e.key === " ")
+                        ) {
                           e.preventDefault();
                           actions.setLoginGrid(g.key);
                         }
@@ -302,7 +356,8 @@ export default function Login() {
                         letterSpacing: ".04em",
                         color: active ? V.onpriC : V.ink2,
                         background: active ? V.priC : "transparent",
-                        cursor: "pointer",
+                        cursor: loginBusy ? "not-allowed" : "pointer",
+                        opacity: loginBusy ? 0.5 : 1,
                       }}
                     >
                       {g.label}
@@ -310,11 +365,14 @@ export default function Login() {
                   );
                 })}
                 <div
-                  onClick={actions.openAddGrid}
+                  onClick={() => {
+                    if (!loginBusy) actions.openAddGrid();
+                  }}
                   role="button"
-                  tabIndex={0}
+                  tabIndex={loginBusy ? -1 : 0}
+                  aria-disabled={loginBusy ? "true" : undefined}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
+                    if (!loginBusy && (e.key === "Enter" || e.key === " ")) {
                       e.preventDefault();
                       actions.openAddGrid();
                     }
@@ -339,7 +397,8 @@ export default function Login() {
                     letterSpacing: ".04em",
                     color: V.ink2,
                     background: "transparent",
-                    cursor: "pointer",
+                    cursor: loginBusy ? "not-allowed" : "pointer",
+                    opacity: loginBusy ? 0.5 : 1,
                   }}
                 >
                   + CUSTOM
@@ -371,42 +430,168 @@ export default function Login() {
                     ADD CUSTOM GRID
                   </div>
                   <FormField
+                    label="LOGIN URI"
+                    description="Enter a grid login URI and fetch /get_grid_info metadata"
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        alignItems: "center",
+                      }}
+                    >
+                      <FormInput
+                        value={state.addGridHost}
+                        onChange={(e) => actions.setAddGridHost(e.target.value)}
+                        placeholder="login URI (e.g. grid.kitely.com:8002)"
+                        style={{
+                          minHeight: "44px",
+                          height: "44px",
+                          flex: 1,
+                          minWidth: 0,
+                          boxSizing: "border-box",
+                          display: "flex",
+                          alignItems: "center",
+                          padding: `0 ${pad}`,
+                          border: "1px solid " + V.outv,
+                          borderRadius: V.rs,
+                          background: V.bg,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1",
+                            family: t.font,
+                          }),
+                          color: V.ink,
+                        }}
+                      />
+                      <ActionButton
+                        label="Fetch grid info"
+                        disabled={state.addGridLookupStatus === "loading"}
+                        onClick={actions.fetchCustomGridInfo}
+                        style={{ letterSpacing: ".12em" }}
+                      >
+                        {state.addGridLookupStatus === "loading"
+                          ? "FETCHING…"
+                          : "FETCH INFO"}
+                      </ActionButton>
+                    </div>
+                  </FormField>
+
+                  {state.addGridLookupStatus &&
+                  state.addGridLookupStatus !== "idle" ? (
+                    <div
+                      role={
+                        state.addGridLookupStatus === "error"
+                          ? "alert"
+                          : "status"
+                      }
+                      aria-live="polite"
+                      style={{
+                        marginTop: "6px",
+                        marginBottom: "6px",
+                        padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                        border:
+                          "1px solid " +
+                          (state.addGridLookupStatus === "error"
+                            ? V.err
+                            : state.addGridLookupStatus === "success"
+                              ? V.pri
+                              : V.outv),
+                        borderRadius: V.rs,
+                        background: V.surf2,
+                      }}
+                    >
+                      <div
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.35",
+                            family: t.font,
+                          }),
+                          color:
+                            state.addGridLookupStatus === "error"
+                              ? V.err
+                              : V.ink,
+                        }}
+                      >
+                        {state.addGridLookupMessage}
+                      </div>
+                      {state.addGridLookupStatus === "success" &&
+                      state.addGridInfo ? (
+                        <div
+                          style={{
+                            marginTop: "6px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
+                          }}
+                        >
+                          {state.addGridInfo.gridNick ? (
+                            <div
+                              style={{
+                                ...createTypographyStyle({
+                                  weight: "400",
+                                  size: "var(--ktheme-font-size-micro, 10px)",
+                                  lineHeight: "1.3",
+                                  family: t.font,
+                                }),
+                                color: V.ink2,
+                              }}
+                            >
+                              NICK: {state.addGridInfo.gridNick}
+                            </div>
+                          ) : null}
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                            }}
+                          >
+                            {[
+                              ["WELCOME", state.addGridInfo.welcomeUrl],
+                              ["REGISTER", state.addGridInfo.registerUrl],
+                              ["HELP", state.addGridInfo.helpUrl],
+                              ["PASSWORD", state.addGridInfo.passwordUrl],
+                              ["ECONOMY", state.addGridInfo.economyUrl],
+                            ]
+                              .filter(([, url]) => Boolean(url))
+                              .map(([label, url]) => (
+                                <span
+                                  key={label}
+                                  title={url}
+                                  style={{
+                                    ...createTypographyStyle({
+                                      weight: "600",
+                                      size: "var(--ktheme-font-size-micro, 10px)",
+                                      lineHeight: "1.2",
+                                      family: t.font,
+                                    }),
+                                    letterSpacing: ".06em",
+                                    color: V.pri,
+                                  }}
+                                >
+                                  {label}: {url}
+                                </span>
+                              ))}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <FormField
                     label="GRID NAME"
-                    description="Name for the custom grid"
+                    description="Auto-filled from /get_grid_info, or leave blank to use host name"
                   >
                     <FormInput
                       value={state.addGridName}
                       onChange={(e) => actions.setAddGridName(e.target.value)}
-                      placeholder="grid name"
-                      style={{
-                        minHeight: "44px",
-                        height: "44px",
-                        width: "100%",
-                        boxSizing: "border-box",
-                        display: "flex",
-                        alignItems: "center",
-                        padding: `0 ${pad}`,
-                        border: "1px solid " + V.outv,
-                        borderRadius: V.rs,
-                        background: V.bg,
-                        ...createTypographyStyle({
-                          weight: "400",
-                          size: "var(--ktheme-font-size-small, 12px)",
-                          lineHeight: "1",
-                          family: t.font,
-                        }),
-                        color: V.ink,
-                      }}
-                    />
-                  </FormField>
-                  <FormField
-                    label="LOGIN URI"
-                    description="e.g. login.example.com:8002"
-                  >
-                    <FormInput
-                      value={state.addGridHost}
-                      onChange={(e) => actions.setAddGridHost(e.target.value)}
-                      placeholder="login URI (e.g. login.example.com:8002)"
+                      placeholder="optional — defaults to host name"
                       style={{
                         minHeight: "44px",
                         height: "44px",
@@ -525,7 +710,7 @@ export default function Login() {
             </FormField>
           ) : null}
 
-          <FormField label="AVATAR NAME">
+          <FormField label="AVATAR NAME" autoComplete="username">
             <FormInput
               value={state.loginAvatarName || ""}
               onChange={(e) => actions.setLoginAvatarName(e.target.value)}
@@ -554,7 +739,7 @@ export default function Login() {
           </FormField>
 
           {isGrid ? (
-            <FormField label="PASSWORD">
+            <FormField label="PASSWORD" autoComplete="current-password">
               <FormInput
                 type="password"
                 value={state.loginPassword || ""}
@@ -584,6 +769,157 @@ export default function Login() {
             </FormField>
           ) : null}
 
+          {isMfaActive ? (
+            <div
+              data-login-mfa-section="true"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                border:
+                  "1px solid " +
+                  (loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED
+                    ? V.err
+                    : V.pri),
+                borderRadius: V.rs,
+                padding: `calc(${pad} * 0.75)`,
+                background: V.surf2,
+              }}
+            >
+              <div
+                role="status"
+                aria-live="polite"
+                data-login-mfa-status="true"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.4",
+                    family: t.font,
+                  }),
+                  color:
+                    loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED
+                      ? V.err
+                      : V.pri,
+                }}
+              >
+                <Icon
+                  name={
+                    loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED
+                      ? "shield-alert"
+                      : "shield"
+                  }
+                  size={15}
+                  style={{ flexShrink: 0, marginTop: "1px" }}
+                />
+                <span>
+                  {state.loginStatusMessage ||
+                    "Two-factor authentication is required. Enter the code from your authenticator app."}
+                </span>
+              </div>
+
+              <FormField
+                label="AUTHENTICATOR CODE"
+                autoComplete="one-time-code"
+                description="Letters, digits, spaces, or hyphens (max 32 characters)"
+                error={state.loginMfaError || undefined}
+              >
+                <FormInput
+                  value={state.loginMfaCode || ""}
+                  onChange={(e) => actions.setLoginMfaCode?.(e.target.value)}
+                  maxLength={MFA_MAX_LENGTH}
+                  disabled={loginBusy}
+                  placeholder="e.g. 123 456"
+                  aria-label="Authenticator Code"
+                  style={{
+                    minHeight: "44px",
+                    height: "44px",
+                    width: "100%",
+                    boxSizing: "border-box",
+                    display: "flex",
+                    alignItems: "center",
+                    padding: `0 ${pad}`,
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: V.bg,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                />
+              </FormField>
+
+              <div
+                style={{
+                  minHeight: "44px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div
+                    id="login-mfa-trust-label"
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
+                      letterSpacing: ".12em",
+                      color: V.ink,
+                    }}
+                  >
+                    TRUST THIS DEVICE
+                  </div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1.3",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    Save mfa_hash to skip MFA on this device
+                  </div>
+                </div>
+                <FormSwitch
+                  checked={Boolean(state.loginMfaTrustDevice)}
+                  onChange={(trusted) =>
+                    actions.setLoginMfaTrustDevice?.(trusted)
+                  }
+                  disabled={loginBusy}
+                  aria-label="Trust this device (save mfa_hash)"
+                  aria-labelledby="login-mfa-trust-label"
+                />
+              </div>
+
+              <ActionButton
+                fullWidth
+                disabled={loginBusy}
+                label="Cancel MFA Challenge"
+                onClick={() => actions.cancelMfaChallenge?.()}
+                style={{
+                  letterSpacing: ".14em",
+                }}
+              >
+                CANCEL MFA
+              </ActionButton>
+            </div>
+          ) : null}
+
           <div
             style={{
               display: "flex",
@@ -593,6 +929,7 @@ export default function Login() {
           >
             <ActionButton
               flex={1}
+              disabled={loginBusy}
               label="Save Profile"
               onClick={() => actions.saveAccountProfile()}
               style={{
@@ -624,12 +961,17 @@ export default function Login() {
           <ActionButton
             variant="primary"
             fullWidth
+            disabled={loginBusy}
             label={
-              state.loginBusy
-                ? "Connecting"
-                : isGrid
-                  ? "Connect to Grid"
-                  : "Enter Offline"
+              loginBusy
+                ? isMfaActive
+                  ? "Verifying Authenticator Code"
+                  : "Connecting"
+                : isMfaActive
+                  ? "Verify Authenticator Code"
+                  : isGrid
+                    ? "Connect to Grid"
+                    : "Enter Offline"
             }
             onClick={actions.connectLogin}
             style={{
@@ -644,13 +986,71 @@ export default function Login() {
               letterSpacing: ".22em",
             }}
           >
-            <Icon name="power" size={16} />
-            {state.loginBusy
-              ? "CONNECTING…"
-              : isGrid
-                ? "CONNECT TO GRID"
-                : "ENTER OFFLINE"}
+            {loginBusy ? (
+              <CrystalLoader size={18} />
+            ) : (
+              <Icon name={isMfaActive ? "shield-check" : "power"} size={16} />
+            )}
+            {loginBusy
+              ? isMfaActive
+                ? "VERIFYING…"
+                : "CONNECTING…"
+              : isMfaActive
+                ? "VERIFY CODE"
+                : isGrid
+                  ? "CONNECT TO GRID"
+                  : "ENTER OFFLINE"}
           </ActionButton>
+
+          {showCreateAccount || showForgotPassword ? (
+            <div
+              data-login-account-actions="true"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                marginTop: "6px",
+              }}
+            >
+              {showCreateAccount ? (
+                <ActionButton
+                  ref={createAccountBtnRef}
+                  flex={1}
+                  disabled={loginBusy}
+                  label="Create Account"
+                  onClick={() => {
+                    if (!loginBusy) setJoinSheetOpen(true);
+                  }}
+                  style={{
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.6)`,
+                    letterSpacing: ".12em",
+                  }}
+                >
+                  <Icon name="user-plus" size={14} />
+                  CREATE ACCOUNT
+                </ActionButton>
+              ) : null}
+              {showForgotPassword ? (
+                <ActionButton
+                  flex={1}
+                  disabled={loginBusy}
+                  label="Forgot Password"
+                  onClick={() => {
+                    if (!loginBusy && forgotPasswordUrl) {
+                      openExternalSafeUrl(forgotPasswordUrl);
+                    }
+                  }}
+                  style={{
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.6)`,
+                    letterSpacing: ".12em",
+                  }}
+                >
+                  <Icon name="external-link" size={14} />
+                  FORGOT PASSWORD
+                </ActionButton>
+              ) : null}
+            </div>
+          ) : null}
 
           <ActionButton
             fullWidth
@@ -674,7 +1074,12 @@ export default function Login() {
 
           {state.loginError ? (
             <div
+              role="alert"
+              data-login-error-panel="true"
               style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 ...createTypographyStyle({
                   weight: "400",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -685,10 +1090,77 @@ export default function Login() {
                 marginTop: "6px",
                 border: "1px solid " + V.err,
                 borderRadius: V.rs,
-                padding: `calc(${pad} * 0.5)`,
+                padding: `calc(${pad} * 0.65)`,
               }}
             >
-              &gt; {state.loginError}
+              <div>&gt; {state.loginError}</div>
+              {isBadCredentials && showForgotPassword ? (
+                <div
+                  data-login-recovery-actions="true"
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  <ActionButton
+                    flex={1}
+                    disabled={loginBusy}
+                    label="Reset Password"
+                    onClick={() => {
+                      if (!loginBusy && forgotPasswordUrl) {
+                        openExternalSafeUrl(forgotPasswordUrl);
+                      }
+                    }}
+                    style={{
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                      letterSpacing: ".1em",
+                    }}
+                  >
+                    <Icon name="key" size={13} />
+                    RESET PASSWORD
+                  </ActionButton>
+                  <ActionButton
+                    flex={1}
+                    disabled={loginBusy}
+                    label="Help"
+                    onClick={() => {
+                      if (!loginBusy && helpUrl) {
+                        openExternalSafeUrl(helpUrl);
+                      }
+                    }}
+                    style={{
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                      letterSpacing: ".1em",
+                    }}
+                  >
+                    <Icon name="circle-help" size={13} />
+                    HELP
+                  </ActionButton>
+                </div>
+              ) : null}
+            </div>
+          ) : !isMfaActive && state.loginStatusMessage ? (
+            <div
+              role="status"
+              aria-live="polite"
+              data-login-status-panel="true"
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.4",
+                  family: t.font,
+                }),
+                color: V.pri,
+                marginTop: "6px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                padding: `calc(${pad} * 0.5)`,
+                background: V.surf2,
+              }}
+            >
+              &gt; {state.loginStatusMessage}
             </div>
           ) : (
             <div
@@ -708,6 +1180,14 @@ export default function Login() {
           )}
         </SurfacePanel>
       </div>
+      <JoinAccountSheet
+        isOpen={joinSheetOpen}
+        onClose={() => setJoinSheetOpen(false)}
+        onJoinComplete={(creds) => actions.applyJoinCredentials?.(creds)}
+        triggerElement={createAccountBtnRef.current}
+        joinUrl={joinUrl || undefined}
+        gridLabel={activeGrid?.label || "Second Life"}
+      />
     </ScreenContainer>
   );
 }

@@ -25,10 +25,12 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import {
   DECLUTTER_CONTRACTS,
   getDefaultWorldHudTopEssentials,
 } from "../theme/declutterContracts.js";
+import { resolveHeaderSoundIndicator } from "../components/Header.jsx";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -102,11 +104,13 @@ export default function World3D() {
     headLook,
     isFloat,
     isConsole,
+    isStargateConsole,
     LK = {},
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
-  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const showBareThemeTrigger =
+    headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const [pieMenu, setPieMenu] = useState(null);
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(
@@ -196,17 +200,37 @@ export default function World3D() {
     });
   };
 
+  const openPayDialog = (target) => {
+    const currentBalance =
+      typeof state.lindenBalance === "number" ? state.lindenBalance : 4250;
+    actions.setDialog({
+      icon: "banknote",
+      kind: "PAY L$",
+      title: `Pay ${target.name}`,
+      body: `Enter L$ amount to transfer to ${target.name}.`,
+      meta: `Current Balance: L$ ${currentBalance.toLocaleString("en-US")}`,
+      buttons: [
+        { label: "CANCEL" },
+        {
+          label: "PAY L$ 50",
+          primary: true,
+          pick: () => {
+            if (currentBalance >= 50) {
+              actions.setLindenBalance((b) => Math.max(0, b - 50));
+              actions.notify(`Paid L$ 50 to ${target.name}`);
+            } else {
+              actions.notify("Insufficient L$ balance");
+            }
+          },
+        },
+      ],
+    });
+  };
+
   const handleActionSheetAction = (actionId, target, meta = {}) => {
     if (actionId === "pay") {
       setActionSheetTarget(null);
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4,250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+      openPayDialog(target);
       return;
     }
     if (actionId === "profile") {
@@ -260,15 +284,7 @@ export default function World3D() {
   const handlePieSelect = (actionId, target) => {
     setPieMenu(null);
     if (actionId === "touch") actions.notify(`Touched ${target.name}`);
-    else if (actionId === "pay")
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4, 250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+    else if (actionId === "pay") openPayDialog(target);
     else if (actionId === "profile") {
       actions.setScreen("Profile");
       actions.notify(`Opened profile: ${target.name}`);
@@ -522,103 +538,118 @@ export default function World3D() {
       >
         <Icon name="menu" size={21} />
       </KInteractive>
-      {state.navPeek ? (
-        <>
+      <AccessibleDialogPortal
+        isOpen={Boolean(state.navPeek)}
+        isModal={true}
+        closeOnEscape={true}
+        onClose={() => actions.setNavPeek(false)}
+        ariaLabel="Navigation menu"
+      >
+        <div
+          data-testid="nav-peek-backdrop"
+          onClick={() => actions.setNavPeek(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, .5)",
+            zIndex: V.z?.modal ?? 500,
+          }}
+        />
+        <div
+          data-testid="nav-peek-drawer"
+          style={{
+            position: "fixed",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: "156px",
+            zIndex: V.z?.modal ?? 500,
+            background: V.surf,
+            borderRight: "1px solid " + V.pri,
+            padding: `${pad} ${pad}`,
+            display: "flex",
+            flexDirection: "column",
+            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            overflowY: "auto",
+          }}
+        >
           <div
-            onClick={() => actions.setNavPeek(false)}
             style={{
-              position: "absolute",
-              inset: 0,
-              background: "rgba(0, 0, 0, .5)",
-              zIndex: 9,
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: "156px",
-              zIndex: 10,
-              background: V.surf,
-              borderRight: "1px solid " + V.pri,
-              padding: `${pad} ${pad}`,
               display: "flex",
-              flexDirection: "column",
-              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-              overflowY: "auto",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              padding: `0 calc(${pad} * 0.65) ${pad}`,
             }}
           >
-            <div
+            <span
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                padding: `0 calc(${pad} * 0.65) ${pad}`,
+                flex: 1,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".2em",
+                color: V.pri,
               }}
             >
-              <span
+              Linkpoint
+            </span>
+            <KInteractive
+              as="button"
+              onClick={() => actions.setNavPeek(false)}
+              label="Close navigation menu"
+              style={{
+                cursor: "pointer",
+                color: V.ink2,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "transparent",
+                border: "none",
+                padding: 0,
+              }}
+            >
+              <Icon name="x" size={16} />
+            </KInteractive>
+          </div>
+          {NAV_ALL.map((n) => {
+            const active = navActive(state.screen, n.id, NAV_ALL_IDS);
+            return (
+              <KInteractive
+                key={n.id}
+                onClick={() => {
+                  actions.setScreen(n.id);
+                  actions.setNavPeek(false);
+                }}
+                label={n.label}
                 style={{
-                  flex: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  minHeight: "44px",
+                  padding: `0 ${pad}`,
+                  cursor: "pointer",
+                  borderRadius: V.rs,
+                  background: active ? V.pri : "transparent",
+                  color: active ? V.onpri : V.ink,
                   ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.1",
-                    family: t.dfont,
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
                   }),
-                  letterSpacing: ".2em",
-                  color: V.pri,
+                  letterSpacing: ".12em",
                 }}
               >
-                Linkpoint
-              </span>
-              <KInteractive
-                as="span"
-                onClick={() => actions.setNavPeek(false)}
-                aria-label="Close navigation menu"
-                style={{ cursor: "pointer", color: V.ink2, display: "flex" }}
-              >
-                <Icon name="x" size={16} />
+                <Icon name={n.icon} size={18} />
+                <span>{n.label}</span>
               </KInteractive>
-            </div>
-            {NAV_ALL.map((n) => {
-              const active = navActive(state.screen, n.id, NAV_ALL_IDS);
-              return (
-                <KInteractive
-                  key={n.id}
-                  onClick={() => {
-                    actions.setScreen(n.id);
-                    actions.setNavPeek(false);
-                  }}
-                  label={n.label}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    minHeight: "44px",
-                    padding: `0 ${pad}`,
-                    cursor: "pointer",
-                    borderRadius: V.rs,
-                    background: active ? V.pri : "transparent",
-                    color: active ? V.onpri : V.ink,
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                    letterSpacing: ".12em",
-                  }}
-                >
-                  <Icon name={n.icon} size={18} />
-                  <span>{n.label}</span>
-                </KInteractive>
-              );
-            })}
-          </div>
-        </>
-      ) : null}
+            );
+          })}
+        </div>
+      </AccessibleDialogPortal>
 
       <div
         style={{
@@ -806,31 +837,37 @@ export default function World3D() {
         {topEssentialsChips.map((chipId) => {
           const isQuickPrefs = chipId === "QUICK_PREFS";
           const isTools = chipId === "TOOLS_MENU";
-          const isVoice = chipId === "VOICE";
-          const isAudioMute = chipId === "AUDIO_MUTE";
+          const isSound = chipId === "SOUND";
+          const soundIndicator = isSound
+            ? resolveHeaderSoundIndicator({
+                audioMuted: Boolean(state?.toggles?.audioMuted),
+                parcelAudioStatus: state?.parcelAudio?.status || "stopped",
+                voiceStatus:
+                  state?.voice?.status || state?.voiceSessionState || "idle",
+                voicePttActive: Boolean(state?.voice?.pttActive),
+              })
+            : null;
           const active =
             (isQuickPrefs && activeDrawer === "quick_prefs") ||
-            (isTools && toolsMenuOpen);
-          const label = isAudioMute
-            ? "MUTE"
-            : isVoice
-              ? "VOICE"
-              : isQuickPrefs
-                ? "QUICK"
-                : "TOOLS";
-          const iconName = isAudioMute
-            ? "volume-x"
-            : isVoice
-              ? "mic"
-              : isQuickPrefs
-                ? "sliders-horizontal"
-                : "wrench";
+            (isTools && toolsMenuOpen) ||
+            (isSound && soundIndicator.state !== "idle");
+          const label = isSound
+            ? soundIndicator.shortText.toUpperCase()
+            : isQuickPrefs
+              ? "QUICK"
+              : "TOOLS";
+          const iconName = isSound
+            ? soundIndicator.icon
+            : isQuickPrefs
+              ? "sliders-horizontal"
+              : "wrench";
           return (
             <KInteractive
               key={chipId}
               as="button"
               data-testid={`world-hud-essential-${chipId.toLowerCase()}`}
-              label={label}
+              data-sound-state={isSound ? soundIndicator.state : undefined}
+              label={isSound ? soundIndicator.label : label}
               onClick={() => {
                 if (isTools) {
                   actions.setHudPicker(false);
@@ -843,15 +880,8 @@ export default function World3D() {
                   setActiveDrawer((prev) =>
                     prev === "quick_prefs" ? null : "quick_prefs"
                   );
-                } else if (isVoice) {
-                  actions?.setVoiceSessionState?.(
-                    state?.voiceSessionState === "connected"
-                      ? "idle"
-                      : "connected"
-                  );
-                  actions.notify("Toggled spatial voice session");
-                } else if (isAudioMute) {
-                  actions.toggleSetting("audioMuted");
+                } else if (isSound) {
+                  actions?.setSoundSheetOpen?.(true);
                 }
               }}
               style={{
@@ -1588,17 +1618,25 @@ export default function World3D() {
         />
       ) : null}
 
-      {state.targetPicker ? (
+      <AccessibleDialogPortal
+        isOpen={Boolean(state.targetPicker)}
+        isModal={true}
+        closeOnEscape={true}
+        onClose={() => actions.setTargetPicker(false)}
+        ariaLabel="Pick a target"
+      >
         <div
+          data-testid="target-picker-backdrop"
           onClick={() => actions.setTargetPicker(false)}
           style={{
-            position: "absolute",
+            position: "fixed",
             inset: 0,
             background: "rgba(0, 0, 0, .55)",
-            zIndex: 9,
+            zIndex: V.z?.modal ?? 500,
           }}
         >
           <SurfacePanel
+            data-testid="target-picker-sheet"
             pad="16px 16px 20px"
             accent={V.pri}
             style={sheetStyle}
@@ -1629,11 +1667,14 @@ export default function World3D() {
                 PICK A TARGET
               </span>
               <KInteractive
-                as="span"
+                as="button"
                 onClick={() => actions.setTargetPicker(false)}
                 label="Close target picker"
                 style={{
                   position: "relative",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-micro, 10px)",
@@ -1712,7 +1753,7 @@ export default function World3D() {
             ))}
           </SurfacePanel>
         </div>
-      ) : null}
+      </AccessibleDialogPortal>
 
       {toolsMenuOpen ? (
         <WorldToolsMenu
