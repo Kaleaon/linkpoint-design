@@ -3,6 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { FMENU, FLOATERS } from "../theme/constants.js";
 import KInteractive from "./KInteractive.jsx";
+import StargateChevronStrip from "./StargateChevronStrip.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
@@ -10,7 +11,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // Build/Help bar with Firestorm-style interactive menu commands.
 export default function MenuBar() {
   const { state, actions } = useApp();
-  const { V, t, ink, isFloat, isSweepDesk } = useTheme();
+  const { V, t, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
   const { openThemeStudio } = useShell();
 
   const handleMenuClick = (menuLabel, itemLabel) => {
@@ -22,6 +23,10 @@ export default function MenuBar() {
       actions.flFocus("Settings");
     } else if (itemLabel === "Appearance…") {
       actions.setScreen("Outfits");
+    } else if (itemLabel === "Force Appearance Update (Rebake)") {
+      actions.notify("Requested avatar texture rebake");
+    } else if (itemLabel === "Reset Skeleton") {
+      actions.notify("Avatar skeleton & mesh morphs reset");
     } else if (itemLabel === "About Linkpoint") {
       actions.notify("Linkpoint Viewer v2.0 (Firestorm Edition)");
     } else if (itemLabel === "Quit") {
@@ -86,8 +91,8 @@ export default function MenuBar() {
         padding: "0 8px",
         background: V.surf,
         borderBottom:
-          (isSweepDesk ? "2px solid " : "1px solid ") +
-          (isSweepDesk ? V.pri : V.outv),
+          (isSweepDesk || isStargateDesk ? "2px solid " : "1px solid ") +
+          (isSweepDesk || isStargateDesk ? V.pri : V.outv),
         position: "relative",
         zIndex: V.z?.header ?? "var(--ktheme-z-header, 80)",
       }}
@@ -121,18 +126,20 @@ export default function MenuBar() {
                   background: open ? V.pri : "transparent",
                   color: open ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink,
                   ...createTypographyStyle({
-                    weight: isSweepDesk ? "700" : "500",
+                    weight: isSweepDesk || isStargateDesk ? "700" : "500",
                     size: "var(--ktheme-font-size-micro, 10px)",
                     lineHeight: "1",
-                    family: isSweepDesk ? t.dfont : t.font,
+                    family: isSweepDesk || isStargateDesk ? t.dfont : t.font,
                   }),
-                  letterSpacing: isSweepDesk ? ".12em" : ".04em",
+                  letterSpacing:
+                    isSweepDesk || isStargateDesk ? ".12em" : ".04em",
                   borderRadius: isSweepDesk ? "999px" : V.rs,
-                  textTransform: isSweepDesk
-                    ? "uppercase"
-                    : t.nav === "TILES"
-                      ? "lowercase"
-                      : "none",
+                  textTransform:
+                    isSweepDesk || isStargateDesk
+                      ? "uppercase"
+                      : state.layout === "metro"
+                        ? "lowercase"
+                        : "none",
                   outline:
                     isHeaderFocused && !open ? "1px solid " + V.pri : "none",
                   outlineOffset: "-2px",
@@ -151,12 +158,18 @@ export default function MenuBar() {
                     background: V.surf,
                     border: "1px solid " + V.pri,
                     boxShadow:
-                      isSweepDesk || t.nav === "TILES"
+                      isSweepDesk || state.layout === "metro"
                         ? "none"
                         : "0 14px 34px rgba(0,0,0,.55)",
                     padding: "3px 0",
                     zIndex: V.z?.dropdown ?? "var(--ktheme-z-dropdown, 90)",
-                    borderRadius: V.rp,
+                    borderRadius: isStargateDesk ? "0px" : V.rp,
+                    ...(isStargateDesk
+                      ? {
+                          clipPath:
+                            "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+                        }
+                      : null),
                     overflow: "hidden",
                   }}
                 >
@@ -240,8 +253,14 @@ export default function MenuBar() {
           letterSpacing: ".06em",
         }}
       >
+        {isStargateDesk ? <StargateChevronStrip compact /> : null}
         <span>
-          {"L$ 2 480   ·   Heliotrope (Adult)   ·   64 FPS   ·   14:32"}
+          {`L$ ${(typeof state.lindenBalance === "number"
+            ? state.lindenBalance
+            : 4250
+          ).toLocaleString(
+            "en-US"
+          )}   ·   Heliotrope (Adult)   ·   64 FPS   ·   14:32`}
         </span>
         <KInteractive
           as="button"
@@ -266,10 +285,10 @@ export default function MenuBar() {
             background: V.pri,
             color: ink(V.pri, [V.bg, V.onpri, V.ink]),
             ...createTypographyStyle({
-              weight: isSweepDesk ? "700" : "600",
+              weight: isSweepDesk || isStargateDesk ? "700" : "600",
               size: "var(--ktheme-font-size-micro, 10px)",
               lineHeight: "1",
-              family: isSweepDesk ? t.dfont : t.font,
+              family: isSweepDesk || isStargateDesk ? t.dfont : t.font,
             }),
             letterSpacing: ".08em",
             cursor: "pointer",
