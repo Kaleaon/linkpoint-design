@@ -34,6 +34,16 @@ import {
   parseSlurl,
 } from "../data/content.js";
 import {
+  lookupGridInfoFixture,
+  normalizeGridUri,
+} from "../utils/gridDiscovery.js";
+import {
+  LOGIN_AUTH_PHASES,
+  filterMfaCode,
+  isMfaCodePresent,
+  normalizeMfaCode,
+} from "../screens/loginAuthHelpers.js";
+import {
   decodeSharedTheme,
   encodeSharedTheme,
   readSavedTheme,
@@ -228,12 +238,16 @@ export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
 export const TELEMETRY_PAUSED_STORAGE_KEY = "linkpoint_telemetry_paused";
 export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
 
-const DEFAULT_TOGGLES = {
+export const DEFAULT_TOGGLES = {
   largeType: false,
   push: true,
   voice: true,
   chatCmds: true,
   autoresponse: true,
+  autoAwayOnBackground: false,
+  onlineAutoresponse: false,
+  nonFriendAutoresponse: false,
+  mutedAutoresponse: false,
   rlv: false,
   shadows: false,
   battery: true,
@@ -248,13 +262,14 @@ const DEFAULT_TOGGLES = {
   telemetryPaused: false,
 };
 
-const DEFAULT_PREFS = {
+export const DEFAULT_PREFS = {
   draw: "96 m",
   quality: "Balanced",
   fps: "60 fps",
   complexity: "80 000",
   volume: "70%",
   translate: "Off",
+  groupSnoozeDuration: "15 min",
   maturity: "Moderate",
   bandwidth: "1 500 kbps",
   cacheLimit: 512,
@@ -664,7 +679,7 @@ export function useAppState() {
       : "••••••••";
   });
   const [loginMode, setLoginModeState] = useState("grid");
-  const [loginGrid, setLoginGrid] = useState("agni");
+  const [loginGrid, setLoginGridState] = useState("agni");
   const [loginStartLocation, setLoginStartLocationState] = useState(() => {
     return storedAccounts.length > 0
       ? normalizeStartLocationChoice(storedAccounts[0].startLocation)
@@ -678,10 +693,21 @@ export function useAppState() {
   });
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState(null);
+  const [loginAuthPhase, setLoginAuthPhaseState] = useState(
+    LOGIN_AUTH_PHASES.IDLE
+  );
+  const [loginMfaCode, setLoginMfaCodeState] = useState("");
+  const [loginMfaTrustDevice, setLoginMfaTrustDeviceState] = useState(false);
+  const [loginMfaHash, setLoginMfaHash] = useState("");
+  const [loginMfaError, setLoginMfaError] = useState(null);
+  const [loginStatusMessage, setLoginStatusMessage] = useState(null);
   const [customGrids, setCustomGrids] = useState([]);
   const [addGrid, setAddGrid] = useState(false);
   const [addGridName, setAddGridName] = useState("");
-  const [addGridHost, setAddGridHost] = useState("");
+  const [addGridHost, setAddGridHostState] = useState("");
+  const [addGridLookupStatus, setAddGridLookupStatus] = useState("idle");
+  const [addGridLookupMessage, setAddGridLookupMessage] = useState("");
+  const [addGridInfo, setAddGridInfo] = useState(null);
   const [searchFrom, setSearchFrom] = useState("Friends");
   const [offlineRunning, setOfflineRunning] = useState(true);
   const [offlineUser, setOfflineUser] = useState({
@@ -807,6 +833,8 @@ export function useAppState() {
   const lxRef = useRef(0);
   const lyRef = useRef(0);
   const loginTimerRef = useRef(null);
+  const gridLookupTimerRef = useRef(null);
+  const autoFilledGridNameRef = useRef("");
   const searchTimerRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -820,6 +848,7 @@ export function useAppState() {
       clearTimeout(clpRef.current);
       clearTimeout(rlpRef.current);
       clearTimeout(loginTimerRef.current);
+      clearTimeout(gridLookupTimerRef.current);
       clearTimeout(searchTimerRef.current);
       clearTimeout(reconnectTimerRef.current);
       clearTimeout(toastTimerRef.current);
@@ -1493,6 +1522,39 @@ export function useAppState() {
       return false;
     }
   }, [prefs, toggles, dense, notify]);
+
+  const applySettingsSnapshot = useCallback(
+    (snapshot, message) => {
+      if (!snapshot || typeof snapshot !== "object") return false;
+      const nextPrefs = snapshot.prefs ?? prefs;
+      const nextToggles = snapshot.toggles ?? toggles;
+      const nextDense =
+        typeof snapshot.dense === "boolean" ? snapshot.dense : dense;
+      setPrefs(nextPrefs);
+      setToggles(nextToggles);
+      setDense(nextDense);
+      if (Array.isArray(snapshot.customGrids)) {
+        setCustomGrids(snapshot.customGrids);
+      }
+      try {
+        localStorage.setItem(
+          LINKPOINT_PREFS_KEY,
+          JSON.stringify({
+            prefs: nextPrefs,
+            toggles: nextToggles,
+            dense: nextDense,
+          })
+        );
+      } catch {
+        /* ignore storage error */
+      }
+      if (message) {
+        notify(message);
+      }
+      return true;
+    },
+    [prefs, toggles, dense, notify]
+  );
   const sendChat = useCallback((channelKey, replier, text) => {
     // Ported from the mockup's sendChat(channelKey, replier) (index.html:2320):
     // plain Enter sends (composeKeyDown, index.html:3583). The "⌘↩ sends"
@@ -1592,7 +1654,7 @@ export function useAppState() {
         setLoginAvatarNameState(match.avatarName || "");
         setLoginPasswordState(unobscureToken(match.token) || "");
         if (match.gridKey) {
-          setLoginGrid(match.gridKey);
+          setLoginGridState(match.gridKey);
         }
         setLoginStartLocationState(
           normalizeStartLocationChoice(match.startLocation)
@@ -1724,9 +1786,33 @@ export function useAppState() {
   // All known grids: the built-in Second Life / OpenSim presets plus
   // whatever the resident has added themselves this session.
   const allGrids = useCallback(() => GRIDS.concat(customGrids), [customGrids]);
-  const setLoginMode = useCallback((m) => {
-    setLoginModeState(m);
-    setLoginError(null);
+  const setLoginMode = useCallback(
+    (m) => {
+      if (loginBusy) return;
+      setLoginModeState(m);
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+      setLoginMfaCodeState("");
+    },
+    [loginBusy]
+  );
+  const setLoginGrid = useCallback(
+    (gridKey) => {
+      if (loginBusy) return;
+      setLoginGridState(gridKey);
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+      setLoginMfaCodeState("");
+    },
+    [loginBusy]
+  );
+  const setLoginMfaCode = useCallback((raw) => {
+    setLoginMfaCodeState(filterMfaCode(raw));
+    setLoginMfaError(null);
   }, []);
   const setLoginStartLocation = useCallback((loc) => {
     setLoginStartLocationState(normalizeStartLocationChoice(loc));
@@ -1736,67 +1822,351 @@ export function useAppState() {
     setLoginCustomStartState(val);
     setLoginError(null);
   }, []);
-  const connectLogin = useCallback(() => {
-    if (loginMode === "grid" && loginStartLocation === "custom") {
-      const resolved = normalizeLoginStart(
-        loginStartLocation,
-        loginCustomStart
-      );
-      if (!resolved.ok) {
-        clearTimeout(loginTimerRef.current);
-        setLoginBusy(false);
-        setLoginError(resolved.error);
+  const setLoginMfaTrustDevice = useCallback((trusted) => {
+    setLoginMfaTrustDeviceState(Boolean(trusted));
+  }, []);
+  const cancelMfaChallenge = useCallback(() => {
+    if (loginBusy) return;
+    setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+    setLoginMfaCodeState("");
+    setLoginMfaError(null);
+    setLoginStatusMessage(null);
+    setLoginError(null);
+  }, [loginBusy]);
+  const triggerLoginAuthPhase = useCallback(
+    (phase, customMessage) => {
+      clearTimeout(loginTimerRef.current);
+      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      if (phase === LOGIN_AUTH_PHASES.CONNECTING) {
+        setLoginBusy(true);
+        setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
+        setLoginError(null);
+        setLoginMfaError(null);
+        setLoginStatusMessage(customMessage || `Connecting to ${grid.label}…`);
         return;
       }
-    }
-    setLoginBusy((busy) => {
-      if (busy) return busy;
+      setLoginBusy(false);
+      setLoginAuthPhaseState(phase || LOGIN_AUTH_PHASES.IDLE);
+      if (phase === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
+        setLoginError(null);
+        setLoginMfaError(null);
+        setLoginStatusMessage(
+          customMessage ||
+            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
+        );
+      } else if (phase === LOGIN_AUTH_PHASES.MFA_FAILED) {
+        setLoginError(null);
+        setLoginMfaError(
+          customMessage ||
+            "Authenticator code was rejected. Check the code and try again."
+        );
+        setLoginStatusMessage(
+          `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
+        );
+      } else if (phase === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
+        setLoginMfaError(null);
+        setLoginStatusMessage(null);
+        setLoginError(
+          customMessage ||
+            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
+        );
+      } else if (phase === LOGIN_AUTH_PHASES.ERROR) {
+        setLoginMfaError(null);
+        setLoginStatusMessage(null);
+        setLoginError(
+          customMessage ||
+            "Unable to reach " +
+              grid.host +
+              " — check your connection and try again."
+        );
+      } else {
+        setLoginError(null);
+        setLoginMfaError(null);
+        setLoginStatusMessage(customMessage || null);
+      }
+    },
+    [allGrids, loginGrid]
+  );
+  const applyJoinCredentials = useCallback(
+    ({ username, password }) => {
+      if (!username || !password) return;
+      setSelectedAccountId("");
+      setLoginAvatarNameState(username);
+      setLoginPasswordState(password);
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+      setLoginMfaCodeState("");
+      setLoginStatusMessage(
+        `Account ${username} is ready. Select Connect to Grid to sign in.`
+      );
+      notify(`Prefilled login for ${username}`);
+    },
+    [notify]
+  );
+  const connectLogin = useCallback(
+    (options) => {
+      if (loginBusy) return;
+      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      const inMfaPhase =
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED;
+      const explicitOutcome =
+        options && typeof options === "object" && !("nativeEvent" in options)
+          ? options.simulateOutcome
+          : undefined;
+
+      if (loginMode === "grid" && inMfaPhase) {
+        if (!isMfaCodePresent(loginMfaCode)) {
+          setLoginMfaError("Enter your authenticator code to continue.");
+          return;
+        }
+        setLoginMfaError(null);
+        setLoginError(null);
+        setLoginBusy(true);
+        clearTimeout(loginTimerRef.current);
+        loginTimerRef.current = setTimeout(() => {
+          setLoginBusy(false);
+          const normalized = normalizeMfaCode(loginMfaCode);
+          const shouldFail =
+            explicitOutcome === LOGIN_AUTH_PHASES.MFA_FAILED ||
+            normalized.length < 6 ||
+            normalized === "000000";
+          if (shouldFail) {
+            setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_FAILED);
+            setLoginMfaError(
+              "Authenticator code was rejected. Check the code and try again."
+            );
+            setLoginStatusMessage(
+              `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
+            );
+            return;
+          }
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaCodeState("");
+          setLoginMfaError(null);
+          setLoginError(null);
+          if (loginMfaTrustDevice) {
+            setLoginMfaHash(`mfa_hash_${grid.key}_trusted`);
+          }
+          const msg = loginMfaTrustDevice
+            ? `Verified MFA for ${grid.label} (device trusted).`
+            : `Verified MFA for ${grid.label}.`;
+          setLoginStatusMessage(msg);
+          notify(msg);
+        }, 900);
+        return;
+      }
+
+      if (loginMode === "grid" && loginStartLocation === "custom") {
+        const resolved = normalizeLoginStart(
+          loginStartLocation,
+          loginCustomStart
+        );
+        if (!resolved.ok) {
+          clearTimeout(loginTimerRef.current);
+          setLoginBusy(false);
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaError(null);
+          setLoginStatusMessage(null);
+          setLoginError(resolved.error);
+          return;
+        }
+      }
+
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginBusy(true);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
       clearTimeout(loginTimerRef.current);
       loginTimerRef.current = setTimeout(() => {
         setLoginBusy(false);
-        setLoginError(
-          loginMode === "grid"
-            ? "Unable to reach " +
-                (allGrids().find((g) => g.key === loginGrid) || GRIDS[0]).host +
-                " — check your connection and try again."
-            : null
-        );
+        if (loginMode !== "grid") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          return;
+        }
+
+        const lowerName = (loginAvatarName || "").trim().toLowerCase();
+        const lowerPass = (loginPassword || "").trim().toLowerCase();
+        let outcome = explicitOutcome;
+        if (!outcome) {
+          if (lowerName.includes("mfa")) {
+            outcome = LOGIN_AUTH_PHASES.MFA_REQUIRED;
+          } else if (
+            !lowerPass ||
+            lowerPass === "wrong" ||
+            lowerPass === "invalid"
+          ) {
+            outcome = LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
+          } else {
+            outcome = LOGIN_AUTH_PHASES.ERROR;
+          }
+        }
+
+        if (outcome === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_REQUIRED);
+          setLoginStatusMessage(
+            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
+          );
+          setLoginError(null);
+        } else if (outcome === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.BAD_CREDENTIALS);
+          setLoginError(
+            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
+          );
+        } else if (outcome === "success") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          setLoginStatusMessage(`Connected to ${grid.label}.`);
+        } else {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.ERROR);
+          setLoginError(
+            "Unable to reach " +
+              grid.host +
+              " — check your connection and try again."
+          );
+        }
       }, 900);
-      return true;
-    });
-    setLoginError(null);
-  }, [loginMode, loginGrid, loginStartLocation, loginCustomStart, allGrids]);
+    },
+    [
+      loginBusy,
+      loginMode,
+      loginGrid,
+      loginStartLocation,
+      loginCustomStart,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginAvatarName,
+      loginPassword,
+      allGrids,
+      notify,
+    ]
+  );
 
   // ---- login: add a custom grid ------------------------------------------
   // A resident can point the viewer at any OpenSim grid, not just the
-  // built-in presets — this is the mockup's "add custom grid URI" flow.
+  // built-in presets — supports single-URI /get_grid_info lookup with
+  // host-derived fallback naming when metadata is unavailable.
+  const resetAddGridLookup = useCallback(() => {
+    clearTimeout(gridLookupTimerRef.current);
+    setAddGridLookupStatus("idle");
+    setAddGridLookupMessage("");
+    setAddGridInfo(null);
+  }, []);
+
+  const setAddGridHost = useCallback(
+    (value) => {
+      setAddGridHostState(value);
+      const prevAutoFilled = autoFilledGridNameRef.current;
+      if (prevAutoFilled) {
+        autoFilledGridNameRef.current = "";
+        setAddGridName((prev) => (prev === prevAutoFilled ? "" : prev));
+      }
+      resetAddGridLookup();
+    },
+    [resetAddGridLookup]
+  );
+
   const openAddGrid = useCallback(() => {
+    if (loginBusy) return;
+    autoFilledGridNameRef.current = "";
     setAddGrid(true);
     setAddGridName("");
-    setAddGridHost("");
-  }, []);
-  const cancelAddGrid = useCallback(() => setAddGrid(false), []);
-  const saveCustomGrid = useCallback(() => {
-    const name = addGridName.trim(),
-      host = addGridHost.trim();
-    if (!name || !host) {
-      notify("Grid name and login URI are both required");
+    setAddGridHostState("");
+    resetAddGridLookup();
+  }, [loginBusy, resetAddGridLookup]);
+
+  const cancelAddGrid = useCallback(() => {
+    autoFilledGridNameRef.current = "";
+    resetAddGridLookup();
+    setAddGrid(false);
+  }, [resetAddGridLookup]);
+
+  const fetchCustomGridInfo = useCallback(() => {
+    clearTimeout(gridLookupTimerRef.current);
+    const parsed = normalizeGridUri(addGridHost);
+    if (!parsed.ok) {
+      setAddGridLookupStatus("error");
+      setAddGridLookupMessage(parsed.error);
+      setAddGridInfo(null);
       return;
     }
+
+    setAddGridLookupStatus("loading");
+    setAddGridLookupMessage(
+      "Fetching /get_grid_info from " + parsed.infoUrl + "…"
+    );
+    setAddGridInfo(null);
+
+    const requestedUri = addGridHost;
+    gridLookupTimerRef.current = setTimeout(() => {
+      const result = lookupGridInfoFixture(requestedUri);
+      setAddGridLookupStatus(result.status);
+      setAddGridLookupMessage(result.message);
+      setAddGridInfo(result.gridInfo);
+      if (result.status === "success" && result.gridInfo) {
+        const discoveredName =
+          result.gridInfo.gridName ||
+          result.gridInfo.gridNick ||
+          result.fallbackName;
+        if (discoveredName) {
+          autoFilledGridNameRef.current = discoveredName;
+          setAddGridName(discoveredName);
+        }
+        if (result.normalizedUri) setAddGridHostState(result.normalizedUri);
+      }
+    }, 180);
+  }, [addGridHost]);
+
+  const saveCustomGrid = useCallback(() => {
+    const parsed = normalizeGridUri(addGridHost);
+    if (!parsed.ok) {
+      setAddGridLookupStatus("error");
+      setAddGridLookupMessage(parsed.error);
+      notify(parsed.error);
+      return;
+    }
+    const resolvedName =
+      addGridName.trim() ||
+      addGridInfo?.gridName ||
+      addGridInfo?.gridNick ||
+      parsed.fallbackName;
+    const resolvedHost = addGridInfo?.loginUrl || parsed.normalizedUri;
     const key =
       "custom-" +
-      name
+      resolvedName
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "")
         .slice(0, 24) +
       "-" +
       (customGrids.length + 1);
-    setCustomGrids((g) => g.concat([{ key, label: name, host }]));
-    setLoginGrid(key);
+    setCustomGrids((g) =>
+      g.concat([
+        {
+          key,
+          label: resolvedName,
+          host: resolvedHost,
+          gridInfo: addGridInfo || null,
+        },
+      ])
+    );
+    setLoginGridState(key);
+    autoFilledGridNameRef.current = "";
+    resetAddGridLookup();
     setAddGrid(false);
-    notify("Added grid — " + name);
-  }, [addGridName, addGridHost, customGrids]);
+    notify("Added grid — " + resolvedName);
+  }, [
+    addGridName,
+    addGridHost,
+    addGridInfo,
+    customGrids,
+    notify,
+    resetAddGridLookup,
+  ]);
 
   // ---- resident search (searchAdd) ----------------------------------------
   const searchAdd = useCallback((name) => {
@@ -2988,6 +3358,7 @@ export function useAppState() {
       allGrids,
       openAddGrid,
       cancelAddGrid,
+      fetchCustomGridInfo,
       saveCustomGrid,
       setAddGridName,
       setAddGridHost,
@@ -3022,6 +3393,7 @@ export function useAppState() {
       setHomeRegion,
       teleportToAvatar,
       savePreferences,
+      applySettingsSnapshot,
       saveLandmark,
       toggleLandmarkPin,
       cycleLayout,
@@ -3075,6 +3447,11 @@ export function useAppState() {
       setLoginGrid,
       setLoginStartLocation,
       setLoginCustomStart,
+      setLoginMfaCode,
+      setLoginMfaTrustDevice,
+      cancelMfaChallenge,
+      triggerLoginAuthPhase,
+      applyJoinCredentials,
       connectLogin,
       openSearch,
       setSearchTab,
@@ -3158,7 +3535,9 @@ export function useAppState() {
       allGrids,
       openAddGrid,
       cancelAddGrid,
+      fetchCustomGridInfo,
       saveCustomGrid,
+      setAddGridHost,
       setTab,
       setChip,
       setTileOk,
@@ -3189,6 +3568,7 @@ export function useAppState() {
       setHomeRegion,
       teleportToAvatar,
       savePreferences,
+      applySettingsSnapshot,
       saveLandmark,
       toggleLandmarkPin,
       cycleLayout,
@@ -3231,8 +3611,14 @@ export function useAppState() {
       cyclePaneMode,
       toggleSidePaneVisible,
       setLoginMode,
+      setLoginGrid,
       setLoginStartLocation,
       setLoginCustomStart,
+      setLoginMfaCode,
+      setLoginMfaTrustDevice,
+      cancelMfaChallenge,
+      triggerLoginAuthPhase,
+      applyJoinCredentials,
       connectLogin,
       openSearch,
       searchAdd,
@@ -3358,10 +3744,19 @@ export function useAppState() {
       loginCustomStart,
       loginBusy,
       loginError,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginMfaHash,
+      loginMfaError,
+      loginStatusMessage,
       customGrids,
       addGrid,
       addGridName,
       addGridHost,
+      addGridLookupStatus,
+      addGridLookupMessage,
+      addGridInfo,
       searchFrom,
       searchTab,
       searchQuery,
