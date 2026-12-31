@@ -101,7 +101,15 @@ export default function Friends() {
 
   const onlineFriends = friends.filter((f) => f.online);
   const displayFriends = friends
-    .filter((f) => curSub === "ALL" || f.online)
+    .filter((f) =>
+      curSub === "ALL"
+        ? true
+        : curSub === "ONLINE"
+          ? f.online
+          : curSub === "OFFLINE"
+            ? !f.online
+            : true
+    )
     .filter(
       (f) => !query.trim() || f.name.toLowerCase().includes(query.toLowerCase())
     );
