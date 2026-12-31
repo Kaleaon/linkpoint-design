@@ -231,4 +231,34 @@ describe("validate-screen-catalog parity validator", () => {
       `Expected matching manifests to pass, got:\n${result.errors.join("\n")}`
     );
   });
+
+  it("fails when a canonical Apple screen omits appleSource or an appleOverlay references an unknown archetype", async () => {
+    const tmpRoot = createTempRepoCopy();
+    try {
+      const catPath = path.join(tmpRoot, "docs/screen-catalog.json");
+      const cat = JSON.parse(fs.readFileSync(catPath, "utf8"));
+      delete cat.screens[0].appleSource;
+      cat.appleOverlays[0].archetype = "unknown-archetype";
+      fs.writeFileSync(catPath, JSON.stringify(cat, null, 2), "utf8");
+
+      const result = await validateScreenCatalog({ rootDir: tmpRoot });
+      assert.equal(result.ok, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("missing a valid appleSource Swift filename")
+        ),
+        `Expected missing appleSource error, got: ${result.errors.join("\n")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('references unknown archetype "unknown-archetype"')
+        ),
+        `Expected unknown appleOverlay archetype error, got: ${result.errors.join(
+          "\n"
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });

@@ -65,6 +65,10 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     );
     assert.ok(result.icons.counts.totalIcons >= 84);
     assert.ok(result.icons.counts.directReactIcons >= 84);
+    assert.equal(
+      result.icons.counts.appleSfSymbols,
+      result.icons.counts.totalIcons
+    );
     assert.equal(result.icons.counts.androidDrawables, 10);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
@@ -254,6 +258,32 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
             e.includes('layout "mac_aqua"')
         ),
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when an icon is missing or has an invalid appleSfSymbol mapping", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      delete reg.icons[0].appleSfSymbol;
+      reg.icons[1].appleSfSymbol.name = "INVALID SYMBOL!";
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("missing appleSfSymbol")),
+        `Expected missing appleSfSymbol error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("invalid appleSfSymbol.name")),
+        `Expected invalid appleSfSymbol.name error, got: ${result.errors.join(
           "; "
         )}`
       );

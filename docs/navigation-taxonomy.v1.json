@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "linkpoint-navigation-taxonomy-v1",
-  "description": "Shared navigation taxonomy contract governing primary wide-rail items (5), compact bottom tabs (5), compact Metro pivot sections (4), canonical More hub categories (3), and all 27 combined More hub destinations with explicit platform visibility flags and zero overlap with wideRailIds.",
+  "description": "Shared navigation taxonomy contract governing primary wide-rail items (5), compact bottom tabs (5), compact Metro pivot sections (4), canonical More hub categories (3), and all 27 combined More hub destinations with explicit audited platform visibility flags (26 shared across Android, Apple, and design; Login is design-only) and zero overlap with wideRailIds.",
   "wideRailIds": ["Chat", "Friends", "Map", "3D View", "More"],
   "compactTabIds": ["Chat", "Friends", "Map", "3D View", "More"],
   "compactPivotSections": [
@@ -27,7 +27,7 @@
       "id": "Places",
       "label": "Places",
       "category": "World and Assets",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -55,7 +55,7 @@
       "id": "Profile",
       "label": "Profile",
       "category": "Social and Grid",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -69,14 +69,14 @@
       "id": "Notices",
       "label": "Notices",
       "category": "Social and Grid",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
       "id": "Transactions",
       "label": "Transactions",
       "category": "Social and Grid",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -104,7 +104,7 @@
       "id": "Cache",
       "label": "Cache",
       "category": "System and Account",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
@@ -118,14 +118,14 @@
       "id": "Offline Grid",
       "label": "Offline Grid",
       "category": "System and Account",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": false
     },
     {
       "id": "Grid Console",
       "label": "Grid Console",
       "category": "System and Account",
-      "platforms": ["android", "design"],
+      "platforms": ["android", "apple", "design"],
       "requiresDeveloperMode": true
     },
     {

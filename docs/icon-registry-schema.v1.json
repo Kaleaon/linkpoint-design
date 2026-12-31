@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/icon-registry-schema.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical semantic icon registry schema (v1)",
-  "description": "Schema for docs/icon-registry.v1.json: maps web Lucide icon names used via docs/react/src/components/Icon.jsx to canonical semantic keys, stroke guidance, Android Material ImageVector equivalents, and Android system vector drawables.",
+  "description": "Schema for docs/icon-registry.v1.json: maps web Lucide icon names used via docs/react/src/components/Icon.jsx to canonical semantic keys, stroke guidance, Android Material ImageVector equivalents, Android system vector drawables, and Apple SF Symbol mappings.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -41,7 +41,8 @@
           "required": ["webIconComponent", "androidDrawablesDir"],
           "properties": {
             "webIconComponent": { "type": "string", "minLength": 1 },
-            "androidDrawablesDir": { "type": "string", "minLength": 1 }
+            "androidDrawablesDir": { "type": "string", "minLength": 1 },
+            "appleIconRegistry": { "type": "string", "minLength": 1 }
           }
         }
       }
@@ -88,7 +89,8 @@
           "description",
           "strokeGuidance",
           "androidMaterial",
-          "androidDrawable"
+          "androidDrawable",
+          "appleSfSymbol"
         ],
         "properties": {
           "key": {
@@ -171,6 +173,33 @@
           "androidDrawable": {
             "type": ["string", "null"],
             "pattern": "^ic_[a-z0-9_]+$"
+          },
+          "appleSfSymbol": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "minIosVersion",
+              "renderingMode",
+              "mirrorsInRtl"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$",
+                "description": "Canonical Apple SF Symbol name."
+              },
+              "minIosVersion": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+$",
+                "description": "Minimum iOS version where this SF Symbol is available (e.g. '13.0', '14.0', '15.0', '16.0', '17.0')."
+              },
+              "renderingMode": {
+                "type": "string",
+                "enum": ["monochrome", "hierarchical", "palette", "multicolor"]
+              },
+              "mirrorsInRtl": { "type": "boolean" }
+            }
           }
         }
       }

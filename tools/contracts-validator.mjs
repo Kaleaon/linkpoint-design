@@ -222,9 +222,27 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
 
   const seenKeys = new Set();
   const seenLucide = new Set();
+  let appleSfSymbolCount = 0;
+  const validSfSymbolName = /^[a-z0-9]+(\.[a-z0-9]+)*$/;
+  const validMinIosVersion = /^[0-9]+\.[0-9]+$/;
+  const validRenderingModes = new Set([
+    "monochrome",
+    "hierarchical",
+    "palette",
+    "multicolor",
+  ]);
   const drawableNames = new Set(
     (data.androidSystemDrawables || []).map((d) => d.resourceName)
   );
+
+  if (
+    typeof data.metadata?.source?.appleIconRegistry !== "string" ||
+    data.metadata.source.appleIconRegistry.length === 0
+  ) {
+    errors.push(
+      "docs/icon-registry.v1.json: metadata.source.appleIconRegistry must be a non-empty string"
+    );
+  }
 
   for (const entry of data.icons || []) {
     if (seenKeys.has(entry.key)) {
@@ -249,6 +267,38 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       errors.push(
         `docs/icon-registry.v1.json: icon "${entry.key}" references unknown androidDrawable "${entry.androidDrawable}"`
       );
+    }
+
+    const sf = entry.appleSfSymbol;
+    if (!sf || typeof sf !== "object") {
+      errors.push(
+        `docs/icon-registry.v1.json: icon "${entry.key}" is missing appleSfSymbol mapping`
+      );
+    } else {
+      appleSfSymbolCount += 1;
+      if (typeof sf.name !== "string" || !validSfSymbolName.test(sf.name)) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has invalid appleSfSymbol.name "${sf.name}"`
+        );
+      }
+      if (
+        typeof sf.minIosVersion !== "string" ||
+        !validMinIosVersion.test(sf.minIosVersion)
+      ) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has invalid appleSfSymbol.minIosVersion "${sf.minIosVersion}"`
+        );
+      }
+      if (!validRenderingModes.has(sf.renderingMode)) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has invalid appleSfSymbol.renderingMode "${sf.renderingMode}"`
+        );
+      }
+      if (typeof sf.mirrorsInRtl !== "boolean") {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has non-boolean appleSfSymbol.mirrorsInRtl`
+        );
+      }
     }
   }
 
@@ -293,6 +343,7 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       totalIcons: (data.icons || []).length,
       directReactIcons: direct.size,
       androidDrawables: (data.androidSystemDrawables || []).length,
+      appleSfSymbols: appleSfSymbolCount,
     },
   };
 }
