@@ -52,29 +52,32 @@ describe("Keyboard & Overlay Shared Primitives Accessibility (WCAG 2.2 Level A)"
       );
 
       const tablist = screen.getByRole("tablist", {
-        name: "People search modes",
+        name: "Directory categories",
       });
       const tabs = screen.getAllByRole("tab");
-      expect(tabs).toHaveLength(3);
+      expect(tabs).toHaveLength(6);
       expect(tabs.map((t) => t.textContent)).toEqual([
-        "FRIENDS",
-        "NEARBY",
-        "SEARCH",
+        "PLACES",
+        "PEOPLE",
+        "EVENTS",
+        "GROUPS",
+        "LAND SALES",
+        "CLASSIFIEDS",
       ]);
 
-      expect(tabs[0].getAttribute("aria-selected")).toBe("true");
-      expect(tabs[0].getAttribute("tabindex")).toBe("0");
-      expect(tabs[1].getAttribute("aria-selected")).toBe("false");
-      expect(tabs[1].getAttribute("tabindex")).toBe("-1");
-
-      tabs[0].focus();
-      fireEvent.keyDown(tablist, { key: "ArrowRight" });
       expect(tabs[1].getAttribute("aria-selected")).toBe("true");
-      expect(document.activeElement).toBe(tabs[1]);
+      expect(tabs[1].getAttribute("tabindex")).toBe("0");
+      expect(tabs[0].getAttribute("aria-selected")).toBe("false");
+      expect(tabs[0].getAttribute("tabindex")).toBe("-1");
 
-      fireEvent.keyDown(tablist, { key: "End" });
+      tabs[1].focus();
+      fireEvent.keyDown(tablist, { key: "ArrowRight" });
       expect(tabs[2].getAttribute("aria-selected")).toBe("true");
       expect(document.activeElement).toBe(tabs[2]);
+
+      fireEvent.keyDown(tablist, { key: "End" });
+      expect(tabs[5].getAttribute("aria-selected")).toBe("true");
+      expect(document.activeElement).toBe(tabs[5]);
 
       fireEvent.keyDown(tablist, { key: "Home" });
       expect(tabs[0].getAttribute("aria-selected")).toBe("true");
@@ -98,9 +101,9 @@ describe("Keyboard & Overlay Shared Primitives Accessibility (WCAG 2.2 Level A)"
       expect(rowPanel.getAttribute("role")).toBeNull();
       expect(rowPanel.getAttribute("tabindex")).toBeNull();
 
-      // Switch to NEARBY and verify row button activates via Enter/Space
-      const tabs = screen.getAllByRole("tab");
-      fireEvent.click(tabs[1]);
+      // Switch to NEARBY scope under PEOPLE and verify row button activates via Enter/Space
+      const nearbyScopeBtn = screen.getByRole("button", { name: "NEARBY" });
+      fireEvent.click(nearbyScopeBtn);
       const nearbyButtons = screen
         .getAllByRole("button")
         .filter((b) => b.getAttribute("aria-label")?.startsWith("IM "));

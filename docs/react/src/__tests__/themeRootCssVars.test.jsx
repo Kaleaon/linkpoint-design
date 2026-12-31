@@ -74,9 +74,7 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
     expect(readRootVar("--ktheme-font")).toBe(expected.t.font);
     expect(readRootVar("--ktheme-font-family")).toBe(expected.t.font);
     expect(readRootVar("--ktheme-display-font")).toBe(expected.t.dfont);
-    expect(readRootVar("--ktheme-mono-font")).toBe(
-      '"JetBrains Mono", monospace'
-    );
+    expect(readRootVar("--ktheme-mono-font")).toBe(expected.t.mfont);
     expect(readRootVar("--ktheme-sky1")).toBe(expected.V.sky1);
     expect(readRootVar("--ktheme-sky2")).toBe(expected.V.sky2);
     expect(readRootVar("--ktheme-gnd1")).toBe(expected.V.gnd);
@@ -254,10 +252,21 @@ describe("ThemeProvider :root CSS variable synchronization", () => {
         LAYOUTS[layoutKey].dfont
       );
       expect(readRootVar("--ktheme-mono-font")).toBe(
-        '"JetBrains Mono", monospace'
+        LAYOUTS[layoutKey].mfont || '"JetBrains Mono", monospace'
       );
       expect(readRootVar("--ktheme-font-family")).not.toBe(
         readRootVar("--ktheme-display-font")
+      );
+    }
+
+    for (const monoLayoutKey of ["pipboy", "brutalist", "terminal", "winamp"]) {
+      act(() => {
+        ctx.actions.setLayout(monoLayoutKey);
+      });
+      flushCssVariables();
+
+      expect(readRootVar("--ktheme-mono-font")).toBe(
+        LAYOUTS[monoLayoutKey].mfont
       );
     }
   });
