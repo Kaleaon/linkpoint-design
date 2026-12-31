@@ -107,6 +107,11 @@ export default function SystemDialog() {
     : null;
   const exceedsBalance = Boolean(liveValidation?.exceedsBalance);
 
+  const dialogKey =
+    typeof state.dialog === "string"
+      ? state.dialog
+      : dlg.kind || dlg.title || "custom";
+
   const handleCustomSubmit = () => {
     const result = validateCustomPaymentAmount(customAmount, availableBalance);
     if (!result.valid) {
@@ -115,7 +120,7 @@ export default function SystemDialog() {
     }
     setValidationError("");
     actions.dispatchIntent("DIALOG_ACTION", {
-      dialogKey: state.dialog,
+      dialogKey,
       actionId: "CUSTOM_PAYMENT",
       label: `L$ ${result.amount.toLocaleString("en-US")}`,
       title: dlg.title,
@@ -125,7 +130,7 @@ export default function SystemDialog() {
 
   const handleTopUp = () => {
     actions.dispatchIntent("DIALOG_ACTION", {
-      dialogKey: state.dialog,
+      dialogKey,
       actionId: "TOP_UP_LINDEN",
       label: "TOP UP L$",
       title: dlg.title,
@@ -145,12 +150,21 @@ export default function SystemDialog() {
       }
       return;
     }
+    const hasPick = typeof b.pick === "function";
     actions.dispatchIntent("DIALOG_ACTION", {
-      dialogKey: state.dialog,
+      dialogKey,
       actionId: b.label,
       label: b.label,
       title: dlg.title,
+      ...(hasPick ? { suppressToast: true } : {}),
     });
+    if (hasPick) {
+      try {
+        b.pick();
+      } catch (err) {
+        console.error("SystemDialog: error in button pick callback", err);
+      }
+    }
   };
 
   const btnBase = {
@@ -186,9 +200,7 @@ export default function SystemDialog() {
   return (
     <AccessibleDialogPortal
       isOpen={!!dlg}
-      onClose={() =>
-        actions.dispatchIntent("DIALOG_CLOSE", { dialogKey: state.dialog })
-      }
+      onClose={() => actions.dispatchIntent("DIALOG_CLOSE", { dialogKey })}
       ariaLabelledby="dialog-title"
       ariaDescribedby="dialog-desc"
     >
@@ -238,7 +250,7 @@ export default function SystemDialog() {
             <span
               onClick={() =>
                 actions.dispatchIntent("DIALOG_CLOSE", {
-                  dialogKey: state.dialog,
+                  dialogKey,
                 })
               }
               role="button"
@@ -248,7 +260,7 @@ export default function SystemDialog() {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   actions.dispatchIntent("DIALOG_CLOSE", {
-                    dialogKey: state.dialog,
+                    dialogKey,
                   });
                 }
               }}
