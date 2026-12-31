@@ -856,29 +856,45 @@ export default function Objects() {
               </ActionButton>
 
               <ActionButton
-                onClick={() =>
+                onClick={() => {
+                  const currentBalance =
+                    typeof state.lindenBalance === "number"
+                      ? state.lindenBalance
+                      : 4250;
+                  const payObject = (amount) => {
+                    if (currentBalance >= amount) {
+                      actions.setLindenBalance((b) => Math.max(0, b - amount));
+                      actions.notify(
+                        `Paid L$ ${amount} to ${selectedObj.owner}`
+                      );
+                    } else {
+                      actions.notify("Insufficient L$ balance");
+                    }
+                  };
                   actions.setDialog({
                     icon: "banknote",
                     kind: "PAY OBJECT",
                     title: `Pay ${selectedObj.name}`,
                     body: `Select an amount to pay to ${selectedObj.owner}:`,
-                    meta: `Object UUID: ${selectedObj.uuid}`,
+                    meta: `Object UUID: ${
+                      selectedObj.uuid
+                    } · Current Balance: L$ ${currentBalance.toLocaleString(
+                      "en-US"
+                    )}`,
                     buttons: [
                       {
                         label: "PAY L$ 10",
-                        pick: () =>
-                          actions.notify(`Paid L$ 10 to ${selectedObj.owner}`),
+                        pick: () => payObject(10),
                       },
                       {
                         label: "PAY L$ 50",
                         primary: true,
-                        pick: () =>
-                          actions.notify(`Paid L$ 50 to ${selectedObj.owner}`),
+                        pick: () => payObject(50),
                       },
                       { label: "CANCEL", dim: true },
                     ],
-                  })
-                }
+                  });
+                }}
                 aria-label={`Pay ${selectedObj.name}`}
               >
                 <Icon name="banknote" size={13} />

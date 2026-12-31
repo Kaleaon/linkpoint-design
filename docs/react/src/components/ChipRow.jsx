@@ -87,7 +87,8 @@ export default function ChipRow({ style }) {
                   style={{
                     width: "8px",
                     height: "8px",
-                    borderRadius: "4px",
+                    borderRadius:
+                      V.rIndicator ?? "var(--ktheme-r-indicator, 4px)",
                     flex: "none",
                     background: n === "Nyx Vaher" ? V.ok : V.ink2,
                     ...(active ? { boxShadow: "0 0 0 1px " + V.onpriC } : null),
@@ -112,7 +113,7 @@ export default function ChipRow({ style }) {
                       minWidth: "18px",
                       height: "18px",
                       padding: "0 5px",
-                      borderRadius: "9px",
+                      borderRadius: V.rBadge ?? "var(--ktheme-r-badge, 9px)",
                       background: V.bdg,
                       color: V.onbdg,
                       display: "flex",
@@ -152,7 +153,7 @@ export default function ChipRow({ style }) {
           style={{
             width: "8px",
             height: "8px",
-            borderRadius: "4px",
+            borderRadius: V.rIndicator ?? "var(--ktheme-r-indicator, 4px)",
             flex: "none",
             background: V.pri,
           }}
