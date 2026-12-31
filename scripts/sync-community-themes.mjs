@@ -224,7 +224,8 @@ export function runSync({
         f !== "skin-contracts.v1.json" &&
         f !== "screen-catalog.json" &&
         f !== "navigation-taxonomy.v1.json" &&
-        f !== "declutter-contracts.v1.json"
+        f !== "declutter-contracts.v1.json" &&
+        f !== "wearable-component-states.v1.json"
     )
     .sort();
 

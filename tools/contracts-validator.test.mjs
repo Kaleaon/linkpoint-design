@@ -9,6 +9,7 @@ import {
   validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
+  validateWearableComponentStates,
 } from "./contracts-validator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -41,6 +42,8 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v1.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "wearable-component-states.v1.json",
+    "wearable-component-states-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -72,6 +75,10 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.wearable.counts.screens, 8);
+    assert.equal(result.wearable.counts.semanticRoles, 4);
+    assert.equal(result.wearable.counts.freshnessTiers, 3);
+    assert.equal(result.wearable.counts.bidiSlots, 7);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -254,6 +261,137 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
             e.includes('layout "mac_aqua"')
         ),
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a wearable companion sub-screen omits offline gating", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      const radar = wearable.connectionStates.screens.find(
+        (s) => s.screen === "Radar"
+      );
+      radar.showDisconnectedHintWhenOffline = false;
+      radar.disableMutationsWhenOffline = false;
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('mutating screen "Radar"') &&
+            e.includes("showDisconnectedHintWhenOffline")
+        ),
+        `Expected Radar offline hint error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('mutating screen "Radar"') &&
+            e.includes("disableMutationsWhenOffline")
+        ),
+        `Expected Radar offline mutation gating error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a non-voice wearable action maps to voiceLive", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      const acceptOffer = wearable.semanticActionTokens.actionBindings.find(
+        (b) => b.actionId === "acceptOffer"
+      );
+      acceptOffer.tokenRole = "voiceLive";
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('non-voice action "acceptOffer"') &&
+            e.includes("voiceLive")
+        ),
+        `Expected voiceLive misuse error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when wearable snapshot freshness thresholds are unordered", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      const agingTier = wearable.snapshotFreshness.tiers.find(
+        (t) => t.tier === "aging"
+      );
+      agingTier.minAgeMs = 15000;
+      agingTier.maxAgeMs = 45000;
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("aging tier thresholds (15000..45000)")
+        ),
+        `Expected unordered freshness threshold error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a required wearable BiDi dynamic-name slot is omitted", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      wearable.bidiIsolation.slots = wearable.bidiIsolation.slots.filter(
+        (s) => s.slot !== "peerName"
+      );
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('missing required dynamic-name slot "peerName"')
+        ),
+        `Expected missing peerName BiDi slot error, got: ${result.errors.join(
           "; "
         )}`
       );

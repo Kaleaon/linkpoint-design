@@ -526,6 +526,7 @@ export async function validateV2Contracts(repoRoot) {
     "screen-catalog.schema.json",
     "navigation-taxonomy.v1.json",
     "declutter-contracts.v1.json",
+    "wearable-component-states.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)

@@ -562,6 +562,8 @@ async function runTestSuite() {
       "navigation-taxonomy.v1.json",
       "declutter-contracts.v1.json",
       "declutter-contracts-schema.v1.json",
+      "wearable-component-states.v1.json",
+      "wearable-component-states-schema.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)
