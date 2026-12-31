@@ -1313,7 +1313,7 @@ export default function Chat() {
         >
           <ScreenContainer
             padding={bleed ? 0 : "8px 12px"}
-            gap={bleed ? C.gap + "px" : (LK?.gap ?? "6px")}
+            gap={bleed ? C.gap + "px" : LK?.gap ?? "6px"}
             style={{ background: bleed ? V.bg : undefined }}
           >
             {parsedMessages.map(({ msg: m, slurlData }, i) => {
