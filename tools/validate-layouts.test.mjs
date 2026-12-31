@@ -242,6 +242,62 @@ describe("structure-vs-palette decoupling and parity", () => {
     );
   });
 
+  it("checks normalized monoFont against mfont in decoupling.react-parity", () => {
+    const baseLayoutDef = {
+      id: "pipboy",
+      navModel: "TABS",
+      cardLook: "crt",
+      headLook: "stack",
+      segLook: "fill",
+      font: '"Share Tech Mono", "JetBrains Mono", "IBM Plex Mono", monospace',
+      displayFont: '"Share Tech Mono", "JetBrains Mono", monospace',
+      monoFont:
+        '"Share Tech Mono", "JetBrains Mono", "IBM Plex Mono", monospace',
+    };
+    const matchingReact = {
+      id: "pipboy",
+      nav: "TABS",
+      font: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
+      dfont: '"Share Tech Mono","JetBrains Mono",monospace',
+      mfont: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
+      look: { card: "crt", head: "stack", seg: "fill" },
+    };
+    const passChecks = validateStructurePaletteDecoupling({
+      layoutDef: baseLayoutDef,
+      reactLayout: matchingReact,
+      source: "docs/layout-variations.json",
+    });
+    assert.equal(
+      passChecks.find((c) => c.id === "decoupling.react-parity").status,
+      "PASS"
+    );
+
+    const mismatchedReact = {
+      ...matchingReact,
+      mfont: '"Courier New",monospace',
+    };
+    const failChecks = validateStructurePaletteDecoupling({
+      layoutDef: baseLayoutDef,
+      reactLayout: mismatchedReact,
+      source: "docs/layout-variations.json",
+    });
+    const parityCheck = failChecks.find(
+      (c) => c.id === "decoupling.react-parity"
+    );
+    assert.equal(parityCheck.status, "FAIL");
+    assert.match(parityCheck.message, /monoFont/);
+
+    const missingMfontChecks = validateStructurePaletteDecoupling({
+      layoutDef: baseLayoutDef,
+      reactLayout: { ...matchingReact, mfont: undefined },
+      source: "docs/layout-variations.json",
+    });
+    assert.equal(
+      missingMfontChecks.find((c) => c.id === "decoupling.react-parity").status,
+      "FAIL"
+    );
+  });
+
   it("ignores prose metadata keys (description, note) while strictly scanning structural and style keys", () => {
     const proseOnly = {
       id: "lcars",

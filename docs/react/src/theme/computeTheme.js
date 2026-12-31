@@ -143,6 +143,7 @@ export function computeThemeTokens(state) {
     nav: L.nav,
     font: L.font,
     dfont: L.dfont,
+    mfont: L.mfont,
     note: L.note + "   Colour pack: " + P.note + ".",
     v: { ...spatialTokens, ...P.c, ...L.s, ...derivedRadii, z, elevation },
   };
