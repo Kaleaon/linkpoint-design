@@ -280,6 +280,68 @@
             "description": "Desktop floater and structural shadow policy: none (zero drop shadow), bevel (directional 3D bevel), or elevated (layered drop shadow).",
             "enum": ["none", "bevel", "elevated"],
             "type": "string"
+          },
+          "sliderTrackStyle": {
+            "description": "Canonical SliderTrackStyle chrome enum bound from docs/skin-contracts.v1.json.",
+            "enum": [
+              "ROUNDED",
+              "SHARP",
+              "HAIRLINE",
+              "TACTILE_GROOVE",
+              "CHAMFERED",
+              "SEGMENTED_BLOCKS",
+              "SEGMENTED_PILLS"
+            ],
+            "type": "string"
+          },
+          "loginHeaderStyle": {
+            "description": "Canonical LoginHeaderStyle chrome enum bound from docs/skin-contracts.v1.json.",
+            "enum": [
+              "NONE",
+              "LCARS_ELBOW",
+              "EDITORIAL_RULES",
+              "TERMINAL_BANNER",
+              "ORBITAL_BEACON",
+              "PIP_BOY_CONSOLE",
+              "STARGATE_CHEVRONS",
+              "LIQUID_GLASS_PILL",
+              "M3_EXPRESSIVE_PILL",
+              "WINAMP_DECK",
+              "WIN95_TITLEBAR",
+              "FRUTIGER_AERO_GLOSS",
+              "PSP_XMB_DOT",
+              "MAC_AQUA_TITLEBAR",
+              "SWISS_GRID_RULE",
+              "BRUTALIST_BLOCK",
+              "SKEUOMORPH_BEZEL",
+              "CYBERPUNK_HUD",
+              "DOCK_PILL",
+              "COMPACT_STRIP",
+              "ART_DECO_RULE",
+              "METRO_PIVOT"
+            ],
+            "type": "string"
+          },
+          "previewCardChrome": {
+            "description": "Canonical PreviewCardChrome enum bound from docs/skin-contracts.v1.json.",
+            "enum": [
+              "STANDARD",
+              "LIQUID_GLASS",
+              "BEVEL_3D",
+              "FRUTIGER_AERO_GLOSS",
+              "SWISS_HAIRLINE",
+              "ART_DECO_STEPPED",
+              "BRUTALIST_FRAME",
+              "SKEUOMORPH_TACTILE",
+              "CYBERPUNK_CHAMFER",
+              "STARGATE_COMMAND",
+              "LCARS_CAP",
+              "MAC_AQUA_PINSTRIPE",
+              "CRT_TERMINAL",
+              "METRO_FLAT",
+              "PSP_XMB_FROSTED"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -295,6 +357,9 @@
           "headLook",
           "segLook",
           "shadowPolicy",
+          "sliderTrackStyle",
+          "loginHeaderStyle",
+          "previewCardChrome",
           "description"
         ],
         "type": "object"

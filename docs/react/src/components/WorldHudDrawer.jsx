@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import FormInput from "./FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const WORLD_HUD_DRAWERS = [
@@ -375,7 +376,7 @@ export default function WorldHudDrawer({
                   {s.unit}
                 </span>
               </span>
-              <input
+              <FormInput
                 type="range"
                 min={s.min}
                 max={s.max}
@@ -387,7 +388,7 @@ export default function WorldHudDrawer({
                     [`${drawer.id}:${s.key}`]: Number(e.target.value),
                   }))
                 }
-                style={{ width: "100%", accentColor: V.pri }}
+                style={{ width: "100%" }}
               />
             </label>
           );
