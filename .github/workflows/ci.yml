@@ -21,9 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Clone Ktheme repository
-        run: git clone --depth 1 https://github.com/Kaleaon/Ktheme.git ../Ktheme
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -71,6 +68,11 @@ jobs:
         run: |
           npm run validate:contracts
           npm run test:contracts
+
+      - name: Run Wear Companion Token Schema & Contrast Tests
+        run: |
+          npm run validate:wear-tokens
+          npm run test:wear-tokens
 
       - name: Export & Validate Canonical Schema v7 Token Bundle
         run: |
