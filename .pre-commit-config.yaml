@@ -44,7 +44,7 @@ repos:
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
         name: check-jsonschema (meta-schemas)
-        files: ^docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)$
+        files: ^(docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)|schemas/[^/]+\.json)$
         types: [json]
         args: ["--check-metaschema"]
       - id: check-jsonschema

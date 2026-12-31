@@ -10,6 +10,42 @@ import {
 
 export { TYPOGRAPHY_SCALES };
 
+function parseRadiusPx(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.max(0, value);
+  }
+  if (typeof value !== "string") return 0;
+  const trimmed = value.trim();
+  const singleMatch = trimmed.match(/^(\d+(?:\.\d+)?)px$/i);
+  if (singleMatch) return Math.max(0, parseFloat(singleMatch[1]));
+  const parts = trimmed.match(/(\d+(?:\.\d+)?)px/gi);
+  if (parts && parts.length > 0) {
+    return Math.max(...parts.map((part) => parseFloat(part)));
+  }
+  return 0;
+}
+
+/**
+ * Derives bounded semantic radius tokens from layout geometry tokens (rs, rp, navr).
+ * Guarantees 0px across all derived tokens when rs is 0px and clamps pill values (e.g. 999px)
+ * cleanly for rectangular controls, compact badges, micro indicators, and switch controls.
+ */
+export function deriveRadiusTokens(rs, rp, navr) {
+  const rsPx = parseRadiusPx(rs);
+  const rpPx = parseRadiusPx(rp);
+  const clampPx = (basePx, maxPx) => `${Math.min(basePx, maxPx)}px`;
+
+  return {
+    rControl: clampPx(rsPx, 8),
+    rBadge: clampPx(rsPx, 9),
+    rIndicator: clampPx(rsPx, 4),
+    rSwitchTrack: clampPx(rsPx, 12),
+    rSwitchThumb: clampPx(rsPx, 9),
+    rPanel: `${Math.min(rpPx, 24)}px`,
+    rNav: navr || rs || "0px",
+  };
+}
+
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   const rawRatio = ratio(colorA, colorB);
@@ -101,6 +137,7 @@ export function computeThemeTokens(state) {
     ...(L.elevation || {}),
     ...(P.elevation || {}),
   };
+  const derivedRadii = deriveRadiusTokens(L.s?.rs, L.s?.rp, L.s?.navr);
   const t = {
     name: L.name + " / " + P.name,
     nav: L.nav,
@@ -108,7 +145,7 @@ export function computeThemeTokens(state) {
     dfont: L.dfont,
     mfont: L.mfont,
     note: L.note + "   Colour pack: " + P.note + ".",
-    v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
+    v: { ...spatialTokens, ...P.c, ...L.s, ...derivedRadii, z, elevation },
   };
   const typography = buildTypographyTokens(
     t.font || '"JetBrains Mono", monospace',
