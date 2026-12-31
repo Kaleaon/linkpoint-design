@@ -217,7 +217,7 @@ export default function AccessibleDialogPortal({
       {/* Main Dialog Overlay Container */}
       <div
         ref={contentRef}
-        role={role}
+        role={role || undefined}
         aria-modal={isModal ? "true" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
