@@ -307,10 +307,18 @@ async function runTestSuite() {
       Objects: ["NEARBY", "INSPECT"],
       Parcel: ["GENERAL", "MEDIA"],
       Transactions: ["ALL", "PAYMENTS"],
-      "Mute List": ["AVATARS", "OBJECTS"],
+      "Mute List": ["ALL", "RESIDENTS", "OBJECTS", "SOUNDS"],
       "Offline Grid": ["STATUS", "ACCOUNT", "OAR", "ASSETS", "CACHE"],
       "Grid Console": ["ALL", "ERRORS"],
-      Search: ["FRIENDS", "NEARBY", "SEARCH"],
+      Search: [
+        "DESTINATIONS",
+        "PLACES",
+        "LAND SALES",
+        "EVENTS",
+        "GROUPS",
+        "PEOPLE",
+        "CLASSIFIEDS",
+      ],
     };
 
     for (const [screenKey, tabs] of Object.entries(expectedSubs)) {

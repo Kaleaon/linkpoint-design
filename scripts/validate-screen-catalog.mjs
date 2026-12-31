@@ -272,7 +272,9 @@ export function validateAndroidOverlays(repoDir, catalog, ktIndex = null) {
       if (!usesStudioDirectly) {
         const exportedFns = [];
         for (const src of sources) {
-          for (const m of src.matchAll(/^\s*(?:public\s+|internal\s+)?fun\s+([A-Z][A-Za-z0-9_]*)\s*\(/gm)) {
+          for (const m of src.matchAll(
+            /^\s*(?:public\s+|internal\s+)?fun\s+([A-Z][A-Za-z0-9_]*)\s*\(/gm
+          )) {
             exportedFns.push(m[1]);
           }
         }
@@ -925,7 +927,9 @@ export async function validateScreenCatalog({
   }
   if (androidRepoDir) {
     const ktIndex = indexAndroidKotlinFiles(androidRepoDir);
-    manifests.push(extractAndroidRouteManifest(androidRepoDir, catalog, ktIndex));
+    manifests.push(
+      extractAndroidRouteManifest(androidRepoDir, catalog, ktIndex)
+    );
     errors.push(...validateAndroidOverlays(androidRepoDir, catalog, ktIndex));
     errors.push(
       ...validateAndroidSubViewParity(androidRepoDir, catalog, ktIndex)

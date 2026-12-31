@@ -289,7 +289,9 @@ describe("validate-screen-catalog parity validator", () => {
 
       const errors = validateAndroidOverlays(tmpAndroid, stubCatalog);
       assert.ok(
-        errors.some((e) => e.includes('missing androidSource "DoesNotExist.kt"')),
+        errors.some((e) =>
+          e.includes('missing androidSource "DoesNotExist.kt"')
+        ),
         `Expected missing androidSource error, got: ${errors.join("\n")}`
       );
       assert.ok(
@@ -363,9 +365,9 @@ class ScreenSubViewRegistry {
         `Expected SCREEN_TELEPORT error, got: ${errors.join("\n")}`
       );
       assert.ok(
-        errors.some((e) =>
-          e.includes('subViews for "Friends"') &&
-          e.includes("SCREEN_PEOPLE")
+        errors.some(
+          (e) =>
+            e.includes('subViews for "Friends"') && e.includes("SCREEN_PEOPLE")
         ),
         `Expected Friends CSUB drift error, got: ${errors.join("\n")}`
       );
