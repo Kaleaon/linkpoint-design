@@ -424,14 +424,18 @@ export function computeThemeRuntime(state, cf, tokens) {
           : "tabs";
 
   const C = cf();
-  const isConsole = nav === "sweep";
+  const isStargate = L.id === "stargate";
+  const isConsole = nav === "sweep" && !isStargate;
+  const isStargateConsole = nav === "sweep" && isStargate;
   const consoleScene =
     isConsole && state.screen === "3D View" && state.cond === "normal";
   const isFloat = nav === "floaters";
+  const isStargateDesk = isFloat && isStargate;
   const isSweepDesk =
     isFloat &&
+    !isStargate &&
     (state.layout === "sweep" || state.layout === "lcars" || tNav === "SWEEP");
-  const bleed = isConsole || isFloat;
+  const bleed = isConsole || isStargateConsole || isFloat;
 
   const scr = state.screen;
   const sel = (n) => scr === n;
@@ -469,6 +473,9 @@ export function computeThemeRuntime(state, cf, tokens) {
     bare,
     immersive,
     headLook,
+    isStargate,
+    isStargateConsole,
+    isStargateDesk,
     isSweepDesk,
     C,
     isConsole,

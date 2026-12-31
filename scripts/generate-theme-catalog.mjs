@@ -42,6 +42,8 @@ const NON_PALETTE_JSONS = new Set([
   "declutter-contracts-schema.v1.json",
   "motion-contracts.v1.json",
   "motion-contracts-schema.v1.json",
+  "wear-companion-tokens.v1.json",
+  "wear-companion-tokens-schema.v1.json",
 ]);
 
 const REQUIRED_COLOR_ROLES = [

@@ -5,6 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { validateJsonAgainstSchema } from "./v2-schema-validator.mjs";
+import { validateWearCompanionTokens } from "./wear-companion-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -812,18 +813,26 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const skins = validateSkinContracts(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
   const motion = validateMotionContracts(repoRoot);
+  const wear = validateWearCompanionTokens(repoRoot);
   return {
-    valid: icons.valid && skins.valid && declutter.valid && motion.valid,
+    valid:
+      icons.valid &&
+      skins.valid &&
+      declutter.valid &&
+      motion.valid &&
+      wear.valid,
     errors: [
       ...icons.errors,
       ...skins.errors,
       ...declutter.errors,
       ...motion.errors,
+      ...wear.errors,
     ],
     icons,
     skins,
     declutter,
     motion,
+    wear,
   };
 }
 
@@ -839,6 +848,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.motion.counts.profiles} motion profiles (${result.motion.counts.reducedMotionRules} reduced-motion rules).`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.motion.counts.profiles} motion profiles (${result.motion.counts.reducedMotionRules} reduced-motion rules), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }

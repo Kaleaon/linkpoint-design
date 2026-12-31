@@ -527,6 +527,9 @@ export async function validateV2Contracts(repoRoot) {
     "navigation-taxonomy.v1.json",
     "declutter-contracts.v1.json",
     "motion-contracts.v1.json",
+    "motion-contracts-schema.v1.json",
+    "wear-companion-tokens.v1.json",
+    "wear-companion-tokens-schema.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)

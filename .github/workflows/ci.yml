@@ -67,6 +67,12 @@ jobs:
       - name: Run Android Token Exporter Unit & Schema Tests
         run: npm run test:android-tokens
 
+      - name: Run Wear Companion Token Schema & Contrast Tests
+        run: |
+          npm run validate:wear-tokens
+          npm run test:wear-tokens
+          npm run test:contracts
+
       - name: Export & Validate Android Schema v7 Token Bundle
         run: |
           check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v7.json
