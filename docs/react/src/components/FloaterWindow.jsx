@@ -1,9 +1,14 @@
 import { useEffect, useRef } from "react";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
-import { floaterWindowChromeStyle, retroBevelRaised } from "../theme/look.js";
+import {
+  floaterWindowChromeStyle,
+  retroBevelRaised,
+  resolveChromeProfile,
+} from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TASKBAR_SCROLL_PADDING = "40px";
@@ -19,13 +24,36 @@ export default function FloaterWindow({
   titleBarHeight,
   isTitlebarChrome: isTitlebarChromeProp,
   isSweepDesk,
+  isStargateDesk = false,
+  layoutId,
   V,
   t,
   LK,
   ink,
   actions,
 }) {
-  const isTitlebarChrome = isTitlebarChromeProp ?? LK?.head === "titlebar";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const chromeProfile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isTitlebarChrome =
+    isTitlebarChromeProp ??
+    (chromeProfile === "WIN95_CLASSIC" || LK?.head === "titlebar");
+  const isLcarsDesk =
+    chromeProfile === "LCARS_SPLIT_FRAME" ||
+    (Boolean(isSweepDesk) &&
+      !isStargateDesk &&
+      chromeProfile !== "STARGATE_COMMAND");
+  const isStargate =
+    !isLcarsDesk &&
+    (chromeProfile === "STARGATE_COMMAND" || Boolean(isStargateDesk));
+  const isWinamp = chromeProfile === "WINAMP_CLASSIC";
+  const isMacAqua = chromeProfile === "MAC_AQUA";
+  const isPspXmb = chromeProfile === "PSP_XMB";
+  const isOrbital = chromeProfile === "ORBITAL_HUD";
+  const isPolished = chromeProfile === "BOTTOM_DOCK";
+  const isCompact = chromeProfile === "COMPACT_DOCK";
+  const headingId = `floater-heading-${String(floater.id)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")}`;
   const windowRef = useRef(null);
   const previewRef = useRef(null);
   const restoreFrameFocusRef = useRef(false);
@@ -56,16 +84,117 @@ export default function FloaterWindow({
     }
   };
 
+  const controlButtonChrome = isTitlebarChrome
+    ? {
+        width: "28px",
+        height: "28px",
+        background: V.surf,
+        color: V.ink,
+        borderRadius: "0px",
+        ...retroBevelRaised(),
+      }
+    : isMacAqua
+      ? {
+          border: "1px solid currentColor",
+          borderRadius: "999px",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 50%, rgba(0,0,0,.12) 100%)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.65)",
+          opacity: 0.95,
+        }
+      : isWinamp
+        ? {
+            border: "1px solid currentColor",
+            borderRadius: "2px",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.60)",
+            opacity: 0.92,
+          }
+        : isStargate
+          ? {
+              border: "1px solid currentColor",
+              borderRadius: "0px",
+              clipPath:
+                "polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)",
+              opacity: 0.92,
+            }
+          : {
+              border: "1px solid currentColor",
+              borderRadius:
+                isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
+              opacity: 0.85,
+            };
+
+  const titlebarStyle = {
+    flex: "none",
+    height: titleBarHeight + "px",
+    display: "flex",
+    alignItems: "center",
+    gap: isTitlebarChrome || isCompact ? "4px" : "7px",
+    padding:
+      isLcarsDesk || isStargate
+        ? "0 5px 0 0"
+        : isTitlebarChrome
+          ? "0 3px 0 8px"
+          : isCompact
+            ? "0 4px 0 6px"
+            : "0 5px 0 9px",
+    background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
+    color: isActive
+      ? ink(V.pri, [V.onpri, V.bg, V.ink])
+      : isTitlebarChrome
+        ? ink(V.sec, [V.onsec, V.ink, V.bg])
+        : V.ink2,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
+    letterSpacing: isTitlebarChrome || isCompact ? ".04em" : ".14em",
+    cursor: "move",
+    userSelect: "none",
+    touchAction: "none",
+    ...(isMacAqua
+      ? {
+          backgroundImage:
+            "repeating-linear-gradient(180deg, rgba(255,255,255,.14) 0 1px, rgba(0,0,0,.05) 1px 2px)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.50)",
+        }
+      : isWinamp
+        ? {
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.28) 100%)",
+            borderBottom: "1px solid " + V.outv,
+          }
+        : isPspXmb
+          ? {
+              backgroundImage:
+                "linear-gradient(135deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.12) 100%)",
+            }
+          : isOrbital
+            ? {
+                borderBottom: "1px solid " + (isActive ? V.pri : V.outv),
+              }
+            : isPolished
+              ? {
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.04) 100%)",
+                }
+              : null),
+  };
+
   return (
     <div
       ref={windowRef}
       data-floater-id={floater.id}
+      data-chrome-profile={chromeProfile}
       onPointerDown={() => actions.flFocus(floater.id)}
       onFocus={handleFocus}
       onKeyDown={(e) => actions.flMove(floater.id, e)}
       tabIndex={0}
       role="region"
-      aria-label={floater.title}
+      aria-labelledby={headingId}
       style={{
         position: "absolute",
         left: rect.x + "px",
@@ -81,48 +210,24 @@ export default function FloaterWindow({
         ...floaterWindowChromeStyle(V, LK, {
           isActive,
           isShaded,
-          isSweepDesk,
-          layoutId: t?.nav === "TILES" ? "metro" : undefined,
+          isSweepDesk: isLcarsDesk,
+          isStargateDesk: isStargate,
+          layoutId: resolvedLayoutId,
         }),
         overflow: "hidden",
       }}
     >
       <div
+        data-floater-titlebar="true"
         onPointerDown={(e) => actions.flDrag(floater.id, e, "move")}
         onDoubleClick={() =>
           actions.dispatchIntent("FLOATER_SHADE", { id: floater.id })
         }
-        style={{
-          flex: "none",
-          height: titleBarHeight + "px",
-          display: "flex",
-          alignItems: "center",
-          gap: isTitlebarChrome ? "4px" : "7px",
-          padding: isSweepDesk
-            ? "0 5px 0 0"
-            : isTitlebarChrome
-              ? "0 3px 0 8px"
-              : "0 5px 0 9px",
-          background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
-          color: isActive
-            ? ink(V.pri, [V.onpri, V.bg, V.ink])
-            : isTitlebarChrome
-              ? ink(V.sec, [V.onsec, V.ink, V.bg])
-              : V.ink2,
-          ...createTypographyStyle({
-            weight: "700",
-            size: "var(--ktheme-font-size-micro, 10px)",
-            lineHeight: "1",
-            family: t.dfont,
-          }),
-          letterSpacing: isTitlebarChrome ? ".04em" : ".14em",
-          cursor: "move",
-          userSelect: "none",
-          touchAction: "none",
-        }}
+        style={titlebarStyle}
       >
-        {isSweepDesk && (
+        {isLcarsDesk && (
           <span
+            data-testid="lcars-floater-badge"
             style={{
               display: "flex",
               alignItems: "center",
@@ -145,12 +250,42 @@ export default function FloaterWindow({
             {isActive ? "LCARS" : "SYS"}
           </span>
         )}
+        {isStargate && (
+          <span
+            data-testid="stargate-floater-badge"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              height: "100%",
+              padding: "0 10px 0 8px",
+              background: isActive ? V.sec : V.sec2,
+              color: isActive
+                ? ink(V.sec, [V.onsec, V.bg, V.ink])
+                : ink(V.sec2, [V.bg, V.onsec, V.ink]),
+              borderRadius: "0px",
+              clipPath: "polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              letterSpacing: ".12em",
+              flex: "none",
+              marginRight: "4px",
+            }}
+          >
+            {isActive ? "SGC" : "CHEV"}
+          </span>
+        )}
         <Icon name={floater.icon} size={13} />
-        <span
+        <Heading
+          level={isActive ? 1 : 2}
+          id={headingId}
           style={{
             flex: 1,
             minWidth: 0,
-            font: "inherit",
+            fontFamily: "inherit",
             letterSpacing: "inherit",
             overflow: "hidden",
             whiteSpace: "nowrap",
@@ -158,7 +293,7 @@ export default function FloaterWindow({
           }}
         >
           {floater.title}
-        </span>
+        </Heading>
         <KInteractive
           as="button"
           onPointerDown={(e) => e.stopPropagation()}
@@ -180,20 +315,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isTitlebarChrome
-              ? {
-                  width: "28px",
-                  height: "28px",
-                  background: V.surf,
-                  color: V.ink,
-                  borderRadius: "0px",
-                  ...retroBevelRaised(),
-                }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: 0.85,
-                }),
+            ...controlButtonChrome,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -226,20 +348,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isTitlebarChrome
-              ? {
-                  width: "28px",
-                  height: "28px",
-                  background: V.surf,
-                  color: V.ink,
-                  borderRadius: "0px",
-                  ...retroBevelRaised(),
-                }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: 0.85,
-                }),
+            ...controlButtonChrome,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -272,20 +381,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isTitlebarChrome
-              ? {
-                  width: "28px",
-                  height: "28px",
-                  background: V.surf,
-                  color: V.ink,
-                  borderRadius: "0px",
-                  ...retroBevelRaised(),
-                }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: 0.85,
-                }),
+            ...controlButtonChrome,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -374,7 +470,7 @@ export default function FloaterWindow({
                 scrollPaddingBottom: TASKBAR_SCROLL_PADDING,
               }}
             >
-              <ScreenBody />
+              <ScreenBody as="div" />
             </div>
           )}
           <KInteractive

@@ -76,6 +76,11 @@ function createInitialExpandedMap() {
   return map;
 }
 
+const SECOND_LIFE_BUY_CURRENCY_URL = "https://secondlife.com/my/lindex/buy.php";
+const PARCEL_SALE_PRICE = 2500;
+const PARCEL_PASS_PRICE = 150;
+const PARCEL_PASS_HOURS = 2;
+
 export default function Parcel() {
   const { state, actions } = useApp();
   const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
@@ -100,6 +105,121 @@ export default function Parcel() {
   const [debugSwitches, setDebugSwitches] = useState(INITIAL_DEBUG_SWITCHES);
   const [returnOptions, setReturnOptions] = useState(INITIAL_RETURN_OPTIONS);
   const [returnTarget, setReturnTarget] = useState("");
+
+  const balance =
+    typeof state.lindenBalance === "number" ? state.lindenBalance : 4250;
+  const [parcelCommerceMode, setParcelCommerceMode] = useState("for_sale");
+  const [parcelPurchased, setParcelPurchased] = useState(false);
+  const [passActive, setPassActive] = useState(false);
+
+  const openLindeXPortal = () => {
+    if (typeof window !== "undefined" && typeof window.open === "function") {
+      window.open(
+        SECOND_LIFE_BUY_CURRENCY_URL,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+    actions.notify("Opened official LindeX web portal");
+  };
+
+  const openBuyLandDialog = () => {
+    const shortfall = Math.max(0, PARCEL_SALE_PRICE - balance);
+    if (shortfall > 0) {
+      actions.setDialog({
+        icon: "alert-triangle",
+        kind: "INSUFFICIENT L$ BALANCE",
+        title: `Buy Land (L$ ${PARCEL_SALE_PRICE.toLocaleString()})`,
+        body: `You need L$ ${shortfall.toLocaleString()} more to purchase this parcel (Available: L$ ${balance.toLocaleString()}).`,
+        meta: `Official LindeX portal: ${SECOND_LIFE_BUY_CURRENCY_URL}`,
+        buttons: [
+          {
+            label: "OPEN LINDEX PORTAL",
+            primary: true,
+            pick: openLindeXPortal,
+          },
+          { label: "CANCEL", dim: true },
+        ],
+      });
+      return;
+    }
+
+    actions.setDialog({
+      icon: "map-pin",
+      kind: "PARCEL PURCHASE",
+      title: `Buy Land for L$ ${PARCEL_SALE_PRICE.toLocaleString()}`,
+      body: "Confirm purchase of this 4,096 m² parcel (Land Only). Estate covenant applies upon transfer.",
+      meta: `Available Balance: L$ ${balance.toLocaleString()} · After Purchase: L$ ${(balance - PARCEL_SALE_PRICE).toLocaleString()}`,
+      buttons: [
+        {
+          label: `CONFIRM BUY LAND (L$ ${PARCEL_SALE_PRICE.toLocaleString()})`,
+          primary: true,
+          pick: () => {
+            actions.setLindenBalance((b) => Math.max(0, b - PARCEL_SALE_PRICE));
+            setParcelPurchased(true);
+            actions.notify(
+              `Land purchase confirmed (L$ ${PARCEL_SALE_PRICE.toLocaleString()})`
+            );
+          },
+        },
+        { label: "CANCEL", dim: true },
+      ],
+    });
+  };
+
+  const openBuyPassDialog = () => {
+    const shortfall = Math.max(0, PARCEL_PASS_PRICE - balance);
+    if (shortfall > 0) {
+      actions.setDialog({
+        icon: "alert-triangle",
+        kind: "INSUFFICIENT L$ BALANCE",
+        title: `Buy Parcel Pass (L$ ${PARCEL_PASS_PRICE.toLocaleString()})`,
+        body: `You need L$ ${shortfall.toLocaleString()} more to buy a ${PARCEL_PASS_HOURS}h access pass (Available: L$ ${balance.toLocaleString()}).`,
+        meta: `Official LindeX portal: ${SECOND_LIFE_BUY_CURRENCY_URL}`,
+        buttons: [
+          {
+            label: "OPEN LINDEX PORTAL",
+            primary: true,
+            pick: openLindeXPortal,
+          },
+          { label: "CANCEL", dim: true },
+        ],
+      });
+      return;
+    }
+
+    actions.setDialog({
+      icon: "key",
+      kind: "PARCEL ACCESS PASS",
+      title: `Buy Access Pass (L$ ${PARCEL_PASS_PRICE.toLocaleString()})`,
+      body: `Grant temporary parcel entry for ${PARCEL_PASS_HOURS} hours via ParcelBuyPass.`,
+      meta: `Available Balance: L$ ${balance.toLocaleString()} · After Purchase: L$ ${(balance - PARCEL_PASS_PRICE).toLocaleString()}`,
+      buttons: [
+        {
+          label: `CONFIRM BUY PASS (L$ ${PARCEL_PASS_PRICE.toLocaleString()})`,
+          primary: true,
+          pick: () => {
+            actions.setLindenBalance((b) => Math.max(0, b - PARCEL_PASS_PRICE));
+            setPassActive(true);
+            actions.notify(
+              `Parcel pass purchased (L$ ${PARCEL_PASS_PRICE.toLocaleString()} for ${PARCEL_PASS_HOURS}h)`
+            );
+          },
+        },
+        { label: "CANCEL", dim: true },
+      ],
+    });
+  };
+
+  const saleStatusLabel = parcelPurchased
+    ? "Owned by you"
+    : parcelCommerceMode === "for_sale"
+      ? `For sale · L$ ${PARCEL_SALE_PRICE.toLocaleString()}`
+      : parcelCommerceMode === "pass_enabled"
+        ? passActive
+          ? `Access pass active (${PARCEL_PASS_HOURS}h)`
+          : `Pass required · L$ ${PARCEL_PASS_PRICE.toLocaleString()} / ${PARCEL_PASS_HOURS}h`
+        : "Not for sale";
 
   const parcelAudio = state.parcelAudio || {};
   const [localStreamPlaying, setLocalStreamPlaying] = useState(false);
@@ -564,7 +684,16 @@ export default function Parcel() {
                       label: "GROUP DEED",
                       value: "Linden Dept. of Public Works",
                     },
-                    { label: "SALE STATUS", value: "Not for sale" },
+                    {
+                      label: "SALE STATUS",
+                      value: saleStatusLabel,
+                      color:
+                        parcelPurchased || passActive
+                          ? V.ok || V.pri
+                          : parcelCommerceMode === "not_for_sale"
+                            ? V.ink
+                            : V.pri,
+                    },
                     { label: "SNAPSHOT ACCESS", value: "Public allowed" },
                   ].map((field) => (
                     <div key={field.label}>
@@ -589,7 +718,7 @@ export default function Parcel() {
                             lineHeight: "1.3",
                             family: t.font,
                           }),
-                          color: V.ink,
+                          color: field.color || V.ink,
                           marginTop: "3px",
                         }}
                       >
@@ -597,6 +726,84 @@ export default function Parcel() {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Dynamic Land Commerce & Access Pass Actions */}
+                <div
+                  style={{
+                    borderTop: "1px solid " + V.outv,
+                    paddingTop: "10px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                    }}
+                  >
+                    {[
+                      { id: "for_sale", label: "FOR SALE" },
+                      { id: "pass_enabled", label: "ACCESS PASS" },
+                      { id: "not_for_sale", label: "NOT FOR SALE" },
+                    ].map((mode) => (
+                      <ActionButton
+                        key={mode.id}
+                        primary={parcelCommerceMode === mode.id}
+                        onClick={() => setParcelCommerceMode(mode.id)}
+                        aria-label={`Preview ${mode.label.toLowerCase()} state`}
+                      >
+                        <span>{mode.label}</span>
+                      </ActionButton>
+                    ))}
+                  </div>
+
+                  {parcelCommerceMode === "for_sale" && !parcelPurchased && (
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <ActionButton
+                        primary
+                        onClick={openBuyLandDialog}
+                        aria-label="Buy Land"
+                      >
+                        <Icon name="banknote" size={14} />
+                        <span>
+                          BUY LAND (L$ {PARCEL_SALE_PRICE.toLocaleString()})
+                        </span>
+                      </ActionButton>
+                    </div>
+                  )}
+
+                  {parcelCommerceMode === "pass_enabled" && !passActive && (
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <ActionButton
+                        primary
+                        onClick={openBuyPassDialog}
+                        aria-label="Buy Parcel Pass"
+                      >
+                        <Icon name="key" size={14} />
+                        <span>
+                          BUY PASS (L$ {PARCEL_PASS_PRICE.toLocaleString()} ·{" "}
+                          {PARCEL_PASS_HOURS}h)
+                        </span>
+                      </ActionButton>
+                    </div>
+                  )}
                 </div>
               </div>
             </AccordionSection>

@@ -11,9 +11,14 @@ import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
 import Parcel from "../screens/Parcel.jsx";
+import Radar from "../screens/Radar.jsx";
+import Friends from "../screens/Friends.jsx";
+import Outfits from "../screens/Outfits.jsx";
+import { PoserDrawer } from "../components/WorldHudDrawerShell.jsx";
 import {
   DECLUTTER_CONTRACTS,
   shouldShowParcelAudioBar,
+  shouldShowParcelAudioBarForScreen,
   shouldShowVoiceChatBar,
   isMoreCategoryDefaultExpanded,
   isSettingsPanelExpanded,
@@ -21,6 +26,18 @@ import {
   getDefaultWorldHudTopEssentials,
   isParcelEstateSectionDefaultExpanded,
   isParcelEstateDangerSection,
+  isRadarFilterStripDefaultExpanded,
+  isRadarModerationDefaultExpanded,
+  isRadarSecondaryActionsDefaultExpanded,
+  isFriendCardDisclosureDefaultExpanded,
+  isAreaSearchSectionExpanded,
+  getPoserDrawerAlwaysVisibleSections,
+  getPoserDrawerDefaultCollapsedSections,
+  isPoserSectionDefaultExpanded,
+  isAppearanceSectionExpanded,
+  isOutfitsWornGroupDefaultExpanded,
+  getBodyShapeHeaderActions,
+  getOutfitsInspectorActions,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -41,12 +58,22 @@ describe("Declutter Contracts v1 React Parity", () => {
   });
 
   describe("1. Idle media & voice chrome", () => {
-    it("hides ParcelAudioBar and VoiceChatBar when idle and shows them when active", () => {
+    it("hides ParcelAudioBar and VoiceChatBar when idle, shows them when active, and suppresses ParcelAudioBar on Chat when voice is active", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "",
           playing: false,
-          status: "IDLE",
+          status: "stopped",
+          imeVisible: false,
+          availableHeightDp: 800,
+        })
+      ).toBe(false);
+      // Configured URL alone without active/error/meteredPaused stays hidden
+      expect(
+        shouldShowParcelAudioBar({
+          url: "https://radio.baycity.example/jazz.mp3",
+          playing: false,
+          status: "stopped",
           imeVisible: false,
           availableHeightDp: 800,
         })
@@ -54,8 +81,7 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "https://radio.baycity.example/jazz.mp3",
-          playing: false,
-          status: "IDLE",
+          status: "playing",
           imeVisible: true,
           availableHeightDp: 600,
         })
@@ -63,10 +89,25 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "https://radio.baycity.example/jazz.mp3",
-          playing: false,
-          status: "IDLE",
+          status: "playing",
           imeVisible: true,
           availableHeightDp: 720,
+        })
+      ).toBe(true);
+
+      // Single-bar arbitration on Chat
+      expect(
+        shouldShowParcelAudioBarForScreen({
+          screen: "Chat",
+          parcelAudio: { status: "playing" },
+          voice: { status: "connected", pttActive: false },
+        })
+      ).toBe(false);
+      expect(
+        shouldShowParcelAudioBarForScreen({
+          screen: "Radar",
+          parcelAudio: { status: "playing" },
+          voice: { status: "connected", pttActive: false },
         })
       ).toBe(true);
 
@@ -86,11 +127,12 @@ describe("Declutter Contracts v1 React Parity", () => {
             <button
               type="button"
               data-testid="start-stream"
-              onClick={() =>
+              onClick={() => {
                 actions.setParcelAudioUrl(
                   "https://radio.baycity.example/jazz.mp3"
-                )
-              }
+                );
+                actions.setParcelAudioStatus("playing", null);
+              }}
             >
               Start Stream
             </button>
@@ -115,9 +157,14 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(screen.getByTestId("start-stream"));
       expect(screen.getByTestId("parcel-audio-bar")).toBeInTheDocument();
 
+      // Connecting voice on Chat suppresses ParcelAudioBar so zero stacked bars appear
       fireEvent.click(screen.getByTestId("connect-voice"));
       expect(
         screen.getByRole("button", { name: /Toggle voice mode/i })
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("voice-chat-bar-music-indicator")
       ).toBeInTheDocument();
     });
   });
@@ -281,15 +328,14 @@ describe("Declutter Contracts v1 React Parity", () => {
   });
 
   describe("6. World 3D HUD progressive disclosure", () => {
-    it("exposes compact top essentials and keeps CAM/GFX strip collapsed by default", () => {
+    it("exposes unified SOUND top essentials on compact and tablet viewports and keeps CAM/GFX strip collapsed by default", () => {
       expect(getDefaultWorldHudTopEssentials(false)).toEqual([
-        "VOICE",
+        "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
       ]);
       expect(getDefaultWorldHudTopEssentials(true)).toEqual([
-        "AUDIO_MUTE",
-        "VOICE",
+        "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
       ]);
@@ -300,8 +346,11 @@ describe("Declutter Contracts v1 React Parity", () => {
         screen.getByTestId("world-hud-top-essentials")
       ).toBeInTheDocument();
       expect(
-        screen.getByTestId("world-hud-essential-voice")
+        screen.getByTestId("world-hud-essential-sound")
       ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("world-hud-essential-audio_mute")
+      ).not.toBeInTheDocument();
       expect(
         screen.getByTestId("world-hud-essential-quick_prefs")
       ).toBeInTheDocument();
@@ -316,6 +365,385 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(camToggle);
       expect(camToggle).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("GFX")).toBeInTheDocument();
+    });
+
+    it("enforces PoserDrawer default-collapsed secondary accordions and active-override badges", () => {
+      expect(getPoserDrawerAlwaysVisibleSections()).toEqual([
+        "quick_presets",
+        "body_group_joint",
+      ]);
+      expect(getPoserDrawerDefaultCollapsedSections()).toEqual([
+        "publish_capture",
+        "timeline",
+        "spatial_alignment",
+        "group_presets",
+      ]);
+      expect(isPoserSectionDefaultExpanded("quick_presets")).toBe(true);
+      expect(isPoserSectionDefaultExpanded("body_group_joint")).toBe(true);
+      expect(isPoserSectionDefaultExpanded("publish_capture")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("timeline")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("spatial_alignment")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("group_presets")).toBe(false);
+
+      render(withProviders(<PoserDrawer />));
+
+      // Primary Quick Presets and Reset controls are immediately visible
+      expect(screen.getByTestId("poser-preset-stand")).toBeInTheDocument();
+      expect(screen.getByTestId("poser-reset-pose")).toBeInTheDocument();
+
+      // Secondary workflows start collapsed with 44px touch targets and no active badges
+      const secondaryIds = [
+        "publish_capture",
+        "timeline",
+        "spatial_alignment",
+        "group_presets",
+      ];
+      for (const id of secondaryIds) {
+        const toggle = screen.getByTestId(`poser-accordion-toggle-${id}`);
+        expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(toggle.style.minHeight).toBe("44px");
+        expect(
+          screen.queryByTestId(`poser-accordion-active-${id}`)
+        ).not.toBeInTheDocument();
+      }
+
+      // Picking a non-default pose surfaces the Publish & Capture active-override badge while collapsed
+      fireEvent.click(screen.getByTestId("poser-preset-portrait"));
+      expect(
+        screen.getByTestId("poser-accordion-active-publish_capture")
+      ).toBeInTheDocument();
+
+      // Expanding Spatial Alignment, nudging X, and collapsing surfaces its active-override badge
+      const spatialToggle = screen.getByTestId(
+        "poser-accordion-toggle-spatial_alignment"
+      );
+      fireEvent.click(spatialToggle);
+      expect(spatialToggle).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(screen.getByTestId("poser-spatial-nudge-right"));
+      fireEvent.click(spatialToggle);
+      expect(spatialToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("poser-accordion-active-spatial_alignment")
+      ).toBeInTheDocument();
+
+      // Expanding Timeline, adding a keyframe, and collapsing surfaces its active-override badge
+      const timelineToggle = screen.getByTestId(
+        "poser-accordion-toggle-timeline"
+      );
+      fireEvent.click(timelineToggle);
+      fireEvent.click(screen.getByTestId("poser-timeline-add-keyframe"));
+      fireEvent.click(timelineToggle);
+      expect(
+        screen.getByTestId("poser-accordion-active-timeline")
+      ).toBeInTheDocument();
+
+      // Expanding Group Presets, selecting a preset, and collapsing surfaces its active-override badge
+      const groupToggle = screen.getByTestId(
+        "poser-accordion-toggle-group_presets"
+      );
+      fireEvent.click(groupToggle);
+      fireEvent.click(screen.getByTestId("poser-group-preset-couple-portrait"));
+      fireEvent.click(groupToggle);
+      expect(
+        screen.getByTestId("poser-accordion-active-group_presets")
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("7. People Radar collapsed filter strip & overflow accordions", () => {
+    it("starts with filters collapsed, displays active filter badge, and collapses moderation in overflow sheet", () => {
+      expect(isRadarFilterStripDefaultExpanded()).toBe(false);
+      expect(isRadarSecondaryActionsDefaultExpanded()).toBe(true);
+      expect(isRadarModerationDefaultExpanded()).toBe(false);
+      expect(
+        DECLUTTER_CONTRACTS.peopleRadar.overflowModerationDangerStyle
+      ).toBe(true);
+
+      render(withProviders(<Radar />));
+
+      const filterToggle = screen.getByTestId("radar-toggle-filters");
+      expect(filterToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByTestId("radar-filter-chip-strip")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("radar-active-filters")
+      ).not.toBeInTheDocument();
+
+      // Expand filters and activate a non-default filter
+      fireEvent.click(filterToggle);
+      expect(filterToggle).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByTestId("radar-filter-chip-strip")).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("radar-filter-chat"));
+
+      // Collapse filters and verify active count badge remains visible
+      fireEvent.click(filterToggle);
+      expect(filterToggle).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getByTestId("radar-active-filters")).toHaveTextContent(
+        "1 ACTIVE"
+      );
+
+      // Tap first avatar and open More overflow sheet
+      fireEvent.click(screen.getByLabelText("Nyx Vaher"));
+      fireEvent.click(screen.getByTestId("radar-action-more"));
+      expect(screen.getByTestId("radar-overflow-sheet")).toBeInTheDocument();
+
+      // Secondary actions accordion starts expanded; moderation starts collapsed
+      expect(
+        screen.getByTestId("radar-overflow-toggle-secondary")
+      ).toHaveAttribute("aria-expanded", "true");
+      const modToggle = screen.getByTestId("radar-overflow-toggle-moderation");
+      expect(modToggle).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByLabelText("EJECT")).not.toBeInTheDocument();
+
+      fireEvent.click(modToggle);
+      expect(modToggle).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByLabelText("EJECT")).toBeInTheDocument();
+    });
+  });
+
+  describe("8. People Friends compact card disclosures", () => {
+    it("keeps primary IM visible and collapses per-card permissions and secondary actions by default", () => {
+      expect(isFriendCardDisclosureDefaultExpanded()).toBe(false);
+      expect(DECLUTTER_CONTRACTS.peopleFriends.primaryImAlwaysVisible).toBe(
+        true
+      );
+      expect(DECLUTTER_CONTRACTS.peopleFriends.collapsedCardSections).toEqual([
+        "permissions",
+        "secondaryActions",
+      ]);
+
+      render(withProviders(<Friends />));
+
+      // Primary IM button is immediately visible on cards
+      expect(screen.getByTestId("friend-card-im-fr-1")).toBeInTheDocument();
+
+      // Per-card permission & secondary action wall is collapsed by default
+      const cardToggle = screen.getByTestId("friend-card-toggle-fr-1");
+      expect(cardToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByTestId("friend-card-permissions-fr-1")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("friend-card-actions-fr-1")
+      ).not.toBeInTheDocument();
+
+      // Expanding reveals the 3 permission toggles and secondary actions
+      fireEvent.click(cardToggle);
+      expect(cardToggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("friend-card-permissions-fr-1")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("friend-card-actions-fr-1")
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("9. Area Search filter accordion disclosure contract", () => {
+    it("expands display/range/sort by default, collapses advanced sections, and auto-expands active filters unless manually overridden", () => {
+      expect(
+        DECLUTTER_CONTRACTS.areaSearchFilters.defaultExpandedSections
+      ).toEqual(["display", "range", "sort"]);
+      expect(
+        DECLUTTER_CONTRACTS.areaSearchFilters.defaultCollapsedSections
+      ).toEqual([
+        "objectFlags",
+        "clickAction",
+        "distance",
+        "exclude",
+        "permissions",
+        "forSale",
+      ]);
+
+      expect(isAreaSearchSectionExpanded({ sectionId: "display" })).toBe(true);
+      expect(isAreaSearchSectionExpanded({ sectionId: "range" })).toBe(true);
+      expect(isAreaSearchSectionExpanded({ sectionId: "sort" })).toBe(true);
+      expect(isAreaSearchSectionExpanded({ sectionId: "objectFlags" })).toBe(
+        false
+      );
+      expect(
+        isAreaSearchSectionExpanded({
+          sectionId: "objectFlags",
+          activeFilterCount: 1,
+        })
+      ).toBe(true);
+      expect(
+        isAreaSearchSectionExpanded({
+          sectionId: "objectFlags",
+          activeFilterCount: 2,
+          manualOverrides: { objectFlags: false },
+        })
+      ).toBe(false);
+    });
+  });
+
+  describe("10. Appearance editors & outfits progressive disclosure", () => {
+    it("evaluates appearanceEditors contract predicates accurately", () => {
+      expect(isOutfitsWornGroupDefaultExpanded("body")).toBe(true);
+      expect(isOutfitsWornGroupDefaultExpanded("clothing")).toBe(true);
+      expect(isOutfitsWornGroupDefaultExpanded("attachments")).toBe(false);
+
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_body",
+          isActiveCategory: true,
+        })
+      ).toBe(true);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_head",
+          isActiveCategory: false,
+        })
+      ).toBe(false);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "hoverHeight",
+          hoverHeightMeters: 0,
+        })
+      ).toBe(false);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "hoverHeight",
+          hoverHeightMeters: 0.08,
+        })
+      ).toBe(true);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_head",
+          searchQuery: "jaw",
+          hasMatchingSearchResults: true,
+        })
+      ).toBe(true);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_head",
+          searchQuery: "jaw",
+          hasMatchingSearchResults: true,
+          manualOverrides: { shape_head: false },
+        })
+      ).toBe(false);
+
+      const studioActions = getBodyShapeHeaderActions();
+      expect(studioActions.primary).toEqual([
+        "undo",
+        "redo",
+        "compare",
+        "syncToGrid",
+        "revert",
+        "overflowMenu",
+      ]);
+      expect(studioActions.overflow).toContain("poseStand");
+      expect(studioActions.overflow).toContain("exportXml");
+      expect(studioActions.overflow).toContain("importXml");
+
+      const inspectorActions = getOutfitsInspectorActions();
+      expect(inspectorActions.primary).toEqual([
+        "primaryAction",
+        "overflowMenu",
+      ]);
+      expect(inspectorActions.overflow).toContain("addToLook");
+      expect(inspectorActions.overflow).toContain("rebake");
+    });
+
+    it("wraps Outfits WORN groups in AccordionSection and moves secondary header actions to overflow", () => {
+      render(withProviders(<Outfits />));
+
+      expect(screen.getByTestId("outfits-worn-toggle-body")).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
+      expect(
+        screen.getByTestId("outfits-worn-toggle-clothing")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("outfits-worn-toggle-attachments")
+      ).toHaveAttribute("aria-expanded", "false");
+
+      expect(
+        screen.queryByTestId("outfits-overflow-detach-all")
+      ).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("outfits-header-overflow-btn"));
+      expect(
+        screen.getByTestId("outfits-overflow-detach-all")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("outfits-overflow-reset-skeleton")
+      ).toBeInTheDocument();
+    });
+
+    it("renders Outfits APPEARANCE sub-view with 1-tap history, overflow menu, collapsed hover height, and search auto-expand with manual override", () => {
+      function AppearanceHarness() {
+        const { actions } = useApp();
+        return (
+          <div>
+            <button
+              type="button"
+              data-testid="switch-to-appearance"
+              onClick={() => actions.setTab("Outfits", "APPEARANCE")}
+            >
+              Appearance
+            </button>
+            <Outfits />
+          </div>
+        );
+      }
+
+      render(withProviders(<AppearanceHarness />));
+      fireEvent.click(screen.getByTestId("switch-to-appearance"));
+
+      expect(
+        screen.getByTestId("outfits-appearance-subview")
+      ).toBeInTheDocument();
+      expect(screen.getByTestId("outfits-appearance-undo")).toBeInTheDocument();
+      expect(screen.getByTestId("outfits-appearance-redo")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("outfits-appearance-compare")
+      ).toBeInTheDocument();
+      expect(screen.getByTestId("outfits-appearance-sync")).toBeInTheDocument();
+
+      // Secondary utilities live in compact overflow menu
+      expect(
+        screen.queryByTestId("outfits-appearance-overflow-pose-stand")
+      ).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("outfits-appearance-overflow-btn"));
+      expect(
+        screen.getByTestId("outfits-appearance-overflow-pose-stand")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("outfits-appearance-overflow-export-xml")
+      ).toBeInTheDocument();
+
+      // Body expanded by default; Head & Hover Height (0.00m) collapsed by default
+      expect(
+        screen.getByTestId("appearance-shape-toggle-body")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("appearance-shape-toggle-head")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("appearance-section-toggle-hover-height")
+      ).toHaveAttribute("aria-expanded", "false");
+
+      // Search auto-expands matching Head category
+      fireEvent.change(screen.getByTestId("outfits-appearance-search"), {
+        target: { value: "stretch" },
+      });
+      expect(
+        screen.getByTestId("appearance-shape-toggle-head")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("appearance-slider-head_stretch")
+      ).toBeInTheDocument();
+
+      // Manual collapse overrides search auto-expand
+      fireEvent.click(screen.getByTestId("appearance-shape-toggle-head"));
+      expect(
+        screen.getByTestId("appearance-shape-toggle-head")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByTestId("appearance-slider-head_stretch")
+      ).not.toBeInTheDocument();
     });
   });
 
