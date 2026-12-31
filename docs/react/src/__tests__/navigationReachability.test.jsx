@@ -354,13 +354,16 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     });
     fireEvent.click(allContactsBtn);
 
-    // Search floater is focused and renders interactive ScreenBody content
+    // Search floater is focused inside the single top-level main landmark and renders interactive ScreenBody content
+    const mainLandmark = screen.getByRole("main", { name: "Main Content" });
     const searchRegion = screen.getByRole("region", {
       name: "Search",
     });
     expect(searchRegion).toBeInTheDocument();
+    expect(mainLandmark).toContainElement(searchRegion);
+    expect(within(searchRegion).queryByRole("main")).not.toBeInTheDocument();
     expect(
-      within(searchRegion).getByRole("main", { name: "Main Content" })
+      within(searchRegion).getByRole("tablist", { name: "View Filters" })
     ).toBeInTheDocument();
   });
 
