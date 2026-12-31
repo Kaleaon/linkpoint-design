@@ -6,6 +6,7 @@ import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
 import AccordionSection from "./AccordionSection.jsx";
+import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import {
   getPoserDrawerDefaultCollapsedSections,
   isPoserSectionDefaultExpanded,
@@ -22,6 +23,10 @@ const FALLBACK_V = {
   ink2: "var(--ktheme-ink2)",
   rs: "4px",
   rl: "8px",
+  z: {
+    overlay: 100,
+    modal: 500,
+  },
 };
 
 /**
@@ -233,6 +238,8 @@ export function HudDrawerSection({
  * toggle, viewport height cap, and section spacing across all 5 drawers.
  */
 export function WorldHudDrawerShell({
+  isOpen = true,
+  inline = false,
   drawerId,
   title,
   subtitle,
@@ -244,7 +251,11 @@ export function WorldHudDrawerShell({
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
-  const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
+  const V = {
+    ...FALLBACK_V,
+    ...(ctx?.V || {}),
+    z: { ...FALLBACK_V.z, ...(ctx?.V?.z || {}) },
+  };
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
     dfont: "var(--ktheme-display-font, monospace)",
@@ -252,22 +263,23 @@ export function WorldHudDrawerShell({
 
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const bodyId = `hud-drawer-body-${drawerId}`;
+  const overlayZ = V.z?.overlay ?? 100;
 
-  return (
+  const panel = (
     <SurfacePanel
       data-testid={`hud-drawer-${drawerId}`}
       data-drawer-shell="true"
       data-collapsed={collapsed ? "true" : "false"}
-      role="region"
-      aria-label={`${title} Drawer`}
+      role={inline ? "region" : undefined}
+      aria-label={inline ? `${title} Drawer` : undefined}
       pad="0"
       accent={V.pri}
       style={{
-        position: "absolute",
-        left: "8px",
-        right: "8px",
-        bottom: "8px",
-        zIndex: 10,
+        pointerEvents: "auto",
+        width: "100%",
+        maxWidth: "100%",
+        position: inline ? "relative" : undefined,
+        zIndex: inline ? overlayZ : undefined,
         borderRadius: V.rl || "8px",
         maxHeight: collapsed
           ? WORLD_HUD_DRAWER_CONTRACT.headerHeight
@@ -388,6 +400,37 @@ export function WorldHudDrawerShell({
       ) : null}
     </SurfacePanel>
   );
+
+  if (inline) {
+    return isOpen ? panel : null;
+  }
+
+  return (
+    <AccessibleDialogPortal
+      isOpen={isOpen}
+      isModal={false}
+      closeOnEscape={true}
+      onClose={onClose}
+      role="region"
+      ariaLabel={`${title} Drawer`}
+    >
+      <div
+        data-testid={`hud-drawer-portal-${drawerId}`}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: overlayZ,
+          pointerEvents: "none",
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "center",
+          padding: "8px",
+        }}
+      >
+        {panel}
+      </div>
+    </AccessibleDialogPortal>
+  );
 }
 
 export const QUICK_PREFS_SECONDARY_SECTIONS = [
@@ -403,6 +446,8 @@ export const QUICK_PREFS_SECONDARY_SECTIONS = [
 ];
 
 export function QuickPrefsDrawer({
+  isOpen = true,
+  inline = false,
   prefs = {
     draw: "96 m",
     quality: "Balanced",
@@ -430,6 +475,8 @@ export function QuickPrefsDrawer({
 }) {
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="QuickPrefs"
       title="QUICK PREFS"
       subtitle="Routines, Essentials & Collapsible Controls"
@@ -725,7 +772,12 @@ export function QuickPrefsDrawer({
   );
 }
 
-export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
+export function PlacesDrawer({
+  isOpen = true,
+  inline = false,
+  onTeleport = () => {},
+  onClose = () => {},
+}) {
   const [tab, setTab] = useState("Landmarks");
   const items =
     tab === "Landmarks"
@@ -740,6 +792,8 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="Places"
       title="PLACES"
       subtitle="Landmarks & Teleport"
@@ -782,7 +836,12 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
   );
 }
 
-export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
+export function PhototoolsDrawer({
+  isOpen = true,
+  inline = false,
+  onAction = () => {},
+  onClose = () => {},
+}) {
   const [sky, setSky] = useState("Sunset");
   const [dof, setDof] = useState(false);
   const [weather, setWeather] = useState("Clear");
@@ -792,6 +851,8 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="Phototools"
       title="PHOTOTOOLS"
       subtitle="Environment & Lens"
@@ -934,7 +995,12 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
 export const POSER_SECONDARY_SECTIONS =
   getPoserDrawerDefaultCollapsedSections();
 
-export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
+export function PoserDrawer({
+  isOpen = true,
+  inline = false,
+  onAction = () => {},
+  onClose = () => {},
+}) {
   const [pose, setPose] = useState("Stand");
   const [keyframes, setKeyframes] = useState(1);
   const [timelinePlaying, setTimelinePlaying] = useState(false);
@@ -949,6 +1015,8 @@ export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="Poser"
       title="POSER"
       subtitle="Avatar Joint & Pose Controls"
@@ -1172,13 +1240,20 @@ export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
   );
 }
 
-export function WorldAoDrawer({ onAction = () => {}, onClose = () => {} }) {
+export function WorldAoDrawer({
+  isOpen = true,
+  inline = false,
+  onAction = () => {},
+  onClose = () => {},
+}) {
   const [aoEnabled, setAoEnabled] = useState(true);
   const [sitOverride, setSitOverride] = useState(true);
   const [activeSet, setActiveSet] = useState("Casual Bento");
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="WorldAo"
       title="WORLD AO"
       subtitle="Animation Overrider"
