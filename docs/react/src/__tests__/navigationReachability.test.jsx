@@ -444,7 +444,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     // DESTINATIONS is an extended screen (tiered catalog) but no longer a
     // More hub destination after the People/Radar/Places/Map consolidation.
     expect(sharedWithDesign).toHaveLength(26);
-    expect(crossPlatformMobile).toHaveLength(19);
+    expect(crossPlatformMobile).toHaveLength(26);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly
