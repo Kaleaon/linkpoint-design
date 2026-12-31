@@ -19,6 +19,7 @@ import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import { useRovingNav } from "../hooks/useRovingNav.js";
 import * as KthemeReact from "@ktheme/react";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
@@ -381,6 +382,25 @@ export default function ConsoleFrame() {
     railFit,
   });
 
+  const interactiveNavIndices = {};
+  let interactiveNavCount = 0;
+  let activeNavIdx = -1;
+  consoleNav.forEach((n, i) => {
+    if (n.label || n.code) {
+      interactiveNavIndices[i] = interactiveNavCount;
+      if (n.on) {
+        activeNavIdx = interactiveNavCount;
+      }
+      interactiveNavCount += 1;
+    }
+  });
+
+  const consoleRoving = useRovingNav({
+    count: interactiveNavCount,
+    activeIndex: activeNavIdx,
+    orientation: "vertical",
+  });
+
   const shellStyle = consoleScene
     ? { display: "none" }
     : {
@@ -444,18 +464,30 @@ export default function ConsoleFrame() {
           if (!n.label && !n.code) {
             return <div key={i} aria-hidden="true" style={n.style} />;
           }
+          const navIdx = interactiveNavIndices[i];
           return (
-            <A11yControl
+            <KInteractive
+              as="button"
               key={i}
+              ref={consoleRoving.setItemRef(navIdx)}
               onClick={n.pick}
-              aria-label={n.label || "Nav item"}
-              style={n.style}
+              onKeyDown={(e) => consoleRoving.handleKeyDown(navIdx, e)}
+              onFocus={() => consoleRoving.setFocusedIndex(navIdx)}
+              label={n.label || "Nav item"}
+              aria-current={n.on ? "page" : n.sOn ? "true" : undefined}
+              tabIndex={consoleRoving.getTabIndex(navIdx)}
+              style={{
+                marginTop: 0,
+                marginRight: 0,
+                marginBottom: 0,
+                ...n.style,
+              }}
             >
               {n.code ? <span style={n.codeStyle}>{n.code}</span> : null}
               <span style={{ font: "inherit", letterSpacing: "inherit" }}>
                 {n.label}
               </span>
-            </A11yControl>
+            </KInteractive>
           );
         })}
       </nav>
@@ -819,11 +851,13 @@ function buildConsoleNav({
     const on = navActive(state.screen, n.id, NAV_ALL_IDS);
     const bg =
       state.cFlash === n.id ? V.priC : on ? V.pri : tint[i % tint.length];
+    const fg = ink(bg, [V.bg, V.onpri, V.ink]);
     return {
       label: n.label,
       code: "0" + (i + 1) + "-" + (4471 + i * 17),
       pick: () => actions.cTap(n.id),
       on,
+      sOn: false,
       codeStyle: {
         position: "absolute",
         left: "8px",
@@ -840,10 +874,15 @@ function buildConsoleNav({
         position: "relative",
         flex: "none",
         boxSizing: "border-box",
+        borderTop: "none",
+        borderRight: "none",
+        borderBottom: "none",
+        borderLeft: on ? "4px solid " + fg : "none",
         height: hs[i % hs.length] + "px",
         width: C.rail + "px",
+        marginLeft: 0,
         background: bg,
-        color: ink(bg, [V.bg, V.onpri, V.ink]),
+        color: fg,
         display: "flex",
         alignItems: "flex-end",
         justifyContent: "flex-end",
@@ -860,10 +899,12 @@ function buildConsoleNav({
   const sub = (CSUB[state.screen] || []).map(([label, code]) => {
     const sOn = subActive === label;
     const sbg = sOn ? V.sec : V.surf2;
+    const sfg = ink(sbg, [V.ink, V.bg]);
     return {
       label,
       code,
       on: false,
+      sOn,
       pick: () => setSub(actions, state.screen, label),
       codeStyle: {
         position: "absolute",
@@ -881,11 +922,15 @@ function buildConsoleNav({
         position: "relative",
         flex: "none",
         boxSizing: "border-box",
+        borderTop: "none",
+        borderRight: "none",
+        borderBottom: "none",
+        borderLeft: sOn ? "3px solid " + sfg : "none",
         height: (railFit?.subH || (C.wide ? 34 : 30)) + "px",
         width: C.rail - 26 + "px",
         marginLeft: "26px",
         background: sbg,
-        color: ink(sbg, [V.ink, V.bg]),
+        color: sfg,
         display: "flex",
         alignItems: "flex-end",
         justifyContent: "flex-end",
