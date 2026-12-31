@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
-import { panelLook } from "../theme/look.js";
+import { panelLook, resolveChromeProfile } from "../theme/look.js";
 
 const FALLBACK_V = {
   surf: "var(--ktheme-surf)",
@@ -19,6 +19,10 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     as: Component = "div",
     accent,
     pad: padOverride,
+    useDefaultBorder = true,
+    allowBorderlessInBrutalist = false,
+    allowOnTonal = false,
+    highContrast = false,
     style,
     className,
     children,
@@ -34,7 +38,15 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const pad = ctx?.pad || "12px";
   const layoutId = ctx?.layoutId || V?.layoutId;
   const effectivePad = padOverride !== undefined ? padOverride : pad;
-  const lookStyle = panelLook(V, LK, effectivePad, accent, layoutId);
+  const lookStyle = panelLook(V, LK, effectivePad, accent, {
+    layoutId,
+    highContrast,
+    useDefaultBorder,
+    allowBorderlessInBrutalist,
+    allowOnTonal,
+  });
+
+  const chromeProfile = resolveChromeProfile(layoutId, LK, V);
 
   return (
     <Component
@@ -42,6 +54,7 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
       className={className}
       data-surface-panel="true"
       data-card-look={LK?.card || "box"}
+      data-chrome-profile={chromeProfile}
       style={{ ...lookStyle, ...style }}
       {...props}
     >

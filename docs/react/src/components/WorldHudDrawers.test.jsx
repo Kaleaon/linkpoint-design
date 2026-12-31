@@ -162,12 +162,22 @@ describe("WornHudPanel", () => {
 
     expect(visToggle.getAttribute("role")).toBe("switch");
     expect(visToggle.getAttribute("aria-checked")).toBe("true");
-    expect(visToggle.style.minHeight).toBe("44px");
+    expect(visToggle.getAttribute("aria-label")).toBe(
+      "Toggle visibility for Vista AO"
+    );
+    expect(visToggle.classList.contains("form-switch")).toBe(true);
+    expect(visToggle.style.position).toBe("relative");
+    expect(visToggle.style.width).toBe("42px");
+    expect(visToggle.style.height).toBe("24px");
     expect(adjustBtn.style.minHeight).toBe("44px");
     expect(detachBtn.style.minHeight).toBe("44px");
 
     fireEvent.click(visToggle);
     expect(onToggleVisibility).toHaveBeenCalledWith("ao");
+
+    fireEvent.keyDown(visToggle, { key: " " });
+    fireEvent.keyDown(visToggle, { key: "Enter" });
+    expect(onToggleVisibility).toHaveBeenCalledTimes(3);
 
     fireEvent.click(adjustBtn);
     expect(onAdjust).toHaveBeenCalledWith(sampleHuds[0]);
