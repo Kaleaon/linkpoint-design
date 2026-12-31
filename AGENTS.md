@@ -48,7 +48,7 @@ If an override variable is set and the target directory does not contain a valid
 
 ### 3. Parity, Catalog, Tokens & Layout Validation
 
-Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, and layout validation suite:
+Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, schema validator tests, and layout validation suite:
 
 ```bash
 npm run test:parity
@@ -62,5 +62,6 @@ check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v6.j
 node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
 check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v6.json /tmp/canonical-tokens.json
 npm run test:layouts
+npm run test:schema-validator
 node tools/validate-layouts.mjs --no-color --json-out layout-audit-report.json
 ```

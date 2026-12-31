@@ -17,6 +17,7 @@
     "check:catalog": "node scripts/validate-screen-catalog.mjs",
     "test:catalog": "node --test scripts/validate-screen-catalog.test.mjs",
     "test:layouts": "node --test tools/validate-layouts.test.mjs",
+    "test:schema-validator": "node --test tools/v2-schema-validator.test.mjs",
     "test:contracts": "node --test tools/contracts-validator.test.mjs",
     "validate:contracts": "node tools/contracts-validator.mjs",
     "test:wear-tokens": "node --test tools/wear-companion-validator.test.mjs",
