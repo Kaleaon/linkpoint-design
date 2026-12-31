@@ -97,7 +97,7 @@ export default function BottomTabs({ children, style }) {
                   minWidth: "16px",
                   height: "16px",
                   padding: "0 4px",
-                  borderRadius: "8px",
+                  borderRadius: V.rBadge ?? "var(--ktheme-r-badge, 8px)",
                   background: V.bdg,
                   color: V.onbdg,
                   ...createTypographyStyle({

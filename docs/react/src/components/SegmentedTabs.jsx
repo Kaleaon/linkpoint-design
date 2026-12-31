@@ -195,7 +195,7 @@ export default function SegmentedTabs({
                   minWidth: "18px",
                   height: "18px",
                   padding: "0 5px",
-                  borderRadius: "9px",
+                  borderRadius: V.rBadge ?? "var(--ktheme-r-badge, 9px)",
                   background: V.bdg,
                   color: V.onbdg,
                   display: "flex",

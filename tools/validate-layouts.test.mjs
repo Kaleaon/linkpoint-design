@@ -30,6 +30,7 @@ import {
   validateRetroOsInvariants,
   validateStatusHueHygiene,
   validateStructurePaletteDecoupling,
+  validateSurfaceHierarchy,
   validateWcagContrast,
 } from "./layout-validator/rules.mjs";
 import {
@@ -1130,9 +1131,165 @@ describe("CLI, report formatters, and repository integration", () => {
         lowContrastRes.stderr,
         /status-hue\.ok-(background-)?contrast/
       );
+
+      // Case 3: Inject duplicate surfaceContainer steps (collapsed ladder)
+      const collapsedOverlay = JSON.parse(originalOverlay);
+      const cobaltEntry = collapsedOverlay.palettes.find(
+        (p) => p.id === "linkpoint-cobalt"
+      );
+      cobaltEntry.surfaceContainers.surfaceContainerLow =
+        cobaltEntry.surfaceContainers.surfaceContainer;
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(collapsedOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const collapsedRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(collapsedRes.status, 1);
+      assert.match(
+        collapsedRes.stderr,
+        /surface-hierarchy\.five-distinct-steps/
+      );
+
+      // Case 4: Inject background-matched surfaceContainer
+      const bgMatchOverlay = JSON.parse(originalOverlay);
+      const paperEntry = bgMatchOverlay.palettes.find(
+        (p) => p.id === "paper-ink"
+      );
+      paperEntry.surfaceContainers.surfaceContainer = "#F0F0EB";
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(bgMatchOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const bgMatchRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(bgMatchRes.status, 1);
+      assert.match(
+        bgMatchRes.stderr,
+        /surface-hierarchy\.background-separation/
+      );
+
+      // Case 5: Inject neutral grey / off-hue containers on chromatic metro-cyan
+      const offHueOverlay = JSON.parse(originalOverlay);
+      const metroCyanEntry = offHueOverlay.palettes.find(
+        (p) => p.id === "metro-cyan"
+      );
+      metroCyanEntry.surfaceContainers = {
+        surfaceDim: "#000000",
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#0F0F0F",
+        surfaceContainer: "#171717",
+        surfaceContainerHigh: "#1F1F1F",
+        surfaceContainerHighest: "#2A2A2A",
+        surfaceBright: "#333333",
+      };
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(offHueOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const offHueRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(offHueRes.status, 1);
+      assert.match(offHueRes.stderr, /surface-hierarchy\.hue-alignment/);
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  it("validates surface hierarchy rules directly via validateSurfaceHierarchy", () => {
+    const cyanScheme = makeValidColorScheme({
+      background: "#000000",
+      surface: "#061E24",
+      surfaceVariant: "#0E333C",
+    });
+
+    const validDark = validateSurfaceHierarchy(
+      cyanScheme,
+      {
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#061E24",
+        surfaceContainer: "#0A2930",
+        surfaceContainerHigh: "#0E333C",
+        surfaceContainerHighest: "#14404A",
+      },
+      true,
+      "docs/metro-cyan.json"
+    );
+    assert.ok(
+      validDark.every((c) => c.status === "PASS"),
+      `Expected valid dark ladder to pass: ${JSON.stringify(validDark)}`
+    );
+
+    const validLight = validateSurfaceHierarchy(
+      makeValidColorScheme({
+        background: "#F0F0EB",
+        surface: "#FAF9F6",
+        surfaceVariant: "#EBEAE4",
+      }),
+      {
+        surfaceContainerLowest: "#FFFFFF",
+        surfaceContainerLow: "#FAF9F6",
+        surfaceContainer: "#F5F4F0",
+        surfaceContainerHigh: "#EBEAE4",
+        surfaceContainerHighest: "#E5E4DE",
+      },
+      false,
+      "docs/paper-ink.json"
+    );
+    assert.ok(
+      validLight.every((c) => c.status === "PASS"),
+      `Expected valid light ladder to pass: ${JSON.stringify(validLight)}`
+    );
+
+    const reversedDark = validateSurfaceHierarchy(
+      cyanScheme,
+      {
+        surfaceContainerLowest: "#14404A",
+        surfaceContainerLow: "#0E333C",
+        surfaceContainer: "#0A2930",
+        surfaceContainerHigh: "#061E24",
+        surfaceContainerHighest: "#000000",
+      },
+      true,
+      "docs/metro-cyan.json"
+    );
+    assert.ok(
+      reversedDark.some(
+        (c) =>
+          c.id === "surface-hierarchy.monotonic-luminance" &&
+          c.status === "FAIL"
+      )
+    );
+
+    const offHueChromatic = validateSurfaceHierarchy(
+      cyanScheme,
+      {
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#240606",
+        surfaceContainer: "#300A0A",
+        surfaceContainerHigh: "#3C0E0E",
+        surfaceContainerHighest: "#4A1414",
+      },
+      true,
+      "docs/metro-cyan.json"
+    );
+    assert.ok(
+      offHueChromatic.some(
+        (c) => c.id === "surface-hierarchy.hue-alignment" && c.status === "FAIL"
+      )
+    );
   });
 
   it("rejects duplicate structural 7-tuples via validateLayoutTupleUniqueness", () => {
