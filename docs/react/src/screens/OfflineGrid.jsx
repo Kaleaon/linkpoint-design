@@ -378,7 +378,7 @@ export default function OfflineGrid() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <FormField label="FIRST NAME">
+            <FormField label="FIRST NAME" autoComplete="given-name">
               <FormInput
                 value={state.offlineAccountFirstName || "Jane"}
                 onChange={(e) =>
@@ -402,7 +402,7 @@ export default function OfflineGrid() {
                 }}
               />
             </FormField>
-            <FormField label="LAST NAME">
+            <FormField label="LAST NAME" autoComplete="family-name">
               <FormInput
                 value={state.offlineAccountLastName || "Doe"}
                 onChange={(e) =>
@@ -426,7 +426,7 @@ export default function OfflineGrid() {
                 }}
               />
             </FormField>
-            <FormField label="LOCAL PASSWORD">
+            <FormField label="LOCAL PASSWORD" autoComplete="new-password">
               <FormInput
                 type="password"
                 value={state.offlineAccountPassword || ""}

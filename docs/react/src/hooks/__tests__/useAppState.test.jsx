@@ -371,3 +371,120 @@ describe("useAppState hook - cycleLayout canonical keys", () => {
     expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[1]);
   });
 });
+
+describe("useAppState hook - invWearSelected", () => {
+  it("adds 'worn' to selected items while preserving existing tags, resets selection, and shows toast", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Sunset Lamp v3");
+      result.current.actions.toggleInvSelectedItem("Brass Panel 512");
+    });
+
+    expect(result.current.state.invSelectMode).toBe(true);
+    expect(result.current.state.invSelected).toEqual([
+      "Sunset Lamp v3",
+      "Brass Panel 512",
+    ]);
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const sunsetLamp = result.current.state.invItems.find(
+      (item) => item.name === "Sunset Lamp v3"
+    );
+    const brassPanel = result.current.state.invItems.find(
+      (item) => item.name === "Brass Panel 512"
+    );
+    const roofKit = result.current.state.invItems.find(
+      (item) => item.name === "Roof Kit (unpacked)"
+    );
+
+    expect(sunsetLamp.tags).toEqual(["recent", "worn"]);
+    expect(brassPanel.tags).toEqual(["recent", "worn"]);
+    expect(roofKit.tags).toEqual(["recent"]);
+    expect(result.current.state.invSelected).toEqual([]);
+    expect(result.current.state.invSelectMode).toBe(false);
+    expect(result.current.state.toast).toBe("Equipped 2 selected items");
+  });
+
+  it("does not duplicate 'worn' tag on already-worn items", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Urban Jacket");
+      result.current.actions.toggleInvSelectedItem("Work Boots");
+    });
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const jacket = result.current.state.invItems.find(
+      (item) => item.name === "Urban Jacket"
+    );
+    const boots = result.current.state.invItems.find(
+      (item) => item.name === "Work Boots"
+    );
+
+    expect(jacket.tags).toEqual(["worn"]);
+    expect(boots.tags).toEqual(["worn", "recent"]);
+    expect(jacket.tags.filter((t) => t === "worn")).toHaveLength(1);
+    expect(boots.tags.filter((t) => t === "worn")).toHaveLength(1);
+  });
+
+  it("skips system folders and custom folders even if passed to invSelected", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.invCreateFolder("My Outfits", "Inventory");
+    });
+
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Objects");
+      result.current.actions.toggleInvSelectedItem("My Outfits");
+      result.current.actions.toggleInvSelectedItem("Sunset Lamp v3");
+    });
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const objectsFolder = result.current.state.invItems.find(
+      (item) => item.name === "Objects"
+    );
+    const customFolder = result.current.state.invItems.find(
+      (item) => item.name === "My Outfits"
+    );
+    const sunsetLamp = result.current.state.invItems.find(
+      (item) => item.name === "Sunset Lamp v3"
+    );
+
+    expect(objectsFolder.tags).toEqual([]);
+    expect(customFolder.tags).toEqual([]);
+    expect(sunsetLamp.tags).toContain("worn");
+  });
+
+  it("treats empty selection as a no-op", () => {
+    const { result } = renderHook(() => useAppState());
+    const initialTags = result.current.state.invItems.map((item) => ({
+      name: item.name,
+      tags: [...item.tags],
+    }));
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const afterTags = result.current.state.invItems.map((item) => ({
+      name: item.name,
+      tags: [...item.tags],
+    }));
+
+    expect(afterTags).toEqual(initialTags);
+    expect(result.current.state.invSelected).toEqual([]);
+    expect(result.current.state.invSelectMode).toBe(false);
+    expect(result.current.state.toast || "").not.toContain("Equipped");
+  });
+});
