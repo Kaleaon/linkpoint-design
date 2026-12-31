@@ -384,9 +384,6 @@ export function createTypographyStyle({
   const resolvedFamily =
     family || `var(--ktheme-font-family, ${fallbackFamily})`;
   const style = {};
-  if (size !== undefined && weight !== undefined) {
-    style.font = `${weight} ${size}/${lineHeight} ${resolvedFamily}`;
-  }
   style.fontFamily = resolvedFamily;
   if (size !== undefined) style.fontSize = String(size);
   if (weight !== undefined) style.fontWeight = String(weight);
