@@ -10,6 +10,7 @@ import MoreHub from "../screens/MoreHub.jsx";
 import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
+import Outfits from "../screens/Outfits.jsx";
 import { PoserDrawer } from "../components/WorldHudDrawerShell.jsx";
 import {
   DECLUTTER_CONTRACTS,
@@ -23,6 +24,10 @@ import {
   getPoserDrawerAlwaysVisibleSections,
   getPoserDrawerDefaultCollapsedSections,
   isPoserSectionDefaultExpanded,
+  isAppearanceSectionExpanded,
+  isOutfitsWornGroupDefaultExpanded,
+  getBodyShapeHeaderActions,
+  getOutfitsInspectorActions,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -432,6 +437,174 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         screen.getByTestId("poser-accordion-active-group_presets")
       ).toBeInTheDocument();
+    });
+  });
+
+  describe("7. Appearance editors & outfits progressive disclosure", () => {
+    it("evaluates appearanceEditors contract predicates accurately", () => {
+      expect(isOutfitsWornGroupDefaultExpanded("body")).toBe(true);
+      expect(isOutfitsWornGroupDefaultExpanded("clothing")).toBe(true);
+      expect(isOutfitsWornGroupDefaultExpanded("attachments")).toBe(false);
+
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_body",
+          isActiveCategory: true,
+        })
+      ).toBe(true);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_head",
+          isActiveCategory: false,
+        })
+      ).toBe(false);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "hoverHeight",
+          hoverHeightMeters: 0,
+        })
+      ).toBe(false);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "hoverHeight",
+          hoverHeightMeters: 0.08,
+        })
+      ).toBe(true);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_head",
+          searchQuery: "jaw",
+          hasMatchingSearchResults: true,
+        })
+      ).toBe(true);
+      expect(
+        isAppearanceSectionExpanded({
+          sectionId: "shape_head",
+          searchQuery: "jaw",
+          hasMatchingSearchResults: true,
+          manualOverrides: { shape_head: false },
+        })
+      ).toBe(false);
+
+      const studioActions = getBodyShapeHeaderActions();
+      expect(studioActions.primary).toEqual([
+        "undo",
+        "redo",
+        "compare",
+        "syncToGrid",
+        "revert",
+        "overflowMenu",
+      ]);
+      expect(studioActions.overflow).toContain("poseStand");
+      expect(studioActions.overflow).toContain("exportXml");
+      expect(studioActions.overflow).toContain("importXml");
+
+      const inspectorActions = getOutfitsInspectorActions();
+      expect(inspectorActions.primary).toEqual([
+        "primaryAction",
+        "overflowMenu",
+      ]);
+      expect(inspectorActions.overflow).toContain("addToLook");
+      expect(inspectorActions.overflow).toContain("rebake");
+    });
+
+    it("wraps Outfits WORN groups in AccordionSection and moves secondary header actions to overflow", () => {
+      render(withProviders(<Outfits />));
+
+      expect(
+        screen.getByTestId("outfits-worn-toggle-body")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("outfits-worn-toggle-clothing")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("outfits-worn-toggle-attachments")
+      ).toHaveAttribute("aria-expanded", "false");
+
+      expect(
+        screen.queryByTestId("outfits-overflow-detach-all")
+      ).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("outfits-header-overflow-btn"));
+      expect(
+        screen.getByTestId("outfits-overflow-detach-all")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("outfits-overflow-reset-skeleton")
+      ).toBeInTheDocument();
+    });
+
+    it("renders Outfits APPEARANCE sub-view with 1-tap history, overflow menu, collapsed hover height, and search auto-expand with manual override", () => {
+      function AppearanceHarness() {
+        const { actions } = useApp();
+        return (
+          <div>
+            <button
+              type="button"
+              data-testid="switch-to-appearance"
+              onClick={() => actions.setTab("Outfits", "APPEARANCE")}
+            >
+              Appearance
+            </button>
+            <Outfits />
+          </div>
+        );
+      }
+
+      render(withProviders(<AppearanceHarness />));
+      fireEvent.click(screen.getByTestId("switch-to-appearance"));
+
+      expect(
+        screen.getByTestId("outfits-appearance-subview")
+      ).toBeInTheDocument();
+      expect(screen.getByTestId("outfits-appearance-undo")).toBeInTheDocument();
+      expect(screen.getByTestId("outfits-appearance-redo")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("outfits-appearance-compare")
+      ).toBeInTheDocument();
+      expect(screen.getByTestId("outfits-appearance-sync")).toBeInTheDocument();
+
+      // Secondary utilities live in compact overflow menu
+      expect(
+        screen.queryByTestId("outfits-appearance-overflow-pose-stand")
+      ).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("outfits-appearance-overflow-btn"));
+      expect(
+        screen.getByTestId("outfits-appearance-overflow-pose-stand")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("outfits-appearance-overflow-export-xml")
+      ).toBeInTheDocument();
+
+      // Body expanded by default; Head & Hover Height (0.00m) collapsed by default
+      expect(
+        screen.getByTestId("appearance-shape-toggle-body")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("appearance-shape-toggle-head")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("appearance-section-toggle-hover-height")
+      ).toHaveAttribute("aria-expanded", "false");
+
+      // Search auto-expands matching Head category
+      fireEvent.change(screen.getByTestId("outfits-appearance-search"), {
+        target: { value: "stretch" },
+      });
+      expect(
+        screen.getByTestId("appearance-shape-toggle-head")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("appearance-slider-head_stretch")
+      ).toBeInTheDocument();
+
+      // Manual collapse overrides search auto-expand
+      fireEvent.click(screen.getByTestId("appearance-shape-toggle-head"));
+      expect(
+        screen.getByTestId("appearance-shape-toggle-head")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByTestId("appearance-slider-head_stretch")
+      ).not.toBeInTheDocument();
     });
   });
 });

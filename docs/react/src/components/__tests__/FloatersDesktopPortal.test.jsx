@@ -66,7 +66,11 @@ describe("FloatersDesktop Inline FloaterWindow Accessibility", () => {
     expect(chatBody.style.minWidth).toBe("0px");
     expect(chatBody.style.minHeight).toBe("0px");
     expect(chatBody.style.overflow).toBe("hidden");
-    expect(chatFloater.querySelector("#main-content")).not.toBeNull();
+    const mainLandmark = screen.getByRole("main", { name: "Main Content" });
+    expect(mainLandmark.getAttribute("id")).toBe("main-content");
+    expect(mainLandmark.contains(chatFloater)).toBe(true);
+    expect(chatFloater.querySelector("main")).toBeNull();
+    expect(chatFloater.querySelector("#main-content")).toBeNull();
     expect(chatBody.style.scrollPaddingBottom).toBe("40px");
   });
 
@@ -108,5 +112,36 @@ describe("FloatersDesktop Inline FloaterWindow Accessibility", () => {
     expect(document.activeElement).toBe(mapFloater);
     expect(getZOffset(mapFloater)).toBeGreaterThan(getZOffset(chatFloater));
     expect(mapFloater.querySelector(".floater-window-body")).not.toBeNull();
+  });
+
+  it("uses footer landmark for taskbar, promotes active floater to h1 and inactive to h2 with aria-labelledby, and renders fallback sr-only h1 when all floaters are minimized", () => {
+    renderDesktop();
+
+    const taskbar = screen.getByRole("contentinfo", {
+      name: "Desktop Taskbar",
+    });
+    expect(taskbar.tagName).toBe("FOOTER");
+
+    const chatFloater = screen.getByRole("region", { name: "Local Chat" });
+    const headingId = chatFloater.getAttribute("aria-labelledby");
+    expect(headingId).toBeTruthy();
+    const activeHeading = document.getElementById(headingId);
+    expect(activeHeading.tagName).toBe("H1");
+    expect(activeHeading.textContent).toBe("Local Chat");
+
+    const h2Headings = screen.getAllByRole("heading", { level: 2 });
+    expect(h2Headings.some((h) => h.textContent === "World Map")).toBe(true);
+
+    // Minimize all open floaters -> fallback visually-hidden h1 keeps heading count >= 1
+    const minimizeButtons = screen.getAllByRole("button", { name: "Minimize" });
+    for (const btn of minimizeButtons) {
+      fireEvent.click(btn);
+    }
+
+    const fallbackH1 = screen.getByRole("heading", { level: 1 });
+    expect(fallbackH1.className).toContain("sr-only");
+    expect(
+      screen.getByRole("main", { name: "Main Content" }).contains(fallbackH1)
+    ).toBe(true);
   });
 });

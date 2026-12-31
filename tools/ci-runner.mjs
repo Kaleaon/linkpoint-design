@@ -2202,60 +2202,58 @@ async function taskA11yAudit() {
             );
           };
 
-          // 3a. WorldHudDrawer overlay hit-target & interaction check
+          // 3a. WorldHudDrawerShell (PhototoolsDrawer) overlay hit-target & interaction check
           const worldHudBtn = page.getByRole("button", {
             name: "World HUD Drawer",
           });
           await worldHudBtn.click();
-          await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+          await page.waitForSelector('[data-testid="hud-drawer-Phototools"]', {
             state: "visible",
             timeout: 5000,
           });
 
           const drawerAudit = await checkOverlayHitTargets(
-            '[data-archetype="world-hud-drawer"]',
-            "WorldHudDrawer"
+            '[data-testid="hud-drawer-Phototools"]',
+            "PhototoolsDrawer"
           );
           auditResults.auditedNodes += drawerAudit.checkedCount;
           auditResults.issues.push(...drawerAudit.issues);
 
-          // Verify real pointer clicks reach tabs, switches, RESET PRESET, and CLOSE
+          // Verify real pointer clicks reach controls and CLOSE
           if (drawerAudit.issues.length === 0) {
             const drawerScope = page.locator(
-              '[data-archetype="world-hud-drawer"]'
+              '[data-testid="hud-drawer-Phototools"]'
             );
-            const firstSwitch = drawerScope.locator('[role="switch"]').first();
-            const beforeChecked =
-              await firstSwitch.getAttribute("aria-checked");
-            await firstSwitch.click({ timeout: 5000 });
-            const afterChecked = await firstSwitch.getAttribute("aria-checked");
-            if (beforeChecked === afterChecked) {
+            const dofToggle = drawerScope.getByRole("button", {
+              name: "Toggle Depth of Field",
+            });
+            const beforeText = await dofToggle.textContent();
+            await dofToggle.click({ timeout: 5000 });
+            const afterText = await dofToggle.textContent();
+            if (beforeText === afterText) {
               auditResults.issues.push({
                 type: "hit-target-click-failed",
-                element: "span[role='switch']",
-                snippet: "WorldHudDrawer switch",
+                element: "button[aria-label='Toggle Depth of Field']",
+                snippet: "PhototoolsDrawer DoF toggle",
                 message:
-                  "[WorldHudDrawer] Clicking switch did not toggle aria-checked state",
+                  "[PhototoolsDrawer] Clicking DoF toggle did not update its state",
               });
             }
 
             await drawerScope
-              .getByRole("tab", { name: "Poser" })
+              .getByRole("button", { name: "Close PHOTOTOOLS" })
               .click({ timeout: 5000 });
-            await drawerScope
-              .getByRole("button", { name: "RESET PRESET" })
-              .click({ timeout: 5000 });
-            await drawerScope
-              .getByRole("button", { name: "Close World HUD Drawer" })
-              .click({ timeout: 5000 });
-            await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
-              state: "detached",
-              timeout: 5000,
-            });
+            await page.waitForSelector(
+              '[data-testid="hud-drawer-Phototools"]',
+              {
+                state: "detached",
+                timeout: 5000,
+              }
+            );
           } else {
             await page.keyboard.press("Escape");
             await page
-              .waitForSelector('[data-archetype="world-hud-drawer"]', {
+              .waitForSelector('[data-testid="hud-drawer-Phototools"]', {
                 state: "detached",
                 timeout: 5000,
               })

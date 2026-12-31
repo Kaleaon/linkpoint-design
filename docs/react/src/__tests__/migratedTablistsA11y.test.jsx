@@ -4,7 +4,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { AppProvider } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";
-import WorldHudDrawer from "../components/WorldHudDrawer.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
@@ -87,19 +86,6 @@ function verifyKeyboardNavigation(tablist, expectedCount) {
 }
 
 describe("Migrated TabGroup WAI-ARIA & Keyboard Accessibility", () => {
-  it("WorldHudDrawer supports roving tabIndex, arrow/Home/End navigation, and tabpanel linkage", () => {
-    render(
-      <TestHarness>
-        <WorldHudDrawer inline={true} formFactor="phone" />
-      </TestHarness>
-    );
-
-    const tablist = screen.getByRole("tablist", {
-      name: "World HUD Drawer variants",
-    });
-    verifyKeyboardNavigation(tablist, 5);
-  });
-
   it("CreativeStudioSheet supports TabGroup navigation and resets activeTabIndex on studio switch", () => {
     render(
       <TestHarness>

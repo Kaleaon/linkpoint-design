@@ -18,7 +18,8 @@
     "settingsPanels",
     "chatChrome",
     "worldHud",
-    "buildStudio"
+    "buildStudio",
+    "appearanceEditors"
   ],
   "properties": {
     "$schema": {
@@ -509,6 +510,99 @@
               }
             }
           }
+        }
+      }
+    },
+    "appearanceEditors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "hoverHeightExpandedByDefaultWhenZero",
+        "autoExpandOnSearchQuery",
+        "manualToggleOverridesSearchAutoExpand",
+        "bodyShapePrimaryHeaderActions",
+        "bodyShapeOverflowActions",
+        "outfitsInspectorPrimaryActions",
+        "outfitsInspectorOverflowActions",
+        "showCountBadges",
+        "showModifiedBadges"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "hoverHeightExpandedByDefaultWhenZero": {
+          "type": "boolean",
+          "const": false
+        },
+        "autoExpandOnSearchQuery": {
+          "type": "boolean",
+          "const": true
+        },
+        "manualToggleOverridesSearchAutoExpand": {
+          "type": "boolean",
+          "const": true
+        },
+        "bodyShapePrimaryHeaderActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bodyShapeOverflowActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outfitsInspectorPrimaryActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outfitsInspectorOverflowActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "showCountBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "showModifiedBadges": {
+          "type": "boolean",
+          "const": true
         }
       }
     }
