@@ -535,13 +535,16 @@
       "reactComponent": "docs/react/src/screens/Gestures.jsx",
       "inIndexHtml": false,
       "presentationModel": {
-        "mobile": "searchable list screen with active toggle switches, quick Play trigger, and trigger-phrase badges",
-        "tablet": "two-column gesture catalog with active filter and soundboard preview",
-        "desktop": "compact Gestures floater with hotkey/trigger bindings",
-        "canonicalLayout": "Searchable gesture list with Active-only filter, trigger-word badge, play preview action, and activation toggle."
+        "mobile": "searchable list screen with New Gesture action, row Edit buttons, active toggle switches, quick Play trigger, and modal v2 Gesture Step Editor sheet",
+        "tablet": "two-column gesture catalog with active filter, New Gesture creation, and v2 Gesture Step Editor sheet",
+        "desktop": "compact Gestures floater with hotkey/trigger bindings, New Gesture creation, and v2 Gesture Step Editor sheet",
+        "canonicalLayout": "Searchable gesture list with Active-only filter, New Gesture button, trigger-word and step-count badges, Play/Edit/Activation controls, and a v2 Gesture Step Editor sheet supporting trigger phrase, shortcut key picker, replace-with text, and ordered Animation, Sound, Chat, and Wait steps."
       },
-      "subViews": [],
-      "summary": "Activate, preview, and bind avatar animation and chat gestures."
+      "subViews": [
+        { "label": "GESTURE LIST", "code": "· 01" },
+        { "label": "STEP EDITOR", "code": "· 02" }
+      ],
+      "summary": "Create, edit v2 steps, activate, preview, and bind avatar animation, sound, wait, and chat gestures."
     },
     {
       "id": "ASSET_UPLOAD",
