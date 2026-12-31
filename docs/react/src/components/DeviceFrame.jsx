@@ -10,7 +10,9 @@ import SystemDialog from "./SystemDialog.jsx";
 import Toast from "./Toast.jsx";
 import BottomTabs from "./BottomTabs.jsx";
 import TileNav from "./TileNav.jsx";
+import XmbNav from "./XmbNav.jsx";
 import ThemeStudio from "./ThemeStudio.jsx";
+import { resolveChromeProfile } from "../theme/look.js";
 import { useCallback, useMemo, useState } from "react";
 import { ShellContext } from "../context/ShellContext.jsx";
 
@@ -24,6 +26,7 @@ export default function DeviceFrame({ includeSkipLink = true } = {}) {
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
   const shellValue = useMemo(() => ({ openThemeStudio }), [openThemeStudio]);
 
+  const chromeProfile = resolveChromeProfile(state.layout, LK, V);
   const isCrt = LK?.card === "crt";
   const frameStyle = {
     position: "relative",
@@ -61,6 +64,7 @@ export default function DeviceFrame({ includeSkipLink = true } = {}) {
         data-layout={state.layout}
         data-card-look={LK?.card}
         data-head-look={LK?.head}
+        data-chrome-profile={chromeProfile}
       >
         {includeSkipLink ? <SkipLink /> : null}
         <div style={frameStyle}>
@@ -80,6 +84,7 @@ export default function DeviceFrame({ includeSkipLink = true } = {}) {
           </div>
           <BottomTabs />
           <TileNav />
+          <XmbNav />
           <ThemeStudio
             open={themeStudioOpen}
             onClose={() => setThemeStudioOpen(false)}

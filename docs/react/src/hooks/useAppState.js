@@ -112,6 +112,7 @@ export function formatDocumentTitle(screenName) {
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
 export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
+export const TELEMETRY_PAUSED_STORAGE_KEY = "linkpoint_telemetry_paused";
 export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
 
 const DEFAULT_TOGGLES = {
@@ -131,6 +132,7 @@ const DEFAULT_TOGGLES = {
   cacheOnExit: false,
   audioMuted: false,
   developerMode: false,
+  telemetryPaused: false,
 };
 
 const DEFAULT_PREFS = {
@@ -185,6 +187,20 @@ function readSavedPreferences() {
     /* ignore storage or parse error */
   }
   return null;
+}
+
+function prefersReducedMotionDefault() {
+  try {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function"
+    ) {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+  } catch {
+    /* ignore matchMedia error */
+  }
+  return false;
 }
 
 export const INITIAL_CONSOLE_LOGS = [
@@ -353,16 +369,35 @@ export function useAppState() {
     const merged = savedToggles
       ? { ...DEFAULT_TOGGLES, ...savedToggles }
       : { ...DEFAULT_TOGGLES };
+    let hasExplicitTelemetryOverride =
+      typeof savedToggles?.telemetryPaused === "boolean";
     try {
       const storedLargeType = localStorage.getItem(LARGE_TYPE_STORAGE_KEY);
       if (storedLargeType === "true" || storedLargeType === "false") {
         merged.largeType = storedLargeType === "true";
       }
+      const storedTelemetryPaused = localStorage.getItem(
+        TELEMETRY_PAUSED_STORAGE_KEY
+      );
+      if (
+        storedTelemetryPaused === "true" ||
+        storedTelemetryPaused === "false"
+      ) {
+        merged.telemetryPaused = storedTelemetryPaused === "true";
+        hasExplicitTelemetryOverride = true;
+      }
     } catch {
       /* ignore storage error */
     }
+    if (!hasExplicitTelemetryOverride) {
+      merged.telemetryPaused = prefersReducedMotionDefault();
+    }
     return merged;
   });
+  const togglesRef = useRef(toggles);
+  useEffect(() => {
+    togglesRef.current = toggles;
+  }, [toggles]);
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
   const [prefs, setPrefs] = useState(() => {
@@ -1011,8 +1046,29 @@ export function useAppState() {
     (key) => setDismissed((s) => ({ ...s, [key]: true })),
     []
   );
+  const setTelemetryPaused = useCallback(
+    (nextPaused) => {
+      const resolved = Boolean(nextPaused);
+      togglesRef.current = { ...togglesRef.current, telemetryPaused: resolved };
+      setToggles((s) => ({ ...s, telemetryPaused: resolved }));
+      try {
+        localStorage.setItem(TELEMETRY_PAUSED_STORAGE_KEY, String(resolved));
+      } catch {
+        /* ignore storage error */
+      }
+      announce(resolved ? "Live telemetry paused" : "Live telemetry resumed");
+    },
+    [announce]
+  );
+  const toggleTelemetryPaused = useCallback(() => {
+    setTelemetryPaused(!togglesRef.current.telemetryPaused);
+  }, [setTelemetryPaused]);
   const toggleSetting = useCallback(
-    (key) =>
+    (key) => {
+      if (key === "telemetryPaused") {
+        setTelemetryPaused(!togglesRef.current.telemetryPaused);
+        return;
+      }
       setToggles((s) => {
         const nextVal = !s[key];
         if (key === "largeType") {
@@ -1023,8 +1079,9 @@ export function useAppState() {
           }
         }
         return { ...s, [key]: nextVal };
-      }),
-    []
+      });
+    },
+    [setTelemetryPaused]
   );
   const setTelemetryVerbosity = useCallback((mode) => {
     const validMode = mode === "advanced" ? "advanced" : "simple";
@@ -1301,6 +1358,10 @@ export function useAppState() {
       if (prefs.telemetryVerbosity) {
         localStorage.setItem("telemetryVerbosity", prefs.telemetryVerbosity);
       }
+      localStorage.setItem(
+        TELEMETRY_PAUSED_STORAGE_KEY,
+        String(Boolean(toggles.telemetryPaused))
+      );
       notify("Preferences saved to local storage");
       return true;
     } catch {
@@ -2879,6 +2940,8 @@ export function useAppState() {
       setVoicePttActive,
       setSoundSheetOpen,
       setTelemetryVerbosity,
+      setTelemetryPaused,
+      toggleTelemetryPaused,
       clearCache,
       clearAllCache,
       setCamPreset,
@@ -3025,6 +3088,8 @@ export function useAppState() {
       setVoicePttActive,
       setSoundSheetOpen,
       setTelemetryVerbosity,
+      setTelemetryPaused,
+      toggleTelemetryPaused,
       clearCache,
       clearAllCache,
       toggleOfflineGrid,
@@ -3084,6 +3149,7 @@ export function useAppState() {
       chatTypingWho,
       toggles,
       developerMode: Boolean(toggles.developerMode),
+      telemetryPaused: Boolean(toggles.telemetryPaused),
       cond,
       hudOn,
       hudPos,

@@ -133,7 +133,7 @@ export default function MenuBar() {
                   textTransform:
                     isSweepDesk || isStargateDesk
                       ? "uppercase"
-                      : t.nav === "TILES"
+                      : state.layout === "metro"
                         ? "lowercase"
                         : "none",
                   outline:
@@ -154,7 +154,7 @@ export default function MenuBar() {
                     background: V.surf,
                     border: "1px solid " + V.pri,
                     boxShadow:
-                      isSweepDesk || t.nav === "TILES"
+                      isSweepDesk || state.layout === "metro"
                         ? "none"
                         : "0 14px 34px rgba(0,0,0,.55)",
                     padding: "3px 0",
