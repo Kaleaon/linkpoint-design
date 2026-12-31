@@ -409,8 +409,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       { id: "System and Account", defaultExpanded: false },
     ]);
 
-    // All 27 combined More hub destinations with platform visibility & developer-mode flags
-    expect(taxonomyJson.moreHubDestinations).toHaveLength(27);
+    // All 31 combined More hub destinations with platform visibility & developer-mode flags
+    expect(taxonomyJson.moreHubDestinations).toHaveLength(31);
     for (const dest of taxonomyJson.moreHubDestinations) {
       expect(typeof dest.requiresDeveloperMode).toBe("boolean");
     }
@@ -436,11 +436,29 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const designOnly = taxonomyJson.moreHubDestinations.filter(
       (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
+    const androidOnly = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") &&
+        !d.platforms.includes("apple") &&
+        !d.platforms.includes("design")
+    );
+    const mobileClientOnly = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") &&
+        d.platforms.includes("apple") &&
+        !d.platforms.includes("design")
+    );
     // DESTINATIONS is an extended screen (tiered catalog) but no longer a
     // More hub destination after the People/Radar/Places/Map consolidation.
     expect(sharedWithDesign).toHaveLength(26);
     expect(crossPlatformMobile).toHaveLength(19);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
+    expect(androidOnly.map((d) => d.id)).toEqual([
+      "PERFORMANCE_DECK",
+      "AVATAR_RENDER_SETTINGS",
+      "MY_LAND",
+    ]);
+    expect(mobileClientOnly.map((d) => d.id)).toEqual(["EXPERIENCES"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly
     expect(NAV_ALL_IDS).toEqual(taxonomyJson.wideRailIds);

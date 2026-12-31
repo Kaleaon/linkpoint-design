@@ -168,10 +168,38 @@ export const NAVIGATION_TAXONOMY = {
       requiresDeveloperMode: false,
     },
     {
+      id: "PERFORMANCE_DECK",
+      label: "Performance Deck",
+      category: "World and Assets",
+      platforms: ["android"],
+      requiresDeveloperMode: false,
+    },
+    {
       id: "ASSET_BLACKLIST",
       label: "Asset Blacklist",
       category: "World and Assets",
       platforms: ["android", "apple", "design"],
+      requiresDeveloperMode: false,
+    },
+    {
+      id: "AVATAR_RENDER_SETTINGS",
+      label: "Avatar Render Settings",
+      category: "World and Assets",
+      platforms: ["android"],
+      requiresDeveloperMode: false,
+    },
+    {
+      id: "MY_LAND",
+      label: "My Land",
+      category: "World and Assets",
+      platforms: ["android"],
+      requiresDeveloperMode: false,
+    },
+    {
+      id: "EXPERIENCES",
+      label: "Experiences",
+      category: "Social and Grid",
+      platforms: ["android", "apple"],
       requiresDeveloperMode: false,
     },
     {

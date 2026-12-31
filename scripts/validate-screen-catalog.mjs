@@ -506,9 +506,9 @@ export async function validateScreenCatalog({
       }
     }
   }
-  if (taxonomy.moreHubDestinations.length !== 27) {
+  if (taxonomy.moreHubDestinations.length !== 31) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 27 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
+      `navigation-taxonomy.v1.json: expected 31 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
     );
   }
 
