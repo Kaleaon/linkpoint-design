@@ -12,6 +12,7 @@
     "description",
     "parcelAudioBar",
     "voiceBar",
+    "activeAudioBarArbitration",
     "splitPane",
     "moreHub",
     "settingsPanels",
@@ -51,11 +52,11 @@
         },
         "showWhen": {
           "type": "array",
-          "minItems": 4,
+          "minItems": 3,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["configuredUrl", "activeStream", "meteredPaused", "error"]
+            "enum": ["activeStream", "meteredPaused", "error"]
           }
         },
         "hideOnConstrainedIme": {
@@ -116,6 +117,29 @@
         },
         "visibleWhenPttActive": {
           "type": "boolean"
+        }
+      }
+    },
+    "activeAudioBarArbitration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSimultaneousBarsOnChat",
+        "voiceBarSuppressesParcelAudioBarOnChat",
+        "parcelAudioBarVisibleOnOtherNonWorldScreens"
+      ],
+      "properties": {
+        "maxSimultaneousBarsOnChat": {
+          "type": "integer",
+          "const": 1
+        },
+        "voiceBarSuppressesParcelAudioBarOnChat": {
+          "type": "boolean",
+          "const": true
+        },
+        "parcelAudioBarVisibleOnOtherNonWorldScreens": {
+          "type": "boolean",
+          "const": true
         }
       }
     },
@@ -305,7 +329,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTopEssentialsTablet": {
@@ -314,7 +338,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTransientOverlaysCollapsed": {

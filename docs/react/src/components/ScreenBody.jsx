@@ -9,7 +9,7 @@ import {
 } from "../theme/constants.js";
 import Header from "./Header.jsx";
 import ParcelAudioBar from "./ParcelAudioBar.jsx";
-import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
+import { shouldShowParcelAudioBarForScreen } from "../theme/declutterContracts.js";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChatTabUtilityActions from "./ChatTabUtilityActions.jsx";
 import ChipRow from "./ChipRow.jsx";
@@ -135,7 +135,12 @@ export default function ScreenBody() {
           <ChipRow />
           {norm &&
             scr !== "Login" &&
-            shouldShowParcelAudioBar(state?.parcelAudio) && (
+            shouldShowParcelAudioBarForScreen({
+              screen: scr,
+              parcelAudio: state?.parcelAudio,
+              voice: state?.voice,
+              voiceSessionState: state?.voiceSessionState,
+            }) && (
               <div
                 style={{
                   flex: "none",

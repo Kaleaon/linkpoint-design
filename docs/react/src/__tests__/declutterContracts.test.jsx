@@ -13,6 +13,7 @@ import World3D from "../screens/World3D.jsx";
 import {
   DECLUTTER_CONTRACTS,
   shouldShowParcelAudioBar,
+  shouldShowParcelAudioBarForScreen,
   shouldShowVoiceChatBar,
   isMoreCategoryDefaultExpanded,
   isSettingsPanelExpanded,
@@ -38,12 +39,22 @@ describe("Declutter Contracts v1 React Parity", () => {
   });
 
   describe("1. Idle media & voice chrome", () => {
-    it("hides ParcelAudioBar and VoiceChatBar when idle and shows them when active", () => {
+    it("hides ParcelAudioBar and VoiceChatBar when idle, shows them when active, and suppresses ParcelAudioBar on Chat when voice is active", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "",
           playing: false,
-          status: "IDLE",
+          status: "stopped",
+          imeVisible: false,
+          availableHeightDp: 800,
+        })
+      ).toBe(false);
+      // Configured URL alone without active/error/meteredPaused stays hidden
+      expect(
+        shouldShowParcelAudioBar({
+          url: "https://radio.baycity.example/jazz.mp3",
+          playing: false,
+          status: "stopped",
           imeVisible: false,
           availableHeightDp: 800,
         })
@@ -51,8 +62,7 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "https://radio.baycity.example/jazz.mp3",
-          playing: false,
-          status: "IDLE",
+          status: "playing",
           imeVisible: true,
           availableHeightDp: 600,
         })
@@ -60,10 +70,25 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         shouldShowParcelAudioBar({
           url: "https://radio.baycity.example/jazz.mp3",
-          playing: false,
-          status: "IDLE",
+          status: "playing",
           imeVisible: true,
           availableHeightDp: 720,
+        })
+      ).toBe(true);
+
+      // Single-bar arbitration on Chat
+      expect(
+        shouldShowParcelAudioBarForScreen({
+          screen: "Chat",
+          parcelAudio: { status: "playing" },
+          voice: { status: "connected", pttActive: false },
+        })
+      ).toBe(false);
+      expect(
+        shouldShowParcelAudioBarForScreen({
+          screen: "Radar",
+          parcelAudio: { status: "playing" },
+          voice: { status: "connected", pttActive: false },
         })
       ).toBe(true);
 
@@ -83,11 +108,12 @@ describe("Declutter Contracts v1 React Parity", () => {
             <button
               type="button"
               data-testid="start-stream"
-              onClick={() =>
+              onClick={() => {
                 actions.setParcelAudioUrl(
                   "https://radio.baycity.example/jazz.mp3"
-                )
-              }
+                );
+                actions.setParcelAudioStatus("playing", null);
+              }}
             >
               Start Stream
             </button>
@@ -112,9 +138,14 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(screen.getByTestId("start-stream"));
       expect(screen.getByTestId("parcel-audio-bar")).toBeInTheDocument();
 
+      // Connecting voice on Chat suppresses ParcelAudioBar so zero stacked bars appear
       fireEvent.click(screen.getByTestId("connect-voice"));
       expect(
         screen.getByRole("button", { name: /Toggle voice mode/i })
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("voice-chat-bar-music-indicator")
       ).toBeInTheDocument();
     });
   });
@@ -278,15 +309,14 @@ describe("Declutter Contracts v1 React Parity", () => {
   });
 
   describe("6. World 3D HUD progressive disclosure", () => {
-    it("exposes compact top essentials and keeps CAM/GFX strip collapsed by default", () => {
+    it("exposes unified SOUND top essentials on compact and tablet viewports and keeps CAM/GFX strip collapsed by default", () => {
       expect(getDefaultWorldHudTopEssentials(false)).toEqual([
-        "VOICE",
+        "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
       ]);
       expect(getDefaultWorldHudTopEssentials(true)).toEqual([
-        "AUDIO_MUTE",
-        "VOICE",
+        "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
       ]);
@@ -297,8 +327,11 @@ describe("Declutter Contracts v1 React Parity", () => {
         screen.getByTestId("world-hud-top-essentials")
       ).toBeInTheDocument();
       expect(
-        screen.getByTestId("world-hud-essential-voice")
+        screen.getByTestId("world-hud-essential-sound")
       ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("world-hud-essential-audio_mute")
+      ).not.toBeInTheDocument();
       expect(
         screen.getByTestId("world-hud-essential-quick_prefs")
       ).toBeInTheDocument();
