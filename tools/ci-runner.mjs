@@ -7,7 +7,10 @@ import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
-import { validateV2Contracts } from "./v2-schema-validator.mjs";
+import {
+  validateV2Contracts,
+  validateWearablePaletteContracts,
+} from "./v2-schema-validator.mjs";
 import { validateBrandSkinContracts } from "./contracts-validator.mjs";
 
 const NON_PALETTE_CONTRACT_JSONS = new Set([
@@ -255,9 +258,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -1138,79 +1144,102 @@ async function taskSchemaValidation() {
   const binPath = path.join(targetDir, "node_modules", ".bin", "ktheme-schema");
   let cmd = "ktheme-schema";
   let cmdArgs = ["sync", "--check"];
-  const layoutVariationsFile = path.join(
-    targetDir,
-    "docs",
-    "layout-variations.json"
-  );
-  if (fs.existsSync(layoutVariationsFile)) {
-    try {
-      const lv = JSON.parse(fs.readFileSync(layoutVariationsFile, "utf8"));
-      if (typeof lv.schemaVersion === "number" && lv.schemaVersion > 2) {
-        // ktheme-schema only supports v2 theme files; layout-variations.json (v3+)
-        // is validated against layout-schema.v3.json by validateV2Contracts below.
-        const docsDir = path.join(targetDir, "docs");
-        const kthemeTargets = fs
-          .readdirSync(docsDir)
-          .filter(
-            (f) =>
-              f.endsWith(".json") &&
-              !f.includes("schema") &&
-              !NON_PALETTE_CONTRACT_JSONS.has(f)
-          )
-          .sort()
-          .map((f) => path.join("docs", f));
-        for (const extraDir of [
-          "themes",
-          "ktheme-pr",
-          "libs/ktheme-runtime/src/main/resources/themes",
-        ]) {
-          if (fs.existsSync(path.join(targetDir, extraDir))) {
-            kthemeTargets.push(extraDir);
-          }
+  let ok = true;
+  const collectV2KthemeTargets = () => {
+    const targets = [];
+    const checkJsonFile = (absPath, relPath) => {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(absPath, "utf8"));
+        if (
+          typeof parsed.schemaVersion !== "number" ||
+          parsed.schemaVersion <= 2
+        ) {
+          targets.push(relPath);
         }
-        if (kthemeTargets.length > 0) {
-          cmdArgs = ["sync", "--check", ...kthemeTargets];
+      } catch (_) {
+        targets.push(relPath);
+      }
+    };
+    const docsDir = path.join(targetDir, "docs");
+    if (fs.existsSync(docsDir)) {
+      for (const f of fs
+        .readdirSync(docsDir)
+        .filter(
+          (name) =>
+            name.endsWith(".json") &&
+            !name.includes("schema") &&
+            !NON_PALETTE_CONTRACT_JSONS.has(name)
+        )
+        .sort()) {
+        checkJsonFile(path.join(docsDir, f), path.join("docs", f));
+      }
+    }
+    const scanDir = (relDir) => {
+      const absDir = path.join(targetDir, relDir);
+      if (!fs.existsSync(absDir)) return;
+      for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+        const childRel = path.join(relDir, entry.name);
+        const childAbs = path.join(absDir, entry.name);
+        if (entry.isDirectory()) {
+          scanDir(childRel);
+        } else if (entry.name.endsWith(".json")) {
+          checkJsonFile(childAbs, childRel);
         }
       }
-    } catch (_) {
-      // Fall back to default ktheme-schema discovery
+    };
+    for (const extraDir of [
+      "themes",
+      "ktheme-pr",
+      "libs/ktheme-runtime/src/main/resources/themes",
+    ]) {
+      scanDir(extraDir);
     }
-  }
-  if (fs.existsSync(binPath)) {
-    cmd = binPath;
-  }
-  const runKthemeCheck = (command, argsList) =>
-    spawnSync(command, argsList, {
-      cwd: targetDir,
-      encoding: "utf8",
-      shell: false,
-    });
-  let res = runKthemeCheck(cmd, cmdArgs);
-  if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
-    // Retry with the locally installed (vendored) binary before any npx
-    // fallback: ktheme-schema is a file: dependency and is not on the
-    // public registry, so npx can only 404 for it.
-    res = runKthemeCheck(binPath, cmdArgs);
-  }
-  if (res.status !== 0 && !fs.existsSync(binPath)) {
-    res = runKthemeCheck("npx", ["ktheme-schema", "sync", "--check"]);
-  }
-  if (res.stdout) process.stdout.write(res.stdout);
-  if (res.stderr) process.stderr.write(res.stderr);
+    return targets;
+  };
 
-  const combinedOutput = `${res.stdout || ""}\n${res.stderr || ""}`;
-  let ok = res.status === 0;
-  if (/minimumMetadata/i.test(combinedOutput)) {
+  const kthemeTargets = collectV2KthemeTargets();
+  if (kthemeTargets.length > 0) {
+    cmdArgs = ["sync", "--check", ...kthemeTargets];
+    if (fs.existsSync(binPath)) {
+      cmd = binPath;
+    }
+    const runKthemeCheck = (command, argsList) =>
+      spawnSync(command, argsList, {
+        cwd: targetDir,
+        encoding: "utf8",
+        shell: false,
+      });
+    let res = runKthemeCheck(cmd, cmdArgs);
+    if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
+      // Retry with the locally installed (vendored) binary before any npx
+      // fallback: ktheme-schema is a file: dependency and is not on the
+      // public registry, so npx can only 404 for it.
+      res = runKthemeCheck(binPath, cmdArgs);
+    }
+    if (res.status !== 0 && !fs.existsSync(binPath)) {
+      res = runKthemeCheck("npx", ["ktheme-schema", "sync", "--check"]);
+    }
+    if (res.stdout) process.stdout.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+
+    const combinedOutput = `${res.stdout || ""}\n${res.stderr || ""}`;
+    ok = res.status === 0;
+    if (/minimumMetadata/i.test(combinedOutput)) {
+      log(
+        "ktheme-schema reported a minimumMetadata warning; move metadata floor into an approved field.",
+        "error"
+      );
+      ok = false;
+    }
+  } else {
     log(
-      "ktheme-schema reported a minimumMetadata warning; move metadata floor into an approved field.",
-      "error"
+      "All theme JSONs are schemaVersion >= 3; skipping v2-only ktheme-schema CLI in favor of v3/v4 schema validators.",
+      "info"
     );
-    ok = false;
   }
 
   log(
-    "Validating JSON schemas (layout-schema.v3.json, palette-schema.v2.json) and densityProfile parity...",
+    "Validating JSON schemas (layout-schema.v4.json, palette-schema.v3.json) and densityProfile parity...",
     "info"
   );
   const v2Result = await validateV2Contracts(targetDir);
@@ -1474,11 +1503,13 @@ async function taskPaletteCheck() {
         .sort();
 
       const canonicalPalettes = [];
+      const palettesBySlug = new Map();
       for (const file of jsonFiles) {
         const json = JSON.parse(
           fs.readFileSync(path.join(docsDir, file), "utf8")
         );
         if (!json.colorScheme || !json.metadata?.id) continue;
+        palettesBySlug.set(file.replace(/\.json$/, ""), json);
         canonicalPalettes.push({
           id: json.metadata.id,
           file,
@@ -1487,6 +1518,14 @@ async function taskPaletteCheck() {
         });
       }
       jsonPaletteCount = canonicalPalettes.length;
+
+      // 3a-wearable. Audit wearable OLED & AOD contrast/luminance contracts across all palettes
+      const wearableErrors = validateWearablePaletteContracts(palettesBySlug);
+      totalAudited += palettesBySlug.size;
+      for (const wErr of wearableErrors) {
+        totalErrors++;
+        log(wErr, "error");
+      }
 
       for (let i = 0; i < canonicalPalettes.length; i++) {
         for (let j = i + 1; j < canonicalPalettes.length; j++) {

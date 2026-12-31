@@ -9,6 +9,7 @@ import {
   validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
+  validateWearablePaletteCoverage,
 } from "./contracts-validator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -72,6 +73,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.wearable.counts.palettes, 64);
+    assert.equal(result.wearable.counts.lightPalettes, 17);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -256,6 +259,130 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
           "; "
         )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when an AGSL shader enables wearable rendering or omits flat-surface fallback", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.shaders.REFRACTIVE_GLASS_AGSL.wearablePolicy.enabledOnWearable = true;
+      skin.shaders.FRUTIGER_AERO_GLOSS_AGSL.wearablePolicy.flatSurfaceFallback.canvasColor =
+        "#111111";
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("REFRACTIVE_GLASS_AGSL") &&
+            e.includes("enabledOnWearable")
+        ),
+        `Expected unguarded watch shader error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("FRUTIGER_AERO_GLOSS_AGSL") &&
+            e.includes("flatSurfaceFallback")
+        ),
+        `Expected flat-surface fallback error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when skin-contracts.v1.json declares invalid AOD luminance or on-pixel ratios", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.accessibilityGuardrails.wearableAod.maxOnPixelLuminanceRatio = 0.35;
+      skin.accessibilityGuardrails.wearableAod.maxRelativeLuminance = 0.9;
+      skin.accessibilityGuardrails.wearableAod.minTextContrastRatio = 3.0;
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("maxOnPixelLuminanceRatio")),
+        `Expected maxOnPixelLuminanceRatio error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("maxRelativeLuminance")),
+        `Expected maxRelativeLuminance error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("minTextContrastRatio")),
+        `Expected minTextContrastRatio error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when declutter-contracts.v1.json exposes secondary HUD chrome in ambient AOD mode", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.wearableHud.ambientAodMode.hideSecondaryHudChrome = false;
+      declutter.wearableHud.ambientAodMode.hiddenElements =
+        declutter.wearableHud.ambientAodMode.hiddenElements.filter(
+          (el) => el !== "VOICE_STATUS"
+        );
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("hideSecondaryHudChrome")),
+        `Expected hideSecondaryHudChrome error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("VOICE_STATUS")),
+        `Expected VOICE_STATUS ambient hide error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails in validateWearablePaletteCoverage when a light palette omits dark mappings", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const bauhausSrc = path.join(REPO_ROOT, "docs", "bauhaus.json");
+      const bauhausDest = path.join(tmpRoot, "docs", "bauhaus.json");
+      const pal = JSON.parse(fs.readFileSync(bauhausSrc, "utf8"));
+      pal.adaptation.wearableAdaptation.darkCounterpartId = null;
+      pal.adaptation.wearableAdaptation.derivedDarkTokens = null;
+      fs.writeFileSync(bauhausDest, JSON.stringify(pal, null, 2));
+
+      const result = validateWearablePaletteCoverage(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/bauhaus.json") &&
+            e.includes("wearableAdaptation[light-mapping]")
+        ),
+        `Expected missing light-mapping error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

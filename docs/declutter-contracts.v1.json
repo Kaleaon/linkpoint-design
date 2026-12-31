@@ -62,5 +62,39 @@
       "hudMenuOpen": false,
       "chatMiniFeedExpanded": false
     }
+  },
+  "wearableHud": {
+    "sharedCompanionTargets": [
+      "wear_os",
+      "apple_widget",
+      "apple_live_activity"
+    ],
+    "activeMode": {
+      "visibleElements": ["PRESENCE_STATUS", "PRIMARY_ACTION", "VOICE_STATUS"],
+      "hiddenElements": [
+        "PARCEL_AUDIO_BAR",
+        "SPLIT_PANE",
+        "CHAT_ASSIST_STRIP",
+        "CAMERA_CONTROLS",
+        "MINIMAP"
+      ],
+      "maxInteractiveControls": 2
+    },
+    "ambientAodMode": {
+      "visibleElements": ["PRESENCE_STATUS", "CLOCK_TIMESTAMP"],
+      "hiddenElements": [
+        "PRIMARY_ACTION",
+        "VOICE_STATUS",
+        "PARCEL_AUDIO_BAR",
+        "SPLIT_PANE",
+        "CHAT_ASSIST_STRIP",
+        "CAMERA_CONTROLS",
+        "MINIMAP",
+        "SECONDARY_BADGES"
+      ],
+      "hideSecondaryHudChrome": true,
+      "disableAnimations": true,
+      "maxInteractiveControls": 0
+    }
   }
 }

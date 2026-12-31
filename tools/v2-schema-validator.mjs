@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 
 /**
  * Explicit numeric pad/gap thresholds (in px) for monotonic density profiles.
@@ -473,11 +474,216 @@ export function validateManifestCoherence(palettesBySlug) {
   return errors;
 }
 
+function relativeLuminanceHex(hex) {
+  if (typeof hex !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(hex)) return null;
+  const n = parseInt(hex.slice(1), 16);
+  return lumFromRgb((n >> 16) & 255, (n >> 8) & 255, n & 255);
+}
+
+/**
+ * Validates canonical wearable OLED, light-to-dark counterpart / derived-token,
+ * surface elevation luminance, and ambient AOD contrast/luminance contracts
+ * across all palette manifests.
+ */
+export function validateWearablePaletteContracts(palettesBySlug) {
+  const errors = [];
+
+  for (const [slug, palette] of palettesBySlug.entries()) {
+    const fileLabel = `docs/${slug}.json`;
+    const wa = palette.adaptation?.wearableAdaptation;
+    if (!wa || typeof wa !== "object") {
+      errors.push(
+        `${fileLabel}: wearableAdaptation: missing adaptation.wearableAdaptation block`
+      );
+      continue;
+    }
+
+    if (wa.oledCanvas !== "#000000") {
+      errors.push(
+        `${fileLabel}: wearableAdaptation[oledCanvas]: expected pure-black "#000000", got ${JSON.stringify(
+          wa.oledCanvas
+        )}`
+      );
+    }
+
+    const bounds = wa.surfaceElevationBounds;
+    if (bounds) {
+      if (bounds.minLuminance > bounds.maxLuminance) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[surfaceElevationBounds]: minLuminance (${bounds.minLuminance}) > maxLuminance (${bounds.maxLuminance})`
+        );
+      }
+      const maxSurfLum = relativeLuminanceHex(bounds.maxSurfaceHex);
+      if (maxSurfLum !== null && maxSurfLum > bounds.maxLuminance) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[surfaceElevationBounds]: maxSurfaceHex (${
+            bounds.maxSurfaceHex
+          }) luminance ${maxSurfLum.toFixed(4)} exceeds maxLuminance ${
+            bounds.maxLuminance
+          }`
+        );
+      }
+    }
+
+    const isLight = palette.darkMode === false;
+    const isPureBlack =
+      String(palette.colorScheme?.background || "").toLowerCase() === "#000000";
+
+    if (isLight) {
+      const hasCounterpart =
+        typeof wa.darkCounterpartId === "string" &&
+        wa.darkCounterpartId.length > 0;
+      const hasDerived =
+        wa.derivedDarkTokens !== null &&
+        typeof wa.derivedDarkTokens === "object";
+
+      if (!hasCounterpart && !hasDerived) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[light-mapping]: light palette must declare either darkCounterpartId or derivedDarkTokens`
+        );
+      }
+      if (hasCounterpart) {
+        if (wa.darkCounterpartId === "linkpoint-cobalt") {
+          errors.push(
+            `${fileLabel}: wearableAdaptation[light-mapping]: light palette must not fall back to generic "linkpoint-cobalt"`
+          );
+        } else {
+          const target = palettesBySlug.get(wa.darkCounterpartId);
+          if (!target) {
+            errors.push(
+              `${fileLabel}: wearableAdaptation[light-mapping]: darkCounterpartId "${wa.darkCounterpartId}" does not match any canonical palette`
+            );
+          } else if (target.darkMode !== true) {
+            errors.push(
+              `${fileLabel}: wearableAdaptation[light-mapping]: darkCounterpartId "${wa.darkCounterpartId}" is not a darkMode palette`
+            );
+          }
+        }
+      }
+    } else if (!isPureBlack && !wa.derivedDarkTokens) {
+      errors.push(
+        `${fileLabel}: wearableAdaptation[oled-mapping]: non-black dark palette must declare derivedDarkTokens mapping onto #000000`
+      );
+    }
+
+    if (wa.derivedDarkTokens) {
+      const dt = wa.derivedDarkTokens;
+      if (dt.background !== "#000000") {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[derivedDarkTokens]: background must be "#000000", got ${JSON.stringify(
+            dt.background
+          )}`
+        );
+      }
+      const surfLum = relativeLuminanceHex(dt.surface);
+      if (
+        surfLum !== null &&
+        bounds &&
+        typeof bounds.maxLuminance === "number" &&
+        surfLum > bounds.maxLuminance
+      ) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[derivedDarkTokens]: surface (${
+            dt.surface
+          }) luminance ${surfLum.toFixed(4)} exceeds surfaceElevationBounds.maxLuminance (${
+            bounds.maxLuminance
+          })`
+        );
+      }
+      const contrastPairs = [
+        ["onSurface vs background", dt.onSurface, dt.background, 4.5],
+        ["onSurface vs surface", dt.onSurface, dt.surface, 4.5],
+        ["primary vs background", dt.primary, dt.background, 4.5],
+        ["onPrimary vs primary", dt.onPrimary, dt.primary, 4.5],
+        ["secondary vs background", dt.secondary, dt.background, 4.5],
+        ["onSecondary vs secondary", dt.onSecondary, dt.secondary, 4.5],
+      ];
+      for (const [label, fg, bg, floor] of contrastPairs) {
+        if (fg && bg) {
+          const r = ratio(fg, bg);
+          if (r < floor) {
+            errors.push(
+              `${fileLabel}: wearableAdaptation[derivedDarkTokens]: ${label} (${fg} / ${bg}) contrast ${r.toFixed(
+                2
+              )}:1 < ${floor}:1`
+            );
+          }
+        }
+      }
+    }
+
+    const aod = wa.ambientAod;
+    if (aod) {
+      if (
+        typeof aod.maxOnPixelRatio !== "number" ||
+        aod.maxOnPixelRatio <= 0 ||
+        aod.maxOnPixelRatio > 0.15
+      ) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[ambientAod]: maxOnPixelRatio (${aod.maxOnPixelRatio}) must be in (0, 0.15]`
+        );
+      }
+      if (
+        typeof aod.maxLuminance !== "number" ||
+        aod.maxLuminance < 0.05 ||
+        aod.maxLuminance > 0.6
+      ) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[ambientAod]: maxLuminance (${aod.maxLuminance}) must be in [0.05, 0.6]`
+        );
+      }
+      const textLum = relativeLuminanceHex(aod.textHex);
+      if (textLum !== null && textLum > aod.maxLuminance) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[ambientAod]: textHex (${
+            aod.textHex
+          }) luminance ${textLum.toFixed(4)} exceeds maxLuminance ${
+            aod.maxLuminance
+          }`
+        );
+      }
+      const accentLum = relativeLuminanceHex(aod.accentHex);
+      if (accentLum !== null && accentLum > aod.maxLuminance) {
+        errors.push(
+          `${fileLabel}: wearableAdaptation[ambientAod]: accentHex (${
+            aod.accentHex
+          }) luminance ${accentLum.toFixed(4)} exceeds maxLuminance ${
+            aod.maxLuminance
+          }`
+        );
+      }
+      const textFloor = Math.max(4.5, Number(aod.minTextContrastRatio || 4.5));
+      if (aod.textHex) {
+        const textRatio = ratio(aod.textHex, "#000000");
+        if (textRatio < textFloor) {
+          errors.push(
+            `${fileLabel}: wearableAdaptation[ambientAod]: textHex (${
+              aod.textHex
+            }) vs #000000 contrast ${textRatio.toFixed(2)}:1 < ${textFloor}:1`
+          );
+        }
+      }
+      if (aod.accentHex) {
+        const accentRatio = ratio(aod.accentHex, "#000000");
+        if (accentRatio < 4.5) {
+          errors.push(
+            `${fileLabel}: wearableAdaptation[ambientAod]: accentHex (${
+              aod.accentHex
+            }) vs #000000 contrast ${accentRatio.toFixed(2)}:1 < 4.5:1`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
 /**
  * Validates:
- * 1. docs/layout-variations.json against docs/layout-schema.v2.json
- * 2. All 45 palette JSON files in docs/ against docs/palette-schema.v2.json
- *    and deterministic manifest-coherence rules
+ * 1. docs/layout-variations.json against its declared layout schema (v4, v3, or v2)
+ * 2. All 64 palette JSON files in docs/ against docs/palette-schema.v3.json,
+ *    deterministic manifest-coherence rules, and wearable OLED/AOD contracts
  * 3. densityProfile parity and strict monotonicity against docs/react/src/theme/layouts.js
  *    and docs/shared/layouts.js.
  */
@@ -485,15 +691,17 @@ export async function validateV2Contracts(repoRoot) {
   const docsDir = path.join(repoRoot, "docs");
   const errors = [];
 
-  // 1. Validate docs/layout-variations.json against its declared layout schema (v3 or v2)
+  // 1. Validate docs/layout-variations.json against its declared layout schema (v4, v3, or v2)
   const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
   const layoutVariations = JSON.parse(
     fs.readFileSync(layoutVariationsPath, "utf8")
   );
   const layoutSchemaFilename =
-    layoutVariations.schemaVersion === 3
-      ? "layout-schema.v3.json"
-      : "layout-schema.v2.json";
+    layoutVariations.schemaVersion === 4
+      ? "layout-schema.v4.json"
+      : layoutVariations.schemaVersion === 3
+        ? "layout-schema.v3.json"
+        : "layout-schema.v2.json";
   const layoutSchemaPath = path.join(docsDir, layoutSchemaFilename);
   const layoutSchema = JSON.parse(fs.readFileSync(layoutSchemaPath, "utf8"));
 
@@ -510,14 +718,38 @@ export async function validateV2Contracts(repoRoot) {
     errors.push(`docs/layout-variations.json: ${err}`);
   }
 
-  // 2. Validate all 45 palette JSON files against docs/palette-schema.v2.json
-  const paletteSchemaPath = path.join(docsDir, "palette-schema.v2.json");
+  // Verify layout wearableAdaptation geometry bounds when present
+  const layoutWear = layoutVariations.adaptation?.wearableAdaptation;
+  if (layoutWear) {
+    const rb = layoutWear.roundGlanceBounds;
+    if (rb && rb.minDiameterDp >= rb.maxDiameterDp) {
+      errors.push(
+        `docs/layout-variations.json: wearableAdaptation.roundGlanceBounds minDiameterDp (${rb.minDiameterDp}) must be < maxDiameterDp (${rb.maxDiameterDp})`
+      );
+    }
+    const rect = layoutWear.rectangularGlanceBounds;
+    if (rect && rect.minWidthDp >= rect.maxWidthDp) {
+      errors.push(
+        `docs/layout-variations.json: wearableAdaptation.rectangularGlanceBounds minWidthDp (${rect.minWidthDp}) must be < maxWidthDp (${rect.maxWidthDp})`
+      );
+    }
+    if (rect && rect.minHeightDp >= rect.maxHeightDp) {
+      errors.push(
+        `docs/layout-variations.json: wearableAdaptation.rectangularGlanceBounds minHeightDp (${rect.minHeightDp}) must be < maxHeightDp (${rect.maxHeightDp})`
+      );
+    }
+  }
+
+  // 2. Validate all 64 palette JSON files against docs/palette-schema.v3.json
+  const paletteSchemaPath = path.join(docsDir, "palette-schema.v3.json");
   const paletteSchema = JSON.parse(fs.readFileSync(paletteSchemaPath, "utf8"));
   const nonPaletteFiles = new Set([
     "layout-variations.json",
     "layout-schema.v2.json",
     "layout-schema.v3.json",
+    "layout-schema.v4.json",
     "palette-schema.v2.json",
+    "palette-schema.v3.json",
     "icon-registry.v1.json",
     "icon-registry-schema.v1.json",
     "skin-contracts.v1.json",
@@ -526,6 +758,7 @@ export async function validateV2Contracts(repoRoot) {
     "screen-catalog.schema.json",
     "navigation-taxonomy.v1.json",
     "declutter-contracts.v1.json",
+    "declutter-contracts-schema.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)
@@ -552,7 +785,7 @@ export async function validateV2Contracts(repoRoot) {
 
     if (palette.$schema !== paletteSchema.$id) {
       errors.push(
-        `docs/${file}: $schema (${palette.$schema}) does not match palette-schema.v2.json $id (${paletteSchema.$id})`
+        `docs/${file}: $schema (${palette.$schema}) does not match palette-schema.v3.json $id (${paletteSchema.$id})`
       );
     }
     if (palette.metadata?.id !== slug) {
@@ -567,6 +800,7 @@ export async function validateV2Contracts(repoRoot) {
   }
 
   errors.push(...validateManifestCoherence(palettesBySlug));
+  errors.push(...validateWearablePaletteContracts(palettesBySlug));
 
   // 3. Assert densityProfile parity & strict monotonicity against React & vanilla docs/*.js
   const reactLayoutsPath = path.join(
