@@ -117,9 +117,6 @@ FALLBACK_CANONICAL_TOKENS = {
 # --ktheme-* tokens used with CSS fallbacks in docs/react/src/.
 ESTABLISHED_NON_COLOR_KTHEME_TOKENS = {
     "--ktheme-gap",
-    "--ktheme-font-size-2xs",
-    "--ktheme-font-size-xs",
-    "--ktheme-font-size-sm",
     "--ktheme-font-weight-light",
     "--ktheme-font-weight-regular",
     "--ktheme-font-weight-medium",
@@ -369,6 +366,174 @@ def check_surface_panel_overrides(content, lines):
     return violations
 
 
+def find_invalid_typography_calls(lines):
+    """Detect positional or non-object createTypographyStyle(...) calls."""
+    violations = []
+    full_text = "".join(lines)
+    n = len(full_text)
+
+    # Precompute line start offsets for fast line-number lookup
+    line_starts = [0]
+    for line in lines:
+        line_starts.append(line_starts[-1] + len(line))
+
+    def offset_to_line(offset):
+        lo, hi = 0, len(lines) - 1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            if line_starts[mid] <= offset < line_starts[mid + 1]:
+                return mid + 1
+            if offset < line_starts[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        return len(lines)
+
+    # Mask comments so comment text doesn't trigger false positives while preserving offsets
+    masked = list(full_text)
+    i = 0
+    in_str = None
+    while i < n:
+        ch = full_text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and full_text[i + 1] == "/":
+            while i < n and full_text[i] != "\n":
+                masked[i] = " "
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and full_text[i + 1] == "*":
+            masked[i] = " "
+            masked[i + 1] = " "
+            i += 2
+            while i < n:
+                if full_text[i] == "*" and i + 1 < n and full_text[i + 1] == "/":
+                    masked[i] = " "
+                    masked[i + 1] = " "
+                    i += 2
+                    break
+                if full_text[i] != "\n":
+                    masked[i] = " "
+                i += 1
+            continue
+        i += 1
+
+    clean_text = "".join(masked)
+    call_re = re.compile(r"\bcreateTypographyStyle\s*\(")
+
+    for match in call_re.finditer(clean_text):
+        start_idx = match.start()
+        line_no = offset_to_line(start_idx)
+        raw_line = lines[line_no - 1]
+        if "ktheme-ignore" in raw_line or "ktheme-style-lint-disable" in raw_line:
+            continue
+
+        # Ignore function declarations: e.g. `export function createTypographyStyle(`
+        prefix = clean_text[max(0, start_idx - 20) : start_idx]
+        if re.search(r"\bfunction\s+$", prefix):
+            continue
+
+        # Find matching closing parenthesis
+        open_paren = match.end() - 1
+        depth = 0
+        j = open_paren
+        in_str = None
+        while j < n:
+            ch = clean_text[j]
+            if in_str:
+                if ch == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if ch == in_str:
+                    in_str = None
+                j += 1
+                continue
+            if ch in ("'", '"', "`"):
+                in_str = ch
+                j += 1
+                continue
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+
+        if depth != 0:
+            continue
+
+        inner = clean_text[open_paren + 1 : j].strip()
+        if not inner:
+            # Zero-argument call createTypographyStyle() is valid
+            continue
+
+        # Split top-level arguments by comma at nesting depth 0
+        top_args = []
+        arg_buf = []
+        b_depth = 0
+        in_str = None
+        k = 0
+        while k < len(inner):
+            ch = inner[k]
+            if in_str:
+                arg_buf.append(ch)
+                if ch == "\\" and k + 1 < len(inner):
+                    k += 1
+                    arg_buf.append(inner[k])
+                elif ch == in_str:
+                    in_str = None
+                k += 1
+                continue
+            if ch in ("'", '"', "`"):
+                in_str = ch
+                arg_buf.append(ch)
+                k += 1
+                continue
+            if ch in "({[":
+                b_depth += 1
+                arg_buf.append(ch)
+            elif ch in ")}]":
+                b_depth -= 1
+                arg_buf.append(ch)
+            elif ch == "," and b_depth == 0:
+                piece = "".join(arg_buf).strip()
+                if piece:
+                    top_args.append(piece)
+                arg_buf = []
+            else:
+                arg_buf.append(ch)
+            k += 1
+        tail = "".join(arg_buf).strip()
+        if tail:
+            top_args.append(tail)
+
+        if len(top_args) > 1 or (len(top_args) == 1 and not top_args[0].startswith("{")):
+            snippet = " ".join(inner.split())
+            if len(snippet) > 80:
+                snippet = snippet[:77] + "..."
+            violations.append(
+                (
+                    "typography-call",
+                    line_no,
+                    raw_line.strip(),
+                    f"createTypographyStyle({snippet})",
+                )
+            )
+
+    return violations
+
+
 def check_file(filepath, canonical_tokens=None):
     if canonical_tokens is None:
         canonical_tokens = load_canonical_tokens()
@@ -434,6 +599,9 @@ def check_file(filepath, canonical_tokens=None):
     if "<SurfacePanel" in full_content:
         violations.extend(check_surface_panel_overrides(full_content, lines))
 
+    # 5. Detect positional or non-object createTypographyStyle(...) calls
+    violations.extend(find_invalid_typography_calls(lines))
+
     return violations
 
 
@@ -481,6 +649,14 @@ def main():
                 print(
                     "  Fix:  Use semantic SurfacePanel props (tone, elevation, shape, borderStyle, accent) instead of "
                     "overriding layout-owned surface styles, or add a 'ktheme-ignore' comment if intentional.\n"
+                )
+            elif kind == "typography-call":
+                print(
+                    f"[ktheme-style-lint] ERROR: Positional or non-object createTypographyStyle() call '{value}' found in {filepath}:{line_no}"
+                )
+                print(f"  Line: {line_content}")
+                print(
+                    "  Fix:  Pass a single options object: createTypographyStyle({ size, weight, lineHeight, family }).\n"
                 )
             else:
                 print(

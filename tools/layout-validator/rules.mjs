@@ -291,6 +291,14 @@ export function validateStructurePaletteDecoupling({
         `displayFont(${layoutDef.displayFont} != ${reactLayout.dfont})`
       );
     }
+    if (
+      normalizeFontStack(layoutDef.monoFont) !==
+      normalizeFontStack(reactLayout.mfont)
+    ) {
+      mismatches.push(
+        `monoFont(${layoutDef.monoFont} != ${reactLayout.mfont})`
+      );
+    }
 
     checks.push(
       makeCheck({

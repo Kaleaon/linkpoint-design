@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import Icon from "./Icon.jsx";
@@ -6,6 +6,7 @@ import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
 import AccordionSection from "./AccordionSection.jsx";
+import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import { MAX_PRIMARY_ACTIONS } from "./WorldActionSheet.jsx";
 
 export { MAX_PRIMARY_ACTIONS };
@@ -30,6 +31,10 @@ const FALLBACK_V = {
   ink2: "var(--ktheme-ink2)",
   rs: "4px",
   rl: "8px",
+  z: {
+    overlay: 100,
+    modal: 500,
+  },
 };
 
 /**
@@ -159,6 +164,7 @@ export const DEFAULT_TELEPORT_HISTORY = [
 ];
 
 export default function WorldToolsMenu({
+  isOpen = true,
   activeDrawer = null,
   developerMode = false,
   teleportHistory = DEFAULT_TELEPORT_HISTORY,
@@ -169,7 +175,11 @@ export default function WorldToolsMenu({
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
-  const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
+  const V = {
+    ...FALLBACK_V,
+    ...(ctx?.V || {}),
+    z: { ...FALLBACK_V.z, ...(ctx?.V?.z || {}) },
+  };
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
     dfont: "var(--ktheme-display-font, monospace)",
@@ -177,6 +187,37 @@ export default function WorldToolsMenu({
 
   const [subPanel, setSubPanel] = useState(null);
   const [expandedCategories, setExpandedCategories] = useState({});
+  const subPanelBackRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const prevSubPanelRef = useRef(null);
+
+  useEffect(() => {
+    const prev = prevSubPanelRef.current;
+    prevSubPanelRef.current = subPanel;
+    if (subPanel === "teleport_history") {
+      if (
+        subPanelBackRef.current &&
+        typeof subPanelBackRef.current.focus === "function"
+      ) {
+        subPanelBackRef.current.focus();
+      }
+    } else if (prev === "teleport_history") {
+      if (
+        closeBtnRef.current &&
+        typeof closeBtnRef.current.focus === "function"
+      ) {
+        closeBtnRef.current.focus();
+      }
+    }
+  }, [subPanel]);
+
+  const handlePortalEscape = () => {
+    if (subPanel === "teleport_history") {
+      setSubPanel(null);
+      return;
+    }
+    onClose();
+  };
 
   const toggleCategory = (categoryId) => {
     setExpandedCategories((prev) => ({
@@ -203,52 +244,102 @@ export default function WorldToolsMenu({
   };
 
   return (
-    <div
-      data-testid="world-tools-menu-backdrop"
-      onClick={onClose}
-      style={{
-        position: "absolute",
-        inset: 0,
-        background: "rgba(0,0,0,.55)",
-        zIndex: 10,
-      }}
+    <AccessibleDialogPortal
+      isOpen={isOpen}
+      isModal={true}
+      closeOnEscape={true}
+      onClose={handlePortalEscape}
+      ariaLabel={
+        subPanel === "teleport_history"
+          ? "Teleport History"
+          : "World Tools Menu"
+      }
     >
-      <SurfacePanel
-        data-testid="world-tools-menu"
-        role="dialog"
-        aria-modal="true"
-        aria-label="World Tools Menu"
-        pad="14px 16px 18px"
-        accent={V.pri}
-        shape="sheet"
-        elevation="floating"
-        onClick={(e) => e.stopPropagation()}
+      <div
+        data-testid="world-tools-menu-backdrop"
+        onClick={onClose}
         style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          maxHeight: "66%",
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
+          position: "fixed",
+          inset: 0,
+          background: "rgba(0,0,0,.55)",
+          zIndex: V.z?.modal ?? 500,
         }}
       >
-        <div
+        <SurfacePanel
+          data-testid="world-tools-menu"
+          pad="14px 16px 18px"
+          accent={V.pri}
+          shape="sheet"
+          elevation="floating"
+          onClick={(e) => e.stopPropagation()}
           style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            maxHeight: "66%",
+            overflowY: "auto",
             display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            minHeight: "44px",
+            flexDirection: "column",
+            gap: "12px",
           }}
         >
-          {subPanel ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              minHeight: "44px",
+            }}
+          >
+            {subPanel ? (
+              <KInteractive
+                ref={subPanelBackRef}
+                as="button"
+                onClick={() => setSubPanel(null)}
+                label="Back to World Tools"
+                data-testid="tools-subpanel-back"
+                style={{
+                  minWidth: "44px",
+                  minHeight: "44px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: V.rs,
+                  background: V.surf2,
+                  border: "1px solid " + V.outv,
+                  color: V.ink,
+                  cursor: "pointer",
+                }}
+              >
+                <Icon name="arrow-left" size={16} />
+              </KInteractive>
+            ) : (
+              <Icon name="wrench" size={18} style={{ color: V.pri }} />
+            )}
+            <span
+              style={{
+                flex: 1,
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.2",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".18em",
+                color: V.pri,
+              }}
+            >
+              {subPanel === "teleport_history"
+                ? "TELEPORT HISTORY"
+                : "WORLD TOOLS"}
+            </span>
             <KInteractive
+              ref={closeBtnRef}
               as="button"
-              onClick={() => setSubPanel(null)}
-              label="Back to World Tools"
-              data-testid="tools-subpanel-back"
+              onClick={onClose}
+              label="Close World Tools"
+              data-testid="world-tools-menu-close"
               style={{
                 minWidth: "44px",
                 minHeight: "44px",
@@ -262,259 +353,220 @@ export default function WorldToolsMenu({
                 cursor: "pointer",
               }}
             >
-              <Icon name="arrow-left" size={16} />
+              <Icon name="x" size={16} />
             </KInteractive>
-          ) : (
-            <Icon name="wrench" size={18} style={{ color: V.pri }} />
-          )}
-          <span
-            style={{
-              flex: 1,
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-small, 12px)",
-                lineHeight: "1.2",
-                family: t.dfont,
-              }),
-              letterSpacing: ".18em",
-              color: V.pri,
-            }}
-          >
-            {subPanel === "teleport_history"
-              ? "TELEPORT HISTORY"
-              : "WORLD TOOLS"}
-          </span>
-          <KInteractive
-            as="button"
-            onClick={onClose}
-            label="Close World Tools"
-            data-testid="world-tools-menu-close"
-            style={{
-              minWidth: "44px",
-              minHeight: "44px",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: V.rs,
-              background: V.surf2,
-              border: "1px solid " + V.outv,
-              color: V.ink,
-              cursor: "pointer",
-            }}
-          >
-            <Icon name="x" size={16} />
-          </KInteractive>
-        </div>
+          </div>
 
-        {subPanel === "teleport_history" ? (
-          <div
-            data-testid="tools-teleport-history-panel"
-            style={{ display: "flex", flexDirection: "column", gap: "6px" }}
-          >
-            {teleportHistory.map((entry) => (
-              <KInteractive
-                key={entry.id}
-                as="button"
-                label={`Teleport to ${entry.region}`}
-                onClick={() => onTeleport(entry)}
+          {subPanel === "teleport_history" ? (
+            <div
+              data-testid="tools-teleport-history-panel"
+              style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+            >
+              {teleportHistory.map((entry) => (
+                <KInteractive
+                  key={entry.id}
+                  as="button"
+                  label={`Teleport to ${entry.region}`}
+                  onClick={() => onTeleport(entry)}
+                  style={{
+                    minHeight: "48px",
+                    padding: "8px 10px",
+                    borderRadius: V.rs,
+                    background: V.surf2,
+                    border: "1px solid " + V.outv,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    color: V.ink,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <Icon name="map-pin" size={16} style={{ color: V.pri }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
+                      }}
+                    >
+                      {entry.region}
+                    </div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
+                        color: V.ink2,
+                      }}
+                    >
+                      &lt;{entry.coords}&gt; · {entry.ago}
+                    </div>
+                  </div>
+                  <Icon name="zap" size={15} style={{ color: V.pri }} />
+                </KInteractive>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+            >
+              {/* Pinned Quick Tools primary group (<= MAX_PRIMARY_ACTIONS) */}
+              <section
+                aria-label="Quick Tools"
+                data-testid="world-tools-quick-tools"
                 style={{
-                  minHeight: "48px",
-                  padding: "8px 10px",
-                  borderRadius: V.rs,
-                  background: V.surf2,
-                  border: "1px solid " + V.outv,
                   display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  color: V.ink,
-                  cursor: "pointer",
-                  textAlign: "left",
+                  flexDirection: "column",
+                  gap: "6px",
                 }}
               >
-                <Icon name="map-pin" size={16} style={{ color: V.pri }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    color: V.ink2,
+                  }}
+                >
+                  <Icon name="zap" size={13} style={{ color: V.pri }} />
+                  <span
                     style={{
                       ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-body, 13px)",
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
                         lineHeight: "1.2",
                         family: t.font,
                       }),
+                      letterSpacing: ".14em",
+                      textTransform: "uppercase",
                     }}
                   >
-                    {entry.region}
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "400",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.3",
-                        family: t.font,
-                      }),
-                      color: V.ink2,
-                    }}
-                  >
-                    &lt;{entry.coords}&gt; · {entry.ago}
-                  </div>
+                    Quick Tools
+                  </span>
                 </div>
-                <Icon name="zap" size={15} style={{ color: V.pri }} />
-              </KInteractive>
-            ))}
-          </div>
-        ) : (
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-          >
-            {/* Pinned Quick Tools primary group (<= MAX_PRIMARY_ACTIONS) */}
-            <section
-              aria-label="Quick Tools"
-              data-testid="world-tools-quick-tools"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  color: V.ink2,
-                }}
-              >
-                <Icon name="zap" size={13} style={{ color: V.pri }} />
-                <span
+                <div
                   style={{
-                    ...createTypographyStyle({
-                      weight: "700",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    letterSpacing: ".14em",
-                    textTransform: "uppercase",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    gap: "8px",
                   }}
                 >
-                  Quick Tools
-                </span>
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                  gap: "8px",
-                }}
-              >
-                {quickTools.map((tool) => {
-                  const isActive =
-                    !!tool.drawerId && activeDrawer === tool.drawerId;
-                  return (
-                    <ActionButton
-                      key={`quick-${tool.id}`}
-                      data-testid={tool.testTag}
-                      variant={isActive ? "primary" : "default"}
-                      label={tool.label}
-                      onClick={() => handleToolClick(tool)}
-                      style={{
-                        minHeight: "48px",
-                        flexDirection: "column",
-                        padding: "6px 8px",
-                        gap: "4px",
-                        whiteSpace: "normal",
-                      }}
-                    >
-                      <Icon name={tool.icon} size={16} />
-                      <span
+                  {quickTools.map((tool) => {
+                    const isActive =
+                      !!tool.drawerId && activeDrawer === tool.drawerId;
+                    return (
+                      <ActionButton
+                        key={`quick-${tool.id}`}
+                        data-testid={tool.testTag}
+                        variant={isActive ? "primary" : "default"}
+                        label={tool.label}
+                        onClick={() => handleToolClick(tool)}
                         style={{
-                          ...createTypographyStyle({
-                            weight: "600",
-                            size: "var(--ktheme-font-size-micro, 10px)",
-                            lineHeight: "1.1",
-                            family: t.font,
-                          }),
+                          minHeight: "48px",
+                          flexDirection: "column",
+                          padding: "6px 8px",
+                          gap: "4px",
+                          whiteSpace: "normal",
                         }}
                       >
-                        {tool.label}
-                      </span>
-                    </ActionButton>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Collapsible Category Accordions */}
-            {TOOLS_MENU_CATEGORIES.filter(
-              (category) => !category.requiresDeveloperMode || developerMode
-            ).map((category) => {
-              const hasActiveTool = category.tools.some(
-                (tool) => !!tool.drawerId && activeDrawer === tool.drawerId
-              );
-              return (
-                <AccordionSection
-                  key={category.id}
-                  id={category.id}
-                  title={category.label}
-                  icon={category.icon}
-                  expanded={!!expandedCategories[category.id]}
-                  onToggle={() => toggleCategory(category.id)}
-                  count={category.tools.length}
-                  hasActiveOverride={hasActiveTool}
-                  testIdPrefix="tools-accordion"
-                  containerTestId={`tools-category-${category.id}`}
-                  V={V}
-                  t={t}
-                >
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                      gap: "8px",
-                    }}
-                  >
-                    {category.tools.map((tool) => {
-                      const isActive =
-                        !!tool.drawerId && activeDrawer === tool.drawerId;
-                      return (
-                        <ActionButton
-                          key={tool.id}
-                          data-testid={tool.testTag}
-                          variant={isActive ? "primary" : "default"}
-                          label={tool.label}
-                          onClick={() => handleToolClick(tool)}
+                        <Icon name={tool.icon} size={16} />
+                        <span
                           style={{
-                            minHeight: "48px",
-                            flexDirection: "column",
-                            padding: "6px 8px",
-                            gap: "4px",
-                            whiteSpace: "normal",
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1.1",
+                              family: t.font,
+                            }),
                           }}
                         >
-                          <Icon name={tool.icon} size={16} />
-                          <span
+                          {tool.label}
+                        </span>
+                      </ActionButton>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Collapsible Category Accordions */}
+              {TOOLS_MENU_CATEGORIES.filter(
+                (category) => !category.requiresDeveloperMode || developerMode
+              ).map((category) => {
+                const hasActiveTool = category.tools.some(
+                  (tool) => !!tool.drawerId && activeDrawer === tool.drawerId
+                );
+                return (
+                  <AccordionSection
+                    key={category.id}
+                    id={category.id}
+                    title={category.label}
+                    icon={category.icon}
+                    expanded={!!expandedCategories[category.id]}
+                    onToggle={() => toggleCategory(category.id)}
+                    count={category.tools.length}
+                    hasActiveOverride={hasActiveTool}
+                    testIdPrefix="tools-accordion"
+                    containerTestId={`tools-category-${category.id}`}
+                    V={V}
+                    t={t}
+                  >
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                        gap: "8px",
+                      }}
+                    >
+                      {category.tools.map((tool) => {
+                        const isActive =
+                          !!tool.drawerId && activeDrawer === tool.drawerId;
+                        return (
+                          <ActionButton
+                            key={tool.id}
+                            data-testid={tool.testTag}
+                            variant={isActive ? "primary" : "default"}
+                            label={tool.label}
+                            onClick={() => handleToolClick(tool)}
                             style={{
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1.1",
-                                family: t.font,
-                              }),
+                              minHeight: "48px",
+                              flexDirection: "column",
+                              padding: "6px 8px",
+                              gap: "4px",
+                              whiteSpace: "normal",
                             }}
                           >
-                            {tool.label}
-                          </span>
-                        </ActionButton>
-                      );
-                    })}
-                  </div>
-                </AccordionSection>
-              );
-            })}
-          </div>
-        )}
-      </SurfacePanel>
-    </div>
+                            <Icon name={tool.icon} size={16} />
+                            <span
+                              style={{
+                                ...createTypographyStyle({
+                                  weight: "600",
+                                  size: "var(--ktheme-font-size-micro, 10px)",
+                                  lineHeight: "1.1",
+                                  family: t.font,
+                                }),
+                              }}
+                            >
+                              {tool.label}
+                            </span>
+                          </ActionButton>
+                        );
+                      })}
+                    </div>
+                  </AccordionSection>
+                );
+              })}
+            </div>
+          )}
+        </SurfacePanel>
+      </div>
+    </AccessibleDialogPortal>
   );
 }

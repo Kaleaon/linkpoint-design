@@ -4,12 +4,13 @@ import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import { REGIONS, REGION_META, checkRegionHealth } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
-import FormInput from "../components/FormInput.jsx";
+import KInteractive, { KButton } from "../components/KInteractive.jsx";
+import SearchCombobox from "../components/SearchCombobox.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import DirectionalPad from "../components/DirectionalPad.jsx";
 import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
 
 export default function Map() {
@@ -32,6 +33,7 @@ export default function Map() {
   // Search query & auto-completion state
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [selectedRegion, setSelectedRegion] = useState("Da Boom");
   const [targetCoords, setTargetCoords] = useState(null);
   const [showControlsSheet, setShowControlsSheet] = useState(false);
@@ -125,18 +127,65 @@ export default function Map() {
       }
     }
     setShowSuggestions(false);
+    setActiveSuggestionIndex(-1);
   };
 
-  const handleSearchSubmit = (e) => {
-    if (e.key === "Enter") {
+  const isSuggestionsOpen = showSuggestions && suggestions.length > 0;
+  const activeOptionId =
+    isSuggestionsOpen &&
+    activeSuggestionIndex >= 0 &&
+    activeSuggestionIndex < suggestions.length
+      ? `map-suggestion-option-${activeSuggestionIndex}`
+      : undefined;
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "ArrowDown") {
+      if (suggestions.length > 0) {
+        e.preventDefault();
+        setShowSuggestions(true);
+        setActiveSuggestionIndex((prev) =>
+          prev < 0 || prev >= suggestions.length - 1 ? 0 : prev + 1
+        );
+      }
+    } else if (e.key === "ArrowUp") {
+      if (suggestions.length > 0) {
+        e.preventDefault();
+        setShowSuggestions(true);
+        setActiveSuggestionIndex((prev) =>
+          prev <= 0 ? suggestions.length - 1 : prev - 1
+        );
+      }
+    } else if (e.key === "Home") {
+      if (isSuggestionsOpen) {
+        e.preventDefault();
+        setActiveSuggestionIndex(0);
+      }
+    } else if (e.key === "End") {
+      if (isSuggestionsOpen) {
+        e.preventDefault();
+        setActiveSuggestionIndex(suggestions.length - 1);
+      }
+    } else if (e.key === "Escape") {
+      if (showSuggestions) {
+        e.preventDefault();
+        setShowSuggestions(false);
+        setActiveSuggestionIndex(-1);
+      }
+    } else if (e.key === "Enter") {
       e.preventDefault();
       if (suggestions.length > 0) {
-        handleSelectSuggestion(suggestions[0]);
+        const idx =
+          activeSuggestionIndex >= 0 &&
+          activeSuggestionIndex < suggestions.length
+            ? activeSuggestionIndex
+            : 0;
+        handleSelectSuggestion(suggestions[idx]);
       } else if (parsedCoords) {
         setTargetCoords(parsedCoords);
         setSelectedRegion("Coordinates: " + parsedCoords);
         setPan({ x: -40, y: 40 });
         setShowSuggestions(false);
+        setActiveSuggestionIndex(-1);
       }
     }
   };
@@ -159,12 +208,20 @@ export default function Map() {
     setSelectedRegion("Da Boom");
     setTargetCoords(null);
     setShowSuggestions(false);
+    setActiveSuggestionIndex(-1);
     actions.notify("Centered on current location");
   };
 
-  const handlePanStep = (dx, dy, direction) => {
+  const handlePanBy = (dx, dy, direction) => {
     setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
-    actions.notify(`Panned map ${direction}`);
+    if (direction) {
+      actions.notify(`Panned map ${direction}`);
+    }
+  };
+
+  const handleResetPan = () => {
+    setPan({ x: 0, y: 0 });
+    actions.notify("Reset map pan offset");
   };
 
   const currentSlurl = `secondlife://${encodeURIComponent(
@@ -282,17 +339,24 @@ export default function Map() {
             >
               <Icon name="search" size={14} />
             </div>
-            <FormInput
+            <SearchCombobox
+              id="map-region-search"
               type="text"
+              controlsId="map-suggestions-listbox"
+              activeDescendantId={activeOptionId}
+              expanded={isSuggestionsOpen}
+              resultCount={suggestions.length}
+              itemLabel="regions"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setShowSuggestions(true);
+                setActiveSuggestionIndex(-1);
               }}
               onFocus={() => setShowSuggestions(true)}
-              onKeyDown={handleSearchSubmit}
+              onKeyDown={handleSearchKeyDown}
               placeholder="Search region or <x, y, z>..."
-              aria-label="Search map region or coordinates"
+              ariaLabel="Search map region or coordinates"
               style={{
                 width: "100%",
                 height: "44px",
@@ -312,32 +376,37 @@ export default function Map() {
               }}
             />
             {query ? (
-              <div
+              <KButton
                 onClick={() => {
                   setQuery("");
                   setShowSuggestions(false);
+                  setActiveSuggestionIndex(-1);
                 }}
+                label="Clear search"
                 style={{
                   position: "absolute",
                   right: "8px",
                   cursor: "pointer",
+                  background: "transparent",
+                  border: "none",
                   color: "var(--ktheme-ink2)",
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "center",
                   padding: `calc(${pad} * 0.25)`,
                 }}
-                role="button"
-                aria-label="Clear search"
-                tabIndex={0}
               >
                 <Icon name="x" size={14} />
-              </div>
+              </KButton>
             ) : null}
           </div>
 
           {/* Auto-complete suggestions dropdown */}
-          {showSuggestions && suggestions.length > 0 ? (
+          {isSuggestionsOpen ? (
             <SurfacePanel
+              id="map-suggestions-listbox"
+              role="listbox"
+              aria-label="Region suggestions"
               pad="0"
               tone="elevated"
               elevation="floating"
@@ -351,50 +420,60 @@ export default function Map() {
                 zIndex: 20,
               }}
             >
-              {suggestions.map((sug, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => handleSelectSuggestion(sug)}
-                  style={{
-                    padding: `calc(${pad} * 0.65) ${pad}`,
-                    borderBottom:
-                      idx < suggestions.length - 1
-                        ? "1px solid var(--ktheme-outv)"
-                        : "none",
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-                  }}
-                >
-                  <span
+              {suggestions.map((sug, idx) => {
+                const isActive = activeSuggestionIndex === idx;
+                return (
+                  <div
+                    key={sug.name}
+                    id={`map-suggestion-option-${idx}`}
+                    role="option"
+                    aria-selected={isActive}
+                    onMouseEnter={() => setActiveSuggestionIndex(idx)}
+                    onClick={() => handleSelectSuggestion(sug)}
                     style={{
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.2",
-                        family: "var(--ktheme-font, system-ui, sans-serif)",
-                      }),
-                      color: "var(--ktheme-pri)",
+                      padding: `calc(${pad} * 0.65) ${pad}`,
+                      borderBottom:
+                        idx < suggestions.length - 1
+                          ? "1px solid var(--ktheme-outv)"
+                          : "none",
+                      background: isActive
+                        ? "color-mix(in srgb, var(--ktheme-pri) 15%, transparent)"
+                        : "transparent",
+                      cursor: "pointer",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                     }}
                   >
-                    {sug.name}
-                  </span>
-                  <span
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "400",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.2",
-                        family: "var(--ktheme-font, system-ui, sans-serif)",
-                      }),
-                      color: "var(--ktheme-ink2)",
-                    }}
-                  >
-                    {sug.sub}
-                  </span>
-                </div>
-              ))}
+                    <span
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.2",
+                          family: "var(--ktheme-font, system-ui, sans-serif)",
+                        }),
+                        color: "var(--ktheme-pri)",
+                      }}
+                    >
+                      {sug.name}
+                    </span>
+                    <span
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.2",
+                          family: "var(--ktheme-font, system-ui, sans-serif)",
+                        }),
+                        color: "var(--ktheme-ink2)",
+                      }}
+                    >
+                      {sug.sub}
+                    </span>
+                  </div>
+                );
+              })}
             </SurfacePanel>
           ) : null}
         </div>
@@ -764,44 +843,41 @@ export default function Map() {
                 LEGEND
               </ActionButton>
             </div>
-            <div
-              style={{
-                display: "flex",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                justifyContent: "center",
-              }}
-            >
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(40, 0, "west")}
-                label="Pan west"
-              >
-                W
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(0, 40, "north")}
-                label="Pan north"
-              >
-                N
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(0, -40, "south")}
-                label="Pan south"
-              >
-                S
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(-40, 0, "east")}
-                label="Pan east"
-              >
-                E
-              </ActionButton>
-            </div>
           </SurfacePanel>
         ) : null}
+
+        {/* Visible Single-Pointer Directional Pan Pad (WCAG 2.5.7 / 2.5.8 44x44px) */}
+        <div
+          className="map-control-overlay"
+          data-testid="map-pan-pad"
+          style={{
+            position: "absolute",
+            right: "10px",
+            bottom: "10px",
+            zIndex: 10,
+          }}
+        >
+          <DirectionalPad
+            useActionButton
+            buttonSize="44px"
+            iconSize={16}
+            gap={`calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`}
+            groupLabel="Map pan controls"
+            testIdPrefix="map-pan"
+            onUp={() => handlePanBy(0, 40, "north")}
+            onDown={() => handlePanBy(0, -40, "south")}
+            onLeft={() => handlePanBy(40, 0, "west")}
+            onRight={() => handlePanBy(-40, 0, "east")}
+            onReset={handleResetPan}
+            labels={{
+              up: "Pan map north",
+              down: "Pan map south",
+              left: "Pan map west",
+              right: "Pan map east",
+              reset: "Reset map pan",
+            }}
+          />
+        </div>
 
         {/* Map Attribution and Zoom Status Note — under the search field
             in the full map (top:64), clear of the bottom-row region

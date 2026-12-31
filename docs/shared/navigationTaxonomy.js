@@ -53,7 +53,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Places",
       label: "Places",
       category: "World and Assets",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: false,
     },
     {
@@ -81,7 +81,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Profile",
       label: "Profile",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: false,
     },
     {
@@ -95,14 +95,14 @@ export const NAVIGATION_TAXONOMY = {
       id: "Notices",
       label: "Notices",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: false,
     },
     {
       id: "Transactions",
       label: "Transactions",
       category: "Social and Grid",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: false,
     },
     {
@@ -130,7 +130,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "Cache",
       label: "Cache",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: false,
     },
     {
@@ -144,14 +144,14 @@ export const NAVIGATION_TAXONOMY = {
       id: "Offline Grid",
       label: "Offline Grid",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: false,
     },
     {
       id: "Grid Console",
       label: "Grid Console",
       category: "System and Account",
-      platforms: ["android", "design"],
+      platforms: ["android", "apple", "design"],
       requiresDeveloperMode: true,
     },
     {
