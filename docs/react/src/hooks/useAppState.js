@@ -2081,6 +2081,23 @@ export function useAppState() {
     setInvSelected((sel) => {
       const count = sel.length;
       if (count > 0) {
+        const selectedNames = new Set(sel);
+        setInvItems((items) =>
+          items.map((item) => {
+            if (
+              !selectedNames.has(item.name) ||
+              item.isFolder ||
+              isSystemInventoryFolder(item.name)
+            ) {
+              return item;
+            }
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            if (tags.includes("worn")) {
+              return item;
+            }
+            return { ...item, tags: [...tags, "worn"] };
+          })
+        );
         notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
       }
       return [];
