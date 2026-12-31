@@ -9,6 +9,10 @@ import WorldHudDrawer, { WORLD_HUD_DRAWERS } from "../WorldHudDrawer.jsx";
 import CreativeStudioSheet, {
   CREATIVE_STUDIOS,
 } from "../CreativeStudioSheet.jsx";
+import {
+  getBuildStudioContract,
+  getBuildStudioTabContract,
+} from "../../theme/declutterContracts.js";
 import CommerceConfirmationModal, {
   COMMERCE_MODALS,
 } from "../CommerceConfirmationModal.jsx";
@@ -83,6 +87,108 @@ describe("Overlay Archetype Reference Views", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "APPLY CHANGES" }));
     expect(onSave).toHaveBeenCalledWith("lsl-script-editor");
+  });
+
+  it("models all 8 Build Studio tabs and collapsible accordions per declutter-contracts.v1.json", () => {
+    const contract = getBuildStudioContract();
+    expect(contract.maxDefaultExpandedSectionsPerTab).toBe(1);
+    expect(contract.showActiveBadgeWhenCollapsed).toBe(true);
+    expect(contract.preserveExpandedStateAcrossTabSwitches).toBe(true);
+    expect(contract.resetExpandedStateOnSheetClose).toBe(true);
+
+    const expectedTabs = [
+      "Create",
+      "Object",
+      "Permissions",
+      "Shape",
+      "Texture",
+      "Contents",
+      "Features",
+      "Align",
+    ];
+    expect(contract.tabs.map((tab) => tab.label)).toEqual(expectedTabs);
+    for (const tab of contract.tabs) {
+      const defaultExpandedCount = tab.sections.filter(
+        (section) => section.defaultExpanded
+      ).length;
+      expect(defaultExpandedCount).toBeLessThanOrEqual(1);
+    }
+
+    const buildStudio = CREATIVE_STUDIOS.find(
+      (s) => s.id === "build-studio-sheet"
+    );
+    expect(buildStudio.tabs).toEqual(expectedTabs);
+
+    const onClose = vi.fn();
+    render(
+      <ThemeHarness layout="terminal" palette="ink">
+        <CreativeStudioSheet
+          inline={true}
+          formFactor="phone"
+          onClose={onClose}
+        />
+      </ThemeHarness>
+    );
+
+    for (const tabLabel of expectedTabs) {
+      expect(
+        screen.getByRole("button", { name: tabLabel })
+      ).toBeInTheDocument();
+    }
+
+    // Switch to Shape tab: Core Shape expanded, secondary groups collapsed with active badges
+    fireEvent.click(screen.getByRole("button", { name: "Shape" }));
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_core")
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId("build-studio-accordion-body-shape_core")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByTestId("build-studio-accordion-badge-shape_path_cut")
+    ).toHaveTextContent("1 active");
+
+    // Expand Path Cut and verify state persists across tab switch to Features and back
+    fireEvent.click(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    );
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId("build-studio-accordion-body-shape_path_cut")
+    ).toBeInTheDocument();
+
+    // Switch to Features tab: all 7 feature sections collapsed by default, active features badged
+    fireEvent.click(screen.getByRole("button", { name: "Features" }));
+    const featuresContract = getBuildStudioTabContract("features");
+    expect(featuresContract.sections).toHaveLength(7);
+    for (const section of featuresContract.sections) {
+      expect(
+        screen.getByTestId(`build-studio-accordion-toggle-${section.id}`)
+      ).toHaveAttribute("aria-expanded", "false");
+    }
+    expect(
+      screen.getByTestId("build-studio-accordion-badge-features_point_light")
+    ).toHaveTextContent("1 active");
+
+    // Switch back to Shape: Path Cut remains expanded within the same session
+    fireEvent.click(screen.getByRole("button", { name: "Shape" }));
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "true");
+
+    // Closing resets expanded state back to contract defaults
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close Creative Studio Sheet" })
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "false");
   });
 
   it("renders CommerceConfirmationModal across all 4 mapped Android commerce modals", () => {
