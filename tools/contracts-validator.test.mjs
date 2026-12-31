@@ -70,8 +70,10 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 44);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
-    assert.equal(result.declutter.counts.contracts, 6);
+    assert.equal(result.declutter.counts.contracts, 8);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.ok(result.declutter.counts.parcelEstateAdminSections >= 16);
+    assert.ok(result.declutter.counts.parcelEstateDangerSections >= 3);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -196,6 +198,45 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes('voiceBar state "connected"')),
         `Expected voiceBar overlap error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when parcelEstateAdmin danger sections are expanded or overlap with defaultCollapsedSections", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.parcelEstateAdmin.defaultExpandedSections.push(
+        "estate_object_return"
+      );
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('parcelEstateAdmin section "estate_object_return"')
+        ),
+        `Expected parcelEstateAdmin overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes(
+            'parcelEstateAdmin danger section "estate_object_return" cannot be in defaultExpandedSections'
+          )
+        ),
+        `Expected parcelEstateAdmin danger error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

@@ -10,6 +10,7 @@ import MoreHub from "../screens/MoreHub.jsx";
 import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
+import Parcel from "../screens/Parcel.jsx";
 import {
   DECLUTTER_CONTRACTS,
   shouldShowParcelAudioBar,
@@ -18,6 +19,8 @@ import {
   isSettingsPanelExpanded,
   shouldShowChatAssistStrip,
   getDefaultWorldHudTopEssentials,
+  isParcelEstateSectionDefaultExpanded,
+  isParcelEstateDangerSection,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -313,6 +316,103 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(camToggle);
       expect(camToggle).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("GFX")).toBeInTheDocument();
+    });
+  });
+
+  describe("7. Parcel & Estate admin accordion disclosure", () => {
+    it("matches contract defaults and isolates Estate danger zones collapsed by default", () => {
+      expect(isParcelEstateSectionDefaultExpanded("parcel_hero")).toBe(true);
+      expect(isParcelEstateSectionDefaultExpanded("parcel_media_stream")).toBe(
+        true
+      );
+      expect(
+        isParcelEstateSectionDefaultExpanded("watchdog_urgent_leases")
+      ).toBe(true);
+      expect(isParcelEstateSectionDefaultExpanded("parcel_rights_flags")).toBe(
+        false
+      );
+      expect(isParcelEstateSectionDefaultExpanded("estate_region_flags")).toBe(
+        false
+      );
+      expect(
+        isParcelEstateSectionDefaultExpanded("estate_debug_switches")
+      ).toBe(false);
+      expect(isParcelEstateSectionDefaultExpanded("estate_object_return")).toBe(
+        false
+      );
+      expect(isParcelEstateDangerSection("estate_debug_switches")).toBe(true);
+      expect(isParcelEstateDangerSection("estate_object_return")).toBe(true);
+      expect(isParcelEstateDangerSection("estate_danger_actions")).toBe(true);
+      expect(isParcelEstateDangerSection("parcel_rights_flags")).toBe(false);
+
+      function ParcelHarness() {
+        const { actions } = useApp();
+        return (
+          <div>
+            <button
+              type="button"
+              data-testid="switch-to-estate"
+              onClick={() => actions.setTab("Parcel", "ESTATE")}
+            >
+              Estate Tab
+            </button>
+            <Parcel />
+          </div>
+        );
+      }
+
+      render(withProviders(<ParcelHarness />));
+
+      // Hero stays expanded; secondary GENERAL accordions start collapsed
+      expect(screen.getByTestId("parcel-hero-panel")).toBeInTheDocument();
+      const primToggle = screen.getByTestId(
+        "parcel-section-toggle-parcel_prim_capacity"
+      );
+      const flagsToggle = screen.getByTestId(
+        "parcel-section-toggle-parcel_rights_flags"
+      );
+      expect(primToggle).toHaveAttribute("aria-expanded", "false");
+      expect(flagsToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByRole("button", { name: "Apply parcel permissions" })
+      ).not.toBeInTheDocument();
+
+      // Expanding Rights & Flags reveals flag toggles + paired Apply button
+      fireEvent.click(flagsToggle);
+      expect(flagsToggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByRole("button", { name: "Apply parcel permissions" })
+      ).toBeInTheDocument();
+
+      // Switch to ESTATE sub-view and verify routine & danger accordions start collapsed
+      fireEvent.click(screen.getByTestId("switch-to-estate"));
+      expect(screen.getByTestId("estate-admin-prototype")).toBeInTheDocument();
+
+      const regionToggle = screen.getByTestId(
+        "estate-section-toggle-estate_region_flags"
+      );
+      const debugToggle = screen.getByTestId(
+        "estate-section-toggle-estate_debug_switches"
+      );
+      const returnToggle = screen.getByTestId(
+        "estate-section-toggle-estate_object_return"
+      );
+      expect(regionToggle).toHaveAttribute("aria-expanded", "false");
+      expect(debugToggle).toHaveAttribute("aria-expanded", "false");
+      expect(returnToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByRole("button", { name: "Return resident objects" })
+      ).not.toBeInTheDocument();
+
+      // Expanding danger zone reveals destructive object return & kick actions
+      fireEvent.click(returnToggle);
+      expect(returnToggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByRole("button", { name: "Return resident objects" })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Kick resident from estate" })
+      ).toBeInTheDocument();
     });
   });
 });

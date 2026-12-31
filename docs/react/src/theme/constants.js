@@ -835,6 +835,7 @@ export const CSUB = {
   Parcel: [
     ["GENERAL", "· 01"],
     ["MEDIA", "· 02"],
+    ["ESTATE", "· 03"],
   ],
   Transactions: [
     ["ALL", "· 01"],

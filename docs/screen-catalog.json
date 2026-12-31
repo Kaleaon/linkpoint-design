@@ -223,7 +223,8 @@
       "desktopMode": "floater",
       "subViews": [
         { "label": "GENERAL", "code": "· 01" },
-        { "label": "MEDIA", "code": "· 02" }
+        { "label": "MEDIA", "code": "· 02" },
+        { "label": "ESTATE", "code": "· 03" }
       ]
     },
     {
