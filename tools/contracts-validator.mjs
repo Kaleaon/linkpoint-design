@@ -163,10 +163,7 @@ export const REQUIRED_WEARABLE_ACTION_ROLES = [
   { role: "active", onRoleName: "onActive" },
 ];
 
-export const FORBIDDEN_WEARABLE_NON_VOICE_TOKENS = [
-  "voiceLive",
-  "onVoiceLive",
-];
+export const FORBIDDEN_WEARABLE_NON_VOICE_TOKENS = ["voiceLive", "onVoiceLive"];
 
 export const REQUIRED_WEARABLE_FRESHNESS_SURFACES = ["Overview", "Tile"];
 
@@ -823,10 +820,14 @@ export function validateWearableComponentStates(repoRoot = DEFAULT_REPO_ROOT) {
   const tierOrder = tiers.map((t) => t.tier);
   if (
     tierOrder.length !== REQUIRED_WEARABLE_FRESHNESS_TIERS.length ||
-    REQUIRED_WEARABLE_FRESHNESS_TIERS.some((name, idx) => tierOrder[idx] !== name)
+    REQUIRED_WEARABLE_FRESHNESS_TIERS.some(
+      (name, idx) => tierOrder[idx] !== name
+    )
   ) {
     errors.push(
-      `docs/wearable-component-states.v1.json: snapshotFreshness.tiers must be ordered [${REQUIRED_WEARABLE_FRESHNESS_TIERS.join(", ")}] (got [${tierOrder.join(", ")}])`
+      `docs/wearable-component-states.v1.json: snapshotFreshness.tiers must be ordered [${REQUIRED_WEARABLE_FRESHNESS_TIERS.join(
+        ", "
+      )}] (got [${tierOrder.join(", ")}])`
     );
   } else {
     const [freshTier, agingTier, staleTier] = tiers;
@@ -861,7 +862,10 @@ export function validateWearableComponentStates(repoRoot = DEFAULT_REPO_ROOT) {
         `docs/wearable-component-states.v1.json: snapshotFreshness stale tier minAgeMs (${staleTier.minAgeMs}) must be >= aging tier maxAgeMs (${agingTier.maxAgeMs})`
       );
     }
-    if (staleTier.maxAgeMs !== null && staleTier.maxAgeMs <= staleTier.minAgeMs) {
+    if (
+      staleTier.maxAgeMs !== null &&
+      staleTier.maxAgeMs <= staleTier.minAgeMs
+    ) {
       errors.push(
         `docs/wearable-component-states.v1.json: snapshotFreshness stale tier maxAgeMs (${staleTier.maxAgeMs}) must be null or > minAgeMs (${staleTier.minAgeMs})`
       );

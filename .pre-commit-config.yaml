@@ -66,8 +66,7 @@ repos:
         name: check-jsonschema (wearable component states)
         files: ^docs/wearable-component-states\.v1\.json$
         types: [json]
-        args:
-          ["--schemafile", "docs/wearable-component-states-schema.v1.json"]
+        args: ["--schemafile", "docs/wearable-component-states-schema.v1.json"]
       - id: check-jsonschema
         name: check-jsonschema (screen catalog)
         files: ^docs/screen-catalog\.json$

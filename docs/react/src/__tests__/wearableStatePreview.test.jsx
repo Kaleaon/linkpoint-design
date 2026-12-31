@@ -75,7 +75,9 @@ describe("WearableStatePreview in PreviewHost", () => {
     const sidebar = screen.getByRole("complementary", {
       name: "Design System Preview Controls",
     });
-    fireEvent.click(within(sidebar).getByRole("button", { name: "LCARS Amber" }));
+    fireEvent.click(
+      within(sidebar).getByRole("button", { name: "LCARS Amber" })
+    );
     expect(preview).toHaveTextContent("LCARS Amber");
   });
 });
