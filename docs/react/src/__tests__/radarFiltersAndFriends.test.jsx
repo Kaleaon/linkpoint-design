@@ -75,6 +75,7 @@ describe("Radar filters, sorting, and status badges", () => {
       </AppProvider>
     );
 
+    fireEvent.click(getByTestId("radar-toggle-filters"));
     expect(getByTestId("radar-filter-controls")).toBeTruthy();
 
     // Status badges for Nyx Vaher (typing, 1240d, Seen 7m) and Kit Sandalwood (sitting)
@@ -149,13 +150,16 @@ describe("Friends offline IM and Request Teleport", () => {
       </AppProvider>
     );
 
+    // Expand Nyx Vaher's collapsed Permissions & Actions disclosure
+    fireEvent.click(getByTestId("friend-card-toggle-fr-1"));
     const reqTpBtn = getByLabelText("Request teleport from Nyx Vaher");
     fireEvent.click(reqTpBtn);
     expect(getByTestId("toast").textContent).toContain(
       "Teleport request sent to Nyx Vaher"
     );
 
-    // Offline friends do not show Request Teleport
+    // Offline friends do not show Request Teleport even when expanded
+    fireEvent.click(getByTestId("friend-card-toggle-fr-4"));
     expect(queryByLabelText("Request teleport from Sable Ashgrove")).toBeNull();
   });
 });

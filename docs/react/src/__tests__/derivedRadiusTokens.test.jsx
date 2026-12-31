@@ -518,7 +518,7 @@ describe("Shared primitives radius layout matrix", () => {
       const isLcars = LK?.card === "cap" || LK?.head === "sweep";
       const expectedInnerRadius = isLcars ? "0px" : V.rControl;
 
-      const { getByRole, getByText, container, unmount } = renderWithAppTheme(
+      const { getByRole, getByText, baseElement, unmount } = renderWithAppTheme(
         <BlockKeypad
           initialValue="100"
           onConfirm={() => {}}
@@ -527,7 +527,7 @@ describe("Shared primitives radius layout matrix", () => {
         { layout: layoutId }
       );
 
-      const readoutWell = Array.from(container.querySelectorAll("div")).find(
+      const readoutWell = Array.from(baseElement.querySelectorAll("div")).find(
         (el) => el.style.borderLeft && el.style.borderLeft.includes("4px solid")
       );
       expect(readoutWell).toBeTruthy();
