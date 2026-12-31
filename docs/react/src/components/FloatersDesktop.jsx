@@ -52,16 +52,32 @@ export default function FloatersDesktop() {
   const handlePieSelect = (actionId, target) => {
     setPieMenu(null);
     if (actionId === "touch") actions.notify(`Touched ${target.name}`);
-    else if (actionId === "pay")
+    else if (actionId === "pay") {
+      const currentBalance =
+        typeof state.lindenBalance === "number" ? state.lindenBalance : 4250;
       actions.setDialog({
         icon: "banknote",
         kind: "PAY L$",
         title: `Pay ${target.name}`,
         body: `Enter L$ amount to transfer.`,
-        meta: "Current Balance: L$ 4,250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
+        meta: `Current Balance: L$ ${currentBalance.toLocaleString("en-US")}`,
+        buttons: [
+          { label: "CANCEL" },
+          {
+            label: "PAY L$ 50",
+            primary: true,
+            pick: () => {
+              if (currentBalance >= 50) {
+                actions.setLindenBalance((b) => Math.max(0, b - 50));
+                actions.notify(`Paid L$ 50 to ${target.name}`);
+              } else {
+                actions.notify("Insufficient L$ balance");
+              }
+            },
+          },
+        ],
       });
-    else if (actionId === "profile") {
+    } else if (actionId === "profile") {
       actions.setScreen("Profile");
       actions.notify(`Opened profile: ${target.name}`);
     } else if (actionId === "mute") actions.notify(`Muted ${target.name}`);
