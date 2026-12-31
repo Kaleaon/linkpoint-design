@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import Inventory from "../Inventory.jsx";
-import { AppProvider } from "../../context/AppContext.jsx";
+import { AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
 import { INVENTORY_FOLDERS } from "../../data/content.js";
 import {
@@ -302,5 +302,80 @@ describe("Inventory - Custom Folder Creation", () => {
     fireEvent.click(screen.getByLabelText("Move selected items to folder"));
 
     expect(screen.getByLabelText("Move to Vehicles")).toBeInTheDocument();
+  });
+});
+
+describe("Inventory - Batch Wear", () => {
+  function InventoryWithSubViewControls() {
+    const { actions } = useApp();
+    return (
+      <>
+        <div>
+          <button
+            type="button"
+            onClick={() => actions.setTab("Inventory", "ALL")}
+          >
+            SUB_ALL
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.setTab("Inventory", "WORN")}
+          >
+            SUB_WORN
+          </button>
+          <button
+            type="button"
+            onClick={() => actions.setTab("Inventory", "RECENT")}
+          >
+            SUB_RECENT
+          </button>
+        </div>
+        <Inventory />
+      </>
+    );
+  }
+
+  function renderInventoryWithSubViews() {
+    return render(
+      <AppProvider>
+        <ThemeProvider>
+          <InventoryWithSubViewControls />
+        </ThemeProvider>
+      </AppProvider>
+    );
+  }
+
+  it("shows newly equipped items in WORN subview and keeps them in RECENT", () => {
+    renderInventoryWithSubViews();
+
+    // Initially Sunset Lamp v3 is not in the WORN subview
+    fireEvent.click(screen.getByText("SUB_WORN"));
+    expect(
+      screen.queryByRole("button", { name: "Sunset Lamp v3" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Urban Jacket" })
+    ).toBeInTheDocument();
+
+    // Return to ALL, select Sunset Lamp v3, and click WEAR
+    fireEvent.click(screen.getByText("SUB_ALL"));
+    fireEvent.click(screen.getByLabelText("Toggle selection mode"));
+    fireEvent.click(screen.getByRole("button", { name: "Sunset Lamp v3" }));
+    fireEvent.click(screen.getByLabelText("Wear selected items"));
+
+    // Switch to WORN and verify Sunset Lamp v3 now appears alongside existing worn items
+    fireEvent.click(screen.getByText("SUB_WORN"));
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Urban Jacket" })
+    ).toBeInTheDocument();
+
+    // Verify existing "recent" tag was preserved
+    fireEvent.click(screen.getByText("SUB_RECENT"));
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
   });
 });

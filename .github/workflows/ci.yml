@@ -21,9 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Clone Ktheme repository
-        run: git clone --depth 1 https://github.com/Kaleaon/Ktheme.git ../Ktheme
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
