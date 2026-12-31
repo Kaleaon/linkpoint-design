@@ -122,3 +122,61 @@ export function getDefaultWorldHudTopEssentials(isTabletViewport = false) {
     ? [...cfg.defaultTopEssentialsTablet]
     : [...cfg.defaultTopEssentialsCompact];
 }
+
+/**
+ * Default expanded state for the People Radar filter and utility strip.
+ */
+export function isRadarFilterStripDefaultExpanded() {
+  return Boolean(DECLUTTER_CONTRACTS.peopleRadar?.defaultFilterStripExpanded);
+}
+
+/**
+ * Default expanded state for the People Radar overflow-sheet moderation accordion.
+ */
+export function isRadarModerationDefaultExpanded() {
+  return Boolean(
+    DECLUTTER_CONTRACTS.peopleRadar?.overflowModerationExpandedByDefault
+  );
+}
+
+/**
+ * Default expanded state for the People Radar overflow-sheet secondary actions accordion.
+ */
+export function isRadarSecondaryActionsDefaultExpanded() {
+  return Boolean(
+    DECLUTTER_CONTRACTS.peopleRadar?.overflowSecondaryExpandedByDefault
+  );
+}
+
+/**
+ * Default expanded state for a per-card Friends permissions & secondary actions disclosure.
+ */
+export function isFriendCardDisclosureDefaultExpanded() {
+  return Boolean(
+    DECLUTTER_CONTRACTS.peopleFriends?.defaultCardDisclosureExpanded
+  );
+}
+
+/**
+ * Resolves whether an Area Search filter accordion section is expanded given
+ * active filter counts and manual user overrides.
+ */
+export function isAreaSearchSectionExpanded({
+  sectionId,
+  activeFilterCount = 0,
+  manualOverrides = {},
+} = {}) {
+  const cfg = DECLUTTER_CONTRACTS.areaSearchFilters;
+  if (
+    cfg?.manualToggleOverridesAutoExpand &&
+    Object.prototype.hasOwnProperty.call(manualOverrides, sectionId)
+  ) {
+    return Boolean(manualOverrides[sectionId]);
+  }
+  if ((cfg?.defaultExpandedSections || []).includes(sectionId)) return true;
+  if (cfg?.autoExpandCollapsedWithActiveFilter && activeFilterCount > 0) {
+    return true;
+  }
+  if ((cfg?.defaultCollapsedSections || []).includes(sectionId)) return false;
+  return false;
+}

@@ -6,6 +6,12 @@ import Icon from "../components/Icon.jsx";
 import ElevationBadge from "../components/ElevationBadge.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadarScope from "../components/RadarScope.jsx";
+import AccordionSection from "../components/AccordionSection.jsx";
+import {
+  isRadarFilterStripDefaultExpanded,
+  isRadarModerationDefaultExpanded,
+  isRadarSecondaryActionsDefaultExpanded,
+} from "../theme/declutterContracts.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -20,11 +26,47 @@ export default function Radar() {
   const { state, actions } = useApp();
   const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
   const [overflowTarget, setOverflowTarget] = useState(null);
+  const [filtersExpanded, setFiltersExpanded] = useState(() =>
+    isRadarFilterStripDefaultExpanded()
+  );
+  const [distanceFilter, setDistanceFilter] = useState("ALL");
+  const [sortBy, setSortBy] = useState("DISTANCE");
+  const [freezeOrder, setFreezeOrder] = useState(false);
+  const [secondaryExpanded, setSecondaryExpanded] = useState(() =>
+    isRadarSecondaryActionsDefaultExpanded()
+  );
+  const [moderationExpanded, setModerationExpanded] = useState(() =>
+    isRadarModerationDefaultExpanded()
+  );
 
   const objMode = state.rMode === "OBJ";
+  const activeFilterCount =
+    (distanceFilter !== "ALL" ? 1 : 0) +
+    (sortBy !== "DISTANCE" ? 1 : 0) +
+    (freezeOrder ? 1 : 0);
+
   const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)
+    .filter((item) => {
+      if (distanceFilter === "WHISPER") return item.distance <= 10;
+      if (distanceFilter === "CHAT") return item.distance <= 20;
+      return true;
+    })
     .slice()
-    .sort((a, b) => a.distance - b.distance);
+    .sort((a, b) =>
+      sortBy === "NAME" ? a.name.localeCompare(b.name) : a.distance - b.distance
+    );
+
+  const openOverflow = (target) => {
+    setSecondaryExpanded(isRadarSecondaryActionsDefaultExpanded());
+    setModerationExpanded(isRadarModerationDefaultExpanded());
+    setOverflowTarget(target);
+  };
+
+  const closeOverflow = () => {
+    setOverflowTarget(null);
+    setSecondaryExpanded(isRadarSecondaryActionsDefaultExpanded());
+    setModerationExpanded(isRadarModerationDefaultExpanded());
+  };
 
   return (
     <>
@@ -76,6 +118,71 @@ export default function Radar() {
       </div>
 
       <RadarScope />
+
+      <div
+        style={{
+          flex: "none",
+          padding: bleed ? `0 ${pad}` : `0 calc(${pad} * 1.35)`,
+        }}
+      >
+        <AccordionSection
+          id="filters"
+          testIdPrefix="radar"
+          title="FILTERS & UTILITIES"
+          icon="sliders"
+          expanded={filtersExpanded}
+          onToggle={() => setFiltersExpanded((prev) => !prev)}
+          count={activeFilterCount > 0 ? activeFilterCount : undefined}
+          hasActiveOverride={activeFilterCount > 0}
+          activeBadgeText={`${activeFilterCount} ACTIVE`}
+        >
+          <div
+            data-testid="radar-filter-chip-strip"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            {[
+              { id: "ALL", label: "ALL" },
+              { id: "CHAT", label: "CHAT ≤20m" },
+              { id: "WHISPER", label: "WHISPER ≤10m" },
+            ].map((opt) => (
+              <ActionButton
+                key={opt.id}
+                primary={distanceFilter === opt.id}
+                data-testid={`radar-filter-${opt.id.toLowerCase()}`}
+                onClick={() => setDistanceFilter(opt.id)}
+                label={`Filter radar: ${opt.label}`}
+                style={{ minHeight: "44px" }}
+              >
+                {opt.label}
+              </ActionButton>
+            ))}
+            <ActionButton
+              primary={sortBy !== "DISTANCE"}
+              data-testid="radar-sort-toggle"
+              onClick={() =>
+                setSortBy((prev) => (prev === "DISTANCE" ? "NAME" : "DISTANCE"))
+              }
+              label={`Sort radar by ${sortBy === "DISTANCE" ? "name" : "distance"}`}
+              style={{ minHeight: "44px" }}
+            >
+              {sortBy === "DISTANCE" ? "SORT: DIST" : "SORT: NAME"}
+            </ActionButton>
+            <ActionButton
+              primary={freezeOrder}
+              data-testid="radar-freeze-order"
+              onClick={() => setFreezeOrder((prev) => !prev)}
+              label="Freeze radar order"
+              style={{ minHeight: "44px" }}
+            >
+              {freezeOrder ? "ORDER FROZEN" : "FREEZE ORDER"}
+            </ActionButton>
+          </div>
+        </AccordionSection>
+      </div>
 
       <ScreenContainer
         style={{
@@ -312,7 +419,7 @@ export default function Radar() {
                   <ActionButton
                     data-testid="radar-action-more"
                     onClick={() =>
-                      setOverflowTarget({
+                      openOverflow({
                         name,
                         objMode,
                         secondaryActs,
@@ -367,69 +474,74 @@ export default function Radar() {
                     </span>
                     <ActionButton
                       compact
-                      onClick={() => setOverflowTarget(null)}
+                      onClick={closeOverflow}
                       label="Close more actions sheet"
                     >
                       <Icon name="x" size={13} />
                     </ActionButton>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    }}
+                  <AccordionSection
+                    id="secondary"
+                    testIdPrefix="radar-overflow"
+                    title={objMode ? "OBJECT ACTIONS" : "SECONDARY ACTIONS"}
+                    count={secondaryActs.length}
+                    expanded={secondaryExpanded}
+                    onToggle={() => setSecondaryExpanded((prev) => !prev)}
                   >
-                    {secondaryActs.map((label, i) => (
-                      <ActionButton
-                        key={i}
-                        onClick={() => {
-                          handleAction(label);
-                          setOverflowTarget(null);
-                        }}
-                        label={label}
-                      >
-                        {label}
-                      </ActionButton>
-                    ))}
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.dfont,
-                      }),
-                      letterSpacing: ".18em",
-                      color: V.err,
-                      paddingTop: "4px",
-                      borderTop: "1px solid " + V.outv,
-                    }}
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      {secondaryActs.map((label, i) => (
+                        <ActionButton
+                          key={i}
+                          onClick={() => {
+                            handleAction(label);
+                            closeOverflow();
+                          }}
+                          label={label}
+                          style={{ minHeight: "44px" }}
+                        >
+                          {label}
+                        </ActionButton>
+                      ))}
+                    </div>
+                  </AccordionSection>
+                  <AccordionSection
+                    id="moderation"
+                    testIdPrefix="radar-overflow"
+                    title={objMode ? "OBJECT MODERATION" : "MODERATION"}
+                    danger
+                    count={mods.length}
+                    expanded={moderationExpanded}
+                    onToggle={() => setModerationExpanded((prev) => !prev)}
                   >
-                    {objMode ? "OBJECT MODERATION" : "MODERATION"}
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    }}
-                  >
-                    {mods.map((label, i) => (
-                      <ActionButton
-                        key={i}
-                        danger
-                        onClick={() => {
-                          handleModeration(label);
-                          setOverflowTarget(null);
-                        }}
-                        label={label}
-                      >
-                        {label}
-                      </ActionButton>
-                    ))}
-                  </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      {mods.map((label, i) => (
+                        <ActionButton
+                          key={i}
+                          danger
+                          onClick={() => {
+                            handleModeration(label);
+                            closeOverflow();
+                          }}
+                          label={label}
+                          style={{ minHeight: "44px" }}
+                        >
+                          {label}
+                        </ActionButton>
+                      ))}
+                    </div>
+                  </AccordionSection>
                 </div>
               ) : null}
             </SurfacePanel>

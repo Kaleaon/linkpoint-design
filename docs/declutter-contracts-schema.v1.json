@@ -16,7 +16,10 @@
     "moreHub",
     "settingsPanels",
     "chatChrome",
-    "worldHud"
+    "worldHud",
+    "peopleRadar",
+    "peopleFriends",
+    "areaSearchFilters"
   ],
   "properties": {
     "$schema": {
@@ -353,6 +356,135 @@
               "const": false
             }
           }
+        }
+      }
+    },
+    "peopleRadar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultFilterStripExpanded",
+        "showActiveFilterBadgeWhenCollapsed",
+        "overflowSecondaryExpandedByDefault",
+        "overflowModerationExpandedByDefault",
+        "overflowModerationDangerStyle"
+      ],
+      "properties": {
+        "defaultFilterStripExpanded": {
+          "type": "boolean",
+          "const": false
+        },
+        "showActiveFilterBadgeWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "overflowSecondaryExpandedByDefault": {
+          "type": "boolean",
+          "const": true
+        },
+        "overflowModerationExpandedByDefault": {
+          "type": "boolean",
+          "const": false
+        },
+        "overflowModerationDangerStyle": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "peopleFriends": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultCardDisclosureExpanded",
+        "primaryImAlwaysVisible",
+        "collapsedCardSections",
+        "preserveConferenceSelectMode"
+      ],
+      "properties": {
+        "defaultCardDisclosureExpanded": {
+          "type": "boolean",
+          "const": false
+        },
+        "primaryImAlwaysVisible": {
+          "type": "boolean",
+          "const": true
+        },
+        "collapsedCardSections": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["permissions", "secondaryActions"]
+          }
+        },
+        "preserveConferenceSelectMode": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "areaSearchFilters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "autoExpandCollapsedWithActiveFilter",
+        "manualToggleOverridesAutoExpand",
+        "showActiveCountBadge"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "display",
+              "range",
+              "sort",
+              "objectFlags",
+              "clickAction",
+              "distance",
+              "exclude",
+              "permissions",
+              "forSale"
+            ]
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "display",
+              "range",
+              "sort",
+              "objectFlags",
+              "clickAction",
+              "distance",
+              "exclude",
+              "permissions",
+              "forSale"
+            ]
+          }
+        },
+        "autoExpandCollapsedWithActiveFilter": {
+          "type": "boolean",
+          "const": true
+        },
+        "manualToggleOverridesAutoExpand": {
+          "type": "boolean",
+          "const": true
+        },
+        "showActiveCountBadge": {
+          "type": "boolean",
+          "const": true
         }
       }
     }

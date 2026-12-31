@@ -70,8 +70,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 44);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
-    assert.equal(result.declutter.counts.contracts, 6);
+    assert.equal(result.declutter.counts.contracts, 10);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.declutter.counts.areaSearchSections, 9);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -177,6 +178,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       declutter.splitPane.defaultVisible = true;
       declutter.moreHub.defaultExpandedCategories.push("System and Account");
       declutter.voiceBar.hiddenSessionStates.push("connected");
+      declutter.areaSearchFilters.defaultExpandedSections.push("objectFlags");
       fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
 
       const result = validateDeclutterContracts(tmpRoot);
@@ -196,6 +198,14 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes('voiceBar state "connected"')),
         `Expected voiceBar overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('areaSearchFilters section "objectFlags"')
+        ),
+        `Expected areaSearchFilters overlap error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
