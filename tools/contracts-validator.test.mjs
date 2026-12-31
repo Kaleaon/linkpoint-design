@@ -86,8 +86,10 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
-    assert.equal(result.declutter.counts.contracts, 11);
+    assert.equal(result.declutter.counts.contracts, 12);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.ok(result.declutter.counts.parcelEstateAdminSections >= 16);
+    assert.ok(result.declutter.counts.parcelEstateDangerSections >= 3);
     assert.equal(result.declutter.counts.areaSearchSections, 9);
     assert.equal(result.wearable.counts.overviewSections, 3);
     assert.ok(result.wearable.counts.overviewActions >= 12);
@@ -254,6 +256,45 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           e.includes('areaSearchFilters section "objectFlags"')
         ),
         `Expected areaSearchFilters overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when parcelEstateAdmin danger sections are expanded or overlap with defaultCollapsedSections", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.parcelEstateAdmin.defaultExpandedSections.push(
+        "estate_object_return"
+      );
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('parcelEstateAdmin section "estate_object_return"')
+        ),
+        `Expected parcelEstateAdmin overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes(
+            'parcelEstateAdmin danger section "estate_object_return" cannot be in defaultExpandedSections'
+          )
+        ),
+        `Expected parcelEstateAdmin danger error, got: ${result.errors.join(
           "; "
         )}`
       );

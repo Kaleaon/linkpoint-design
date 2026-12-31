@@ -845,6 +845,38 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Parcel/Estate admin expanded and collapsed sections must be disjoint, and danger sections must default collapsed
+  const expandedParcelEstate = new Set(
+    data.parcelEstateAdmin?.defaultExpandedSections || []
+  );
+  const collapsedParcelEstate = new Set(
+    data.parcelEstateAdmin?.defaultCollapsedSections || []
+  );
+  const dangerParcelEstate = new Set(
+    data.parcelEstateAdmin?.dangerSections || []
+  );
+  for (const sectionId of collapsedParcelEstate) {
+    if (expandedParcelEstate.has(sectionId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: parcelEstateAdmin section "${sectionId}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  if (data.parcelEstateAdmin?.dangerSectionsDefaultCollapsed) {
+    for (const dangerId of dangerParcelEstate) {
+      if (expandedParcelEstate.has(dangerId)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: parcelEstateAdmin danger section "${dangerId}" cannot be in defaultExpandedSections`
+        );
+      }
+      if (!collapsedParcelEstate.has(dangerId)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: parcelEstateAdmin danger section "${dangerId}" must be in defaultCollapsedSections`
+        );
+      }
+    }
+  }
+
   // Area Search expanded + collapsed sections must partition all 9 canonical sections
   const expandedArea = new Set(
     data.areaSearchFilters?.defaultExpandedSections || []
@@ -915,7 +947,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 11,
+      contracts: 12,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -924,6 +956,9 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
       ).length,
+      parcelEstateAdminSections:
+        expandedParcelEstate.size + collapsedParcelEstate.size,
+      parcelEstateDangerSections: dangerParcelEstate.size,
       areaSearchSections: allArea.size,
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
