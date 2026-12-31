@@ -54,7 +54,7 @@ function resolvePaths(designRoot, androidRoot) {
       canonicalTokens: path.join(
         designRoot,
         "schemas",
-        "android-canonical-tokens.schema.v6.json"
+        "android-canonical-tokens.schema.v7.json"
       ),
       skinContracts: path.join(
         designRoot,

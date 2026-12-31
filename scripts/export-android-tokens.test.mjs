@@ -554,7 +554,10 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(parsed.motionContracts.profiles.STANDARD.settleMs, 280);
       assert.equal(parsed.motionContracts.profiles.EXPRESSIVE.settleMs, 340);
       assert.equal(parsed.motionContracts.profiles.REDUCED.settleMs, 0);
-      assert.equal(parsed.motionContracts.reducedMotionPolicy.overlay.mode, "CROSSFADE");
+      assert.equal(
+        parsed.motionContracts.reducedMotionPolicy.overlay.mode,
+        "CROSSFADE"
+      );
 
       const missingMotion = structuredClone(parsed);
       delete missingMotion.motionContracts;

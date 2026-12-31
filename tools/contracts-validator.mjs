@@ -628,10 +628,9 @@ function loadMotionContractsEsm(esmPath) {
   const transformed = source
     .replace(/\bexport\s+const\s+/g, "const ")
     .replace(/\bexport\s+function\s+/g, "function ");
-  const script = new vm.Script(
-    `${transformed}\n;({ MOTION_CONTRACTS });`,
-    { filename: esmPath }
-  );
+  const script = new vm.Script(`${transformed}\n;({ MOTION_CONTRACTS });`, {
+    filename: esmPath,
+  });
   const sandbox = {};
   const result = script.runInNewContext(sandbox);
   return result?.MOTION_CONTRACTS;

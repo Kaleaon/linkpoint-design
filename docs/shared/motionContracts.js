@@ -136,6 +136,16 @@ export function formatCubicBezier(tuple) {
   return `cubic-bezier(${tuple.join(", ")})`;
 }
 
+function resolveProfileKey(profile, reducedMotion) {
+  if (reducedMotion || profile === "REDUCED") {
+    return "REDUCED";
+  }
+  if (profile === "EXPRESSIVE") {
+    return "EXPRESSIVE";
+  }
+  return "STANDARD";
+}
+
 /**
  * Resolves canonical motion tokens for the given profile name and reduced-motion state.
  */
@@ -143,12 +153,7 @@ export function resolveMotionProfileTokens(
   profile = "STANDARD",
   { reducedMotion = false } = {}
 ) {
-  const key =
-    reducedMotion || profile === "REDUCED"
-      ? "REDUCED"
-      : profile === "EXPRESSIVE"
-        ? "EXPRESSIVE"
-        : "STANDARD";
+  const key = resolveProfileKey(profile, reducedMotion);
   return MOTION_CONTRACTS.profiles[key];
 }
 
@@ -159,11 +164,12 @@ export function createThemeMotionTokens(
   profile = "STANDARD",
   { reducedMotion = false } = {}
 ) {
-  const active = resolveMotionProfileTokens(profile, { reducedMotion });
+  const activeProfile = resolveProfileKey(profile, reducedMotion);
+  const active = MOTION_CONTRACTS.profiles[activeProfile];
   const reduced = MOTION_CONTRACTS.profiles.REDUCED;
   const overlayFallback = MOTION_CONTRACTS.reducedMotionPolicy.overlay;
   return {
-    profile: reducedMotion ? "REDUCED" : profile === "EXPRESSIVE" ? "EXPRESSIVE" : "STANDARD",
+    profile: activeProfile,
     duration: `${active.settleMs}ms`,
     durationFast: `${active.pressMs}ms`,
     durationReflow: `${active.reflowMs}ms`,

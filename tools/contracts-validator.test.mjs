@@ -275,9 +275,17 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
   it("fails when docs/shared/motionContracts.js drifts from docs/motion-contracts.v1.json", () => {
     const tmpRoot = makeTempContractsRepo();
     try {
-      const esmPath = path.join(tmpRoot, "docs", "shared", "motionContracts.js");
+      const esmPath = path.join(
+        tmpRoot,
+        "docs",
+        "shared",
+        "motionContracts.js"
+      );
       const content = fs.readFileSync(esmPath, "utf8");
-      fs.writeFileSync(esmPath, content.replace("settleMs: 280", "settleMs: 300"));
+      fs.writeFileSync(
+        esmPath,
+        content.replace("settleMs: 280", "settleMs: 300")
+      );
 
       const result = validateMotionContracts(tmpRoot);
       assert.equal(result.valid, false);
@@ -302,7 +310,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       const result = validateMotionContracts(tmpRoot);
       assert.equal(result.valid, false);
       assert.ok(
-        result.errors.some((e) => e.includes("REDUCED profile settleMs must be 0")),
+        result.errors.some((e) =>
+          e.includes("REDUCED profile settleMs must be 0")
+        ),
         `Expected REDUCED settleMs error, got: ${result.errors.join("; ")}`
       );
       assert.ok(
