@@ -562,6 +562,8 @@ async function runTestSuite() {
       "navigation-taxonomy.v1.json",
       "declutter-contracts.v1.json",
       "declutter-contracts-schema.v1.json",
+      "wear-companion-tokens.v1.json",
+      "wear-companion-tokens-schema.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)
@@ -671,7 +673,7 @@ async function runTestSuite() {
     const m3V = { ...PALETTES.material_design.c, rs: "12px", rp: "16px" };
     const m3Card = sharedLook.cardLooks(m3V, "14px").box;
     assert.strictEqual(
-      m3Card.background,
+      m3Card.backgroundColor || m3Card.background,
       m3V.surfaceContainer,
       "Material 3 box card must use surfaceContainer"
     );
@@ -701,7 +703,7 @@ async function runTestSuite() {
       "Metro flat card must accent with V.pri"
     );
     assert.strictEqual(
-      metroCard.background,
+      metroCard.backgroundColor || metroCard.background,
       metroV.surfaceContainerLow,
       "Metro flat card must use surfaceContainerLow"
     );

@@ -26,6 +26,10 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     elevation = "default",
     shape = "default",
     borderStyle = "default",
+    useDefaultBorder = true,
+    allowBorderlessInBrutalist = false,
+    allowOnTonal = false,
+    highContrast = false,
     style,
     className,
     children,
@@ -41,7 +45,12 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const pad = ctx?.pad || "12px";
   const layoutId = ctx?.layoutId || V?.layoutId;
   const effectivePad = padOverride !== undefined ? padOverride : pad;
-  const lookStyle = panelLook(V, LK, effectivePad, accent, layoutId, {
+  const lookStyle = panelLook(V, LK, effectivePad, accent, {
+    layoutId,
+    highContrast,
+    useDefaultBorder,
+    allowBorderlessInBrutalist,
+    allowOnTonal,
     tone,
     elevation,
     shape,

@@ -101,11 +101,13 @@ export default function World3D() {
     headLook,
     isFloat,
     isConsole,
+    isStargateConsole,
     LK = {},
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
-  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const showBareThemeTrigger =
+    headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const [pieMenu, setPieMenu] = useState(null);
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(
@@ -184,17 +186,37 @@ export default function World3D() {
     });
   };
 
+  const openPayDialog = (target) => {
+    const currentBalance =
+      typeof state.lindenBalance === "number" ? state.lindenBalance : 4250;
+    actions.setDialog({
+      icon: "banknote",
+      kind: "PAY L$",
+      title: `Pay ${target.name}`,
+      body: `Enter L$ amount to transfer to ${target.name}.`,
+      meta: `Current Balance: L$ ${currentBalance.toLocaleString("en-US")}`,
+      buttons: [
+        { label: "CANCEL" },
+        {
+          label: "PAY L$ 50",
+          primary: true,
+          pick: () => {
+            if (currentBalance >= 50) {
+              actions.setLindenBalance((b) => Math.max(0, b - 50));
+              actions.notify(`Paid L$ 50 to ${target.name}`);
+            } else {
+              actions.notify("Insufficient L$ balance");
+            }
+          },
+        },
+      ],
+    });
+  };
+
   const handleActionSheetAction = (actionId, target, meta = {}) => {
     if (actionId === "pay") {
       setActionSheetTarget(null);
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4,250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+      openPayDialog(target);
       return;
     }
     if (actionId === "profile") {
@@ -248,15 +270,7 @@ export default function World3D() {
   const handlePieSelect = (actionId, target) => {
     setPieMenu(null);
     if (actionId === "touch") actions.notify(`Touched ${target.name}`);
-    else if (actionId === "pay")
-      actions.setDialog({
-        icon: "banknote",
-        kind: "PAY L$",
-        title: `Pay ${target.name}`,
-        body: `Enter L$ amount to transfer to ${target.name}.`,
-        meta: "Current Balance: L$ 4, 250",
-        buttons: [{ label: "CANCEL" }, { label: "PAY L$ 50", primary: true }],
-      });
+    else if (actionId === "pay") openPayDialog(target);
     else if (actionId === "profile") {
       actions.setScreen("Profile");
       actions.notify(`Opened profile: ${target.name}`);
