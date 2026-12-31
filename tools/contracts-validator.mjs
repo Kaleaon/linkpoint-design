@@ -789,7 +789,9 @@ export function validateFormFactorTokens(repoRoot = DEFAULT_REPO_ROOT) {
     byName.get("cardSurface").hex !== cardSurfaceHex
   ) {
     errors.push(
-      `docs/form-factor-tokens.v1.json: wearOs.surfaces.cardSurface (${cardSurfaceHex}) does not match palette cardSurface (${byName.get("cardSurface").hex})`
+      `docs/form-factor-tokens.v1.json: wearOs.surfaces.cardSurface (${cardSurfaceHex}) does not match palette cardSurface (${
+        byName.get("cardSurface").hex
+      })`
     );
   }
   if (
@@ -798,7 +800,9 @@ export function validateFormFactorTokens(repoRoot = DEFAULT_REPO_ROOT) {
     byName.get("tileBackground").hex !== tileBackgroundHex
   ) {
     errors.push(
-      `docs/form-factor-tokens.v1.json: wearOs.surfaces.tileBackground (${tileBackgroundHex}) does not match palette tileBackground (${byName.get("tileBackground").hex})`
+      `docs/form-factor-tokens.v1.json: wearOs.surfaces.tileBackground (${tileBackgroundHex}) does not match palette tileBackground (${
+        byName.get("tileBackground").hex
+      })`
     );
   }
 
@@ -827,7 +831,13 @@ export function validateFormFactorTokens(repoRoot = DEFAULT_REPO_ROOT) {
         foregroundContrastPairsChecked += 1;
         if (ratio === null || ratio < minContrast) {
           errors.push(
-            `docs/form-factor-tokens.v1.json: Wear OS foreground token "${entry.name}" (${entry.hex}) fails WCAG AA contrast against "${targetName}" (${targetHex}): ${ratio === null ? "invalid" : ratio.toFixed(2)}:1 < ${minContrast}:1`
+            `docs/form-factor-tokens.v1.json: Wear OS foreground token "${
+              entry.name
+            }" (${
+              entry.hex
+            }) fails WCAG AA contrast against "${targetName}" (${targetHex}): ${
+              ratio === null ? "invalid" : ratio.toFixed(2)
+            }:1 < ${minContrast}:1`
           );
         }
       }
@@ -844,7 +854,13 @@ export function validateFormFactorTokens(repoRoot = DEFAULT_REPO_ROOT) {
         foregroundContrastPairsChecked += 1;
         if (ratio === null || ratio < minContrast) {
           errors.push(
-            `docs/form-factor-tokens.v1.json: Wear OS onContainer token "${entry.name}" (${entry.hex}) fails WCAG AA contrast against "${targetName}" (${targetHex}): ${ratio === null ? "invalid" : ratio.toFixed(2)}:1 < ${minContrast}:1`
+            `docs/form-factor-tokens.v1.json: Wear OS onContainer token "${
+              entry.name
+            }" (${
+              entry.hex
+            }) fails WCAG AA contrast against "${targetName}" (${targetHex}): ${
+              ratio === null ? "invalid" : ratio.toFixed(2)
+            }:1 < ${minContrast}:1`
           );
         }
       }

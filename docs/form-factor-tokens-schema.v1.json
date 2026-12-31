@@ -117,11 +117,30 @@
           ],
           "properties": {
             "defaultPaletteKey": { "type": "string", "minLength": 1 },
-            "minAaContrast": { "type": "number", "minimum": 4.5, "maximum": 21 },
-            "maxCardLuminance": { "type": "number", "minimum": 0, "maximum": 0.2 },
-            "maxChipLuminance": { "type": "number", "minimum": 0, "maximum": 0.2 },
-            "maxMutedLuminance": { "type": "number", "minimum": 0, "maximum": 0.3 },
-            "oledBackgroundHex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+            "minAaContrast": {
+              "type": "number",
+              "minimum": 4.5,
+              "maximum": 21
+            },
+            "maxCardLuminance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "maxChipLuminance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "maxMutedLuminance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.3
+            },
+            "oledBackgroundHex": {
+              "type": "string",
+              "pattern": "^#[0-9A-F]{6}$"
+            },
             "onLightHex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
             "onDarkHex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" }
           }

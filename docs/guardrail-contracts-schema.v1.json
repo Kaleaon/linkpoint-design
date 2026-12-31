@@ -203,7 +203,10 @@
               "uniqueItems": true,
               "items": { "type": "string", "minLength": 1 }
             },
-            "allowedWrapperDefinitionFile": { "type": "string", "minLength": 1 },
+            "allowedWrapperDefinitionFile": {
+              "type": "string",
+              "minLength": 1
+            },
             "themedFormListMarkers": {
               "type": "array",
               "minItems": 1,
