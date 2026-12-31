@@ -2116,6 +2116,19 @@ export function buildCards({ state, actions, layoutName, paletteName }) {
             : actions.setPref("telemetryVerbosity", v),
       },
       {
+        icon: toggles.telemetryPaused ? "play" : "pause",
+        title: "Pause live telemetry",
+        body: toggles.telemetryPaused
+          ? "Paused · status bars and diagnostics stay static until resumed."
+          : "Live · status bars and diagnostics update automatically.",
+        toggle: true,
+        on: Boolean(toggles.telemetryPaused),
+        togglePick: () =>
+          actions.toggleTelemetryPaused
+            ? actions.toggleTelemetryPaused()
+            : actions.toggleSetting("telemetryPaused"),
+      },
+      {
         icon: "eye",
         title: "Draw distance",
         right: prefs.draw,

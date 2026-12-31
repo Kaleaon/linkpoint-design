@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useAppState } from "../useAppState.js";
+import {
+  useAppState,
+  TELEMETRY_PAUSED_STORAGE_KEY,
+  LINKPOINT_PREFS_KEY,
+} from "../useAppState.js";
 import { PRIMARY_LAYOUT_KEYS } from "../../theme/layouts.js";
 
 describe("useAppState hook - Balance Polling & Sync", () => {
@@ -243,5 +247,86 @@ describe("useAppState hook - cycleLayout canonical keys", () => {
       result.current.actions.cycleLayout();
     });
     expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[1]);
+  });
+});
+
+describe("useAppState hook - telemetryPaused preference & reduced-motion default", () => {
+  const originalMatchMedia = window.matchMedia;
+
+  const mockReducedMotion = (matches) => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === "(prefers-reduced-motion: reduce)" ? matches : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    mockReducedMotion(false);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    window.matchMedia = originalMatchMedia;
+    vi.restoreAllMocks();
+  });
+
+  it("defaults telemetryPaused to false when reduced motion is off and no override is saved", () => {
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(false);
+    expect(result.current.state.toggles.telemetryPaused).toBe(false);
+  });
+
+  it("defaults telemetryPaused to true when prefers-reduced-motion: reduce matches and no override is saved", () => {
+    mockReducedMotion(true);
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(true);
+    expect(result.current.state.toggles.telemetryPaused).toBe(true);
+  });
+
+  it("honors an explicit saved localStorage override even when prefers-reduced-motion: reduce matches", () => {
+    mockReducedMotion(true);
+    localStorage.setItem(TELEMETRY_PAUSED_STORAGE_KEY, "false");
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(false);
+    expect(result.current.state.toggles.telemetryPaused).toBe(false);
+  });
+
+  it("honors an explicit saved toggle inside LINKPOINT_PREFS_KEY", () => {
+    mockReducedMotion(false);
+    localStorage.setItem(
+      LINKPOINT_PREFS_KEY,
+      JSON.stringify({ toggles: { telemetryPaused: true } })
+    );
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(true);
+  });
+
+  it("persists telemetryPaused and announces state changes when toggled", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleTelemetryPaused();
+    });
+
+    expect(result.current.state.telemetryPaused).toBe(true);
+    expect(result.current.state.toggles.telemetryPaused).toBe(true);
+    expect(localStorage.getItem(TELEMETRY_PAUSED_STORAGE_KEY)).toBe("true");
+    expect(result.current.state.announcement).toBe("Live telemetry paused");
+
+    act(() => {
+      result.current.actions.toggleSetting("telemetryPaused");
+    });
+
+    expect(result.current.state.telemetryPaused).toBe(false);
+    expect(result.current.state.toggles.telemetryPaused).toBe(false);
+    expect(localStorage.getItem(TELEMETRY_PAUSED_STORAGE_KEY)).toBe("false");
+    expect(result.current.state.announcement).toBe("Live telemetry resumed");
   });
 });
