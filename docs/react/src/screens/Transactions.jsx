@@ -10,6 +10,10 @@ import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
 
+const SECOND_LIFE_BUY_CURRENCY_URL = "https://secondlife.com/my/lindex/buy.php";
+const SECOND_LIFE_TRANSACTION_HISTORY_URL =
+  "https://accounts.secondlife.com/transaction_history";
+
 const TRANSACTIONS_DATA = [
   {
     id: "tx-84920412",
@@ -141,21 +145,11 @@ export default function Transactions() {
     });
   };
 
-  const openBuyKeypad = () => {
-    setKeypadConfig({
-      title: "BUY LINDEN DOLLARS",
-      subtitle:
-        "Enter exact custom amount to purchase via LindeX (Rate: ~248.5 L$/USD)",
-      systemCode: "FIN-01-BUY",
-      initialValue: 1000,
-      presets: [500, 1000, 2500, 5000],
-      onConfirm: (amt) => {
-        actions.setLindenBalance((b) => b + amt);
-        actions.notify(`Purchased L$ ${amt.toLocaleString()} via LindeX`);
-        setKeypadConfig(null);
-      },
-      onCancel: () => setKeypadConfig(null),
-    });
+  const openExternalPortal = (url, label) => {
+    if (typeof window !== "undefined" && typeof window.open === "function") {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+    actions.notify(label);
   };
 
   const openSendKeypad = () => {
@@ -182,31 +176,43 @@ export default function Transactions() {
   const buyLindenDollars = () => {
     actions.setDialog({
       icon: "banknote",
-      kind: "LINDEX EXCHANGE",
-      title: "Buy Linden Dollars (L$)",
-      body: "Choose a package or enter a custom amount via keypad:",
-      meta: "LindeX Exchange Rate: ~248.5 L$/USD · Billing on file: Visa (...4412)",
+      kind: "LINDEX WEB PORTAL",
+      title: "Buy Linden Dollars via LindeX",
+      body: "Linden Dollar (L$) purchases are completed on the official Second Life LindeX web portal. Linkpoint never collects payment or card details in-app.",
+      meta: `Destination: ${SECOND_LIFE_BUY_CURRENCY_URL} · Grid-scoped handoff (Second Life only)`,
       buttons: [
         {
-          label: "L$ 1,000 ($4.02)",
-          pick: () => {
-            actions.setLindenBalance((b) => b + 1000);
-            actions.notify("Purchased L$ 1,000 via LindeX");
-          },
-        },
-        {
-          label: "L$ 2,500 ($10.06)",
+          label: "OPEN LINDEX PORTAL",
           primary: true,
-          pick: () => {
-            actions.setLindenBalance((b) => b + 2500);
-            actions.notify("Purchased L$ 2,500 via LindeX");
-          },
-        },
-        {
-          label: "CUSTOM AMOUNT (KEYPAD)...",
-          pick: () => openBuyKeypad(),
+          pick: () =>
+            openExternalPortal(
+              SECOND_LIFE_BUY_CURRENCY_URL,
+              "Opened official LindeX web portal"
+            ),
         },
         { label: "CANCEL", dim: true },
+      ],
+    });
+  };
+
+  const openWebTransactionHistory = () => {
+    actions.setDialog({
+      icon: "receipt",
+      kind: "ACCOUNT LEDGER",
+      title: "Second Life Web Transaction History",
+      body: "Full itemized L$ statements and land tier receipts are hosted on the official Second Life account portal.",
+      meta: `Destination: ${SECOND_LIFE_TRANSACTION_HISTORY_URL}`,
+      buttons: [
+        {
+          label: "OPEN WEB HISTORY",
+          primary: true,
+          pick: () =>
+            openExternalPortal(
+              SECOND_LIFE_TRANSACTION_HISTORY_URL,
+              "Opened Second Life web transaction history"
+            ),
+        },
+        { label: "CLOSE", dim: true },
       ],
     });
   };
@@ -342,8 +348,8 @@ export default function Transactions() {
                   marginTop: "2px",
                 }}
               >
-                ≈ ${(balance / 248.5).toFixed(2)} USD (LindeX benchmark ~248.5
-                L$/USD)
+                L$ purchases and full statements open in the official Second
+                Life web portal
               </div>
             </div>
           </div>
@@ -371,6 +377,14 @@ export default function Transactions() {
             >
               <Icon name="send" size={14} />
               <span>SEND L$...</span>
+            </ActionButton>
+
+            <ActionButton
+              onClick={openWebTransactionHistory}
+              aria-label="Open web transaction history"
+            >
+              <Icon name="globe" size={14} />
+              <span>WEB HISTORY</span>
             </ActionButton>
 
             <ActionButton

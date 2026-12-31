@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { RADAR_AVATARS, RADAR_OBJECTS, COMPASS } from "../data/content.js";
@@ -6,6 +6,7 @@ import Icon from "../components/Icon.jsx";
 import ElevationBadge from "../components/ElevationBadge.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadarScope from "../components/RadarScope.jsx";
+import SearchCombobox from "../components/SearchCombobox.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -14,6 +15,83 @@ import ActionButton from "../components/ActionButton.jsx";
 const bandTone = (V, dm) =>
   dm <= 10 ? V.pri : dm <= 20 ? V.ok : dm <= 100 ? V.info : V.ink2;
 
+export const RADAR_AVATAR_FILTERS = [
+  { id: "ALL", label: "ALL" },
+  { id: "CHAT", label: "CHAT (20m)" },
+  { id: "FRIENDS", label: "FRIENDS" },
+  { id: "SAME_ALT", label: "SAME ALT" },
+];
+
+export const RADAR_AVATAR_SORTS = [
+  { id: "DISTANCE", label: "Distance" },
+  { id: "NAME", label: "Name" },
+  { id: "ALTITUDE", label: "Altitude" },
+  { id: "FRIENDS", label: "Friends first" },
+];
+
+export const SAME_ALTITUDE_THRESHOLD_M = 5;
+export const YOUNG_AVATAR_THRESHOLD_DAYS = 30;
+
+export function formatSeenDuration(seconds) {
+  if (typeof seconds !== "number" || seconds < 0) return null;
+  if (seconds < 60) return "<1m";
+  const totalMinutes = Math.floor(seconds / 60);
+  if (totalMinutes < 60) return `${totalMinutes}m`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+}
+
+export function filterAndSortRadarAvatars(
+  avatars,
+  { query = "", filter = "ALL", sort = "DISTANCE" } = {}
+) {
+  const trimmed = query.trim().toLowerCase();
+  const filtered = avatars.filter((avatar) => {
+    if (trimmed) {
+      const matchesName = avatar.name.toLowerCase().includes(trimmed);
+      const matchesMeta = (avatar.meta || "").toLowerCase().includes(trimmed);
+      if (!matchesName && !matchesMeta) return false;
+    }
+    switch (filter) {
+      case "CHAT":
+        return avatar.distance <= 20;
+      case "FRIENDS":
+        return Boolean(avatar.friend);
+      case "SAME_ALT":
+        return Math.abs(avatar.zDelta || 0) <= SAME_ALTITUDE_THRESHOLD_M;
+      case "ALL":
+      default:
+        return true;
+    }
+  });
+
+  return filtered.slice().sort((a, b) => {
+    switch (sort) {
+      case "NAME":
+        return (
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+          a.distance - b.distance
+        );
+      case "ALTITUDE":
+        return (
+          Math.abs(a.zDelta || 0) - Math.abs(b.zDelta || 0) ||
+          a.distance - b.distance
+        );
+      case "FRIENDS": {
+        const friendDiff = (b.friend ? 1 : 0) - (a.friend ? 1 : 0);
+        return friendDiff !== 0 ? friendDiff : a.distance - b.distance;
+      }
+      case "DISTANCE":
+      default:
+        return (
+          a.distance - b.distance ||
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        );
+    }
+  });
+}
+
 // Ported from the `isRadar` <sc-if> block: mode switch, scope (rings + blips),
 // and the sorted list with tap-to-open actions / long-press moderator menu.
 export default function Radar() {
@@ -21,11 +99,22 @@ export default function Radar() {
   const actions = useAppActions();
   const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
   const [overflowTarget, setOverflowTarget] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [avatarFilter, setAvatarFilter] = useState("ALL");
+  const [avatarSort, setAvatarSort] = useState("DISTANCE");
 
   const objMode = state.rMode === "OBJ";
-  const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)
-    .slice()
-    .sort((a, b) => a.distance - b.distance);
+  const allItems = objMode ? RADAR_OBJECTS : RADAR_AVATARS;
+  const rSrc = useMemo(() => {
+    if (objMode) {
+      return RADAR_OBJECTS.slice().sort((a, b) => a.distance - b.distance);
+    }
+    return filterAndSortRadarAvatars(RADAR_AVATARS, {
+      query: searchQuery,
+      filter: avatarFilter,
+      sort: avatarSort,
+    });
+  }, [objMode, searchQuery, avatarFilter, avatarSort]);
 
   return (
     <>
@@ -69,7 +158,11 @@ export default function Radar() {
           }}
         >
           {rSrc.length +
-            (objMode ? " objects" : " avatars") +
+            (objMode
+              ? " objects"
+              : rSrc.length === allItems.length
+                ? " avatars"
+                : ` of ${allItems.length} avatars`) +
             " · " +
             rSrc.filter((x) => x.distance <= 20).length +
             " in chat range"}
@@ -78,12 +171,154 @@ export default function Radar() {
 
       <RadarScope />
 
+      {!objMode && (
+        <div
+          data-testid="radar-filter-controls"
+          style={{
+            flex: "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            padding: bleed
+              ? `calc(${pad} * 0.5) ${pad}`
+              : `calc(${pad} * 0.5) calc(${pad} * 1.35)`,
+          }}
+        >
+          <SurfacePanel
+            pad={`calc(${pad} * 0.45) ${pad}`}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              minHeight: "40px",
+            }}
+          >
+            <Icon name="search" size={14} style={{ color: V.ink2 }} />
+            <SearchCombobox
+              controlsId="radar-avatar-results"
+              resultCount={rSrc.length}
+              itemLabel="avatars"
+              placeholder="Filter nearby avatars..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                flex: 1,
+                background: "transparent",
+                border: "none",
+                color: V.ink,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+              }}
+              ariaLabel="Filter nearby avatars"
+            />
+            {searchQuery && (
+              <ActionButton
+                compact
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear radar search"
+              >
+                <Icon name="x" size={12} />
+              </ActionButton>
+            )}
+          </SurfacePanel>
+
+          <div
+            role="group"
+            aria-label="Radar avatar filters"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            {RADAR_AVATAR_FILTERS.map((f) => {
+              const active = avatarFilter === f.id;
+              return (
+                <ActionButton
+                  key={f.id}
+                  compact
+                  primary={active}
+                  data-testid={`radar-filter-${f.id.toLowerCase()}`}
+                  aria-pressed={active}
+                  onClick={() => setAvatarFilter(f.id)}
+                >
+                  {f.label}
+                </ActionButton>
+              );
+            })}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Sort nearby avatars"
+            data-testid="radar-sort-controls"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".12em",
+                color: V.ink2,
+              }}
+            >
+              SORT
+            </span>
+            {RADAR_AVATAR_SORTS.map((opt) => {
+              const active = avatarSort === opt.id;
+              return (
+                <ActionButton
+                  key={opt.id}
+                  compact
+                  primary={active}
+                  data-testid={`radar-sort-${opt.id.toLowerCase()}`}
+                  aria-pressed={active}
+                  onClick={() => setAvatarSort(opt.id)}
+                >
+                  {opt.label}
+                </ActionButton>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <ScreenContainer
+        id="radar-avatar-results"
         style={{
           background: bleed ? V.bg : "transparent",
           padding: bleed ? "0" : undefined,
         }}
       >
+        {rSrc.length === 0 ? (
+          <SurfacePanel
+            style={{
+              textAlign: "center",
+              color: V.ink2,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
+            }}
+          >
+            No nearby avatars match the current filter.
+          </SurfacePanel>
+        ) : null}
         {rSrc.map((r) => {
           const name = r.name,
             dm = r.distance,
@@ -91,6 +326,11 @@ export default function Radar() {
             zDelta = r.zDelta,
             meta = r.meta,
             icon = r.icon;
+          const seenLabel = !objMode ? formatSeenDuration(r.seenSeconds) : null;
+          const isYoung =
+            !objMode &&
+            typeof r.ageDays === "number" &&
+            r.ageDays <= YOUNG_AVATAR_THRESHOLD_DAYS;
           const tone = bandTone(V, dm),
             open = state.rOpen === name,
             menu = state.rMenu === name;
@@ -147,6 +387,9 @@ export default function Radar() {
                   break;
                 case "TELEPORT TO":
                   actions.teleportToAvatar(name);
+                  break;
+                case "REQUEST TELEPORT":
+                  actions.notify("Teleport request sent to " + name);
                   break;
                 default:
                   actions.notify(label + " — " + name);
@@ -259,6 +502,98 @@ export default function Radar() {
                   >
                     {COMPASS[Math.round(brg / 22.5) % 16] + " · " + meta}
                   </div>
+                  {!objMode &&
+                    (r.isTyping ||
+                      r.isSitting ||
+                      typeof r.ageDays === "number" ||
+                      seenLabel) && (
+                      <div
+                        data-testid={`radar-status-badges-${r.id}`}
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: `calc(${
+                            LK?.gap || "var(--ktheme-gap, 8px)"
+                          } * 0.5)`,
+                          marginTop: "4px",
+                        }}
+                      >
+                        {r.isTyping && (
+                          <span
+                            style={{
+                              padding: `calc(${pad} * 0.2) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              border: "1px solid " + V.pri,
+                              color: V.pri,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                            }}
+                          >
+                            TYPING
+                          </span>
+                        )}
+                        {r.isSitting && (
+                          <span
+                            style={{
+                              padding: `calc(${pad} * 0.2) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              border: "1px solid " + (V.info || V.outv),
+                              color: V.info || V.ink2,
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                            }}
+                          >
+                            SITTING
+                          </span>
+                        )}
+                        {typeof r.ageDays === "number" && (
+                          <span
+                            style={{
+                              padding: `calc(${pad} * 0.2) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              border:
+                                "1px solid " +
+                                (isYoung ? V.warn || V.err : V.outv),
+                              color: isYoung ? V.warn || V.err : V.ink2,
+                              ...createTypographyStyle({
+                                weight: isYoung ? "700" : "500",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                            }}
+                          >
+                            {r.ageDays}d
+                          </span>
+                        )}
+                        {seenLabel && (
+                          <span
+                            style={{
+                              padding: `calc(${pad} * 0.2) calc(${pad} * 0.5)`,
+                              borderRadius: V.rs,
+                              border: "1px solid " + V.outv,
+                              color: V.ink2,
+                              ...createTypographyStyle({
+                                weight: "500",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont || t.font,
+                              }),
+                            }}
+                          >
+                            Seen {seenLabel}
+                          </span>
+                        )}
+                      </div>
+                    )}
                 </div>
                 <div
                   style={{

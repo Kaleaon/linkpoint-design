@@ -17,7 +17,15 @@
     "minTouchTargetDp": 48,
     "strokeWidth": 2,
     "strokeLineCap": "round",
-    "strokeLineJoin": "round"
+    "strokeLineJoin": "round",
+    "wearable": {
+      "minOpticalSizeDp": 16,
+      "maxOpticalSizeDp": 20,
+      "complicationSizeDp": 16,
+      "tileIconSizeDp": 20,
+      "monochromeStrokeWidth": 1.75,
+      "minTouchTargetDp": 48
+    }
   },
   "icons": [
     {
@@ -455,6 +463,13 @@
       "appleSfSymbol": {
         "name": "camera",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 20,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "camera.fill"
       }
     },
     {
@@ -478,6 +493,13 @@
       "appleSfSymbol": {
         "name": "checkmark",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "checkmark"
       }
     },
     {
@@ -639,6 +661,13 @@
       "appleSfSymbol": {
         "name": "record.circle.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "circle.inset.filled"
       }
     },
     {
@@ -685,6 +714,13 @@
       "appleSfSymbol": {
         "name": "clock.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "clock.fill"
       }
     },
     {
@@ -1513,6 +1549,13 @@
       "appleSfSymbol": {
         "name": "house.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "house.fill"
       }
     },
     {
@@ -1582,6 +1625,13 @@
       "appleSfSymbol": {
         "name": "tray.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "tray.full.fill"
       }
     },
     {
@@ -1950,6 +2000,13 @@
       "appleSfSymbol": {
         "name": "mappin.and.ellipse",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "mappin.and.ellipse"
       }
     },
     {
@@ -2042,6 +2099,13 @@
       "appleSfSymbol": {
         "name": "bubble.left.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "message.fill"
       }
     },
     {
@@ -2088,6 +2152,13 @@
       "appleSfSymbol": {
         "name": "mic.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "mic.fill"
       }
     },
     {
@@ -2387,6 +2458,13 @@
       "appleSfSymbol": {
         "name": "play.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "play.fill"
       }
     },
     {
@@ -2479,6 +2557,13 @@
       "appleSfSymbol": {
         "name": "antenna.radiowaves.left.and.right",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "dot.radiowaves.left.and.right"
       }
     },
     {
@@ -2548,6 +2633,13 @@
       "appleSfSymbol": {
         "name": "arrow.clockwise",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "arrow.clockwise"
       }
     },
     {
@@ -2824,6 +2916,13 @@
       "appleSfSymbol": {
         "name": "tshirt.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "tshirt.fill"
       }
     },
     {
@@ -2939,6 +3038,13 @@
       "appleSfSymbol": {
         "name": "sparkles",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "sparkles"
       }
     },
     {
@@ -3261,6 +3367,13 @@
       "appleSfSymbol": {
         "name": "person.2.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "person.2.fill"
       }
     },
     {
@@ -3330,6 +3443,13 @@
       "appleSfSymbol": {
         "name": "speaker.wave.3.fill",
         "requiresExplicitRtlFlip": true
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "speaker.wave.2.fill"
       }
     },
     {
@@ -3353,6 +3473,13 @@
       "appleSfSymbol": {
         "name": "speaker.slash.fill",
         "requiresExplicitRtlFlip": true
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "speaker.slash.fill"
       }
     },
     {
@@ -3399,6 +3526,13 @@
       "appleSfSymbol": {
         "name": "wifi.slash",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 16,
+        "monochrome": true,
+        "complicationEligible": true,
+        "tileEligible": true,
+        "sfSymbol": "wifi.slash"
       }
     },
     {
@@ -3422,6 +3556,13 @@
       "appleSfSymbol": {
         "name": "xmark",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "xmark"
       }
     },
     {
@@ -3721,6 +3862,13 @@
       "appleSfSymbol": {
         "name": "nosign",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "minus.circle.fill"
       }
     },
     {
@@ -3882,6 +4030,13 @@
       "appleSfSymbol": {
         "name": "stop.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "stop.fill"
       }
     },
     {
@@ -4411,6 +4566,13 @@
       "appleSfSymbol": {
         "name": "mic.slash.fill",
         "requiresExplicitRtlFlip": false
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": true,
+        "sfSymbol": "mic.slash.fill"
       }
     },
     {
@@ -5538,6 +5700,13 @@
       "appleSfSymbol": {
         "name": "arrowshape.turn.up.left.fill",
         "requiresExplicitRtlFlip": true
+      },
+      "wearable": {
+        "opticalSizeDp": 18,
+        "monochrome": true,
+        "complicationEligible": false,
+        "tileEligible": false,
+        "sfSymbol": "arrowshape.turn.up.left.fill"
       }
     },
     {
@@ -7540,6 +7709,60 @@
       "tintRole": "primary",
       "specReference": "docs/icon-registry.v1.json#action.upload_file",
       "description": "Launcher app shortcut icon for uploading an image or asset to Second Life."
+    },
+    {
+      "resourceName": "ic_wear_complication_presence",
+      "fileName": "ic_wear_complication_presence.xml",
+      "semanticRole": "complication",
+      "viewportDp": 16,
+      "tintRole": "fixed_white",
+      "specReference": "docs/icon-registry.v1.json#nav.friends_groups",
+      "description": "Monochrome watch face complication glyph for Linkpoint online friends presence count."
+    },
+    {
+      "resourceName": "ic_wear_complication_im",
+      "fileName": "ic_wear_complication_im.xml",
+      "semanticRole": "complication",
+      "viewportDp": 16,
+      "tintRole": "fixed_white",
+      "specReference": "docs/icon-registry.v1.json#comms.chat",
+      "description": "Monochrome watch face complication glyph for unread Linkpoint instant messages with IM deep-link target."
+    },
+    {
+      "resourceName": "ic_wear_complication_offline",
+      "fileName": "ic_wear_complication_offline.xml",
+      "semanticRole": "complication",
+      "viewportDp": 16,
+      "tintRole": "fixed_white",
+      "specReference": "docs/icon-registry.v1.json#status.offline_disconnected",
+      "description": "Monochrome watch face complication glyph for disconnected Linkpoint companion state."
+    },
+    {
+      "resourceName": "ic_wear_tile_preview",
+      "fileName": "ic_wear_tile_preview.xml",
+      "semanticRole": "tile",
+      "viewportDp": 192,
+      "tintRole": "palette_roles",
+      "specReference": "docs/wearable-ergonomics.v1.json#tilePreview",
+      "description": "Dedicated Wear OS Tile picker preview asset replacing the reused launcher icon for LinkpointTileService."
+    },
+    {
+      "resourceName": "ic_wear_tile_action_voice",
+      "fileName": "ic_wear_tile_action_voice.xml",
+      "semanticRole": "tile",
+      "viewportDp": 20,
+      "tintRole": "onSurface",
+      "specReference": "docs/icon-registry.v1.json#media.voice_mic",
+      "description": "Monochrome Wear OS Tile quick-action icon for toggling companion voice mute."
+    },
+    {
+      "resourceName": "ic_wear_tile_action_camera",
+      "fileName": "ic_wear_tile_action_camera.xml",
+      "semanticRole": "tile",
+      "viewportDp": 20,
+      "tintRole": "onSurface",
+      "specReference": "docs/icon-registry.v1.json#media.camera",
+      "description": "Monochrome Wear OS Tile quick-action icon for capturing a companion snapshot."
     }
   ]
 }

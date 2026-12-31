@@ -43,38 +43,38 @@ export function AppProvider({ children }) {
 }
 
 export function useAppStateContext() {
-  const stateCtx = useContext(AppStateContext);
   const legacy = useContext(AppContext);
-  if (stateCtx) return stateCtx;
+  const stateCtx = useContext(AppStateContext);
   if (legacy) return legacy;
+  if (stateCtx) return stateCtx;
   throw new Error("useAppStateContext must be used inside <AppProvider>");
 }
 
 export function useOptionalAppState() {
-  const stateCtx = useContext(AppStateContext);
   const legacy = useContext(AppContext);
-  return stateCtx || legacy || null;
+  const stateCtx = useContext(AppStateContext);
+  return legacy || stateCtx || null;
 }
 
 export function useAppActions() {
-  const actionsCtx = useContext(AppActionsContext);
   const legacy = useContext(AppContext);
-  if (actionsCtx) return actionsCtx;
+  const actionsCtx = useContext(AppActionsContext);
   if (legacy) return legacy.actions;
+  if (actionsCtx) return actionsCtx;
   throw new Error("useAppActions must be used inside <AppProvider>");
 }
 
 export function useOptionalAppActions() {
-  const actionsCtx = useContext(AppActionsContext);
   const legacy = useContext(AppContext);
-  if (actionsCtx) return actionsCtx;
+  const actionsCtx = useContext(AppActionsContext);
   if (legacy) return legacy.actions || {};
+  if (actionsCtx) return actionsCtx;
   return null;
 }
 
 export function useInteraction() {
-  const interactionCtx = useContext(InteractionContext);
   const legacy = useContext(AppContext);
+  const interactionCtx = useContext(InteractionContext);
   const legacyState = legacy?.state;
   const legacyInteraction = useMemo(() => {
     if (!legacyState) return EMPTY_INTERACTION;
@@ -88,18 +88,18 @@ export function useInteraction() {
         legacyState.joystickVector || EMPTY_INTERACTION.joystickVector,
     };
   }, [legacyState]);
-  if (interactionCtx) return interactionCtx;
   if (legacy) return legacyInteraction;
+  if (interactionCtx) return interactionCtx;
   throw new Error("useInteraction must be used inside <AppProvider>");
 }
 
 export function useSync() {
-  const syncCtx = useContext(SyncContext);
   const legacy = useContext(AppContext);
+  const syncCtx = useContext(SyncContext);
   const lastSyncedAt = legacy?.state?.lastSyncedAt ?? EMPTY_SYNC.lastSyncedAt;
   const legacySync = useMemo(() => ({ lastSyncedAt }), [lastSyncedAt]);
-  if (syncCtx) return syncCtx;
   if (legacy) return legacySync;
+  if (syncCtx) return syncCtx;
   throw new Error("useSync must be used inside <AppProvider>");
 }
 

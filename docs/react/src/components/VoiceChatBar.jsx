@@ -14,6 +14,8 @@ export default function VoiceChatBar({
   channelName = "Spatial Voice",
   sessionState,
   pttActive = false,
+  musicActive = false,
+  onOpenSoundSheet,
 }) {
   const { state } = useAppStateContext();
   const actions = useAppActions();
@@ -114,6 +116,21 @@ export default function VoiceChatBar({
   ) {
     return null;
   }
+
+  const handleOpenSoundSheet = () => {
+    if (typeof onOpenSoundSheet === "function") {
+      onOpenSoundSheet();
+    } else {
+      actions?.setSoundSheetOpen?.(true);
+    }
+  };
+
+  const showMusicIndicator =
+    Boolean(musicActive) ||
+    state?.parcelAudio?.status === "playing" ||
+    state?.parcelAudio?.status === "loading" ||
+    state?.parcelAudio?.status === "error" ||
+    Boolean(state?.parcelAudio?.meteredPaused);
 
   return (
     <div
@@ -234,6 +251,44 @@ export default function VoiceChatBar({
           ))}
         </div>
       </div>
+
+      {/* Right: Optional compact music indicator opening unified SoundSheet + PTT/Mute */}
+      {showMusicIndicator && (
+        <KInteractive
+          as="button"
+          data-testid="voice-chat-bar-music-indicator"
+          onClick={handleOpenSoundSheet}
+          label="Open Sound controls for active parcel music"
+          style={{
+            flex: "0 0 auto",
+            minHeight: "44px",
+            minWidth: "44px",
+            padding: "0 10px",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "6px",
+            background: V.surf2,
+            color: state?.parcelAudio?.status === "error" ? V.err : V.pri,
+            border:
+              "1px solid " +
+              (state?.parcelAudio?.status === "error" ? V.err : V.outv),
+            borderRadius: V.rs,
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".08em",
+          }}
+        >
+          <Icon name="radio" size={14} />
+          <span>MUSIC</span>
+        </KInteractive>
+      )}
 
       {/* Right: Push-To-Talk hold button (if in PTT mode) */}
       {voiceMode === "ptt" ? (

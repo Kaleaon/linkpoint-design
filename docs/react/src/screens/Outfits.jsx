@@ -7,6 +7,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import SearchCombobox from "../components/SearchCombobox.jsx";
 
 const DEFAULT_WORN = {
   body: [
@@ -175,6 +176,7 @@ export default function Outfits() {
   const curSub = subView(state, "Outfits") || "WORN";
   const [worn, setWorn] = useState(DEFAULT_WORN);
   const [outfits, setOutfits] = useState(SAVED_OUTFITS);
+  const [query, setQuery] = useState("");
 
   const removeItem = (cat, id, name) => {
     setWorn((prev) => ({
@@ -197,6 +199,69 @@ export default function Outfits() {
   const addOutfit = (outfit) => {
     actions.notify(`Added items from ${outfit.name} to current look`);
   };
+
+  const confirmDeleteOutfit = (outfit) => {
+    actions.setDialog({
+      icon: "trash-2",
+      kind: "DELETE OUTFIT",
+      title: `Delete "${outfit.name}"?`,
+      body: "This removes the saved outfit from your lookbook. Your original inventory items will remain intact.",
+      meta: `${outfit.items} items · ${outfit.summary}`,
+      buttons: [
+        {
+          label: "DELETE OUTFIT",
+          primary: true,
+          pick: () => {
+            setOutfits((prev) => prev.filter((item) => item.id !== outfit.id));
+            actions.notify(`Deleted outfit: ${outfit.name}`);
+          },
+        },
+        { label: "CANCEL", dim: true },
+      ],
+    });
+  };
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const matchesWornItem = (item) => {
+    if (!normalizedQuery) return true;
+    return (
+      item.name.toLowerCase().includes(normalizedQuery) ||
+      item.slot.toLowerCase().includes(normalizedQuery) ||
+      item.meta.toLowerCase().includes(normalizedQuery)
+    );
+  };
+  const filteredWornSections = [
+    {
+      key: "body",
+      title: "BODY & SHAPE",
+      list: worn.body.filter(matchesWornItem),
+    },
+    {
+      key: "clothing",
+      title: "CLOTHING & LAYERS",
+      list: worn.clothing.filter(matchesWornItem),
+    },
+    {
+      key: "attachments",
+      title: "ATTACHMENTS & WORN HUDS",
+      list: worn.attachments.filter(matchesWornItem),
+    },
+  ];
+  const visibleWornSections = normalizedQuery
+    ? filteredWornSections.filter((sec) => sec.list.length > 0)
+    : filteredWornSections;
+  const filteredWornCount = filteredWornSections.reduce(
+    (sum, sec) => sum + sec.list.length,
+    0
+  );
+
+  const filteredOutfits = normalizedQuery
+    ? outfits.filter(
+        (o) =>
+          o.name.toLowerCase().includes(normalizedQuery) ||
+          o.summary.toLowerCase().includes(normalizedQuery)
+      )
+    : outfits;
 
   const totalWornCount =
     worn.body.length + worn.clothing.length + worn.attachments.length;
@@ -244,7 +309,7 @@ export default function Outfits() {
                   color: V.ink,
                 }}
               >
-                {activeOutfit.name}
+                {activeOutfit ? activeOutfit.name : "Current Appearance"}
               </div>
               <div
                 style={{
@@ -334,31 +399,110 @@ export default function Outfits() {
             <Icon name="refresh-cw" size={14} />
             RESET SKELETON
           </ActionButton>
+          <ActionButton
+            label="Force avatar texture rebake"
+            onClick={() =>
+              actions.notify("Requested avatar texture rebake")
+            }
+            style={{
+              padding: `0 ${pad}`,
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <Icon name="refresh-cw" size={14} />
+            REBAKE
+          </ActionButton>
         </div>
+      </SurfacePanel>
+
+      {/* Search bar for WORN items and SAVED outfits */}
+      <SurfacePanel
+        pad="6px 12px"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          minHeight: "44px",
+        }}
+      >
+        <Icon name="search" size={16} style={{ color: V.ink2, flex: "none" }} />
+        <SearchCombobox
+          id="outfits-search-input"
+          controlsId={
+            curSub === "WORN" ? "outfits-worn-list" : "outfits-saved-list"
+          }
+          resultCount={
+            curSub === "WORN" ? filteredWornCount : filteredOutfits.length
+          }
+          itemLabel={curSub === "WORN" ? "worn items" : "saved outfits"}
+          placeholder={
+            curSub === "WORN"
+              ? "Filter worn items by name or slot..."
+              : "Filter saved outfits by name or summary..."
+          }
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          ariaLabel="Filter outfits and worn items"
+          style={{
+            flex: 1,
+            background: "transparent",
+            border: "none",
+            color: V.ink,
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1.4",
+              family: t.font,
+            }),
+          }}
+        />
+        {query && (
+          <ActionButton
+            compact
+            label="Clear outfit search"
+            onClick={() => setQuery("")}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: V.ink2,
+              minHeight: "32px",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.5)`,
+            }}
+          >
+            CLEAR
+          </ActionButton>
+        )}
       </SurfacePanel>
 
       {/* Sub-view: WORN items */}
       {curSub === "WORN" && (
         <div
+          id="outfits-worn-list"
           style={{
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap ?? "10px",
           }}
         >
-          {[
-            { key: "body", title: "BODY & SHAPE", list: worn.body },
-            {
-              key: "clothing",
-              title: "CLOTHING & LAYERS",
-              list: worn.clothing,
-            },
-            {
-              key: "attachments",
-              title: "ATTACHMENTS & WORN HUDS",
-              list: worn.attachments,
-            },
-          ].map((sec) => (
+          {visibleWornSections.length === 0 ? (
+            <SurfacePanel
+              style={{
+                textAlign: "center",
+                padding: `calc(${pad} * 1.5) ${pad}`,
+                color: V.ink2,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.5",
+                  family: t.font,
+                }),
+              }}
+            >
+              No worn items matching &ldquo;{query.trim()}&rdquo;
+            </SurfacePanel>
+          ) : (
+            visibleWornSections.map((sec) => (
             <SurfacePanel
               key={sec.key}
               pad="0"
@@ -535,20 +679,41 @@ export default function Outfits() {
                 ))}
               </div>
             </SurfacePanel>
-          ))}
+          ))
+          )}
         </div>
       )}
 
       {/* Sub-view: SAVED Outfits */}
       {curSub === "SAVED" && (
         <div
+          id="outfits-saved-list"
           style={{
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap ?? "8px",
           }}
         >
-          {outfits.map((o) => (
+          {filteredOutfits.length === 0 ? (
+            <SurfacePanel
+              style={{
+                textAlign: "center",
+                padding: `calc(${pad} * 1.5) ${pad}`,
+                color: V.ink2,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.5",
+                  family: t.font,
+                }),
+              }}
+            >
+              {normalizedQuery
+                ? `No saved outfits matching "${query.trim()}"`
+                : "No saved outfits"}
+            </SurfacePanel>
+          ) : (
+            filteredOutfits.map((o) => (
             <SurfacePanel
               key={o.id}
               accent={o.active ? V.pri : undefined}
@@ -667,9 +832,22 @@ export default function Outfits() {
                 >
                   RENAME
                 </ActionButton>
+                <ActionButton
+                  variant="danger"
+                  label={`Delete ${o.name}`}
+                  onClick={() => confirmDeleteOutfit(o)}
+                  style={{
+                    padding: `0 ${pad}`,
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                  }}
+                >
+                  <Icon name="trash-2" size={13} />
+                  DELETE
+                </ActionButton>
               </div>
             </SurfacePanel>
-          ))}
+          ))
+          )}
         </div>
       )}
     </ScreenContainer>

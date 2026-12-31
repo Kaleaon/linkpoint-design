@@ -39,6 +39,7 @@ const DesktopScene = memo(function DesktopScene({
   ink,
   isSweepDesk,
   isStargateDesk,
+  layoutId,
   reducedMotion,
   cCam,
   menuOpen,
@@ -197,7 +198,7 @@ const DesktopScene = memo(function DesktopScene({
                 }
               : null),
             boxShadow:
-              isSweepDesk || t.nav === "TILES"
+              isSweepDesk || layoutId === "metro"
                 ? "none"
                 : "0 12px 32px rgba(0,0,0,0.5)",
             display: "flex",
@@ -411,6 +412,7 @@ const FloaterLayer = memo(function FloaterLayer({
   isTitlebarChrome,
   isSweepDesk,
   isStargateDesk,
+  layoutId,
   V,
   t,
   LK,
@@ -439,6 +441,7 @@ const FloaterLayer = memo(function FloaterLayer({
         isTitlebarChrome={isTitlebarChrome}
         isSweepDesk={isSweepDesk}
         isStargateDesk={isStargateDesk}
+        layoutId={layoutId}
         V={V}
         t={t}
         LK={LK}
@@ -627,6 +630,7 @@ export default function FloatersDesktop() {
         ink={ink}
         isSweepDesk={isSweepDesk}
         isStargateDesk={isStargateDesk}
+        layoutId={state.layout}
         reducedMotion={reducedMotion}
         cCam={state.cCam}
         menuOpen={Boolean(state.menu)}
@@ -647,6 +651,7 @@ export default function FloatersDesktop() {
         isTitlebarChrome={isTitlebarChrome}
         isSweepDesk={isSweepDesk}
         isStargateDesk={isStargateDesk}
+        layoutId={state.layout}
         V={V}
         t={t}
         LK={LK}

@@ -71,6 +71,7 @@ export default function StargateCommandFrame() {
   return (
     <div
       data-testid="stargate-command-frame"
+      data-chrome-profile="STARGATE_COMMAND"
       style={{
         position: "relative",
         flex: 1,

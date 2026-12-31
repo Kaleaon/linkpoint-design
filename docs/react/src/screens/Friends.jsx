@@ -94,6 +94,10 @@ export default function Friends() {
     actions.notify(`Teleport offer sent to ${friend.name}`);
   };
 
+  const requestTeleport = (friend) => {
+    actions.notify(`Teleport request sent to ${friend.name}`);
+  };
+
   const startIM = (friend) => {
     actions.setTab("Chat", "IM");
     actions.setChip(friend.name);
@@ -102,7 +106,15 @@ export default function Friends() {
 
   const onlineFriends = friends.filter((f) => f.online);
   const displayFriends = friends
-    .filter((f) => curSub === "ALL" || f.online)
+    .filter((f) =>
+      curSub === "ALL"
+        ? true
+        : curSub === "ONLINE"
+          ? f.online
+          : curSub === "OFFLINE"
+            ? !f.online
+            : true
+    )
     .filter(
       (f) => !query.trim() || f.name.toLowerCase().includes(query.toLowerCase())
     );
@@ -622,16 +634,14 @@ export default function Friends() {
                   justifyContent: "flex-end",
                 }}
               >
-                {f.online && (
-                  <ActionButton
-                    primary
-                    onClick={() => startIM(f)}
-                    aria-label={`Instant Message ${f.name}`}
-                  >
-                    <Icon name="message-square" size={13} />
-                    <span>IM</span>
-                  </ActionButton>
-                )}
+                <ActionButton
+                  primary={f.online}
+                  onClick={() => startIM(f)}
+                  aria-label={`Instant Message ${f.name}`}
+                >
+                  <Icon name="message-square" size={13} />
+                  <span>IM</span>
+                </ActionButton>
 
                 {f.online && (
                   <ActionButton
@@ -640,6 +650,16 @@ export default function Friends() {
                   >
                     <Icon name="send" size={13} />
                     <span>OFFER TELEPORT</span>
+                  </ActionButton>
+                )}
+
+                {f.online && (
+                  <ActionButton
+                    onClick={() => requestTeleport(f)}
+                    aria-label={`Request teleport from ${f.name}`}
+                  >
+                    <Icon name="map-pin" size={13} />
+                    <span>REQUEST TELEPORT</span>
                   </ActionButton>
                 )}
 

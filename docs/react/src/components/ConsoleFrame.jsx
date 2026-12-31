@@ -116,12 +116,13 @@ export function fitRailHeights(availH, armH, navHs, subH, subCount, gap) {
 const ConsoleTopTelemetryBar = memo(function ConsoleTopTelemetryBar({
   consoleScene,
   isAdvanced,
+  paused,
   V,
   t,
   C,
   ink,
 }) {
-  const tick = useTelemetryTick();
+  const tick = useTelemetryTick({ paused });
   const cfNetWrap = {
     position: "absolute",
     left: C.rail + C.gap * 3 + "px",
@@ -218,11 +219,12 @@ const ConsoleTopTelemetryBar = memo(function ConsoleTopTelemetryBar({
 const ConsoleFooterTelemetry = memo(function ConsoleFooterTelemetry({
   cReason,
   isAdvanced,
+  paused,
   V,
   t,
   C,
 }) {
-  const tick = useTelemetryTick();
+  const tick = useTelemetryTick({ paused });
   return (
     <span
       style={{
@@ -281,6 +283,9 @@ export default function ConsoleFrame() {
   const motion = useMotionTokens();
   const prefersReducedMotion = usePrefersReducedMotion();
   const reducedMotion = motion?.reducedMotion ?? prefersReducedMotion;
+  const telemetryPaused = Boolean(
+    state.telemetryPaused ?? state.toggles?.telemetryPaused
+  );
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const railSubCount = NAV_ALL.some((n) =>
     navActive(state.screen, n.id, NAV_ALL_IDS)
@@ -506,6 +511,7 @@ export default function ConsoleFrame() {
       <ConsoleTopTelemetryBar
         consoleScene={consoleScene}
         isAdvanced={isAdvanced}
+        paused={telemetryPaused}
         V={V}
         t={t}
         C={C}
@@ -724,16 +730,55 @@ export default function ConsoleFrame() {
           zIndex: 2,
         }}
       >
-        <span
+        <KInteractive
+          as="button"
+          onClick={() =>
+            actions.toggleTelemetryPaused
+              ? actions.toggleTelemetryPaused()
+              : actions.toggleSetting("telemetryPaused")
+          }
+          aria-pressed={telemetryPaused}
+          label={
+            telemetryPaused ? "Resume live telemetry" : "Pause live telemetry"
+          }
+          title={
+            telemetryPaused ? "Resume live telemetry" : "Pause live telemetry"
+          }
           style={{
-            width: (C.wide ? 56 : 34) + "px",
-            background: V.sec2,
             flex: "none",
+            height: "100%",
+            minWidth: (C.wide ? 82 : 64) + "px",
+            padding: "0 " + (C.wide ? 10 : 8) + "px",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "4px",
+            border: "none",
+            borderRadius: "0",
+            background: telemetryPaused ? V.pri : V.sec2,
+            color: ink(telemetryPaused ? V.pri : V.sec2, [
+              V.bg,
+              V.onpri,
+              V.onsec,
+              V.ink,
+            ]),
+            cursor: "pointer",
+            font: "700 " + (C.wide ? 10 : 9) + "px/1 " + t.dfont,
+            letterSpacing: ".1em",
+            textTransform: "uppercase",
+            whiteSpace: "nowrap",
           }}
-        />
+        >
+          <Icon
+            name={telemetryPaused ? "play" : "pause"}
+            size={C.wide ? 12 : 10}
+          />
+          <span>{telemetryPaused ? "RESUME" : "PAUSE"}</span>
+        </KInteractive>
         <ConsoleFooterTelemetry
           cReason={state.cReason}
           isAdvanced={isAdvanced}
+          paused={telemetryPaused}
           V={V}
           t={t}
           C={C}
