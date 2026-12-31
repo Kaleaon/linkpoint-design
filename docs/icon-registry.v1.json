@@ -6099,6 +6099,82 @@
         "autoMirrored": false
       },
       "androidDrawable": null
+    },
+    {
+      "key": "status.success_circle",
+      "lucide": "check-circle",
+      "lucideComponent": "CheckCircle",
+      "semanticRole": "status",
+      "usage": "direct",
+      "description": "Success or completed confirmation circle indicator",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "CheckCircle",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "comms.quick_reply",
+      "lucide": "corner-up-left",
+      "lucideComponent": "CornerUpLeft",
+      "semanticRole": "communication",
+      "usage": "direct",
+      "description": "Quick reply or return to parent thread action",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": true
+      },
+      "androidMaterial": {
+        "family": "AutoMirrored.Filled",
+        "name": "Reply",
+        "autoMirrored": true
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "inventory.leaf_dot",
+      "lucide": "dot",
+      "lucideComponent": "Dot",
+      "semanticRole": "inventory",
+      "usage": "data",
+      "description": "Leaf item bullet indicator in inventory tree",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": false
+      },
+      "androidMaterial": {
+        "family": "Filled",
+        "name": "FiberManualRecord",
+        "autoMirrored": false
+      },
+      "androidDrawable": null
+    },
+    {
+      "key": "media.volume_low",
+      "lucide": "volume-1",
+      "lucideComponent": "Volume1",
+      "semanticRole": "media",
+      "usage": "direct",
+      "description": "Audio output active at low volume",
+      "strokeGuidance": {
+        "defaultStrokeWidth": 2,
+        "opticalSizeDp": 24,
+        "mirrorInRtl": true
+      },
+      "androidMaterial": {
+        "family": "AutoMirrored.Filled",
+        "name": "VolumeDown",
+        "autoMirrored": true
+      },
+      "androidDrawable": null
     }
   ],
   "androidSystemDrawables": [
