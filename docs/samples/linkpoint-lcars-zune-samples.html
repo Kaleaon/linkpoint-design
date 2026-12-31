@@ -15,6 +15,34 @@
         color: #e8e8ec;
         font-family: "Segoe UI", "Open Sans", system-ui, sans-serif;
       }
+      .skip-link {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+        z-index: 10000;
+        padding: 8px 16px;
+        background: #101014;
+        color: #ffcc99;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 2px solid #ffcc99;
+        border-radius: 4px;
+      }
+      .skip-link:focus,
+      .skip-link:focus-visible {
+        top: 8px;
+        left: 8px;
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+      }
+      #main-content:focus {
+        outline: none;
+      }
+      #main-content:focus-visible {
+        outline: 2px solid #ffcc99;
+        outline-offset: 4px;
+      }
       h1 {
         font-weight: 300;
         font-size: 28px;
@@ -284,210 +312,220 @@
     </style>
   </head>
   <body>
-    <h1>Linkpoint design samples</h1>
-    <p class="note">
-      Working samples built to the governing standards: the
-      <strong>Ktheme LCARS TNG panels study</strong> (Sweep layout) and the
-      <strong>Ktheme Metro-Zune study</strong> (Tiles layout + pivot contract in
-      <code>layouts.v1.json</code>). Both frames are live: the LCARS rail
-      switches screens, and the Zune header slides. Index:
-      <code>README.md</code> in this folder; backlog:
-      <code>design-ideas.md</code> beside this file.
-    </p>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <main id="main-content" tabindex="-1">
+      <h1>Linkpoint design samples</h1>
+      <p class="note">
+        Working samples built to the governing standards: the
+        <strong>Ktheme LCARS TNG panels study</strong> (Sweep layout) and the
+        <strong>Ktheme Metro-Zune study</strong> (Tiles layout + pivot contract
+        in <code>layouts.v1.json</code>). Both frames are live: the LCARS rail
+        switches screens, and the Zune header slides. Index:
+        <code>README.md</code> in this folder; backlog:
+        <code>design-ideas.md</code> beside this file.
+      </p>
 
-    <h2>A — LCARS Sweep · Radar</h2>
-    <div
-      class="lcars"
-      role="region"
-      aria-label="LCARS Sweep console sample, Radar screen"
-    >
-      <div class="topbar">
-        <div class="cap" aria-hidden="true"></div>
-        <div class="bar"><span id="lcars-title">RADAR · 1020</span></div>
-      </div>
-      <div class="body">
-        <nav class="rail" aria-label="Linkpoint screens">
-          <button type="button" data-screen="3D VIEW · 1010">3D VIEW</button>
-          <button type="button" data-screen="CHAT · 2010">CHAT</button>
-          <button type="button" data-screen="RADAR · 1020" aria-current="page">
-            RADAR
-          </button>
-          <button type="button" data-screen="FRIENDS · 2020">FRIENDS</button>
-          <button type="button" data-screen="INVENTORY · 3010">
-            INVENTORY
-          </button>
-          <div class="filler" aria-hidden="true"></div>
-        </nav>
-        <div class="stage">
-          <div class="diagram" aria-hidden="true">
-            <svg width="300" height="190" viewBox="0 0 300 190">
-              <circle
-                cx="150"
-                cy="95"
-                r="82"
-                fill="none"
-                stroke="#9999ff"
-                stroke-width="1.5"
-              />
-              <circle
-                cx="150"
-                cy="95"
-                r="54"
-                fill="none"
-                stroke="#9999ff"
-                stroke-width="1"
-              />
-              <circle
-                cx="150"
-                cy="95"
-                r="26"
-                fill="none"
-                stroke="#9999ff"
-                stroke-width="1"
-              />
-              <line
-                x1="150"
-                y1="13"
-                x2="150"
-                y2="177"
-                stroke="#9999ff"
-                stroke-width="1"
-              />
-              <line
-                x1="68"
-                y1="95"
-                x2="232"
-                y2="95"
-                stroke="#9999ff"
-                stroke-width="1"
-              />
-              <circle cx="150" cy="95" r="4" fill="#ffcc99" />
-              <circle cx="196" cy="62" r="4" fill="#ff9900" />
-              <circle cx="112" cy="128" r="4" fill="#ff9900" />
-              <circle cx="178" cy="140" r="4" fill="#cc6699" />
-              <circle cx="98" cy="52" r="4" fill="#cc6699" />
-            </svg>
+      <h2>A — LCARS Sweep · Radar</h2>
+      <div
+        class="lcars"
+        role="region"
+        aria-label="LCARS Sweep console sample, Radar screen"
+      >
+        <div class="topbar">
+          <div class="cap" aria-hidden="true"></div>
+          <div class="bar"><span id="lcars-title">RADAR · 1020</span></div>
+        </div>
+        <div class="body">
+          <nav class="rail" aria-label="Linkpoint screens">
+            <button type="button" data-screen="3D VIEW · 1010">3D VIEW</button>
+            <button type="button" data-screen="CHAT · 2010">CHAT</button>
+            <button
+              type="button"
+              data-screen="RADAR · 1020"
+              aria-current="page"
+            >
+              RADAR
+            </button>
+            <button type="button" data-screen="FRIENDS · 2020">FRIENDS</button>
+            <button type="button" data-screen="INVENTORY · 3010">
+              INVENTORY
+            </button>
+            <div class="filler" aria-hidden="true"></div>
+          </nav>
+          <div class="stage">
+            <div class="diagram" aria-hidden="true">
+              <svg width="300" height="190" viewBox="0 0 300 190">
+                <circle
+                  cx="150"
+                  cy="95"
+                  r="82"
+                  fill="none"
+                  stroke="#9999ff"
+                  stroke-width="1.5"
+                />
+                <circle
+                  cx="150"
+                  cy="95"
+                  r="54"
+                  fill="none"
+                  stroke="#9999ff"
+                  stroke-width="1"
+                />
+                <circle
+                  cx="150"
+                  cy="95"
+                  r="26"
+                  fill="none"
+                  stroke="#9999ff"
+                  stroke-width="1"
+                />
+                <line
+                  x1="150"
+                  y1="13"
+                  x2="150"
+                  y2="177"
+                  stroke="#9999ff"
+                  stroke-width="1"
+                />
+                <line
+                  x1="68"
+                  y1="95"
+                  x2="232"
+                  y2="95"
+                  stroke="#9999ff"
+                  stroke-width="1"
+                />
+                <circle cx="150" cy="95" r="4" fill="#ffcc99" />
+                <circle cx="196" cy="62" r="4" fill="#ff9900" />
+                <circle cx="112" cy="128" r="4" fill="#ff9900" />
+                <circle cx="178" cy="140" r="4" fill="#cc6699" />
+                <circle cx="98" cy="52" r="4" fill="#cc6699" />
+              </svg>
+            </div>
+            <div class="readouts">
+              <div class="ro">
+                <span class="k">NEARBY AVATARS</span><span class="v">12</span>
+              </div>
+              <div class="ro">
+                <span class="k">RANGE</span><span class="v">96 M</span>
+              </div>
+              <div class="ro">
+                <span class="k">REGION</span><span class="v">LINKPOINT-1</span>
+              </div>
+              <div class="ro">
+                <span class="k">LINK STATUS</span
+                ><span class="v">CONNECTED</span>
+              </div>
+              <div class="ro">
+                <span class="k">DRAW DISTANCE</span
+                ><span class="v warn">AT LIMIT</span>
+              </div>
+            </div>
+            <div class="statusline" id="lcars-status">
+              READOUTS ARE LABELLED TEXT ON BLACK · FILLED SEGMENTS ARE THE
+              CONTROLS
+            </div>
           </div>
-          <div class="readouts">
-            <div class="ro">
-              <span class="k">NEARBY AVATARS</span><span class="v">12</span>
-            </div>
-            <div class="ro">
-              <span class="k">RANGE</span><span class="v">96 M</span>
-            </div>
-            <div class="ro">
-              <span class="k">REGION</span><span class="v">LINKPOINT-1</span>
-            </div>
-            <div class="ro">
-              <span class="k">LINK STATUS</span><span class="v">CONNECTED</span>
-            </div>
-            <div class="ro">
-              <span class="k">DRAW DISTANCE</span
-              ><span class="v warn">AT LIMIT</span>
-            </div>
-          </div>
-          <div class="statusline" id="lcars-status">
-            READOUTS ARE LABELLED TEXT ON BLACK · FILLED SEGMENTS ARE THE
-            CONTROLS
+          <div class="datacol" aria-hidden="true">
+            OBJ <b>0042</b><br />OBJ <b>0117</b><br />OBJ <b>0231</b><br />
+            OBJ <b>0308</b><br />OBJ <b>0455</b><br />OBJ <b>0512</b><br />
+            SIG <b>98.2</b><br />SIG <b>97.6</b><br />SIG <b>99.1</b>
           </div>
         </div>
-        <div class="datacol" aria-hidden="true">
-          OBJ <b>0042</b><br />OBJ <b>0117</b><br />OBJ <b>0231</b><br />
-          OBJ <b>0308</b><br />OBJ <b>0455</b><br />OBJ <b>0512</b><br />
-          SIG <b>98.2</b><br />SIG <b>97.6</b><br />SIG <b>99.1</b>
-        </div>
       </div>
-    </div>
-    <p class="note">
-      Sweep rules on display: black field, nothing boxed in cards, title
-      left-aligned with its screen code, every rail segment labelled with the
-      real screen it opens, readouts labelled, red used once — as warning text,
-      not a filled panel.
-    </p>
+      <p class="note">
+        Sweep rules on display: black field, nothing boxed in cards, title
+        left-aligned with its screen code, every rail segment labelled with the
+        real screen it opens, readouts labelled, red used once — as warning
+        text, not a filled panel.
+      </p>
 
-    <h2>B — Zune Pivot · linkpoint sections</h2>
-    <div class="zune" role="region" aria-label="Zune pivot sample">
-      <div class="apptitle">Linkpoint</div>
-      <div class="viewport">
-        <div class="strip" id="zune-strip">
-          <section class="pane active" data-name="3d">
-            <h3 tabindex="0">3d</h3>
-            <ul>
-              <li>
-                resume where you left off<span class="sub"
-                  >linkpoint-1 · ground level</span
-                >
-              </li>
-              <li>
-                nearby parcels<span class="sub">4 within draw distance</span>
-              </li>
-              <li>
-                <span class="accent">teleport history</span
-                ><span class="sub">last visited first</span>
-              </li>
-            </ul>
-          </section>
-          <section class="pane" data-name="chat">
-            <h3 tabindex="0">chat</h3>
-            <ul>
-              <li>local chat<span class="sub">12 nearby</span></li>
-              <li>
-                group notices<span class="sub"
-                  ><span class="accent">2 new</span></span
-                >
-              </li>
-              <li>
-                conversations<span class="sub"
-                  >friends list is under people</span
-                >
-              </li>
-            </ul>
-          </section>
-          <section class="pane" data-name="radar">
-            <h3 tabindex="0">radar</h3>
-            <ul>
-              <li>
-                12 nearby avatars<span class="sub"
-                  >within 96 m · vertical list only in the pivot</span
-                >
-              </li>
-              <li>
-                <span class="accent">open full radar</span
-                ><span class="sub"
-                  >tap-through page — a pannable map never lives inside a
-                  pivot</span
-                >
-              </li>
-            </ul>
-          </section>
-          <section class="pane" data-name="people">
-            <h3 tabindex="0">people</h3>
-            <ul>
-              <li>friends<span class="sub">online first</span></li>
-              <li>groups<span class="sub">notices live here too</span></li>
-              <li>mute list<span class="sub">quiet, at the end</span></li>
-            </ul>
-          </section>
-          <section class="pane" data-name="inventory">
-            <h3 tabindex="0">inventory</h3>
-            <ul>
-              <li>recent items<span class="sub">newest first</span></li>
-              <li>outfits<span class="sub">saved looks</span></li>
-              <li>transactions<span class="sub">balance and history</span></li>
-            </ul>
-          </section>
+      <h2>B — Zune Pivot · linkpoint sections</h2>
+      <div class="zune" role="region" aria-label="Zune pivot sample">
+        <div class="apptitle">Linkpoint</div>
+        <div class="viewport">
+          <div class="strip" id="zune-strip">
+            <section class="pane active" data-name="3d">
+              <h3 tabindex="0">3d</h3>
+              <ul>
+                <li>
+                  resume where you left off<span class="sub"
+                    >linkpoint-1 · ground level</span
+                  >
+                </li>
+                <li>
+                  nearby parcels<span class="sub">4 within draw distance</span>
+                </li>
+                <li>
+                  <span class="accent">teleport history</span
+                  ><span class="sub">last visited first</span>
+                </li>
+              </ul>
+            </section>
+            <section class="pane" data-name="chat">
+              <h3 tabindex="0">chat</h3>
+              <ul>
+                <li>local chat<span class="sub">12 nearby</span></li>
+                <li>
+                  group notices<span class="sub"
+                    ><span class="accent">2 new</span></span
+                  >
+                </li>
+                <li>
+                  conversations<span class="sub"
+                    >friends list is under people</span
+                  >
+                </li>
+              </ul>
+            </section>
+            <section class="pane" data-name="radar">
+              <h3 tabindex="0">radar</h3>
+              <ul>
+                <li>
+                  12 nearby avatars<span class="sub"
+                    >within 96 m · vertical list only in the pivot</span
+                  >
+                </li>
+                <li>
+                  <span class="accent">open full radar</span
+                  ><span class="sub"
+                    >tap-through page — a pannable map never lives inside a
+                    pivot</span
+                  >
+                </li>
+              </ul>
+            </section>
+            <section class="pane" data-name="people">
+              <h3 tabindex="0">people</h3>
+              <ul>
+                <li>friends<span class="sub">online first</span></li>
+                <li>groups<span class="sub">notices live here too</span></li>
+                <li>mute list<span class="sub">quiet, at the end</span></li>
+              </ul>
+            </section>
+            <section class="pane" data-name="inventory">
+              <h3 tabindex="0">inventory</h3>
+              <ul>
+                <li>recent items<span class="sub">newest first</span></li>
+                <li>outfits<span class="sub">saved looks</span></li>
+                <li>
+                  transactions<span class="sub">balance and history</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" id="zune-prev">‹ prev</button>
+          <button type="button" id="zune-next">next ›</button>
+        </div>
+        <div class="hint">
+          click a label to jump straight to it · ‹ › steps one section · the row
+          wraps — inventory steps forward to 3d · selection is colour only: same
+          size, same weight, no underline, no pill
         </div>
       </div>
-      <div class="controls">
-        <button type="button" id="zune-prev">‹ prev</button>
-        <button type="button" id="zune-next">next ›</button>
-      </div>
-      <div class="hint">
-        click a label to jump straight to it · ‹ › steps one section · the row
-        wraps — inventory steps forward to 3d · selection is colour only: same
-        size, same weight, no underline, no pill
-      </div>
-    </div>
+    </main>
 
     <script>
       (function () {

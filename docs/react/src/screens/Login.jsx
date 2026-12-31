@@ -430,42 +430,168 @@ export default function Login() {
                     ADD CUSTOM GRID
                   </div>
                   <FormField
+                    label="LOGIN URI"
+                    description="Enter a grid login URI and fetch /get_grid_info metadata"
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        alignItems: "center",
+                      }}
+                    >
+                      <FormInput
+                        value={state.addGridHost}
+                        onChange={(e) => actions.setAddGridHost(e.target.value)}
+                        placeholder="login URI (e.g. grid.kitely.com:8002)"
+                        style={{
+                          minHeight: "44px",
+                          height: "44px",
+                          flex: 1,
+                          minWidth: 0,
+                          boxSizing: "border-box",
+                          display: "flex",
+                          alignItems: "center",
+                          padding: `0 ${pad}`,
+                          border: "1px solid " + V.outv,
+                          borderRadius: V.rs,
+                          background: V.bg,
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1",
+                            family: t.font,
+                          }),
+                          color: V.ink,
+                        }}
+                      />
+                      <ActionButton
+                        label="Fetch grid info"
+                        disabled={state.addGridLookupStatus === "loading"}
+                        onClick={actions.fetchCustomGridInfo}
+                        style={{ letterSpacing: ".12em" }}
+                      >
+                        {state.addGridLookupStatus === "loading"
+                          ? "FETCHING…"
+                          : "FETCH INFO"}
+                      </ActionButton>
+                    </div>
+                  </FormField>
+
+                  {state.addGridLookupStatus &&
+                  state.addGridLookupStatus !== "idle" ? (
+                    <div
+                      role={
+                        state.addGridLookupStatus === "error"
+                          ? "alert"
+                          : "status"
+                      }
+                      aria-live="polite"
+                      style={{
+                        marginTop: "6px",
+                        marginBottom: "6px",
+                        padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                        border:
+                          "1px solid " +
+                          (state.addGridLookupStatus === "error"
+                            ? V.err
+                            : state.addGridLookupStatus === "success"
+                              ? V.pri
+                              : V.outv),
+                        borderRadius: V.rs,
+                        background: V.surf2,
+                      }}
+                    >
+                      <div
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.35",
+                            family: t.font,
+                          }),
+                          color:
+                            state.addGridLookupStatus === "error"
+                              ? V.err
+                              : V.ink,
+                        }}
+                      >
+                        {state.addGridLookupMessage}
+                      </div>
+                      {state.addGridLookupStatus === "success" &&
+                      state.addGridInfo ? (
+                        <div
+                          style={{
+                            marginTop: "6px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
+                          }}
+                        >
+                          {state.addGridInfo.gridNick ? (
+                            <div
+                              style={{
+                                ...createTypographyStyle({
+                                  weight: "400",
+                                  size: "var(--ktheme-font-size-micro, 10px)",
+                                  lineHeight: "1.3",
+                                  family: t.font,
+                                }),
+                                color: V.ink2,
+                              }}
+                            >
+                              NICK: {state.addGridInfo.gridNick}
+                            </div>
+                          ) : null}
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                            }}
+                          >
+                            {[
+                              ["WELCOME", state.addGridInfo.welcomeUrl],
+                              ["REGISTER", state.addGridInfo.registerUrl],
+                              ["HELP", state.addGridInfo.helpUrl],
+                              ["PASSWORD", state.addGridInfo.passwordUrl],
+                              ["ECONOMY", state.addGridInfo.economyUrl],
+                            ]
+                              .filter(([, url]) => Boolean(url))
+                              .map(([label, url]) => (
+                                <span
+                                  key={label}
+                                  title={url}
+                                  style={{
+                                    ...createTypographyStyle({
+                                      weight: "600",
+                                      size: "var(--ktheme-font-size-micro, 10px)",
+                                      lineHeight: "1.2",
+                                      family: t.font,
+                                    }),
+                                    letterSpacing: ".06em",
+                                    color: V.pri,
+                                  }}
+                                >
+                                  {label}: {url}
+                                </span>
+                              ))}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <FormField
                     label="GRID NAME"
-                    description="Name for the custom grid"
+                    description="Auto-filled from /get_grid_info, or leave blank to use host name"
                   >
                     <FormInput
                       value={state.addGridName}
                       onChange={(e) => actions.setAddGridName(e.target.value)}
-                      placeholder="grid name"
-                      style={{
-                        minHeight: "44px",
-                        height: "44px",
-                        width: "100%",
-                        boxSizing: "border-box",
-                        display: "flex",
-                        alignItems: "center",
-                        padding: `0 ${pad}`,
-                        border: "1px solid " + V.outv,
-                        borderRadius: V.rs,
-                        background: V.bg,
-                        ...createTypographyStyle({
-                          weight: "400",
-                          size: "var(--ktheme-font-size-small, 12px)",
-                          lineHeight: "1",
-                          family: t.font,
-                        }),
-                        color: V.ink,
-                      }}
-                    />
-                  </FormField>
-                  <FormField
-                    label="LOGIN URI"
-                    description="e.g. login.example.com:8002"
-                  >
-                    <FormInput
-                      value={state.addGridHost}
-                      onChange={(e) => actions.setAddGridHost(e.target.value)}
-                      placeholder="login URI (e.g. login.example.com:8002)"
+                      placeholder="optional — defaults to host name"
                       style={{
                         minHeight: "44px",
                         height: "44px",
