@@ -114,4 +114,30 @@ describe("SkipLink Component and Focus Order", () => {
     fireEvent.click(link);
     expect(document.activeElement).toBe(main);
   });
+
+  it("falls back to the first visible main element when #main-content is hidden", () => {
+    render(
+      <div>
+        <SkipLink />
+        <div style={{ display: "none" }}>
+          <main id="main-content" tabIndex={-1} aria-label="Hidden Main">
+            Hidden
+          </main>
+        </div>
+        <main tabIndex={-1} aria-label="Visible Main">
+          Visible Content
+        </main>
+      </div>
+    );
+
+    const link = screen.getByRole("link", { name: "Skip to main content" });
+    const visibleMain = screen.getByRole("main", { name: "Visible Main" });
+    const focusSpy = vi.spyOn(visibleMain, "focus");
+
+    fireEvent.click(link);
+
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(visibleMain);
+    focusSpy.mockRestore();
+  });
 });
