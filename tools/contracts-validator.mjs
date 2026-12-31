@@ -845,6 +845,39 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Area Search expanded + collapsed sections must partition all 9 canonical sections
+  const expandedArea = new Set(
+    data.areaSearchFilters?.defaultExpandedSections || []
+  );
+  const collapsedArea = new Set(
+    data.areaSearchFilters?.defaultCollapsedSections || []
+  );
+  for (const sec of collapsedArea) {
+    if (expandedArea.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: areaSearchFilters section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allArea = new Set([...expandedArea, ...collapsedArea]);
+  for (const canonical of [
+    "display",
+    "range",
+    "sort",
+    "objectFlags",
+    "clickAction",
+    "distance",
+    "exclude",
+    "permissions",
+    "forSale",
+  ]) {
+    if (!allArea.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: areaSearchFilters missing canonical section "${canonical}"`
+      );
+    }
+  }
+
   // Appearance editors: expanded vs collapsed sections and primary vs overflow actions must be disjoint
   const appearanceCfg = data.appearanceEditors || {};
   const expandedAppearance = new Set(
@@ -882,7 +915,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 7,
+      contracts: 11,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -891,6 +924,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
       ).length,
+      areaSearchSections: allArea.size,
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
       ).length,
