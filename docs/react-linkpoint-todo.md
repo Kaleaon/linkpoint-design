@@ -14,14 +14,14 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-29T06:27:00Z — upstream read through [`ba1f753`](https://github.com/Kaleaon/react-linkpoint/commit/ba1f75365fd6c35861685331498e09207c0ec366)
+- **Last change:** 2026-12-31T06:24:15Z — upstream read through [`ba1f753`](https://github.com/Kaleaon/react-linkpoint/commit/ba1f75365fd6c35861685331498e09207c0ec366)
 - **Open:** 602 · **Completed:** 3
 
 ## Open
 
 ### Screens
 
-Mirror into: `docs/index.html` — screen templates + `SCREENS`/`CSUB` · `docs/react/src/screens/`
+Mirror into: `docs/react/src/screens/` · `docs/screen-catalog.json`
 
 - [ ] **`9b8430b`** fix(a11y): remediate WCAG 2.2 label, color, and target size defects in AOFloater
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/9b8430b86b7906b073a7b0a73c82bd301a98d80f)
@@ -282,7 +282,7 @@ Mirror into: `docs/index.html` — screen templates + `SCREENS`/`CSUB` · `docs/
 
 ### Components
 
-Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `docs/react/src/components/`
+Mirror into: `docs/react/src/components/`
 
 - [ ] **`f12390d`** fix(a11y): add live regions, theme contrast, and toggle states in PayDialog
   - 2026-12-26 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/f12390d9e7440f981f4c2fd7726032b5b8db0c90)
@@ -720,7 +720,7 @@ Mirror into: `docs/index.html` — shared renderers (cards, header, tabs) · `do
 
 ### Theme & tokens
 
-Mirror into: `docs/index.html` — `PALETTES` / `LAYOUTS` · `docs/react/src/theme/` · the `docs/*.json` colour packs
+Mirror into: `docs/react/src/theme/` · `docs/shared/` · the `docs/*.json` colour packs
 
 - [ ] **`11945fd`** refactor(theme): delegate color contrast helpers to design system tokens
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/11945fdb3b4afc97b3b3394a34ed6935b2f8df83)
@@ -762,7 +762,7 @@ Mirror into: `docs/index.html` — `PALETTES` / `LAYOUTS` · `docs/react/src/the
 
 ### State & data
 
-Mirror into: `docs/index.html` — the `render()` view-model · `docs/react/src/{context,hooks,data}/`
+Mirror into: `docs/react/src/{context,hooks,data}/`
 
 - [ ] **`c3a61d4`** feat(settings): restore barrel re-exports and update capability tests
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/c3a61d480a99458352858b40ca74116e5ccae77a)
@@ -1691,7 +1691,7 @@ Mirror into: `docs/ROADMAP.md` — decide whether the mockup has to model this s
 
 ### Tests
 
-Mirror into: the headless verification pass over `docs/index.html` + `docs/react/` (see `docs/ROADMAP.md`)
+Mirror into: the headless verification pass over `docs/react/` and the hosted `docs/index.html` build (see `docs/ROADMAP.md`)
 
 - [ ] **`dcb21b3`** feat(web): add inline SVG crystal loading placeholder to index.html
   - 2026-11-23 · google-labs-stitch[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/dcb21b37ec3b91c32b90d88bd3b4b9ce5f57cbb8)
@@ -2230,7 +2230,7 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 <!-- sync-state
 {
- "generated": "2026-12-29T06:27:00Z",
+ "generated": "2026-12-31T06:24:15Z",
  "items": [
   {
    "also": [
