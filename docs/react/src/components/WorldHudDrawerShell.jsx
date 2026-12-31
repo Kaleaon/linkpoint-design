@@ -6,6 +6,7 @@ import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
 import AccordionSection from "./AccordionSection.jsx";
+import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -229,6 +230,7 @@ export function HudDrawerSection({
  * toggle, viewport height cap, and section spacing across all 5 drawers.
  */
 export function WorldHudDrawerShell({
+  isOpen = true,
   drawerId,
   title,
   subtitle,
@@ -250,139 +252,159 @@ export function WorldHudDrawerShell({
   const bodyId = `hud-drawer-body-${drawerId}`;
 
   return (
-    <SurfacePanel
-      data-testid={`hud-drawer-${drawerId}`}
-      data-drawer-shell="true"
-      data-collapsed={collapsed ? "true" : "false"}
+    <AccessibleDialogPortal
+      isOpen={isOpen}
+      isModal={false}
+      closeOnEscape={true}
+      onClose={onClose}
       role="region"
-      aria-label={`${title} Drawer`}
-      pad="0"
-      accent={V.pri}
-      style={{
-        position: "absolute",
-        left: "8px",
-        right: "8px",
-        bottom: "8px",
-        zIndex: 10,
-        borderRadius: V.rl || "8px",
-        maxHeight: collapsed
-          ? WORLD_HUD_DRAWER_CONTRACT.headerHeight
-          : WORLD_HUD_DRAWER_CONTRACT.viewportHeightCap,
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-      }}
+      ariaLabel={`${title} Drawer`}
     >
-      {/* Standardized Drawer Header */}
       <div
-        data-testid={`hud-drawer-header-${drawerId}`}
         style={{
-          minHeight: WORLD_HUD_DRAWER_CONTRACT.headerHeight,
-          padding: "2px 8px 2px 12px",
+          position: "fixed",
+          inset: 0,
+          zIndex: 960,
+          pointerEvents: "none",
           display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          borderBottom: collapsed ? "none" : "1px solid " + V.outv,
-          background: V.surf2,
-          flex: "none",
+          alignItems: "flex-end",
+          justifyContent: "center",
+          padding: "8px",
         }}
       >
-        <Icon name={icon} size={17} style={{ color: V.pri }} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-small, 12px)",
-                lineHeight: "1.2",
-                family: t.dfont,
-              }),
-              letterSpacing: ".14em",
-              color: V.pri,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {title}
-          </div>
-          {subtitle ? (
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.2",
-                  family: t.font,
-                }),
-                color: V.ink2,
-              }}
-            >
-              {subtitle}
-            </div>
-          ) : null}
-        </div>
-        <KInteractive
-          as="button"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-expanded={!collapsed}
-          aria-controls={bodyId}
-          data-testid={`hud-drawer-collapse-${drawerId}`}
-          label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+        <SurfacePanel
+          data-testid={`hud-drawer-${drawerId}`}
+          data-drawer-shell="true"
+          data-collapsed={collapsed ? "true" : "false"}
+          pad="0"
+          accent={V.pri}
           style={{
-            minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-            minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: V.rs,
-            background: "transparent",
-            border: "1px solid " + V.outv,
-            color: V.ink,
-            cursor: "pointer",
-          }}
-        >
-          <Icon name={collapsed ? "chevron-up" : "chevron-down"} size={16} />
-        </KInteractive>
-        <KInteractive
-          as="button"
-          onClick={onClose}
-          data-testid={`hud-drawer-close-${drawerId}`}
-          label={`Close ${title}`}
-          style={{
-            minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-            minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: V.rs,
-            background: "transparent",
-            border: "1px solid " + V.outv,
-            color: V.ink,
-            cursor: "pointer",
-          }}
-        >
-          <Icon name="x" size={16} />
-        </KInteractive>
-      </div>
-
-      {/* Scrollable Body with Standardized Section Spacing */}
-      {!collapsed ? (
-        <div
-          id={bodyId}
-          data-testid={`hud-drawer-body-${drawerId}`}
-          style={{
-            padding: WORLD_HUD_DRAWER_CONTRACT.bodyPadding,
+            pointerEvents: "auto",
+            width: "100%",
+            borderRadius: V.rl || "8px",
+            maxHeight: collapsed
+              ? WORLD_HUD_DRAWER_CONTRACT.headerHeight
+              : WORLD_HUD_DRAWER_CONTRACT.viewportHeightCap,
             display: "flex",
             flexDirection: "column",
-            gap: WORLD_HUD_DRAWER_CONTRACT.sectionGap,
-            overflowY: "auto",
+            overflow: "hidden",
           }}
         >
-          {children}
-        </div>
-      ) : null}
-    </SurfacePanel>
+          {/* Standardized Drawer Header */}
+          <div
+            data-testid={`hud-drawer-header-${drawerId}`}
+            style={{
+              minHeight: WORLD_HUD_DRAWER_CONTRACT.headerHeight,
+              padding: "2px 8px 2px 12px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              borderBottom: collapsed ? "none" : "1px solid " + V.outv,
+              background: V.surf2,
+              flex: "none",
+            }}
+          >
+            <Icon name={icon} size={17} style={{ color: V.pri }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".14em",
+                  color: V.pri,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {title}
+              </div>
+              {subtitle ? (
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
+                  {subtitle}
+                </div>
+              ) : null}
+            </div>
+            <KInteractive
+              as="button"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-expanded={!collapsed}
+              aria-controls={bodyId}
+              data-testid={`hud-drawer-collapse-${drawerId}`}
+              label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+              style={{
+                minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+                minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: V.rs,
+                background: "transparent",
+                border: "1px solid " + V.outv,
+                color: V.ink,
+                cursor: "pointer",
+              }}
+            >
+              <Icon
+                name={collapsed ? "chevron-up" : "chevron-down"}
+                size={16}
+              />
+            </KInteractive>
+            <KInteractive
+              as="button"
+              onClick={onClose}
+              data-testid={`hud-drawer-close-${drawerId}`}
+              label={`Close ${title}`}
+              style={{
+                minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+                minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: V.rs,
+                background: "transparent",
+                border: "1px solid " + V.outv,
+                color: V.ink,
+                cursor: "pointer",
+              }}
+            >
+              <Icon name="x" size={16} />
+            </KInteractive>
+          </div>
+
+          {/* Scrollable Body with Standardized Section Spacing */}
+          {!collapsed ? (
+            <div
+              id={bodyId}
+              data-testid={`hud-drawer-body-${drawerId}`}
+              style={{
+                padding: WORLD_HUD_DRAWER_CONTRACT.bodyPadding,
+                display: "flex",
+                flexDirection: "column",
+                gap: WORLD_HUD_DRAWER_CONTRACT.sectionGap,
+                overflowY: "auto",
+              }}
+            >
+              {children}
+            </div>
+          ) : null}
+        </SurfacePanel>
+      </div>
+    </AccessibleDialogPortal>
   );
 }
 

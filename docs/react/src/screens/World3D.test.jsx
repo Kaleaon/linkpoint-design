@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import World3D from "./World3D.jsx";
 import { AppContext } from "../context/AppContext.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
+import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import { useAppState } from "../hooks/useAppState.js";
 
 function TestWrapper({ children }) {
@@ -32,11 +33,14 @@ function TestWrapper({ children }) {
   };
 
   return (
-    <AppContext.Provider value={appState}>
-      <ThemeContext.Provider value={mockThemeContext}>
-        {children}
-      </ThemeContext.Provider>
-    </AppContext.Provider>
+    <FocusStackProvider>
+      <AppContext.Provider value={appState}>
+        <ThemeContext.Provider value={mockThemeContext}>
+          <div id="app-root">{children}</div>
+          <div id="modal-root" />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    </FocusStackProvider>
   );
 }
 
@@ -396,5 +400,62 @@ describe("World3D - Opt-in Collapsible CAM/GFX Strip", () => {
     expect(screen.queryByTestId("world-cam-gfx-strip")).toBeNull();
     fireEvent.click(screen.getByLabelText("Close navigation menu"));
     expect(screen.getByTestId("world-cam-gfx-strip")).toBeTruthy();
+  });
+
+  it("mounts navPeek and targetPicker in #modal-root with native button close controls, Escape dismissal, and focus restoration", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    const appRoot = document.getElementById("app-root");
+    const modalRoot = document.getElementById("modal-root");
+
+    // 1. navPeek
+    const navTrigger = screen.getByLabelText("Open navigation menu");
+    navTrigger.focus();
+    fireEvent.click(navTrigger);
+
+    const navDialog = modalRoot.querySelector('[role="dialog"]');
+    expect(navDialog).toBeTruthy();
+    expect(navDialog.getAttribute("aria-modal")).toBe("true");
+    expect(navDialog.getAttribute("aria-label")).toBe("Navigation menu");
+    expect(screen.getByTestId("nav-peek-backdrop").style.position).toBe(
+      "fixed"
+    );
+    expect(screen.getByLabelText("Close navigation menu").tagName).toBe(
+      "BUTTON"
+    );
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("nav-peek-drawer")).toBeNull();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(navTrigger);
+
+    // 2. targetPicker
+    const targetTrigger = screen.getByLabelText("Open target picker");
+    targetTrigger.focus();
+    fireEvent.click(targetTrigger);
+
+    const targetDialog = modalRoot.querySelector('[role="dialog"]');
+    expect(targetDialog).toBeTruthy();
+    expect(targetDialog.getAttribute("aria-modal")).toBe("true");
+    expect(targetDialog.getAttribute("aria-label")).toBe("Pick a target");
+    expect(screen.getByTestId("target-picker-backdrop").style.position).toBe(
+      "fixed"
+    );
+    expect(screen.getByLabelText("Close target picker").tagName).toBe("BUTTON");
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("target-picker-sheet")).toBeNull();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(targetTrigger);
   });
 });
