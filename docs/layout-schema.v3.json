@@ -264,6 +264,11 @@
             "pattern": "^[a-z0-9_]+$",
             "type": "string"
           },
+          "monoFont": {
+            "description": "Optional CSS font stack for monospace text.",
+            "minLength": 1,
+            "type": "string"
+          },
           "motionProfile": {
             "description": "Draft profiles (DESIGN_LANGUAGE.md §2.3): STANDARD 12, EXPRESSIVE 2 (Modern Glass, Cyberpunk).",
             "enum": ["STANDARD", "EXPRESSIVE"],

@@ -30,7 +30,7 @@ const bandName = (dm) =>
 // rings, blips and range note cannot drift between their two homes.
 export default function RadarScope() {
   const { state, actions } = useApp();
-  const { V, t, LK, bleed } = useTheme();
+  const { V, t, LK, bleed, layoutId } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
 
   const objMode = state.rMode === "OBJ";
@@ -39,7 +39,7 @@ export default function RadarScope() {
     .sort((a, b) => a.distance - b.distance);
 
   const rScope = {
-    ...panelLook(V, LK, 0),
+    ...panelLook(V, LK, 0, undefined, layoutId || state.layout),
     flex: "none",
     margin: bleed ? "0 0 4px" : "0 16px 10px",
     position: "relative",

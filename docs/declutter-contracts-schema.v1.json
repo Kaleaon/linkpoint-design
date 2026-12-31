@@ -17,7 +17,8 @@
     "moreHub",
     "settingsPanels",
     "chatChrome",
-    "worldHud"
+    "worldHud",
+    "buildStudio"
   ],
   "properties": {
     "$schema": {
@@ -375,6 +376,98 @@
             "chatMiniFeedExpanded": {
               "type": "boolean",
               "const": false
+            }
+          }
+        }
+      }
+    },
+    "buildStudio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxDefaultExpandedSectionsPerTab",
+        "showActiveBadgeWhenCollapsed",
+        "preserveExpandedStateAcrossTabSwitches",
+        "resetExpandedStateOnSheetClose",
+        "tabs"
+      ],
+      "properties": {
+        "maxDefaultExpandedSectionsPerTab": {
+          "type": "integer",
+          "const": 1
+        },
+        "showActiveBadgeWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "preserveExpandedStateAcrossTabSwitches": {
+          "type": "boolean",
+          "const": true
+        },
+        "resetExpandedStateOnSheetClose": {
+          "type": "boolean",
+          "const": true
+        },
+        "tabs": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "defaultExpandedSectionId", "sections"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "object",
+                  "permissions",
+                  "shape",
+                  "texture",
+                  "contents",
+                  "features",
+                  "align"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "defaultExpandedSectionId": {
+                "type": ["string", "null"]
+              },
+              "sections": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "defaultExpanded",
+                    "activeBadgeRule"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "defaultExpanded": {
+                      "type": "boolean"
+                    },
+                    "activeBadgeRule": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
             }
           }
         }
