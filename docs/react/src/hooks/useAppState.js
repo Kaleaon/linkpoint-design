@@ -1525,24 +1525,6 @@ export function useAppState() {
     setLoginModeState(m);
     setLoginError(null);
   }, []);
-  const connectLogin = useCallback(() => {
-    setLoginBusy((busy) => {
-      if (busy) return busy;
-      clearTimeout(loginTimerRef.current);
-      loginTimerRef.current = setTimeout(() => {
-        setLoginBusy(false);
-        setLoginError(
-          loginMode === "grid"
-            ? "Unable to reach " +
-                (allGrids().find((g) => g.key === loginGrid) || GRIDS[0]).host +
-                " — check your connection and try again."
-            : null
-        );
-      }, 900);
-      return true;
-    });
-    setLoginError(null);
-  }, [loginMode, loginGrid, allGrids]);
 
   // ---- login: add a custom grid ------------------------------------------
   // A resident can point the viewer at any OpenSim grid, not just the
@@ -2385,6 +2367,31 @@ export function useAppState() {
   const returnFromOverlay = useCallback(() => {
     screenPick(lastWorkspaceScreenRef.current || "Chat");
   }, [screenPick]);
+
+  // Declared after screenPick so offline login can route through screenPick
+  // (which focuses the Chat floater on desktop and switches screens elsewhere).
+  const connectLogin = useCallback(() => {
+    setLoginBusy((busy) => {
+      if (busy) return busy;
+      clearTimeout(loginTimerRef.current);
+      loginTimerRef.current = setTimeout(() => {
+        setLoginBusy(false);
+        if (loginMode === "grid") {
+          setLoginError(
+            "Unable to reach " +
+              (allGrids().find((g) => g.key === loginGrid) || GRIDS[0]).host +
+              " — check your connection and try again."
+          );
+          return;
+        }
+        setLoginError(null);
+        screenPick("Chat");
+        notify("Offline mode active — chat stays local.");
+      }, 900);
+      return true;
+    });
+    setLoginError(null);
+  }, [loginMode, loginGrid, allGrids, screenPick, notify]);
 
   // ---- resident search (openSearch / startIm) -----------------------------
   // Routed through screenPick so Desktop opens & focuses the Search / Chat
