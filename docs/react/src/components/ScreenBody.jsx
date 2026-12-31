@@ -77,6 +77,7 @@ export default function ScreenBody() {
 
   const subs = CSUB[scr] || [];
   const activeSubIndex = subs.findIndex(([label]) => label === curSub);
+  const hasSubTabs = norm && subs.length > 0 && scr !== "3D View";
 
   const handleSubSelect = (index) => {
     if (subs[index]) {
@@ -98,6 +99,106 @@ export default function ScreenBody() {
         onReturnTab: returnTab ? () => actions?.setScreen?.(returnTab) : null,
       }
     : null;
+
+  const contentLayoutStyle = {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+  };
+
+  const panelBodyStyle = {
+    flex: 1,
+    minHeight: 0,
+    overflow: "hidden",
+    display: "flex",
+    flexDirection: "column",
+  };
+
+  const headerAndChrome = (
+    <>
+      <Header subScreenBack={subScreenBack} />
+      <SegmentedTabs
+        trailingSlot={
+          norm && scr === "Chat" ? (
+            <ChatTabUtilityActions curSub={curSub} />
+          ) : null
+        }
+      />
+      <ChipRow />
+      {norm &&
+        scr !== "Login" &&
+        shouldShowParcelAudioBar(state?.parcelAudio) && (
+          <div
+            style={{
+              flex: "none",
+              padding: "4px 12px 4px",
+            }}
+          >
+            <ParcelAudioBar compact={state?.device === "flip"} />
+          </div>
+        )}
+    </>
+  );
+
+  const screenContent = (
+    <GlobalErrorBoundary
+      ink2={V.ink2}
+      onReset={() => actions.setCond && actions.setCond("normal")}
+    >
+      <Suspense fallback={<SkeletonCardList style={{ minHeight: "320px" }} />}>
+        {isLoading && !customLoadingScreen && scr !== "Login" && (
+          <SkeletonCardList style={{ minHeight: "320px" }} />
+        )}
+        {!isLoading && norm && scr === "Chat" && <Chat />}
+        {!isLoading && norm && scr === "Radar" && <Radar />}
+        {!isLoading && norm && scr === "Map" && <Map />}
+        {!isLoading && norm && scr === "3D View" && (
+          <>
+            <World3D />
+            <World3DActionBar />
+          </>
+        )}
+        {norm && scr === "Inventory" && <Inventory />}
+        {!isLoading && norm && scr === "Profile" && <Profile />}
+        {!isLoading && norm && scr === "Outfits" && <Outfits />}
+        {!isLoading && norm && scr === "Parcel" && <Parcel />}
+        {!isLoading && norm && scr === "Objects" && <Objects />}
+        {!isLoading && norm && scr === "Transactions" && <Transactions />}
+        {!isLoading && norm && scr === "Mute List" && <MuteList />}
+        {!isLoading && norm && scr === "Teleport" && <Teleport />}
+        {!isLoading && norm && scr === "Friends" && <Friends />}
+        {!isLoading && norm && scr === "Groups" && <Groups />}
+        {!isLoading && norm && scr === "Notices" && <Notices />}
+        {!isLoading && norm && scr === "Settings" && <Settings />}
+        {!isLoading && norm && scr === "Cache" && <Cache />}
+        {!isLoading && norm && scr === "Diagnostics" && <Diagnostics />}
+        {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
+        {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
+        {!isLoading && norm && scr === "More" && <MoreHub />}
+        {!isLoading && norm && scr === "ContactsScreen" && <ContactsScreen />}
+        {!isLoading && norm && scr === "ASSET_BLACKLIST" && <AssetBlacklist />}
+        {!isLoading && norm && scr === "DESTINATIONS" && <Destinations />}
+        {!isLoading && norm && scr === "RoutinesAndRulesScreen" && (
+          <RoutinesAndRules />
+        )}
+        {!isLoading && norm && scr === "GESTURES" && <Gestures />}
+        {!isLoading && norm && scr === "ASSET_UPLOAD" && <AssetUpload />}
+        {!isLoading && norm && scr === "CONTROLS" && <Controls />}
+        {!isLoading && norm && scr === "SOUND" && <Sound />}
+        {!isLoading && norm && scr === "CALENDAR" && <Calendar />}
+        {!isLoading && norm && scr === "MCP_AGENT" && <McpAgent />}
+        {!isLoading && norm && scr === "HELP_GRID_STATUS" && <HelpGridStatus />}
+        {!isLoading && norm && scr === "REPORT_ABUSE" && <ReportAbuse />}
+        {!isLoading && norm && scr === "DEVELOPER_SETTINGS" && (
+          <DeveloperSettings />
+        )}
+        {scr === "Login" && <Login />}
+        {norm && scr === "Search" && <Search />}
+        {!norm && <StateBlock />}
+      </Suspense>
+    </GlobalErrorBoundary>
+  );
 
   return (
     <div
@@ -121,126 +222,27 @@ export default function ScreenBody() {
           flexDirection: "column",
         }}
       >
-        <TabGroup
-          activeIndex={activeSubIndex >= 0 ? activeSubIndex : 0}
-          onSelect={handleSubSelect}
-          id="subnav"
-          style={{
-            flex: 1,
-            minHeight: 0,
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <Header subScreenBack={subScreenBack} />
-          <SegmentedTabs
-            trailingSlot={
-              norm && scr === "Chat" ? (
-                <ChatTabUtilityActions curSub={curSub} />
-              ) : null
-            }
-          />
-          <ChipRow />
-          {norm &&
-            scr !== "Login" &&
-            shouldShowParcelAudioBar(state?.parcelAudio) && (
-              <div
-                style={{
-                  flex: "none",
-                  padding: "4px 12px 4px",
-                }}
-              >
-                <ParcelAudioBar compact={state?.device === "flip"} />
-              </div>
-            )}
-          <TabPanel
-            index={activeSubIndex >= 0 ? activeSubIndex : 0}
-            style={{
-              flex: 1,
-              minHeight: 0,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-            }}
+        {hasSubTabs ? (
+          <TabGroup
+            activeIndex={activeSubIndex >= 0 ? activeSubIndex : 0}
+            onSelect={handleSubSelect}
+            id="subnav"
+            style={contentLayoutStyle}
           >
-            <GlobalErrorBoundary
-              ink2={V.ink2}
-              onReset={() => actions.setCond && actions.setCond("normal")}
+            {headerAndChrome}
+            <TabPanel
+              index={activeSubIndex >= 0 ? activeSubIndex : 0}
+              style={panelBodyStyle}
             >
-              <Suspense
-                fallback={<SkeletonCardList style={{ minHeight: "320px" }} />}
-              >
-                {isLoading && !customLoadingScreen && scr !== "Login" && (
-                  <SkeletonCardList style={{ minHeight: "320px" }} />
-                )}
-                {!isLoading && norm && scr === "Chat" && <Chat />}
-                {!isLoading && norm && scr === "Radar" && <Radar />}
-                {!isLoading && norm && scr === "Map" && <Map />}
-                {!isLoading && norm && scr === "3D View" && (
-                  <>
-                    <World3D />
-                    <World3DActionBar />
-                  </>
-                )}
-                {norm && scr === "Inventory" && <Inventory />}
-                {!isLoading && norm && scr === "Profile" && <Profile />}
-                {!isLoading && norm && scr === "Outfits" && <Outfits />}
-                {!isLoading && norm && scr === "Parcel" && <Parcel />}
-                {!isLoading && norm && scr === "Objects" && <Objects />}
-                {!isLoading && norm && scr === "Transactions" && (
-                  <Transactions />
-                )}
-                {!isLoading && norm && scr === "Mute List" && <MuteList />}
-                {!isLoading && norm && scr === "Teleport" && <Teleport />}
-                {!isLoading && norm && scr === "Friends" && <Friends />}
-                {!isLoading && norm && scr === "Groups" && <Groups />}
-                {!isLoading && norm && scr === "Notices" && <Notices />}
-                {!isLoading && norm && scr === "Settings" && <Settings />}
-                {!isLoading && norm && scr === "Cache" && <Cache />}
-                {!isLoading && norm && scr === "Diagnostics" && <Diagnostics />}
-                {!isLoading && norm && scr === "Offline Grid" && (
-                  <OfflineGrid />
-                )}
-                {!isLoading && norm && scr === "Grid Console" && (
-                  <GridConsole />
-                )}
-                {!isLoading && norm && scr === "More" && <MoreHub />}
-                {!isLoading && norm && scr === "ContactsScreen" && (
-                  <ContactsScreen />
-                )}
-                {!isLoading && norm && scr === "ASSET_BLACKLIST" && (
-                  <AssetBlacklist />
-                )}
-                {!isLoading && norm && scr === "DESTINATIONS" && (
-                  <Destinations />
-                )}
-                {!isLoading && norm && scr === "RoutinesAndRulesScreen" && (
-                  <RoutinesAndRules />
-                )}
-                {!isLoading && norm && scr === "GESTURES" && <Gestures />}
-                {!isLoading && norm && scr === "ASSET_UPLOAD" && (
-                  <AssetUpload />
-                )}
-                {!isLoading && norm && scr === "CONTROLS" && <Controls />}
-                {!isLoading && norm && scr === "SOUND" && <Sound />}
-                {!isLoading && norm && scr === "CALENDAR" && <Calendar />}
-                {!isLoading && norm && scr === "MCP_AGENT" && <McpAgent />}
-                {!isLoading && norm && scr === "HELP_GRID_STATUS" && (
-                  <HelpGridStatus />
-                )}
-                {!isLoading && norm && scr === "REPORT_ABUSE" && (
-                  <ReportAbuse />
-                )}
-                {!isLoading && norm && scr === "DEVELOPER_SETTINGS" && (
-                  <DeveloperSettings />
-                )}
-                {scr === "Login" && <Login />}
-                {norm && scr === "Search" && <Search />}
-                {!norm && <StateBlock />}
-              </Suspense>
-            </GlobalErrorBoundary>
-          </TabPanel>
-        </TabGroup>
+              {screenContent}
+            </TabPanel>
+          </TabGroup>
+        ) : (
+          <div style={contentLayoutStyle}>
+            {headerAndChrome}
+            <div style={panelBodyStyle}>{screenContent}</div>
+          </div>
+        )}
       </main>
       <SplitDetail
         sidePaneVisible={Boolean(state?.sidePaneVisible)}
