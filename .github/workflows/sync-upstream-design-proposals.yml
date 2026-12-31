@@ -1,0 +1,130 @@
+name: Sync Upstream Mobile Design Proposals
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Upstream mobile repository target (linkpoint-android, linkpoint-apple, or all)"
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - linkpoint-android
+          - linkpoint-apple
+      since:
+        description: "Optional upstream commit/ref to re-scan from"
+        required: false
+        type: string
+  repository_dispatch:
+    types:
+      - linkpoint-android-design-updated
+      - linkpoint-apple-design-updated
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstream-design-proposals-${{ github.event.action || inputs.target || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Capture Upstream Mobile Design Proposals
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out linkpoint-design
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Determine upstream targets
+        id: targets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_ACTION: ${{ github.event.action }}
+          INPUT_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            if [ "$DISPATCH_ACTION" = "linkpoint-android-design-updated" ]; then
+              TARGETS="linkpoint-android"
+            elif [ "$DISPATCH_ACTION" = "linkpoint-apple-design-updated" ]; then
+              TARGETS="linkpoint-apple"
+            else
+              TARGETS="linkpoint-android linkpoint-apple"
+            fi
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "${INPUT_TARGET:-all}" != "all" ]; then
+            TARGETS="$INPUT_TARGET"
+          else
+            TARGETS="linkpoint-android linkpoint-apple"
+          fi
+          echo "targets=$TARGETS" >> "$GITHUB_OUTPUT"
+
+      - name: Capture filtered upstream design proposals and open rolling PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGETS: ${{ steps.targets.outputs.targets }}
+          SINCE: ${{ inputs.since }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          for TARGET in $TARGETS; do
+            echo "=== Syncing upstream target: ${TARGET} ==="
+            git checkout main
+            BRANCH="sync/upstream-${TARGET}"
+            if [ "$TARGET" = "linkpoint-android" ]; then
+              OUTPUT_FILE="docs/upstream-android-design-todo.md"
+              LABEL="Linkpoint-Android"
+            else
+              OUTPUT_FILE="docs/upstream-apple-design-todo.md"
+              LABEL="Linkpoint-Apple"
+            fi
+
+            ARGS=(--target "$TARGET")
+            if [ -n "${SINCE:-}" ]; then
+              ARGS+=(--since "$SINCE")
+            fi
+
+            python3 tools/sync_todos.py "${ARGS[@]}"
+
+            if git diff --quiet -- "$OUTPUT_FILE" && [ -z "$(git ls-files --others --exclude-standard -- "$OUTPUT_FILE")" ]; then
+              echo "No new upstream design proposals for ${TARGET}."
+              continue
+            fi
+
+            git checkout -B "$BRANCH"
+            git add "$OUTPUT_FILE"
+            git commit -m "chore(design): capture upstream design proposals from ${LABEL}" \
+              -m "Design-Sync-Origin: linkpoint-design" \
+              -m "Design-Sync-Direction: upstream" \
+              -m "Skip-Design-Upstream-Sync: true"
+            git push --force origin "HEAD:${BRANCH}"
+
+            EXISTING_PR="$(gh pr list --state open --head "$BRANCH" --base main --json number --jq '.[0].number // empty')"
+            PR_TITLE="chore(design): upstream design proposals from ${LABEL}"
+            PR_BODY="Automated filtered upstream design-path capture from \`Kaleaon/${LABEL}\` into \`${OUTPUT_FILE}\`. Commits authored by sync bots or carrying \`Design-Sync-Origin: linkpoint-design\` trailers are excluded to prevent echo loops."
+
+            if [ -n "$EXISTING_PR" ]; then
+              gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body "$PR_BODY"
+              echo "Updated rolling upstream PR #${EXISTING_PR} for ${TARGET}."
+            else
+              gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body "$PR_BODY"
+              echo "Opened rolling upstream PR for ${TARGET}."
+            fi
+
+            git checkout main
+          done

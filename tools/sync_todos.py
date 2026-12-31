@@ -128,7 +128,7 @@ def read_commits(mirror, branch, since, limit, include_merges, log=print):
     if not rev_exists(mirror, branch):
         raise SyncError(f"branch {branch!r} not found in the upstream mirror")
 
-    fmt = REC_FMT + SEP_FMT.join(["%H", "%h", "%ad", "%an", "%s"])
+    fmt = REC_FMT + SEP_FMT.join(["%H", "%h", "%ad", "%an", "%s", "%b", ""])
     args = ["log", "--reverse", "--date=short", f"--format={fmt}", "--name-only"]
     if not include_merges:
         args.append("--no-merges")
@@ -147,12 +147,11 @@ def read_commits(mirror, branch, since, limit, include_merges, log=print):
         chunk = chunk.strip("\n")
         if not chunk:
             continue
-        header, _, body = chunk.partition("\n")
-        fields = header.split(SEP)
-        if len(fields) != 5:
+        fields = chunk.split(SEP, 6)
+        if len(fields) != 7:
             continue
-        sha, short, date, author, subject = fields
-        files = [line for line in body.splitlines() if line.strip()]
+        sha, short, date, author, subject, body, files_text = fields
+        files = [line.strip() for line in files_text.splitlines() if line.strip()]
         commits.append(
             {
                 "sha": sha,
@@ -160,6 +159,7 @@ def read_commits(mirror, branch, since, limit, include_merges, log=print):
                 "date": date,
                 "author": author,
                 "subject": subject,
+                "body": body.strip(),
                 "files": files,
             }
         )
@@ -218,17 +218,62 @@ def area_for_path(path, areas, default):
     return default["id"]
 
 
-def should_skip(commit, config, skip_paths):
+def resolve_target_config(raw_config, target=None):
+    """Merge top-level defaults with a named entry in `repositories`."""
+    repos = raw_config.get("repositories")
+    if not repos:
+        if target:
+            raise SyncError(f"Unknown target {target!r}: no 'repositories' map in config")
+        return dict(raw_config)
+
+    chosen = target or raw_config.get("default_repository") or next(iter(repos))
+    if chosen not in repos:
+        valid = ", ".join(sorted(repos))
+        raise SyncError(f"Unknown target {chosen!r}. Valid targets: {valid}")
+
+    merged = dict(raw_config)
+    merged.pop("repositories", None)
+    merged.pop("default_repository", None)
+    override = repos[chosen]
+    for key, value in override.items():
+        if key == "upstream" and isinstance(value, dict):
+            up = dict(merged.get("upstream", {}))
+            up.update(value)
+            merged["upstream"] = up
+        else:
+            merged[key] = value
+    merged["_target"] = chosen
+    return merged
+
+
+def filter_commit_files(files, skip_paths, include_paths=None):
+    """Return non-ignored files, optionally restricted to `include_paths`."""
+    kept = [f for f in files if not any(p.match(f) for p in skip_paths)]
+    if include_paths:
+        kept = [f for f in kept if any(p.match(f) for p in include_paths)]
+    return kept
+
+
+def should_skip(commit, config, skip_paths, include_paths=None):
     author = commit["author"]
     if author in config.get("skip_authors", []):
         return f"author {author}"
+    body = commit.get("body") or ""
+    for trailer in config.get("skip_trailers", []):
+        if trailer.lower() in body.lower():
+            return f"trailer matches {trailer!r}"
     for pattern in config.get("skip_subjects", []):
         if re.search(pattern, commit["subject"]):
             return "subject matches a skip rule"
     if not commit["files"]:
         return "touches no files"
-    if all(any(p.match(f) for p in skip_paths) for f in commit["files"]):
+    non_ignored = [f for f in commit["files"] if not any(p.match(f) for p in skip_paths)]
+    if not non_ignored:
         return "only touches ignored paths"
+    if include_paths:
+        matched = [f for f in non_ignored if any(p.match(f) for p in include_paths)]
+        if not matched:
+            return "no files match allowlisted design paths"
     return None
 
 
@@ -242,8 +287,8 @@ def dedupe_key(subject, files):
     return subject.strip(), tuple(sorted(files))
 
 
-def build_item(commit, areas, default, skip_paths, commit_url):
-    files = [f for f in commit["files"] if not any(p.match(f) for p in skip_paths)]
+def build_item(commit, areas, default, skip_paths, commit_url, include_paths=None):
+    files = filter_commit_files(commit["files"], skip_paths, include_paths=include_paths)
     counts = {}
     for path in files:
         counts.setdefault(area_for_path(path, areas, default), []).append(path)
@@ -480,6 +525,8 @@ def main(argv=None):
         description="Pull upstream React-Linkpoint changes into a todo list here."
     )
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    ap.add_argument("--target", help="named upstream repository target from sync-config.json")
+    ap.add_argument("--list-targets", action="store_true", help="list configured upstream targets and exit")
     ap.add_argument("--repo", help="override the upstream clone URL")
     ap.add_argument("--branch", help="override the upstream branch")
     ap.add_argument("--output", type=Path, help="override the todo file path")
@@ -492,7 +539,14 @@ def main(argv=None):
 
     log = (lambda *a: None) if args.quiet else print
 
-    config = json.loads(args.config.read_text(encoding="utf-8"))
+    raw_config = json.loads(args.config.read_text(encoding="utf-8"))
+    if args.list_targets:
+        repos = raw_config.get("repositories", {})
+        for key in sorted(repos):
+            print(f"{key}\t{repos[key]['upstream']['name']}\t{repos[key]['output']}")
+        return 0
+
+    config = resolve_target_config(raw_config, target=args.target)
     up = config["upstream"]
     if args.repo:
         up["url"] = args.repo
@@ -506,6 +560,7 @@ def main(argv=None):
 
     areas, default = compile_areas(config)
     skip_paths = [glob_to_re(p) for p in config.get("skip_paths", [])]
+    include_paths = [glob_to_re(p) for p in config.get("include_paths", [])]
 
     log(f"Syncing {up['name']} ({up['branch']}) -> {rel(output)}")
 
@@ -527,11 +582,20 @@ def main(argv=None):
 
     new_items = []
     for commit in commits:
-        reason = should_skip(commit, config, skip_paths)
+        reason = should_skip(commit, config, skip_paths, include_paths=include_paths)
         if reason:
             log(f"  - skip {commit['short']} ({reason})")
             continue
-        new_items.append(build_item(commit, areas, default, skip_paths, up["commit_url"]))
+        new_items.append(
+            build_item(
+                commit,
+                areas,
+                default,
+                skip_paths,
+                up["commit_url"],
+                include_paths=include_paths,
+            )
+        )
 
     items, added, duplicates = merge(state, ticks, new_items)
     for item in duplicates:
