@@ -2081,6 +2081,23 @@ export function useAppState() {
     setInvSelected((sel) => {
       const count = sel.length;
       if (count > 0) {
+        const selectedNames = new Set(sel);
+        setInvItems((items) =>
+          items.map((item) => {
+            if (
+              !selectedNames.has(item.name) ||
+              item.isFolder ||
+              isSystemInventoryFolder(item.name)
+            ) {
+              return item;
+            }
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            if (tags.includes("worn")) {
+              return item;
+            }
+            return { ...item, tags: [...tags, "worn"] };
+          })
+        );
         notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
       }
       return [];
@@ -2566,26 +2583,30 @@ export function useAppState() {
           payload.amount > 0;
         if (payload.actionId === "TOP_UP_LINDEN") {
           screenPick("Transactions");
-          notify("Transactions — Top up L$");
+          if (!payload.suppressToast) {
+            notify("Transactions — Top up L$");
+          }
         } else {
           setDialog(null);
           if (hasCustomAmount) {
             setLindenBalance((prev) => Math.max(0, prev - payload.amount));
           }
-          const buttonLabel =
-            payload.label ||
-            (hasCustomAmount
-              ? `L$ ${payload.amount.toLocaleString("en-US")}`
-              : "") ||
-            payload.actionId ||
-            "";
-          const dlgTitle = payload.title || "";
-          if (dlgTitle && buttonLabel) {
-            notify(
-              dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
-            );
-          } else if (buttonLabel) {
-            notify(buttonLabel);
+          if (!payload.suppressToast) {
+            const buttonLabel =
+              payload.label ||
+              (hasCustomAmount
+                ? `L$ ${payload.amount.toLocaleString("en-US")}`
+                : "") ||
+              payload.actionId ||
+              "";
+            const dlgTitle = payload.title || "";
+            if (dlgTitle && buttonLabel) {
+              notify(
+                dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
+              );
+            } else if (buttonLabel) {
+              notify(buttonLabel);
+            }
           }
         }
       } else if (type === "DIALOG_CLOSE" || type === "DIALOG_DISMISS") {
