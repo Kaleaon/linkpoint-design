@@ -10,6 +10,7 @@ import MoreHub from "../screens/MoreHub.jsx";
 import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
+import { PoserDrawer } from "../components/WorldHudDrawerShell.jsx";
 import {
   DECLUTTER_CONTRACTS,
   shouldShowParcelAudioBar,
@@ -19,6 +20,9 @@ import {
   isSettingsPanelExpanded,
   shouldShowChatAssistStrip,
   getDefaultWorldHudTopEssentials,
+  getPoserDrawerAlwaysVisibleSections,
+  getPoserDrawerDefaultCollapsedSections,
+  isPoserSectionDefaultExpanded,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -346,6 +350,88 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(camToggle);
       expect(camToggle).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("GFX")).toBeInTheDocument();
+    });
+
+    it("enforces PoserDrawer default-collapsed secondary accordions and active-override badges", () => {
+      expect(getPoserDrawerAlwaysVisibleSections()).toEqual([
+        "quick_presets",
+        "body_group_joint",
+      ]);
+      expect(getPoserDrawerDefaultCollapsedSections()).toEqual([
+        "publish_capture",
+        "timeline",
+        "spatial_alignment",
+        "group_presets",
+      ]);
+      expect(isPoserSectionDefaultExpanded("quick_presets")).toBe(true);
+      expect(isPoserSectionDefaultExpanded("body_group_joint")).toBe(true);
+      expect(isPoserSectionDefaultExpanded("publish_capture")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("timeline")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("spatial_alignment")).toBe(false);
+      expect(isPoserSectionDefaultExpanded("group_presets")).toBe(false);
+
+      render(withProviders(<PoserDrawer />));
+
+      // Primary Quick Presets and Reset controls are immediately visible
+      expect(screen.getByTestId("poser-preset-stand")).toBeInTheDocument();
+      expect(screen.getByTestId("poser-reset-pose")).toBeInTheDocument();
+
+      // Secondary workflows start collapsed with 44px touch targets and no active badges
+      const secondaryIds = [
+        "publish_capture",
+        "timeline",
+        "spatial_alignment",
+        "group_presets",
+      ];
+      for (const id of secondaryIds) {
+        const toggle = screen.getByTestId(`poser-accordion-toggle-${id}`);
+        expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(toggle.style.minHeight).toBe("44px");
+        expect(
+          screen.queryByTestId(`poser-accordion-active-${id}`)
+        ).not.toBeInTheDocument();
+      }
+
+      // Picking a non-default pose surfaces the Publish & Capture active-override badge while collapsed
+      fireEvent.click(screen.getByTestId("poser-preset-portrait"));
+      expect(
+        screen.getByTestId("poser-accordion-active-publish_capture")
+      ).toBeInTheDocument();
+
+      // Expanding Spatial Alignment, nudging X, and collapsing surfaces its active-override badge
+      const spatialToggle = screen.getByTestId(
+        "poser-accordion-toggle-spatial_alignment"
+      );
+      fireEvent.click(spatialToggle);
+      expect(spatialToggle).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(screen.getByTestId("poser-spatial-nudge-right"));
+      fireEvent.click(spatialToggle);
+      expect(spatialToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("poser-accordion-active-spatial_alignment")
+      ).toBeInTheDocument();
+
+      // Expanding Timeline, adding a keyframe, and collapsing surfaces its active-override badge
+      const timelineToggle = screen.getByTestId(
+        "poser-accordion-toggle-timeline"
+      );
+      fireEvent.click(timelineToggle);
+      fireEvent.click(screen.getByTestId("poser-timeline-add-keyframe"));
+      fireEvent.click(timelineToggle);
+      expect(
+        screen.getByTestId("poser-accordion-active-timeline")
+      ).toBeInTheDocument();
+
+      // Expanding Group Presets, selecting a preset, and collapsing surfaces its active-override badge
+      const groupToggle = screen.getByTestId(
+        "poser-accordion-toggle-group_presets"
+      );
+      fireEvent.click(groupToggle);
+      fireEvent.click(screen.getByTestId("poser-group-preset-couple-portrait"));
+      fireEvent.click(groupToggle);
+      expect(
+        screen.getByTestId("poser-accordion-active-group_presets")
+      ).toBeInTheDocument();
     });
   });
 });
