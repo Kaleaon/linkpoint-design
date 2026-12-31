@@ -271,6 +271,14 @@ export const FMENU = [
     ],
   },
   {
+    label: "Avatar",
+    items: [
+      ["Appearance…", ""],
+      ["Force Appearance Update (Rebake)", "Ctrl+Alt+R"],
+      ["Reset Skeleton", ""],
+    ],
+  },
+  {
     label: "Build",
     items: [
       ["Focus", "⌥1"],
