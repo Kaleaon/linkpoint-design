@@ -35,7 +35,7 @@
       "subViews": [
         { "label": "ALL", "code": "· 01" },
         { "label": "ONLINE", "code": "· 02" },
-        { "label": "NEARBY", "code": "· 03" }
+        { "label": "OFFLINE", "code": "· 03" }
       ]
     },
     {
@@ -104,7 +104,10 @@
       "subViews": [
         { "label": "ALL", "code": "· 01" },
         { "label": "RECENT", "code": "· 02" },
-        { "label": "WORN", "code": "· 03" }
+        { "label": "WORN", "code": "· 03" },
+        { "label": "INBOX", "code": "· 04" },
+        { "label": "MARKETPLACE", "code": "· 05" },
+        { "label": "LIBRARY", "code": "· 06" }
       ]
     },
     {
@@ -138,7 +141,8 @@
       "desktopMode": "floater",
       "subViews": [
         { "label": "GROUPS", "code": "· 01" },
-        { "label": "ROLES", "code": "· 02" }
+        { "label": "ROLES", "code": "· 02" },
+        { "label": "NOTICES", "code": "· 03" }
       ]
     },
     {
@@ -182,15 +186,27 @@
       "category": "World and Assets",
       "platforms": ["android", "apple", "web", "desktop", "design"],
       "reactComponent": "docs/react/src/screens/Outfits.jsx",
+      "androidSource": "OutfitsTab.kt, AppearanceEditorTab.kt, OutfitsDetailInspector.kt",
       "inScreenRegistry": true,
       "inTabs": false,
       "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
+      "presentationModel": {
+        "mobile": "Single-column Outfits hub with compact header overflow, AccordionSection worn groups (Body & Clothing expanded, Attachments collapsed), and collapsible Appearance slider/tint/texture accordions.",
+        "foldable": "Adaptive single-column or split master-detail with compact overflow actions and progressive-disclosure accordion sections so the active slider group stays above the fold.",
+        "tablet": "Split master-detail Outfits workspace with OutfitsDetailInspector grouping secondary actions into an overflow menu and wrapping multi-item lists in ThemedAccordionSection.",
+        "desktop": "Resizable floater with full WORN, SAVED, and APPEARANCE sub-views following appearanceEditors declutter-contracts.v1.json rules.",
+        "canonicalLayout": "Tab-switched Outfits & Appearance workspace governed by declutter-contracts.v1.json appearanceEditors rules."
+      },
       "subViews": [
         { "label": "WORN", "code": "· 01" },
-        { "label": "SAVED", "code": "· 02" }
-      ]
+        { "label": "SAVED", "code": "· 02" },
+        { "label": "FAVORITES", "code": "· 03" },
+        { "label": "STARTERS", "code": "· 04" },
+        { "label": "APPEARANCE", "code": "· 05" }
+      ],
+      "notes": "WORN groups and APPEARANCE editor sections adopt AccordionSection / ThemedAccordionSection with count and modified badges, Hover Height collapsed when zero, search auto-expand with manual override, and compact header action overflow."
     },
     {
       "id": "Objects",
@@ -223,7 +239,13 @@
       "desktopMode": "floater",
       "subViews": [
         { "label": "GENERAL", "code": "· 01" },
-        { "label": "MEDIA", "code": "· 02" }
+        { "label": "MEDIA", "code": "· 02" },
+        { "label": "PERMISSIONS", "code": "· 03" },
+        { "label": "OBJECTS", "code": "· 04" },
+        { "label": "ACCESS", "code": "· 05" },
+        { "label": "TERRAFORM", "code": "· 06" },
+        { "label": "ESTATE", "code": "· 07" },
+        { "label": "EXPERIENCES", "code": "· 08" }
       ]
     },
     {
@@ -240,7 +262,8 @@
       "desktopMode": "floater",
       "subViews": [
         { "label": "ALL", "code": "· 01" },
-        { "label": "PAYMENTS", "code": "· 02" }
+        { "label": "PAYMENTS", "code": "· 02" },
+        { "label": "RECEIPTS", "code": "· 03" }
       ]
     },
     {
@@ -256,8 +279,10 @@
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
-        { "label": "AVATARS", "code": "· 01" },
-        { "label": "OBJECTS", "code": "· 02" }
+        { "label": "ALL", "code": "· 01" },
+        { "label": "RESIDENTS", "code": "· 02" },
+        { "label": "OBJECTS", "code": "· 03" },
+        { "label": "SOUNDS", "code": "· 04" }
       ]
     },
     {
@@ -375,9 +400,13 @@
       "inMoreHub": true,
       "desktopMode": "floater",
       "subViews": [
-        { "label": "FRIENDS", "code": "· 01" },
-        { "label": "NEARBY", "code": "· 02" },
-        { "label": "SEARCH", "code": "· 03" }
+        { "label": "DESTINATIONS", "code": "· 01" },
+        { "label": "PLACES", "code": "· 02" },
+        { "label": "LAND SALES", "code": "· 03" },
+        { "label": "EVENTS", "code": "· 04" },
+        { "label": "GROUPS", "code": "· 05" },
+        { "label": "PEOPLE", "code": "· 06" },
+        { "label": "CLASSIFIEDS", "code": "· 07" }
       ]
     },
     {
@@ -515,13 +544,16 @@
       "reactComponent": "docs/react/src/screens/Gestures.jsx",
       "inIndexHtml": false,
       "presentationModel": {
-        "mobile": "searchable list screen with active toggle switches, quick Play trigger, and trigger-phrase badges",
-        "tablet": "two-column gesture catalog with active filter and soundboard preview",
-        "desktop": "compact Gestures floater with hotkey/trigger bindings",
-        "canonicalLayout": "Searchable gesture list with Active-only filter, trigger-word badge, play preview action, and activation toggle."
+        "mobile": "searchable list screen with New Gesture action, row Edit buttons, active toggle switches, quick Play trigger, and modal v2 Gesture Step Editor sheet",
+        "tablet": "two-column gesture catalog with active filter, New Gesture creation, and v2 Gesture Step Editor sheet",
+        "desktop": "compact Gestures floater with hotkey/trigger bindings, New Gesture creation, and v2 Gesture Step Editor sheet",
+        "canonicalLayout": "Searchable gesture list with Active-only filter, New Gesture button, trigger-word and step-count badges, Play/Edit/Activation controls, and a v2 Gesture Step Editor sheet supporting trigger phrase, shortcut key picker, replace-with text, and ordered Animation, Sound, Chat, and Wait steps."
       },
-      "subViews": [],
-      "summary": "Activate, preview, and bind avatar animation and chat gestures."
+      "subViews": [
+        { "label": "GESTURE LIST", "code": "· 01" },
+        { "label": "STEP EDITOR", "code": "· 02" }
+      ],
+      "summary": "Create, edit v2 steps, activate, preview, and bind avatar animation, sound, wait, and chat gestures."
     },
     {
       "id": "ASSET_UPLOAD",
@@ -613,7 +645,10 @@
         "desktop": "Events Calendar floater with reminder scheduling",
         "canonicalLayout": "Filterable in-world event feed with maturity badges (G/M/A), local/SLT timestamps, reminder toggles, and Teleport/Create Event actions."
       },
-      "subViews": [],
+      "subViews": [
+        { "label": "EVENTS", "code": "· 01" },
+        { "label": "WATCHDOG", "code": "· 02" }
+      ],
       "summary": "View upcoming in-world events, maturity filters, and teleport reminders."
     },
     {
@@ -719,6 +754,119 @@
       "subViews": [],
       "summary": "Interactive 3D globe and macro-region overview for cross-grid exploration.",
       "notes": "Remains Android-only until Linkpoint-Apple replaces the placeholder policy in PlanetHoldPadPolicy.swift:L55 with a live SwiftUI view."
+    },
+    {
+      "id": "MY_LAND",
+      "label": "My Land",
+      "sourceKind": "more-route",
+      "androidRoute": "MoreScreen.MY_LAND",
+      "androidSource": "MyLandScreen.kt",
+      "tier": "secondary",
+      "category": "World and Assets",
+      "platforms": ["android"],
+      "status": "android-only",
+      "subViews": [],
+      "summary": "View owned mainland and estate parcels, tier usage, and quick teleport actions."
+    },
+    {
+      "id": "PERFORMANCE_DECK",
+      "label": "Performance Deck",
+      "sourceKind": "more-route",
+      "androidRoute": "MoreScreen.PERFORMANCE_DECK",
+      "androidSource": "PerformanceDeckScreen.kt",
+      "tier": "tooling",
+      "category": "World and Assets",
+      "platforms": ["android"],
+      "status": "android-only",
+      "subViews": [],
+      "summary": "Monitor frame timing, thermal headroom, draw-call budgets, and quick graphics presets."
+    },
+    {
+      "id": "AVATAR_RENDER_SETTINGS",
+      "label": "Avatar Render Settings",
+      "sourceKind": "more-route",
+      "androidRoute": "MoreScreen.AVATAR_RENDER_SETTINGS",
+      "androidSource": "AvatarRenderSettingsScreen.kt",
+      "tier": "secondary",
+      "category": "World and Assets",
+      "platforms": ["android"],
+      "status": "android-only",
+      "subViews": [],
+      "summary": "Configure avatar complexity limits, impostor thresholds, and per-resident render overrides."
+    },
+    {
+      "id": "EXPERIENCES",
+      "label": "Experiences",
+      "sourceKind": "more-route",
+      "androidRoute": "MoreScreen.EXPERIENCES",
+      "androidSource": "ExperiencesScreen.kt",
+      "tier": "secondary",
+      "category": "Social and Grid",
+      "platforms": ["android"],
+      "status": "android-only",
+      "subViews": [],
+      "summary": "Inspect allowed, blocked, and admin-owned Second Life experiences and permissions."
+    },
+    {
+      "id": "DEBUG_SETTINGS",
+      "label": "Debug Settings",
+      "sourceKind": "more-route",
+      "androidRoute": "MoreScreen.DEBUG_SETTINGS",
+      "androidSource": "DebugSettingsScreen.kt",
+      "tier": "tooling",
+      "category": "System and Account",
+      "platforms": ["android"],
+      "status": "android-only",
+      "subViews": [],
+      "summary": "Search, inspect, and override runtime viewer debug settings and feature flags."
+    },
+    {
+      "id": "AutoReplaceSettingsScreen",
+      "label": "Auto-Replace Settings",
+      "sourceKind": "standalone-screen",
+      "androidSource": "AutoReplaceSettingsScreen.kt",
+      "tier": "secondary",
+      "category": "System and Account",
+      "platforms": ["android"],
+      "status": "spec-registered",
+      "subViews": [],
+      "summary": "Manage chat text auto-replacement lists, keyword expansions, and import/export."
+    },
+    {
+      "id": "OfflineBuildStudioScreen",
+      "label": "Offline Build Studio",
+      "sourceKind": "standalone-screen",
+      "androidSource": "OfflineBuildStudioScreen.kt",
+      "tier": "tooling",
+      "category": "World and Assets",
+      "platforms": ["android"],
+      "status": "spec-registered",
+      "subViews": [],
+      "summary": "Author, preview, and export primitive linksets and COLLADA meshes offline."
+    },
+    {
+      "id": "OfflineCompanionHubScreen",
+      "label": "Offline Companion Hub",
+      "sourceKind": "standalone-screen",
+      "androidSource": "OfflineCompanionHubScreen.kt",
+      "tier": "secondary",
+      "category": "System and Account",
+      "platforms": ["android"],
+      "status": "spec-registered",
+      "subViews": [],
+      "summary": "Access offline inventory, travel journal, build studio, and local companion tools without a live grid session."
+    },
+    {
+      "id": "RecentPeopleScreen",
+      "label": "Recent People",
+      "sourceKind": "standalone-screen",
+      "androidSource": "RecentPeopleScreen.kt",
+      "tier": "secondary",
+      "category": "Social and Grid",
+      "platforms": ["android"],
+      "status": "spec-registered",
+      "subViews": [],
+      "summary": "Browse recently encountered nearby residents with quick profile, IM, and friend actions."
     }
   ],
   "overlayArchetypes": [
@@ -1113,23 +1261,28 @@
       "id": "body-shape-studio",
       "label": "Body Shape Studio",
       "androidSource": "BodyShapeStudio.kt",
+      "reactComponent": "docs/react/src/screens/Outfits.jsx",
       "archetype": "creative-studio-sheet",
       "parentScreen": "Outfits",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": ["android", "web", "design"],
       "slots": [
         "studio-header",
+        "header-overflow-menu",
+        "history-bar",
         "mode-tabs",
-        "inspector-body",
+        "accordion-inspector-body",
         "preview-canvas",
         "commit-toolbar"
       ],
       "dismissal": "Explicit close/save action or Escape key with unsaved-changes guard",
       "breakpointBehavior": {
-        "phone": "Full-height modal sheet with avatar parameter sliders",
-        "tablet": "Two-column 720px studio sheet",
-        "desktop": "Resizable floater studio window"
-      }
+        "phone": "Full-height modal sheet with compact primary header (Undo/Redo/Compare, Sync, Revert, Overflow menu), Pose Stand collapsed, and active slider category AccordionSection above the fold",
+        "foldable": "Tabletop or book-posture split sheet keeping live 3D avatar preview visible alongside compact header overflow and search auto-expanding slider accordions",
+        "tablet": "Two-column 720px studio sheet with collapsible slider categories, count and modified badges, and overflow secondary utilities",
+        "desktop": "Resizable floater studio window with Outfits APPEARANCE prototype parity and collapsible slider categories"
+      },
+      "progressiveDisclosure": "Governed by declutter-contracts.v1.json appearanceEditors: active category expanded by default, secondary categories and Hover Height (when 0.00m) collapsed, search auto-expands matching categories with manual toggle override, secondary utilities in overflow menu."
     },
     {
       "id": "bom-layer-manager",
@@ -1304,7 +1457,7 @@
     {
       "id": "notecard-viewer-sheet",
       "label": "Notecard Reader",
-      "androidSource": "NotecardViewerSheet.kt",
+      "androidSource": "NotecardReaderSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
@@ -1325,7 +1478,7 @@
     {
       "id": "texture-preview-sheet",
       "label": "Texture & Snapshot Preview",
-      "androidSource": "TexturePreviewSheet.kt",
+      "androidSource": "InventoryTexturePreviewDialog.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
@@ -1346,7 +1499,7 @@
     {
       "id": "landmark-detail-sheet",
       "label": "Landmark Detail Sheet",
-      "androidSource": "LandmarkDetailSheet.kt",
+      "androidSource": "InventoryLandmarkInspectorSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Teleport",
       "tier": "secondary",
@@ -1367,7 +1520,7 @@
     {
       "id": "script-output-sheet",
       "label": "Script Output & Debug Sheet",
-      "androidSource": "ScriptOutputSheet.kt",
+      "androidSource": "ScriptDebugConsoleSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "tooling",
@@ -1388,7 +1541,7 @@
     {
       "id": "object-inspect-sheet",
       "label": "Object Inspection Sheet",
-      "androidSource": "ObjectInspectSheet.kt",
+      "androidSource": "ObjectsDetailInspector.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "secondary",
@@ -1409,7 +1562,7 @@
     {
       "id": "group-notice-reader-sheet",
       "label": "Group Notice Reader",
-      "androidSource": "GroupNoticeReaderSheet.kt",
+      "androidSource": "GroupNoticeCard.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Notices",
       "tier": "secondary",
@@ -1430,7 +1583,7 @@
     {
       "id": "parcel-info-sheet",
       "label": "Parcel Info & Media Sheet",
-      "androidSource": "ParcelInfoSheet.kt",
+      "androidSource": "ParcelBudgetInspectorSheet.kt",
       "archetype": "content-reader-sheet",
       "parentScreen": "Parcel",
       "tier": "secondary",
