@@ -46,6 +46,7 @@ const EXCLUDED_JSON_FILES = new Set([
   "retro-os.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "skin-contracts.v2.json",
   "declutter-contracts.v1.json",
   "wear-companion-tokens.v1.json",
   "screen-catalog.json",

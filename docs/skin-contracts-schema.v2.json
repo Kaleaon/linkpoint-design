@@ -1,0 +1,602 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical skin-control, chamfer, border-floor, search-preset, and AGSL shader contracts schema (v2)",
+  "description": "Schema for docs/skin-contracts.v2.json: extends v1 with all 6 SkinControlProfile axes (96 variants), per-pack NavChrome controlProfile mappings (including LIQUID_GLASS high-contrast frosted downgrade), ChamferMode geometry and cut/tick stroke bounds, controlBorderFloorPolicy, and searchInputPreset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "metadata",
+    "shaders",
+    "navChrome",
+    "chromeEnums",
+    "surfaceTreatments",
+    "chamferGeometry",
+    "controlBorderFloorPolicy",
+    "searchInputPreset",
+    "accessibilityGuardrails"
+  ],
+  "$defs": {
+    "scalarUniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "unit",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "default": { "type": "number" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "vec2Uniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "glslType", "unit", "min", "default", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float2" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "default": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "vec4Uniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "unit",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float4" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "max": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "default": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "colorUniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "colorRole",
+        "alphaMin",
+        "alphaMax",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float4" },
+        "colorRole": { "type": "string", "minLength": 1 },
+        "alphaMin": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alphaMax": { "type": "number", "minimum": 0, "maximum": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "shaderContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceSymbol",
+        "sourceFile",
+        "minApiLevel",
+        "fallbackMinApiLevel",
+        "fallbackStrategy",
+        "defaultCornerRadiusDp",
+        "uniforms",
+        "derivedBounds"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+        "sourceSymbol": { "type": "string", "minLength": 1 },
+        "sourceFile": { "type": "string", "minLength": 1 },
+        "minApiLevel": { "type": "integer", "minimum": 33 },
+        "fallbackMinApiLevel": {
+          "type": "integer",
+          "minimum": 26,
+          "maximum": 32
+        },
+        "fallbackStrategy": { "type": "string", "minLength": 1 },
+        "defaultCornerRadiusDp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "uniforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/scalarUniform" },
+              { "$ref": "#/$defs/vec2Uniform" },
+              { "$ref": "#/$defs/vec4Uniform" },
+              { "$ref": "#/$defs/colorUniform" }
+            ]
+          }
+        },
+        "derivedBounds": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["number", "string", "boolean"]
+          }
+        }
+      }
+    },
+    "chromeEnumEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "skinControlProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "switchStyle",
+        "checkboxStyle",
+        "radioStyle",
+        "sliderThumbStyle",
+        "sliderTrackStyle",
+        "progressStyle"
+      ],
+      "properties": {
+        "switchStyle": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "checkboxStyle": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "radioStyle": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "sliderThumbStyle": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "sliderTrackStyle": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "progressStyle": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+      }
+    },
+    "chamferRoleCutsDp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["CARD", "TILE", "FEED", "PANEL", "BADGE"],
+      "properties": {
+        "CARD": { "type": "number", "minimum": 0 },
+        "TILE": { "type": "number", "minimum": 0 },
+        "FEED": { "type": "number", "minimum": 0 },
+        "PANEL": { "type": "number", "minimum": 0 },
+        "BADGE": { "type": "number", "minimum": 0 }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "version", "references"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "layoutSchema",
+            "webLookHelpers",
+            "androidShaders",
+            "androidLookModels",
+            "androidLookResolver",
+            "androidControlResolver",
+            "androidSkinProgressControl",
+            "androidThemedTextFields",
+            "appleTheme"
+          ],
+          "properties": {
+            "layoutSchema": { "type": "string", "minLength": 1 },
+            "webLookHelpers": { "type": "string", "minLength": 1 },
+            "androidShaders": { "type": "string", "minLength": 1 },
+            "androidLookModels": { "type": "string", "minLength": 1 },
+            "androidLookResolver": { "type": "string", "minLength": 1 },
+            "androidControlResolver": { "type": "string", "minLength": 1 },
+            "androidSkinProgressControl": { "type": "string", "minLength": 1 },
+            "androidThemedTextFields": { "type": "string", "minLength": 1 },
+            "appleTheme": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "shaders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["REFRACTIVE_GLASS_AGSL", "FRUTIGER_AERO_GLOSS_AGSL"],
+      "properties": {
+        "REFRACTIVE_GLASS_AGSL": { "$ref": "#/$defs/shaderContract" },
+        "FRUTIGER_AERO_GLOSS_AGSL": { "$ref": "#/$defs/shaderContract" }
+      }
+    },
+    "navChrome": {
+      "type": "array",
+      "minItems": 21,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "surfaceTreatment",
+          "webCardLook",
+          "chamferMode",
+          "controlProfile",
+          "requiresExplicitControlBranch",
+          "description"
+        ],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "surfaceTreatment": {
+            "type": "string",
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED", "AQUA_PORCELAIN"]
+          },
+          "webCardLook": {
+            "type": "string",
+            "enum": [
+              "bevel",
+              "box",
+              "cap",
+              "chamfer",
+              "crt",
+              "flat",
+              "frosted",
+              "gloss",
+              "quiet",
+              "rule",
+              "soft",
+              "tonal"
+            ]
+          },
+          "chamferMode": {
+            "type": "string",
+            "enum": ["NONE", "SYMMETRIC_FOUR_CORNER", "ASYMMETRIC_TWO_CORNER"]
+          },
+          "controlProfile": { "$ref": "#/$defs/skinControlProfile" },
+          "highContrastControlProfile": {
+            "$ref": "#/$defs/skinControlProfile"
+          },
+          "requiresExplicitControlBranch": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "chromeEnums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ChamferMode",
+        "SliderTrackStyle",
+        "SwitchControlStyle",
+        "CheckboxControlStyle",
+        "RadioControlStyle",
+        "SliderThumbStyle",
+        "SkinProgressStyle",
+        "LoginHeaderStyle",
+        "PreviewCardChrome"
+      ],
+      "properties": {
+        "ChamferMode": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SliderTrackStyle": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SwitchControlStyle": {
+          "type": "array",
+          "minItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "CheckboxControlStyle": {
+          "type": "array",
+          "minItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadioControlStyle": {
+          "type": "array",
+          "minItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SliderThumbStyle": {
+          "type": "array",
+          "minItems": 19,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SkinProgressStyle": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "LoginHeaderStyle": {
+          "type": "array",
+          "minItems": 22,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "PreviewCardChrome": {
+          "type": "array",
+          "minItems": 15,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        }
+      }
+    },
+    "surfaceTreatments": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "webCardLooks", "shaderId", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED", "AQUA_PORCELAIN"]
+          },
+          "webCardLooks": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "bevel",
+                "box",
+                "cap",
+                "chamfer",
+                "crt",
+                "flat",
+                "frosted",
+                "gloss",
+                "quiet",
+                "rule",
+                "soft",
+                "tonal"
+              ]
+            }
+          },
+          "shaderId": {
+            "type": ["string", "null"],
+            "enum": ["REFRACTIVE_GLASS_AGSL", "FRUTIGER_AERO_GLOSS_AGSL", null]
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "chamferGeometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cutBoundsDp", "cornerTickStrokeBoundsDp"],
+      "properties": {
+        "cutBoundsDp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ASYMMETRIC_TWO_CORNER",
+            "SYMMETRIC_FOUR_CORNER",
+            "badgeMinDp",
+            "cardMinDp"
+          ],
+          "properties": {
+            "ASYMMETRIC_TWO_CORNER": { "$ref": "#/$defs/chamferRoleCutsDp" },
+            "SYMMETRIC_FOUR_CORNER": { "$ref": "#/$defs/chamferRoleCutsDp" },
+            "badgeMinDp": { "type": "number", "minimum": 1 },
+            "cardMinDp": { "type": "number", "minimum": 1 }
+          }
+        },
+        "cornerTickStrokeBoundsDp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["baseMinDp", "highContrastMinDp"],
+          "properties": {
+            "baseMinDp": { "type": "number", "minimum": 1 },
+            "highContrastMinDp": { "type": "number", "minimum": 2 }
+          }
+        }
+      }
+    },
+    "controlBorderFloorPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseMinWidthDp",
+        "highContrastMinWidthDp",
+        "controlOverrides"
+      ],
+      "properties": {
+        "baseMinWidthDp": { "type": "number", "const": 1 },
+        "highContrastMinWidthDp": { "type": "number", "const": 2 },
+        "controlOverrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compactDock",
+            "editorialRadio",
+            "brutalistControlMinWidthDp",
+            "editorialControlMinWidthDp",
+            "swissControlMinWidthDp",
+            "segmentedBlock",
+            "chamferFloaterMinWidthDp"
+          ],
+          "properties": {
+            "compactDock": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "switchMinWidthDp",
+                "checkboxMinWidthDp",
+                "radioSelectedMinWidthDp",
+                "radioUnselectedMinWidthDp",
+                "sliderThumbMinWidthDp"
+              ],
+              "properties": {
+                "switchMinWidthDp": { "type": "number", "minimum": 1 },
+                "checkboxMinWidthDp": { "type": "number", "minimum": 1 },
+                "radioSelectedMinWidthDp": { "type": "number", "minimum": 1 },
+                "radioUnselectedMinWidthDp": { "type": "number", "minimum": 1 },
+                "sliderThumbMinWidthDp": { "type": "number", "minimum": 1 }
+              }
+            },
+            "editorialRadio": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["selectedMinWidthDp", "unselectedMinWidthDp"],
+              "properties": {
+                "selectedMinWidthDp": { "type": "number", "minimum": 1.5 },
+                "unselectedMinWidthDp": { "type": "number", "minimum": 1 }
+              }
+            },
+            "brutalistControlMinWidthDp": { "type": "number", "minimum": 1 },
+            "editorialControlMinWidthDp": { "type": "number", "minimum": 1 },
+            "swissControlMinWidthDp": { "type": "number", "minimum": 1 },
+            "segmentedBlock": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "strokeMinWidthDp",
+                "terminalCornerRadiusDp",
+                "defaultCornerRadiusDp"
+              ],
+              "properties": {
+                "strokeMinWidthDp": { "type": "number", "minimum": 1 },
+                "terminalCornerRadiusDp": { "type": "number", "minimum": 0 },
+                "defaultCornerRadiusDp": { "type": "number", "minimum": 0 }
+              }
+            },
+            "chamferFloaterMinWidthDp": { "type": "number", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "searchInputPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "singleLineDefault",
+        "submitAction",
+        "resolveUnspecifiedActionTo",
+        "defaultSubmitBehavior",
+        "supportsCustomOnSearch"
+      ],
+      "properties": {
+        "singleLineDefault": { "type": "boolean", "const": true },
+        "submitAction": { "type": "string", "const": "search" },
+        "resolveUnspecifiedActionTo": { "type": "string", "const": "search" },
+        "defaultSubmitBehavior": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dismissKeyboard", "clearFocus", "preservesQuery"],
+          "properties": {
+            "dismissKeyboard": { "type": "boolean", "const": true },
+            "clearFocus": { "type": "boolean", "const": true },
+            "preservesQuery": { "type": "boolean", "const": true }
+          }
+        },
+        "supportsCustomOnSearch": { "type": "boolean", "const": true }
+      }
+    },
+    "accessibilityGuardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minTouchTargetDp",
+        "minChromeContrastRatio",
+        "minTextContrastRatio",
+        "requiredSemantics"
+      ],
+      "properties": {
+        "minTouchTargetDp": { "type": "integer", "minimum": 48 },
+        "minChromeContrastRatio": { "type": "number", "minimum": 3.0 },
+        "minTextContrastRatio": { "type": "number", "minimum": 4.5 },
+        "requiredSemantics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
