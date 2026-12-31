@@ -1779,3 +1779,161 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
 
   return checks;
 }
+
+/**
+ * Explicit allowlist for paired themes that intentionally diverge from their
+ * layout's cornerProfile in desktopAdaptation (for example, frosted glass
+ * variants paired with a sharp or pilled layout).
+ */
+export const DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST = Object.freeze({
+  "stargate-atlantis": Object.freeze({
+    allowedCornerStyles: Object.freeze(["rounded"]),
+    allowedHeaderStyles: Object.freeze(["glass"]),
+    reason: "Atlantean glass chrome exception on stargate layout",
+  }),
+  "aero-aurora": Object.freeze({
+    allowedCornerStyles: Object.freeze(["rounded"]),
+    allowedHeaderStyles: Object.freeze(["glass"]),
+    reason: "Frosted glass aurora variant paired with orbital layout",
+  }),
+});
+
+/**
+ * General cornerProfile -> desktopAdaptation coherence checks for all paired
+ * layouts. Ensures paired theme manifests do not export generic rounded
+ * desktop chrome that contradicts SHARP or PILLED layout geometry (or vice
+ * versa), unless explicitly allowlisted.
+ */
+export function validateDesktopAdaptationCoherence({
+  layoutDef,
+  pairedThemes = [],
+  allowlist = DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST,
+}) {
+  const checks = [];
+  if (!layoutDef || !layoutDef.cornerProfile) return checks;
+
+  const cornerProfile = String(layoutDef.cornerProfile).toUpperCase();
+
+  for (const theme of pairedThemes) {
+    const src = theme.source || `docs/${theme.id}.json`;
+    const desktop = theme.data?.adaptation?.desktopAdaptation;
+    if (!desktop || typeof desktop !== "object") continue;
+
+    const wc = desktop.windowChrome || {};
+    const mb = desktop.menuBar || {};
+    const tb = desktop.taskbar || {};
+    const hud = desktop.cameraHud || {};
+
+    const cornerStyle = String(wc.cornerStyle || "").toLowerCase();
+    const headerStyle = String(wc.headerStyle || "").toLowerCase();
+    const panelRadius = Number(wc.panelRadius);
+    const controlRadius = Number(wc.controlRadius);
+    const dropdownRadius = Number(mb.dropdownRadius);
+    const buttonRadius = Number(tb.buttonRadius);
+    const quickChatRadius = Number(tb.quickChatBorderRadius);
+    const hudPanelRadius = Number(hud.panelRadius);
+    const hudButtonRadius = Number(hud.buttonRadius);
+
+    const exception = allowlist?.[theme.id];
+    if (
+      exception &&
+      exception.allowedCornerStyles?.includes(cornerStyle) &&
+      (!exception.allowedHeaderStyles ||
+        exception.allowedHeaderStyles.includes(headerStyle))
+    ) {
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass: true,
+          message: `${theme.id} desktopAdaptation uses allowlisted exception (${exception.reason})`,
+          source: src,
+          expected: `allowlisted cornerStyle=${exception.allowedCornerStyles.join(
+            "/"
+          )}, headerStyle=${(exception.allowedHeaderStyles || []).join("/")}`,
+          actual: `cornerStyle=${cornerStyle}, headerStyle=${headerStyle}`,
+        })
+      );
+      continue;
+    }
+
+    if (cornerProfile === "SHARP") {
+      const styleOk = cornerStyle === "sharp" || cornerStyle === "quiet";
+      const radiiOk =
+        Number.isFinite(panelRadius) &&
+        panelRadius <= 6 &&
+        Number.isFinite(controlRadius) &&
+        controlRadius <= 4 &&
+        Number.isFinite(dropdownRadius) &&
+        dropdownRadius <= 6 &&
+        Number.isFinite(buttonRadius) &&
+        buttonRadius <= 4 &&
+        Number.isFinite(quickChatRadius) &&
+        quickChatRadius <= 4 &&
+        Number.isFinite(hudPanelRadius) &&
+        hudPanelRadius <= 6 &&
+        Number.isFinite(hudButtonRadius) &&
+        hudButtonRadius <= 4;
+      const pass = styleOk && radiiOk;
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass,
+          message: pass
+            ? `${theme.id} desktopAdaptation aligns with ${layoutDef.id} SHARP cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`
+            : `${theme.id} desktopAdaptation contradicts ${layoutDef.id} SHARP cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}, buttonRadius=${buttonRadius})`,
+          source: src,
+          expected:
+            "cornerStyle in [sharp, quiet], panel/dropdown/hudPanel <= 6, control/button/quickChat/hudButton <= 4",
+          actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}, dropdownRadius=${dropdownRadius}, buttonRadius=${buttonRadius}`,
+        })
+      );
+    } else if (cornerProfile === "PILLED") {
+      const styleOk = cornerStyle === "pill";
+      const radiiOk =
+        Number.isFinite(panelRadius) &&
+        panelRadius >= 16 &&
+        Number.isFinite(controlRadius) &&
+        controlRadius >= 12;
+      const pass = styleOk && radiiOk;
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass,
+          message: pass
+            ? `${theme.id} desktopAdaptation aligns with ${layoutDef.id} PILLED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`
+            : `${theme.id} desktopAdaptation contradicts ${layoutDef.id} PILLED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`,
+          source: src,
+          expected: "cornerStyle=pill, panelRadius >= 16, controlRadius >= 12",
+          actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}`,
+        })
+      );
+    } else if (cornerProfile === "ROUNDED") {
+      const styleOk = cornerStyle === "rounded" || cornerStyle === "pill";
+      const radiiOk =
+        Number.isFinite(panelRadius) &&
+        panelRadius >= 6 &&
+        Number.isFinite(controlRadius) &&
+        controlRadius >= 4;
+      const pass = styleOk && radiiOk;
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass,
+          message: pass
+            ? `${theme.id} desktopAdaptation aligns with ${layoutDef.id} ROUNDED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`
+            : `${theme.id} desktopAdaptation contradicts ${layoutDef.id} ROUNDED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`,
+          source: src,
+          expected:
+            "cornerStyle in [rounded, pill], panelRadius >= 6, controlRadius >= 4",
+          actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}`,
+        })
+      );
+    }
+  }
+
+  return checks;
+}
