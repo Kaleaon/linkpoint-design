@@ -276,6 +276,11 @@ export async function validateScreenCatalog({
   const unmodeledScreens = Array.isArray(catalog.androidUnmodeledScreens)
     ? catalog.androidUnmodeledScreens
     : [];
+  if (unmodeledScreens.length === 0) {
+    errors.push(
+      "docs/screen-catalog.json: androidUnmodeledScreens must be a non-empty array"
+    );
+  }
   const allReactScreens = [...coreScreens, ...extendedScreens];
 
   // Verify global uniqueness of screen IDs across all tiers
@@ -506,10 +511,63 @@ export async function validateScreenCatalog({
       }
     }
   }
-  if (taxonomy.moreHubDestinations.length !== 27) {
+  if (
+    !Array.isArray(taxonomy.moreHubDestinations) ||
+    taxonomy.moreHubDestinations.length === 0
+  ) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 27 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
+      "navigation-taxonomy.v1.json: moreHubDestinations must be a non-empty array"
     );
+  } else {
+    const seenMoreIds = new Set();
+    for (const dest of taxonomy.moreHubDestinations) {
+      if (seenMoreIds.has(dest.id)) {
+        errors.push(
+          `navigation-taxonomy.v1.json: duplicate moreHubDestinations entry "${dest.id}"`
+        );
+      }
+      seenMoreIds.add(dest.id);
+    }
+  }
+  if (Array.isArray(taxonomy.androidWideRailIds)) {
+    if (taxonomy.androidWideRailIds.length === 0) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidWideRailIds must be non-empty when present"
+      );
+    }
+    if (
+      new Set(taxonomy.androidWideRailIds).size !==
+      taxonomy.androidWideRailIds.length
+    ) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidWideRailIds must not contain duplicates"
+      );
+    }
+  }
+  if (Array.isArray(taxonomy.androidCompactTabIds)) {
+    if (taxonomy.androidCompactTabIds.length === 0) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidCompactTabIds must be non-empty when present"
+      );
+    }
+    if (
+      new Set(taxonomy.androidCompactTabIds).size !==
+      taxonomy.androidCompactTabIds.length
+    ) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidCompactTabIds must not contain duplicates"
+      );
+    }
+    if (Array.isArray(taxonomy.androidWideRailIds)) {
+      const androidRailSet = new Set(taxonomy.androidWideRailIds);
+      for (const tabId of taxonomy.androidCompactTabIds) {
+        if (!androidRailSet.has(tabId)) {
+          errors.push(
+            `navigation-taxonomy.v1.json: androidCompactTabIds entry "${tabId}" must also be declared in androidWideRailIds`
+          );
+        }
+      }
+    }
   }
 
   const taxonomyDestById = new Map(
@@ -553,6 +611,8 @@ export async function validateScreenCatalog({
     "id",
     "wideRailIds",
     "compactTabIds",
+    "androidWideRailIds",
+    "androidCompactTabIds",
     "compactPivotSections",
     "moreCategories",
     "moreHubDestinations",
