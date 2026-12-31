@@ -347,7 +347,11 @@ export function segLooks(V, font) {
 export function segOnLooks(V) {
   return {
     fill: { background: undefined }, // filled in by caller with `on` shared style
-    pivot: { color: V.pri, fontWeight: 400 },
+    pivot: {
+      color: V.pri,
+      fontWeight: 400,
+      boxShadow: "inset 0 -2px 0 " + V.pri,
+    },
     text: { color: V.pri, boxShadow: "inset 0 -2px 0 " + V.pri },
   };
 }
@@ -560,6 +564,7 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
       borderRadius: V.navr || "999px",
       background: active ? V.priC : "transparent",
       color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 -2px 0 " + V.pri : undefined,
     };
   }
   if (isFrosted) {
@@ -569,9 +574,13 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
       borderRadius: "999px",
       background: active ? V.priC : "transparent",
       color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 -2px 0 " + V.pri : undefined,
     };
   }
-  return base;
+  return {
+    ...base,
+    boxShadow: active ? "inset 0 2px 0 " + V.pri : undefined,
+  };
 }
 
 export function floaterWindowChromeStyle(V, LK, options = {}) {

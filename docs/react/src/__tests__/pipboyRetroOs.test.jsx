@@ -214,10 +214,13 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       expect(appRoot.getAttribute("data-card-look")).toBe("crt");
       expect(appRoot.getAttribute("data-head-look")).toBe("stack");
 
-      const tabs = screen.getAllByRole("tab");
+      const bottomNav = screen.getByRole("navigation", {
+        name: "Bottom Tabs Navigation",
+      });
+      const tabs = Array.from(bottomNav.querySelectorAll("button"));
       const activeTab = tabs.find(
         (el) =>
-          el.getAttribute("aria-selected") === "true" &&
+          el.getAttribute("aria-current") === "page" &&
           el.style.minHeight === "64px"
       );
       expect(activeTab).toBeDefined();
@@ -278,12 +281,15 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       expect(titlebar.style.color).toBe("rgb(255, 255, 255)");
       expect(titlebar.style.minHeight).toBe("44px");
 
-      const tabs = screen.getAllByRole("tab");
+      const bottomNav = screen.getByRole("navigation", {
+        name: "Bottom Tabs Navigation",
+      });
+      const tabs = Array.from(bottomNav.querySelectorAll("button"));
       const activeTab = tabs.find(
-        (el) => el.getAttribute("aria-selected") === "true"
+        (el) => el.getAttribute("aria-current") === "page"
       );
       const inactiveTab = tabs.find(
-        (el) => el.getAttribute("aria-selected") !== "true"
+        (el) => el.getAttribute("aria-current") !== "page"
       );
       expect(activeTab.style.minHeight).toBe("64px");
       expect(activeTab.style.borderTopColor).toContain("0, 0, 0");
