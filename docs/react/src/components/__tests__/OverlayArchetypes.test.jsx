@@ -135,6 +135,87 @@ describe("Overlay Archetype Reference Views", () => {
     expect(onAction).toHaveBeenCalledWith("landmark-detail-sheet");
   });
 
+  it("supports Notecard Read/Edit mode, draft status, Save/Discard, and interactive Embedded Items shelf", () => {
+    const onAction = vi.fn();
+    render(
+      <ThemeHarness layout="terminal" palette="ink">
+        <ContentReaderSheet
+          inline={true}
+          formFactor="desktop"
+          initialSheetId="notecard-viewer-sheet"
+          onAction={onAction}
+        />
+      </ThemeHarness>
+    );
+
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Read-only"
+    );
+    expect(
+      screen.getByRole("region", { name: "Embedded items" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Embedded Items (3)")).toBeInTheDocument();
+
+    // Opening an embedded item in read mode reports status
+    fireEvent.click(
+      screen.getByRole("button", { name: /Bay City Pier Landmark/i })
+    );
+    expect(
+      screen.getByText(/Opened embedded landmark: Bay City Pier Landmark/i)
+    ).toBeInTheDocument();
+
+    // Switch to Edit mode and modify body
+    fireEvent.click(screen.getByRole("button", { name: "EDIT" }));
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Editing draft"
+    );
+
+    const textarea = screen.getByRole("textbox", {
+      name: "Notecard body editor",
+    });
+    const originalBody = textarea.value;
+    fireEvent.change(textarea, {
+      target: { value: "Updated orientation notecard instructions." },
+    });
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Unsaved changes"
+    );
+
+    // Discard reverts draft and exits Edit mode
+    fireEvent.click(screen.getByRole("button", { name: "DISCARD" }));
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Read-only"
+    );
+    expect(
+      screen.getByText(/Welcome to Bay City Builders/i)
+    ).toBeInTheDocument();
+
+    // Re-enter Edit mode, edit body, attach and remove embedded items, then Save
+    fireEvent.click(screen.getByRole("button", { name: "EDIT" }));
+    const editBox = screen.getByRole("textbox", {
+      name: "Notecard body editor",
+    });
+    expect(editBox).toHaveValue(originalBody);
+    fireEvent.change(editBox, {
+      target: { value: "Saved gallery rules v2." },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "ATTACH ITEM" }));
+    expect(screen.getByText("Embedded Items (4)")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove Bay City Pier Landmark" })
+    );
+    expect(screen.getByText("Embedded Items (3)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "SAVE" }));
+    expect(onAction).toHaveBeenCalledWith("notecard-save");
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Read-only"
+    );
+    expect(screen.getByText("Saved gallery rules v2.")).toBeInTheDocument();
+  });
+
   it("renders TopOverlayStack with sticky restart banner, unified capsule badge, and collapsed-first quick reply", () => {
     const onTeleportHome = vi.fn();
     const onStay = vi.fn();
