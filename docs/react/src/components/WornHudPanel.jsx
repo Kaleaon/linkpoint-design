@@ -229,7 +229,7 @@ export default function WornHudPanel({
 
                 <ActionButton
                   data-testid={`worn-hud-adjust-${h.id}`}
-                  variant={isAdjusting ? "primary" : "default"}
+                  pressed={isAdjusting}
                   label={`Adjust ${h.name}`}
                   onClick={() => onAdjust(h)}
                   style={{

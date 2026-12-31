@@ -5,6 +5,7 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
+import TogglePillGroup from "./TogglePillGroup.jsx";
 import AccordionSection from "./AccordionSection.jsx";
 
 const FALLBACK_V = {
@@ -433,25 +434,26 @@ export function QuickPrefsDrawer({
       onClose={onClose}
     >
       <HudDrawerSection title="Quick Routines" sectionId="quick-routines">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Club Mode", "Quiet Focus", "Photo Session"].map((routine) => (
-            <ActionButton
-              key={routine}
-              variant={prefs.routine === routine ? "primary" : "default"}
-              label={`Run routine ${routine}`}
-              onClick={() => onChangePref("routine", routine)}
-              style={{ minHeight: "44px" }}
-            >
-              {routine}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Quick routines"
+          options={["Club Mode", "Quiet Focus", "Photo Session"].map(
+            (routine) => ({
+              value: routine,
+              label: routine,
+              ariaLabel: `Run routine ${routine}`,
+            })
+          )}
+          value={prefs.routine}
+          onChange={(routine) => onChangePref("routine", routine)}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
 
       <HudDrawerSection title="Essentials" sectionId="essentials">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.privacyShield ? "primary" : "default"}
+            pressed={Boolean(toggles.privacyShield)}
             label="Toggle Privacy Shield"
             onClick={() => onToggle("privacyShield")}
             style={{ minHeight: "44px" }}
@@ -459,7 +461,7 @@ export function QuickPrefsDrawer({
             Privacy Shield: {toggles.privacyShield ? "ON" : "OFF"}
           </ActionButton>
           <ActionButton
-            variant={toggles.masterMuted ? "primary" : "default"}
+            pressed={Boolean(toggles.masterMuted)}
             label="Toggle Master Mute"
             onClick={() => onToggle("masterMuted")}
             style={{ minHeight: "44px" }}
@@ -467,37 +469,33 @@ export function QuickPrefsDrawer({
             Master Audio: {toggles.masterMuted ? "Muted" : "On"}
           </ActionButton>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Online", "Away", "Busy"].map((status) => (
-            <ActionButton
-              key={status}
-              variant={
-                (prefs.presence || "Online") === status ? "primary" : "default"
-              }
-              label={`Presence ${status}`}
-              onClick={() => onChangePref("presence", status)}
-              style={{ minHeight: "44px" }}
-            >
-              {status}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Presence status"
+          options={["Online", "Away", "Busy"].map((status) => ({
+            value: status,
+            label: status,
+            ariaLabel: `Presence ${status}`,
+          }))}
+          value={prefs.presence || "Online"}
+          onChange={(status) => onChangePref("presence", status)}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
 
       <HudDrawerSection title="Draw Distance" sectionId="draw-distance">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["64 m", "96 m", "128 m", "256 m"].map((opt) => (
-            <ActionButton
-              key={opt}
-              variant={prefs.draw === opt ? "primary" : "default"}
-              label={`Draw distance ${opt}`}
-              onClick={() => onChangePref("draw", opt)}
-              style={{ minHeight: "44px" }}
-            >
-              {opt}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Draw distance"
+          options={["64 m", "96 m", "128 m", "256 m"].map((opt) => ({
+            value: opt,
+            label: opt,
+            ariaLabel: `Draw distance ${opt}`,
+          }))}
+          value={prefs.draw}
+          onChange={(opt) => onChangePref("draw", opt)}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
 
       <HudDrawerSection
@@ -511,7 +509,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.hideLookAt ? "primary" : "default"}
+            pressed={Boolean(toggles.hideLookAt)}
             label="Hide LookAt from others"
             onClick={() => onToggle("hideLookAt")}
             style={{ minHeight: "44px" }}
@@ -530,7 +528,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.uiChimes === false ? "default" : "primary"}
+            pressed={toggles.uiChimes !== false}
             label="Toggle UI Chimes"
             onClick={() => onToggle("uiChimes")}
             style={{ minHeight: "44px" }}
@@ -547,21 +545,18 @@ export function QuickPrefsDrawer({
         collapsible
         defaultExpanded={false}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Region", "Midday", "Sunset", "Midnight"].map((preset) => (
-            <ActionButton
-              key={preset}
-              variant={
-                (prefs.sky || "Region") === preset ? "primary" : "default"
-              }
-              label={`Sky preset ${preset}`}
-              onClick={() => onChangePref("sky", preset)}
-              style={{ minHeight: "44px" }}
-            >
-              {preset}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Sky presets"
+          options={["Region", "Midday", "Sunset", "Midnight"].map((preset) => ({
+            value: preset,
+            label: preset,
+            ariaLabel: `Sky preset ${preset}`,
+          }))}
+          value={prefs.sky || "Region"}
+          onChange={(preset) => onChangePref("sky", preset)}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
 
       <HudDrawerSection
@@ -573,34 +568,37 @@ export function QuickPrefsDrawer({
         collapsible
         defaultExpanded={false}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Low", "Balanced", "High", "Ultra"].map((q) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <TogglePillGroup
+            ariaLabel="Graphics quality"
+            options={["Low", "Balanced", "High", "Ultra"].map((q) => ({
+              value: q,
+              label: q,
+              ariaLabel: `Quality ${q}`,
+            }))}
+            value={prefs.quality}
+            onChange={(q) => onChangePref("quality", q)}
+            gap="6px"
+            buttonStyle={{ minHeight: "44px" }}
+          />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
             <ActionButton
-              key={q}
-              variant={prefs.quality === q ? "primary" : "default"}
-              label={`Quality ${q}`}
-              onClick={() => onChangePref("quality", q)}
+              pressed={Boolean(toggles.shadows)}
+              label="Toggle Shadows"
+              onClick={() => onToggle("shadows")}
               style={{ minHeight: "44px" }}
             >
-              {q}
+              Shadows: {toggles.shadows ? "ON" : "OFF"}
             </ActionButton>
-          ))}
-          <ActionButton
-            variant={toggles.shadows ? "primary" : "default"}
-            label="Toggle Shadows"
-            onClick={() => onToggle("shadows")}
-            style={{ minHeight: "44px" }}
-          >
-            Shadows: {toggles.shadows ? "ON" : "OFF"}
-          </ActionButton>
-          <ActionButton
-            variant={toggles.battery ? "primary" : "default"}
-            label="Toggle Battery Saver"
-            onClick={() => onToggle("battery")}
-            style={{ minHeight: "44px" }}
-          >
-            Battery: {toggles.battery ? "Saver" : "Full"}
-          </ActionButton>
+            <ActionButton
+              pressed={Boolean(toggles.battery)}
+              label="Toggle Battery Saver"
+              onClick={() => onToggle("battery")}
+              style={{ minHeight: "44px" }}
+            >
+              Battery: {toggles.battery ? "Saver" : "Full"}
+            </ActionButton>
+          </div>
         </div>
       </HudDrawerSection>
 
@@ -613,7 +611,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.gyroLook ? "primary" : "default"}
+            pressed={Boolean(toggles.gyroLook)}
             label="Toggle Gyro Look"
             onClick={() => onToggle("gyroLook")}
             style={{ minHeight: "44px" }}
@@ -632,7 +630,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.alwaysRun ? "primary" : "default"}
+            pressed={Boolean(toggles.alwaysRun)}
             label="Toggle Always Run"
             onClick={() => onToggle("alwaysRun")}
             style={{ minHeight: "44px" }}
@@ -653,7 +651,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.hoverText === false ? "default" : "primary"}
+            pressed={toggles.hoverText !== false}
             label="Toggle Hover Text"
             onClick={() => onToggle("hoverText")}
             style={{ minHeight: "44px" }}
@@ -672,7 +670,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.propertyLines ? "primary" : "default"}
+            pressed={Boolean(toggles.propertyLines)}
             label="Toggle Property Lines"
             onClick={() => onToggle("propertyLines")}
             style={{ minHeight: "44px" }}
@@ -695,7 +693,7 @@ export function QuickPrefsDrawer({
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <ActionButton
-            variant={toggles.highlightTransparent ? "primary" : "default"}
+            pressed={Boolean(toggles.highlightTransparent)}
             label="Toggle Highlight Transparent"
             onClick={() => onToggle("highlightTransparent")}
             style={{ minHeight: "44px" }}
@@ -743,20 +741,20 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
       onClose={onClose}
     >
       <HudDrawerSection title="View">
-        <div style={{ display: "flex", gap: "6px" }}>
-          {["Landmarks", "History"].map((name) => (
-            <ActionButton
-              key={name}
-              flex={1}
-              variant={tab === name ? "primary" : "default"}
-              label={name}
-              onClick={() => setTab(name)}
-              style={{ minHeight: "44px" }}
-            >
-              {name}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Places view"
+          options={["Landmarks", "History"].map((name) => ({
+            value: name,
+            label: name,
+            ariaLabel: name,
+          }))}
+          value={tab}
+          onChange={setTab}
+          equalWidth
+          wrap={false}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
       <HudDrawerSection title={tab}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -795,28 +793,27 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
       onClose={onClose}
     >
       <HudDrawerSection title="Sky Preset">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Midday", "Sunset", "Midnight", "Region"].map((preset) => (
-            <ActionButton
-              key={preset}
-              variant={sky === preset ? "primary" : "default"}
-              label={`Sky preset ${preset}`}
-              onClick={() => {
-                setSky(preset);
-                onAction(`Sky preset set to ${preset}`);
-              }}
-              style={{ minHeight: "44px" }}
-            >
-              {preset}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Sky preset"
+          options={["Midday", "Sunset", "Midnight", "Region"].map((preset) => ({
+            value: preset,
+            label: preset,
+            ariaLabel: `Sky preset ${preset}`,
+          }))}
+          value={sky}
+          onChange={(preset) => {
+            setSky(preset);
+            onAction(`Sky preset set to ${preset}`);
+          }}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
       <HudDrawerSection title="Lens & Capture">
         <div style={{ display: "flex", gap: "8px" }}>
           <ActionButton
             flex={1}
-            variant={dof ? "primary" : "default"}
+            pressed={dof}
             label="Toggle Depth of Field"
             onClick={() => {
               const next = !dof;
@@ -848,35 +845,38 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
         hasActiveOverride={weather !== "Clear" || aurora}
         testIdPrefix="phototools-accordion"
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Clear", "Rain", "Snow", "Fog"].map((preset) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <TogglePillGroup
+            ariaLabel="Weather preset"
+            options={["Clear", "Rain", "Snow", "Fog"].map((preset) => ({
+              value: preset,
+              label: preset,
+              ariaLabel: `Weather ${preset}`,
+              testId: `phototools-weather-${preset.toLowerCase()}`,
+            }))}
+            value={weather}
+            onChange={(preset) => {
+              setWeather(preset);
+              onAction(`Weather set to ${preset}`);
+            }}
+            gap="6px"
+            buttonStyle={{ minHeight: "44px" }}
+          />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
             <ActionButton
-              key={preset}
-              data-testid={`phototools-weather-${preset.toLowerCase()}`}
-              variant={weather === preset ? "primary" : "default"}
-              label={`Weather ${preset}`}
+              data-testid="phototools-aurora-toggle"
+              pressed={aurora}
+              label="Toggle Sky Aurora"
               onClick={() => {
-                setWeather(preset);
-                onAction(`Weather set to ${preset}`);
+                const next = !aurora;
+                setAurora(next);
+                onAction(`Sky Aurora ${next ? "enabled" : "disabled"}`);
               }}
               style={{ minHeight: "44px" }}
             >
-              {preset}
+              Aurora: {aurora ? "ON" : "OFF"}
             </ActionButton>
-          ))}
-          <ActionButton
-            data-testid="phototools-aurora-toggle"
-            variant={aurora ? "primary" : "default"}
-            label="Toggle Sky Aurora"
-            onClick={() => {
-              const next = !aurora;
-              setAurora(next);
-              onAction(`Sky Aurora ${next ? "enabled" : "disabled"}`);
-            }}
-            style={{ minHeight: "44px" }}
-          >
-            Aurora: {aurora ? "ON" : "OFF"}
-          </ActionButton>
+          </div>
         </div>
       </HudDrawerSection>
       <HudDrawerSection
@@ -888,39 +888,41 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
         hasActiveOverride={grade !== "Natural" || backdrop !== "None"}
         testIdPrefix="phototools-accordion"
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Natural", "Cinematic", "Noir"].map((look) => (
-            <ActionButton
-              key={look}
-              data-testid={`phototools-grade-${look.toLowerCase()}`}
-              variant={grade === look ? "primary" : "default"}
-              label={`Color grade ${look}`}
-              onClick={() => {
-                setGrade(look);
-                onAction(`Color grade set to ${look}`);
-              }}
-              style={{ minHeight: "44px" }}
-            >
-              {look}
-            </ActionButton>
-          ))}
-          {["None", "Studio Gray", "Green Screen"].map((mode) => (
-            <ActionButton
-              key={mode}
-              data-testid={`phototools-backdrop-${mode
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <TogglePillGroup
+            ariaLabel="Color grade"
+            options={["Natural", "Cinematic", "Noir"].map((look) => ({
+              value: look,
+              label: look,
+              ariaLabel: `Color grade ${look}`,
+              testId: `phototools-grade-${look.toLowerCase()}`,
+            }))}
+            value={grade}
+            onChange={(look) => {
+              setGrade(look);
+              onAction(`Color grade set to ${look}`);
+            }}
+            gap="6px"
+            buttonStyle={{ minHeight: "44px" }}
+          />
+          <TogglePillGroup
+            ariaLabel="Studio backdrop"
+            options={["None", "Studio Gray", "Green Screen"].map((mode) => ({
+              value: mode,
+              label: mode,
+              ariaLabel: `Backdrop ${mode}`,
+              testId: `phototools-backdrop-${mode
                 .toLowerCase()
-                .replace(/\s+/g, "-")}`}
-              variant={backdrop === mode ? "primary" : "default"}
-              label={`Backdrop ${mode}`}
-              onClick={() => {
-                setBackdrop(mode);
-                onAction(`Backdrop set to ${mode}`);
-              }}
-              style={{ minHeight: "44px" }}
-            >
-              {mode}
-            </ActionButton>
-          ))}
+                .replace(/\s+/g, "-")}`,
+            }))}
+            value={backdrop}
+            onChange={(mode) => {
+              setBackdrop(mode);
+              onAction(`Backdrop set to ${mode}`);
+            }}
+            gap="6px"
+            buttonStyle={{ minHeight: "44px" }}
+          />
         </div>
       </HudDrawerSection>
     </WorldHudDrawerShell>
@@ -939,22 +941,21 @@ export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
       onClose={onClose}
     >
       <HudDrawerSection title="Pose Presets">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Stand", "Portrait", "Sit", "Heroic"].map((preset) => (
-            <ActionButton
-              key={preset}
-              variant={pose === preset ? "primary" : "default"}
-              label={`Pose ${preset}`}
-              onClick={() => {
-                setPose(preset);
-                onAction(`Applied pose: ${preset}`);
-              }}
-              style={{ minHeight: "44px" }}
-            >
-              {preset}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Pose presets"
+          options={["Stand", "Portrait", "Sit", "Heroic"].map((preset) => ({
+            value: preset,
+            label: preset,
+            ariaLabel: `Pose ${preset}`,
+          }))}
+          value={pose}
+          onChange={(preset) => {
+            setPose(preset);
+            onAction(`Applied pose: ${preset}`);
+          }}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
       <HudDrawerSection title="Reset">
         <ActionButton
@@ -991,7 +992,7 @@ export function WorldAoDrawer({ onAction = () => {}, onClose = () => {} }) {
         <div style={{ display: "flex", gap: "8px" }}>
           <ActionButton
             flex={1}
-            variant={aoEnabled ? "primary" : "default"}
+            pressed={aoEnabled}
             label="Toggle Animation Overrider"
             onClick={() => {
               const next = !aoEnabled;
@@ -1004,7 +1005,7 @@ export function WorldAoDrawer({ onAction = () => {}, onClose = () => {} }) {
           </ActionButton>
           <ActionButton
             flex={1}
-            variant={sitOverride ? "primary" : "default"}
+            pressed={sitOverride}
             label="Toggle Sit Override"
             onClick={() => {
               const next = !sitOverride;
@@ -1018,22 +1019,21 @@ export function WorldAoDrawer({ onAction = () => {}, onClose = () => {} }) {
         </div>
       </HudDrawerSection>
       <HudDrawerSection title="Active AO Set">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-          {["Casual Bento", "Cyber Walk", "Formal"].map((setName) => (
-            <ActionButton
-              key={setName}
-              variant={activeSet === setName ? "primary" : "default"}
-              label={`Select AO set ${setName}`}
-              onClick={() => {
-                setActiveSet(setName);
-                onAction(`Active AO set: ${setName}`);
-              }}
-              style={{ minHeight: "44px" }}
-            >
-              {setName}
-            </ActionButton>
-          ))}
-        </div>
+        <TogglePillGroup
+          ariaLabel="Active AO set"
+          options={["Casual Bento", "Cyber Walk", "Formal"].map((setName) => ({
+            value: setName,
+            label: setName,
+            ariaLabel: `Select AO set ${setName}`,
+          }))}
+          value={activeSet}
+          onChange={(setName) => {
+            setActiveSet(setName);
+            onAction(`Active AO set: ${setName}`);
+          }}
+          gap="6px"
+          buttonStyle={{ minHeight: "44px" }}
+        />
       </HudDrawerSection>
     </WorldHudDrawerShell>
   );

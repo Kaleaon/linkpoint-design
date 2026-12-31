@@ -332,4 +332,138 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
       screen.getByTestId("phototools-accordion-active-atmosphere")
     ).toBeTruthy();
   });
+
+  it("exposes aria-pressed and non-color active indicators on WorldToolsMenu drawer tiles and WornHudPanel Adjust buttons", () => {
+    renderWithTheme(
+      <WorldToolsMenu activeDrawer="Phototools" developerMode={true} />
+    );
+    const phototoolsTile = screen.getByTestId("tool-phototools");
+    const placesTile = screen.getByTestId("tool-places");
+    const snapshotTile = screen.getByTestId("tool-snapshot");
+
+    expect(phototoolsTile.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      phototoolsTile.querySelector('[data-active-indicator="true"]')
+    ).not.toBeNull();
+    expect(placesTile.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      placesTile.querySelector('[data-active-indicator="true"]')
+    ).toBeNull();
+    expect(snapshotTile.hasAttribute("aria-pressed")).toBe(false);
+
+    const sampleHuds = [
+      { id: "ao", name: "Vista AO", attach: "top left", w: 120, h: 40 },
+      { id: "meter", name: "Combat Meter", attach: "top right", w: 124, h: 40 },
+    ];
+    renderWithTheme(
+      <WornHudPanel
+        huds={sampleHuds}
+        hudOn={{ ao: true, meter: false }}
+        adjustingId="ao"
+      />
+    );
+    const adjustAo = screen.getByTestId("worn-hud-adjust-ao");
+    const adjustMeter = screen.getByTestId("worn-hud-adjust-meter");
+    expect(adjustAo.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      adjustAo.querySelector('[data-active-indicator="true"]')
+    ).not.toBeNull();
+    expect(adjustMeter.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      adjustMeter.querySelector('[data-active-indicator="true"]')
+    ).toBeNull();
+  });
+
+  it("exposes aria-pressed and role=group across all 5 World HUD drawers", () => {
+    const { unmount: u1 } = renderWithTheme(<QuickPrefsDrawer />);
+    const drawGroup = screen.getByRole("group", { name: "Draw distance" });
+    expect(
+      within(drawGroup)
+        .getByRole("button", { name: "Draw distance 96 m" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      within(drawGroup)
+        .getByRole("button", { name: "Draw distance 64 m" })
+        .getAttribute("aria-pressed")
+    ).toBe("false");
+    fireEvent.click(
+      screen.getByTestId("hud-drawer-section-toggle-quality-power")
+    );
+    const qualityGroup = screen.getByRole("group", {
+      name: "Graphics quality",
+    });
+    expect(
+      within(qualityGroup)
+        .getByRole("button", { name: "Quality Balanced" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      screen.getByLabelText("Toggle Shadows").getAttribute("aria-pressed")
+    ).toBe("false");
+    expect(
+      screen.getByLabelText("Toggle Battery Saver").getAttribute("aria-pressed")
+    ).toBe("true");
+    u1();
+
+    const { unmount: u2 } = renderWithTheme(<PlacesDrawer />);
+    const placesGroup = screen.getByRole("group", { name: "Places view" });
+    const landmarksBtn = within(placesGroup).getByRole("button", {
+      name: "Landmarks",
+    });
+    const historyBtn = within(placesGroup).getByRole("button", {
+      name: "History",
+    });
+    expect(landmarksBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(historyBtn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(historyBtn);
+    expect(historyBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(landmarksBtn.getAttribute("aria-pressed")).toBe("false");
+    u2();
+
+    const { unmount: u3 } = renderWithTheme(<PhototoolsDrawer />);
+    const skyGroup = screen.getByRole("group", { name: "Sky preset" });
+    expect(
+      within(skyGroup)
+        .getByRole("button", { name: "Sky preset Sunset" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    const dofBtn = screen.getByLabelText("Toggle Depth of Field");
+    expect(dofBtn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(dofBtn);
+    expect(dofBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      dofBtn.querySelector('[data-active-indicator="true"]')
+    ).not.toBeNull();
+    u3();
+
+    const { unmount: u4 } = renderWithTheme(<PoserDrawer />);
+    const poseGroup = screen.getByRole("group", { name: "Pose presets" });
+    expect(
+      within(poseGroup)
+        .getByRole("button", { name: "Pose Stand" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    const heroicBtn = within(poseGroup).getByRole("button", {
+      name: "Pose Heroic",
+    });
+    fireEvent.click(heroicBtn);
+    expect(heroicBtn.getAttribute("aria-pressed")).toBe("true");
+    u4();
+
+    const { unmount: u5 } = renderWithTheme(<WorldAoDrawer />);
+    const aoBtn = screen.getByLabelText("Toggle Animation Overrider");
+    const sitBtn = screen.getByLabelText("Toggle Sit Override");
+    expect(aoBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(sitBtn.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(aoBtn);
+    expect(aoBtn.getAttribute("aria-pressed")).toBe("false");
+    const aoSetGroup = screen.getByRole("group", { name: "Active AO set" });
+    expect(
+      within(aoSetGroup)
+        .getByRole("button", { name: "Select AO set Casual Bento" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    u5();
+  });
 });
