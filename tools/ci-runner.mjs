@@ -92,8 +92,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --a11y              Run automated WCAG 2.1 AA accessibility auditing
   --visual            Run Playwright visual snapshot regression suite
   --dialog            Run dialog keyboard test (Space / Enter / Escape on the
-                      Permissions dialog — the node replication of
-                      test_page_eval.py, D147)
+                      Permissions dialog, plus dialog contract and focus probes)
   --layouts           Run layout design invariant & accessibility validator suite
   --update-snapshots, --update  Update visual baseline snapshots
   --port <number>     Specify static server port override
@@ -1160,14 +1159,18 @@ async function taskSchemaValidation() {
       shell: false,
     });
   let res = runKthemeCheck(cmd, cmdArgs);
-  if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
-    // Retry with the locally installed (vendored) binary before any npx
-    // fallback: ktheme-schema is a file: dependency and is not on the
-    // public registry, so npx can only 404 for it.
-    res = runKthemeCheck(binPath, cmdArgs);
+  if (res.status !== 0 && !fs.existsSync(binPath)) {
+    // ktheme-schema is a vendored file: dependency (@kaleaon/ktheme-schema-cli)
+    // and is not published to the public npm registry, so never fall back to npx.
+    if (ensureDeps(targetDir) && fs.existsSync(binPath)) {
+      res = runKthemeCheck(binPath, cmdArgs);
+    }
   }
   if (res.status !== 0 && !fs.existsSync(binPath)) {
-    res = runKthemeCheck("npx", ["ktheme-schema", "sync", "--check"]);
+    log(
+      `Missing vendored @kaleaon/ktheme-schema-cli binary (${binPath}). Run "npm install" to install local dependencies.`,
+      "error"
+    );
   }
   if (res.stdout) process.stdout.write(res.stdout);
   if (res.stderr) process.stderr.write(res.stderr);
@@ -2111,16 +2114,13 @@ async function taskA11yAudit() {
   }
 }
 
-// TASK 6: Dialog Keyboard Test (D147 — node replication of test_page_eval.py)
-// The Python suite cannot run here (no Python playwright; installing it plus
-// browser binaries is a download blocked by the disk floor), so the repo's
-// own node harness carries the same steps with real key presses: Space
-// closes via the CLOSE span, Enter closes via ALLOW ONCE, Escape closes
-// (D75). The modal-accessibility skill's remaining checks ride along as
-// probes: the dialog contract (role=dialog, aria-modal, labelledby) and
-// focus return to the trigger plus the Tab trap. The two probes are
-// reported but do not flip the task — the task asserts exactly what the
-// Python test asserted, plus Escape.
+// TASK 6: Dialog Keyboard Test (D147)
+// Exercises the Permissions dialog with real key presses: Space closes via
+// the CLOSE span, Enter closes via ALLOW ONCE, and Escape closes (D75).
+// The modal-accessibility skill's remaining checks ride along as probes:
+// the dialog contract (role=dialog, aria-modal, labelledby) and focus
+// return to the trigger plus the Tab trap. Those probes are reported but
+// do not flip the task — the task asserts Space, Enter, and Escape dismissal.
 async function taskDialogTest() {
   log("Running Dialog Keyboard Test (Space / Enter / Escape)...", "header");
 
@@ -2207,7 +2207,7 @@ async function taskDialogTest() {
       contract ? JSON.stringify(contract) : "no dialog"
     );
 
-    // 1. Space on CLOSE closes (test_page_eval.py step 1, real key press).
+    // 1. Space on CLOSE closes (real key press).
     const closeBtn = page.locator(
       '[role="dialog"] span[role="button"][aria-label="Close dialog"]'
     );
@@ -2230,11 +2230,9 @@ async function taskDialogTest() {
       returnedToTrigger ? "" : `activeElement is ${await describeActive()}`
     );
 
-    // 2. Enter on ALLOW ONCE closes (test_page_eval.py step 2, real key
-    // press first — the Python test dispatched a synthetic event because
-    // "Playwright press('Enter') sometimes fails on custom divs"; a real
-    // key that fails here is a finding, so the synthetic path is only a
-    // fallback and is reported as such).
+    // 2. Enter on ALLOW ONCE closes (real key press first — a real key
+    // that fails on custom role="button" divs is a finding, so the
+    // synthetic keydown dispatch is only a fallback and is reported as such).
     await openDialog();
     const allowOnce = page.locator(
       '[role="dialog"] div[role="button"]:has-text("ALLOW ONCE")'
