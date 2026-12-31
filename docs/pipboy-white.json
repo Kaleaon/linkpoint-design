@@ -6,6 +6,7 @@
     "description": "crisp P4 white-silver CRT phosphor on pure black",
     "author": "Ktheme",
     "version": "1.0.0",
+    "family": "TERMINAL & NEON",
     "tags": ["terminal", "dark", "pipboy", "monochrome", "crt"],
     "createdAt": "2026-12-16T00:00:00.000Z",
     "updatedAt": "2026-12-16T00:00:00.000Z"

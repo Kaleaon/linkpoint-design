@@ -96,7 +96,8 @@
     "name": "Pip-Boy Phosphor",
     "tags": ["terminal", "retro", "dark", "mono", "phosphor", "crt"],
     "updatedAt": "2026-12-11T00:00:00.000Z",
-    "version": "1.1.0"
+    "version": "1.1.0",
+    "family": "TERMINAL & NEON"
   },
   "schemaVersion": 2,
   "typography": {

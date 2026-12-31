@@ -326,4 +326,52 @@ describe("v2 schema and density parity validator", () => {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  it("fails when metadata.family is missing, invalid, or violates darkMode invariant", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const metroPath = path.join(tmpRoot, "docs", "windows-phone-metro.json");
+      const metro = JSON.parse(fs.readFileSync(metroPath, "utf8"));
+      delete metro.metadata.family;
+      fs.writeFileSync(metroPath, JSON.stringify(metro, null, 2));
+
+      const noirPath = path.join(tmpRoot, "docs", "neo-noir-neon.json");
+      const noir = JSON.parse(fs.readFileSync(noirPath, "utf8"));
+      noir.metadata.family = "UNKNOWN FAMILY";
+      fs.writeFileSync(noirPath, JSON.stringify(noir, null, 2));
+
+      const paperPath = path.join(tmpRoot, "docs", "paper-ink.json");
+      const paper = JSON.parse(fs.readFileSync(paperPath, "utf8"));
+      paper.metadata.family = "MODERN DARK";
+      fs.writeFileSync(paperPath, JSON.stringify(paper, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/windows-phone-metro.json") &&
+            e.includes('missing required property "family"')
+        ),
+        `Expected missing family error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/neo-noir-neon.json") && e.includes("not in enum")
+        ),
+        `Expected invalid family enum error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/paper-ink.json") &&
+            e.includes("manifestCoherence[family-mode]")
+        ),
+        `Expected family-mode error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });

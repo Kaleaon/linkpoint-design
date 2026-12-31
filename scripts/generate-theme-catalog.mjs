@@ -75,6 +75,15 @@ const REQUIRED_COLOR_ROLES = [
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
 
+const CANONICAL_FAMILIES = [
+  "TERMINAL & NEON",
+  "MODERN DARK",
+  "CONSOLE & AMBER",
+  "METAL & JEWEL",
+  "DAYLIGHT",
+];
+const CANONICAL_FAMILY_SET = new Set(CANONICAL_FAMILIES);
+
 function loadCanonicalThemes() {
   const files = fs
     .readdirSync(DOCS_DIR)
@@ -130,6 +139,35 @@ function loadCanonicalThemes() {
       errors.push(
         `docs/${file}: colorScheme.onBackground (${cs.onBackground}) !== colorScheme.onSurface (${cs.onSurface})`
       );
+    }
+
+    const family = data?.metadata?.family;
+    if (typeof family !== "string" || !CANONICAL_FAMILY_SET.has(family)) {
+      errors.push(
+        `docs/${file}: metadata.family must be one of ${CANONICAL_FAMILIES.join(
+          ", "
+        )} (got ${JSON.stringify(family)})`
+      );
+      continue;
+    }
+
+    if (typeof data.darkMode !== "boolean") {
+      errors.push(`docs/${file}: darkMode must be a boolean`);
+      continue;
+    }
+
+    if (family === "DAYLIGHT" && data.darkMode !== false) {
+      errors.push(
+        `docs/${file}: metadata.family "DAYLIGHT" requires darkMode: false (got ${data.darkMode})`
+      );
+      continue;
+    }
+
+    if (family !== "DAYLIGHT" && data.darkMode !== true) {
+      errors.push(
+        `docs/${file}: metadata.family "${family}" requires darkMode: true (got ${data.darkMode})`
+      );
+      continue;
     }
 
     themesById.set(id, { file, data });
@@ -218,6 +256,7 @@ function buildPaletteEntries(themesById, overlay) {
       name: displayName,
       note: fullNote,
       light: isLight,
+      family: canonical.data.metadata.family,
       htmlColors: { ...coreAndExtra, ...scene },
       reactColors: {
         ...coreAndExtra,
@@ -235,22 +274,30 @@ function buildPaletteEntries(themesById, overlay) {
     }
   }
 
-  const familyKeys = new Set();
-  for (const fam of overlay.families) {
-    for (const k of fam.keys) {
-      if (!seenKeys.has(k)) {
-        errors.push(`FAMILIES "${fam.name}" references unknown key "${k}"`);
-      }
-      familyKeys.add(k);
+  const keysByFamily = new Map(CANONICAL_FAMILIES.map((name) => [name, []]));
+  for (const entry of entries) {
+    const bucket = keysByFamily.get(entry.family);
+    if (!bucket) {
+      errors.push(
+        `Palette "${entry.key}" (docs/${entry.id}.json) declares unknown metadata.family "${entry.family}"`
+      );
+      continue;
     }
+    bucket.push(entry.key);
   }
-  for (const k of seenKeys) {
-    if (!familyKeys.has(k)) {
-      errors.push(`Palette key "${k}" is not listed in any FAMILIES group`);
+
+  const families = CANONICAL_FAMILIES.map((name) => ({
+    name,
+    keys: keysByFamily.get(name),
+  }));
+
+  for (const fam of families) {
+    if (fam.keys.length === 0) {
+      errors.push(`Canonical family "${fam.name}" has zero palettes`);
     }
   }
 
-  return { entries, errors };
+  return { entries, families, errors };
 }
 
 function formatSharedPalettes(existingSource, entries, families) {
@@ -296,9 +343,8 @@ function formatSharedPalettes(existingSource, entries, families) {
   return (
     header +
     `export const PALETTES = {\n${palBlocks.join("\n")}\n};\n\n` +
-    `// Colour packs grouped by family — ${entries.length} packs derived from docs/*.json metadata:\n` +
-    `// DAYLIGHT (darkMode: false), METAL & JEWEL (dark + effects.metallic.enabled),\n` +
-    `// CONSOLE & AMBER (dark non-metallic console/sci-fi), TERMINAL & NEON (remaining dark non-metallic).\n` +
+    `// Colour packs grouped by family — ${entries.length} packs derived directly from docs/*.json metadata.family:\n` +
+    `// TERMINAL & NEON, MODERN DARK, CONSOLE & AMBER, METAL & JEWEL (darkMode: true), and DAYLIGHT (darkMode: false).\n` +
     `export const FAMILIES = [\n${famBlocks.join("\n")}\n];\n` +
     footer
   );
@@ -309,10 +355,11 @@ function main() {
 
   const overlay = JSON.parse(fs.readFileSync(OVERLAY_PATH, "utf8"));
   const { themesById, errors: schemaErrors } = loadCanonicalThemes();
-  const { entries, errors: mappingErrors } = buildPaletteEntries(
-    themesById,
-    overlay
-  );
+  const {
+    entries,
+    families,
+    errors: mappingErrors,
+  } = buildPaletteEntries(themesById, overlay);
 
   const allErrors = [...schemaErrors, ...mappingErrors];
   if (allErrors.length > 0) {
@@ -324,11 +371,7 @@ function main() {
   }
 
   const existingShared = fs.readFileSync(SHARED_PALETTES_PATH, "utf8");
-  const nextShared = formatSharedPalettes(
-    existingShared,
-    entries,
-    overlay.families
-  );
+  const nextShared = formatSharedPalettes(existingShared, entries, families);
 
   if (checkOnly) {
     if (existingShared !== nextShared) {

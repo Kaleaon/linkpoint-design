@@ -409,6 +409,23 @@ export function validateManifestCoherence(palettesBySlug) {
       );
     }
 
+    // 2b. metadata.family mode invariant (DAYLIGHT <=> darkMode: false)
+    const family = palette.metadata?.family;
+    if (family === "DAYLIGHT" && palette.darkMode !== false) {
+      errors.push(
+        `${fileLabel}: manifestCoherence[family-mode]: metadata.family "DAYLIGHT" requires darkMode: false`
+      );
+    }
+    if (
+      typeof family === "string" &&
+      family !== "DAYLIGHT" &&
+      palette.darkMode !== true
+    ) {
+      errors.push(
+        `${fileLabel}: manifestCoherence[family-mode]: metadata.family "${family}" requires darkMode: true`
+      );
+    }
+
     // 3. showElbowBar scope (LCARS-only)
     const showElbowBar =
       palette.adaptation?.desktopAdaptation?.sweep?.showElbowBar;

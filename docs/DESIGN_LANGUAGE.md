@@ -251,29 +251,31 @@ the drafted type/motion tables here.
 
 ---
 
-## 3. Palette Families (45 Ktheme Presets)
+## 3. Palette Families (64 Ktheme Presets)
 
-The 45 colour packs are the Ktheme JSON files in `docs/*.json` — one
-file per preset (`layout-variations.json`, `layout-schema.v2.json`, and
-`palette-schema.v2.json` in the same directory are layout/schema files, not
-palettes). They are organised into four aesthetic families, listed
-identically in `DESIGN_SYSTEM_GUIDELINES.md` §1; that file is the
+The 64 colour packs are the Ktheme JSON files in `docs/*.json` — one
+file per preset (`layout-variations.json`, `layout-schema.v2.json`,
+`layout-schema.v3.json`, and `palette-schema.v2.json` in the same directory
+are layout/schema files, not palettes). They are organised into five aesthetic
+families declared explicitly via `metadata.family` in each palette JSON,
+listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1; that file is the
 file-grounded authority and this section mirrors it. Any colour pack can be
-applied over any layout variation (14 × 45 = 630 combinations across the
+applied over any layout variation (21 × 64 = 1,344 combinations across the
 live palette set, §3.1).
 
 Each file maps 1-to-1 to one mockup palette key (`PALETTES` in
-`docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
-its `metadata.id`, which equals the file slug and the first comma-part
+`docs/shared/palettes.js`, re-exported by `docs/react/src/theme/palettes.js`)
+by its `metadata.id`, which equals the file slug and the first comma-part
 of the palette's `mkPal` note; the key follows the file id in each
-entry below. Both `docs/react/src/theme/palettes.js` and the `PALETTES`
-block in `docs/index.html` are generated from these 45 canonical
-`docs/*.json` files via `scripts/generate-theme-catalog.mjs`.
+entry below. `docs/shared/palettes.js` (both `PALETTES` and `FAMILIES`) is
+generated from these 64 canonical `docs/*.json` files via
+`scripts/generate-theme-catalog.mjs`.
 
-1. **TERMINAL & NEON** (18): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `windows-phone-metro` → `metro` (Windows Phone Metro), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark), `aurora-glass-night` → `aurora` (Aurora Glass Night), `cyber-violet` → `cyberv` (Cyber Violet), `phosphor-matrix` → `phosphor` (Phosphor Matrix), `pipboy-blue` → `pipboy_blue` (Pip-Boy Vault Blue), `pipboy-white` → `pipboy_white` (Pip-Boy Monochrome), `synthwave` → `synthwave` (Synthwave Arcade), `cyber-ice` → `cyber_ice` (Cyber Ice), `winamp-classic` → `winamp_classic` (Winamp Classic LED).
-2. **CONSOLE & AMBER** (10): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1), `vault-tec` → `vaulttec` (Vault-Tec), `obsidian-copper` → `obsidian_copper` (Obsidian Copper), `lcars-picard` → `lcars_picard` (LCARS — Picard), `stargate-destiny` → `stargate_destiny` (Stargate Destiny), `aero-aurora` → `aero_aurora` (Aero Aurora Glass).
-3. **METAL & JEWEL** (19): `navy-gold` → `navy` (Navy Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `neo-noir-neon` → `noir` (Neo-Noir Neon), `slate-cyan` → `slatec` (Slate Cyan), `celestial-sapphire` → `celestial` (Celestial Sapphire), `xmb-wave` → `xmb_wave` (XMB Midnight Wave).
-4. **DAYLIGHT** (17): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `retro-os` → `retro_os` (Retro OS), `cassette-futurism` → `cassette` (Cassette Futurism), `nordic-frost` → `frost` (Nordic Frost), `parchment-warm` → `parchment` (Parchment Warm), `pipboy-manual` → `pipboy_manual` (Pip-Boy Field Manual), `liquid-sky` → `liquid_sky` (Liquid Sky Daylight), `win95-classic` → `win95_classic` (Windows 95 Classic), `aqua-pinstripe` → `aqua_pinstripe` (Mac OS Aqua Pinstripe).
+1. **TERMINAL & NEON** (12): `ink-terminal-modern` → `ink` (Ink Terminal Modern), `pipboy` → `pipboy` (Pip-Boy Phosphor), `pipboy-amber` → `pipboy_amber` (Pip-Boy Amber), `vaporwave` → `vaporwave` (Vaporwave), `neo-noir-neon` → `noir` (Neo-Noir Neon), `cyber-violet` → `cyberv` (Cyber Violet), `phosphor-matrix` → `phosphor` (Phosphor Matrix), `pipboy-blue` → `pipboy_blue` (Pip-Boy Vault Blue), `pipboy-white` → `pipboy_white` (Pip-Boy Monochrome), `synthwave` → `synthwave` (Synthwave Arcade), `cyber-ice` → `cyber_ice` (Cyber Ice), `winamp-classic` → `winamp_classic` (Winamp Classic LED).
+2. **MODERN DARK** (8): `windows-phone-metro` → `metro` (Windows Phone Metro), `metro-cyan` → `metro_cyan` (Metro Cyan), `metro-zune` → `metro_zune` (Metro Zune Orange), `metro-magenta` → `metro_magenta` (Metro Magenta), `material-design-dark` → `material_design_dark` (Material Design 3 Dark), `liquid-glass-dark` → `liquid_glass_dark` (Liquid Glass Dark), `aurora-glass-night` → `aurora` (Aurora Glass Night), `aero-aurora` → `aero_aurora` (Aero Aurora Glass).
+3. **CONSOLE & AMBER** (10): `lcars` → `lcars` (LCARS — mockup "LCARS Amber"), `lcars-blue` → `lcars_blue` (LCARS Okuda Blue), `lcars-tng` → `lcars_tng` (LCARS — TNG), `stargate-atlantis` → `stargate_atlantis` (Stargate Atlantis), `stargate-sg1` → `stargate_sg1` (Stargate SG-1), `vault-tec` → `vaulttec` (Vault-Tec), `obsidian-copper` → `obsidian_copper` (Obsidian Copper), `lcars-picard` → `lcars_picard` (LCARS — Picard), `stargate-destiny` → `stargate_destiny` (Stargate Destiny), `xmb-wave` → `xmb_wave` (XMB Midnight Wave).
+4. **METAL & JEWEL** (17): `navy-gold` → `navy` (Navy Gold), `linkpoint-cobalt` → `cobalt` (Linkpoint Cobalt), `linkpoint-gold` → `gold` (Linkpoint Gold), `art-deco` → `deco` (Art Deco), `emerald-silver` → `emerald` (Emerald Silver), `royal-silver` → `royals` (Royal Silver), `deep-purple-platinum` → `deep` (Deep Purple Platinum), `charcoal-champagne` → `charcoal` (Charcoal Champagne), `slate-gunmetal` → `slateg` (Slate Gunmetal), `rose-gold` → `rose` (Rose Gold), `burgundy-rose-gold` → `burgundy` (Burgundy Rose Gold), `midnight-amber` → `amber` (Midnight Amber), `royal-bronze` → `royalb` (Royal Bronze), `forest-copper` → `forest` (Forest Copper), `obsidian-crimson` → `crimson` (Obsidian Crimson), `slate-cyan` → `slatec` (Slate Cyan), `celestial-sapphire` → `celestial` (Celestial Sapphire).
+5. **DAYLIGHT** (17): `frutiger-aero` → `aero` (Frutiger Aero), `paper-ink` → `paper` (Paper & Ink — hueless accessibility/sunlight mode), `art-nouveau` → `nouveau` (Art Nouveau), `calm-clinical` → `calm` (Calm Clinical), `solarpunk-civic` → `solarpunk` (Solarpunk Civic), `material-design` → `material_design` (Material Design 3), `liquid-glass` → `liquid_glass` (Liquid Glass), `bauhaus` → `bauhaus` (Bauhaus), `mid-century` → `midcentury` (Mid-Century), `retro-os` → `retro_os` (Retro OS), `cassette-futurism` → `cassette` (Cassette Futurism), `nordic-frost` → `frost` (Nordic Frost), `parchment-warm` → `parchment` (Parchment Warm), `pipboy-manual` → `pipboy_manual` (Pip-Boy Field Manual), `liquid-sky` → `liquid_sky` (Liquid Sky Daylight), `win95-classic` → `win95_classic` (Windows 95 Classic), `aqua-pinstripe` → `aqua_pinstripe` (Mac OS Aqua Pinstripe).
 
 ### 3.1 The React mockup's live palette set (45 entries)
 
