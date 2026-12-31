@@ -82,7 +82,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
-    assert.equal(result.declutter.counts.contracts, 10);
+    assert.equal(result.declutter.counts.contracts, 11);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
     assert.equal(result.declutter.counts.areaSearchSections, 9);
     assert.equal(result.wearable.counts.overviewSections, 3);

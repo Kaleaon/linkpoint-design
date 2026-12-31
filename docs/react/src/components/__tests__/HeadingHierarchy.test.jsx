@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import Header from "../Header.jsx";
+import PivotHeader from "../PivotHeader.jsx";
 import SplitDetail from "../SplitDetail.jsx";
 import Profile from "../../screens/Profile.jsx";
 import OfflineGrid from "../../screens/OfflineGrid.jsx";
@@ -104,5 +105,18 @@ describe("Heading Hierarchy Integration Tests", () => {
     expect(
       h3Elements.some((el) => el.textContent === "OpenSim Local Server")
     ).toBe(true);
+  });
+
+  it("renders <h1> Linkpoint title in PivotHeader", () => {
+    render(
+      <AppProvider>
+        <ThemeProvider>
+          <PivotHeader />
+        </ThemeProvider>
+      </AppProvider>
+    );
+
+    const h1 = screen.getByRole("heading", { level: 1, name: "Linkpoint" });
+    expect(h1.tagName).toBe("H1");
   });
 });
