@@ -29,6 +29,7 @@ import {
   DECLUTTER_CONTRACTS,
   getDefaultWorldHudTopEssentials,
 } from "../theme/declutterContracts.js";
+import { resolveHeaderSoundIndicator } from "../components/Header.jsx";
 
 const HUD_CELLS = { row: 6, grid: 9, list: 4, bar: 3, pad: 4 };
 // GFX taps cycle the same preferences the Settings screen sets, so the two
@@ -825,31 +826,37 @@ export default function World3D() {
         {topEssentialsChips.map((chipId) => {
           const isQuickPrefs = chipId === "QUICK_PREFS";
           const isTools = chipId === "TOOLS_MENU";
-          const isVoice = chipId === "VOICE";
-          const isAudioMute = chipId === "AUDIO_MUTE";
+          const isSound = chipId === "SOUND";
+          const soundIndicator = isSound
+            ? resolveHeaderSoundIndicator({
+                audioMuted: Boolean(state?.toggles?.audioMuted),
+                parcelAudioStatus: state?.parcelAudio?.status || "stopped",
+                voiceStatus:
+                  state?.voice?.status || state?.voiceSessionState || "idle",
+                voicePttActive: Boolean(state?.voice?.pttActive),
+              })
+            : null;
           const active =
             (isQuickPrefs && activeDrawer === "quick_prefs") ||
-            (isTools && toolsMenuOpen);
-          const label = isAudioMute
-            ? "MUTE"
-            : isVoice
-              ? "VOICE"
-              : isQuickPrefs
-                ? "QUICK"
-                : "TOOLS";
-          const iconName = isAudioMute
-            ? "volume-x"
-            : isVoice
-              ? "mic"
-              : isQuickPrefs
-                ? "sliders-horizontal"
-                : "wrench";
+            (isTools && toolsMenuOpen) ||
+            (isSound && soundIndicator.state !== "idle");
+          const label = isSound
+            ? soundIndicator.shortText.toUpperCase()
+            : isQuickPrefs
+              ? "QUICK"
+              : "TOOLS";
+          const iconName = isSound
+            ? soundIndicator.icon
+            : isQuickPrefs
+              ? "sliders-horizontal"
+              : "wrench";
           return (
             <KInteractive
               key={chipId}
               as="button"
               data-testid={`world-hud-essential-${chipId.toLowerCase()}`}
-              label={label}
+              data-sound-state={isSound ? soundIndicator.state : undefined}
+              label={isSound ? soundIndicator.label : label}
               onClick={() => {
                 if (isTools) {
                   actions.setHudPicker(false);
@@ -862,15 +869,8 @@ export default function World3D() {
                   setActiveDrawer((prev) =>
                     prev === "quick_prefs" ? null : "quick_prefs"
                   );
-                } else if (isVoice) {
-                  actions?.setVoiceSessionState?.(
-                    state?.voiceSessionState === "connected"
-                      ? "idle"
-                      : "connected"
-                  );
-                  actions.notify("Toggled spatial voice session");
-                } else if (isAudioMute) {
-                  actions.toggleSetting("audioMuted");
+                } else if (isSound) {
+                  actions?.setSoundSheetOpen?.(true);
                 }
               }}
               style={{
