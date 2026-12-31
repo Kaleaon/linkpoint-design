@@ -102,7 +102,7 @@ export default function TileNav() {
               cursor: "pointer",
               background: bg,
               color: fg,
-              borderRadius: "0px",
+              borderRadius: V.navr ?? V.rs ?? "0px",
               boxShadow: active ? "inset 0 0 0 2px " + V.onpri : "none",
               transition: reducedMotion ? "none" : "background .15s ease",
             }}
@@ -130,7 +130,7 @@ export default function TileNav() {
                       family: t.dfont,
                     }),
                     textAlign: "center",
-                    borderRadius: "0px",
+                    borderRadius: V.rBadge ?? "var(--ktheme-r-badge, 0px)",
                   }}
                 >
                   {n.badge}
@@ -140,7 +140,8 @@ export default function TileNav() {
                   style={{
                     width: "6px",
                     height: "6px",
-                    borderRadius: "0px",
+                    borderRadius:
+                      V.rIndicator ?? "var(--ktheme-r-indicator, 0px)",
                     background: fg,
                   }}
                 />

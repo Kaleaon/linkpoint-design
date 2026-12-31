@@ -298,7 +298,7 @@ describe("TabGroup Compound Component System", () => {
     expect(mockAppActions.setTab).toHaveBeenCalledWith("Chat", "LOCAL");
   });
 
-  it("BottomTabs renders TabGroup, TabList, Tab items, and TabPanel with matching controls", () => {
+  it("BottomTabs renders semantic navigation buttons with aria-current='page' and no tablist or stub tabpanel", () => {
     renderWithProviders(<BottomTabs />);
 
     const nav = screen.getByRole("navigation", {
@@ -306,24 +306,51 @@ describe("TabGroup Compound Component System", () => {
     });
     expect(nav).toBeTruthy();
 
-    const tablist = screen.getByRole("tablist", {
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("tabpanel")).toBeNull();
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.length).toBeGreaterThanOrEqual(4);
+
+    const activeBtn = buttons.find(
+      (b) => b.getAttribute("aria-current") === "page"
+    );
+    expect(activeBtn).toBeTruthy();
+    expect(activeBtn.getAttribute("tabindex")).toBe("0");
+    expect(activeBtn.getAttribute("aria-controls")).toBeNull();
+
+    // Non-tab screens like Search mark zero items active
+    renderWithProviders(<BottomTabs />, {
+      appState: { ...mockAppState, screen: "Search" },
+    });
+    const navs = screen.getAllByRole("navigation", {
       name: "Bottom Tabs Navigation",
     });
-    expect(tablist).toBeTruthy();
+    const searchNavButtons = navs[1].querySelectorAll("button");
+    const activeOnSearch = Array.from(searchNavButtons).filter(
+      (b) => b.getAttribute("aria-current") === "page"
+    );
+    expect(activeOnSearch).toHaveLength(0);
+  });
+
+  it("TabGroup omits aria-controls on tabs whose TabPanel is not mounted in the DOM", () => {
+    render(
+      <TabGroup defaultIndex={0}>
+        <TabList aria-label="Mounted Panel Check">
+          <Tab>One</Tab>
+          <Tab>Two</Tab>
+          <Tab>Three</Tab>
+        </TabList>
+        <TabPanel index={0}>Panel One</TabPanel>
+      </TabGroup>
+    );
 
     const tabs = screen.getAllByRole("tab");
-    expect(tabs.length).toBeGreaterThanOrEqual(4);
-
-    const activeTab = tabs.find(
-      (t) => t.getAttribute("aria-selected") === "true"
-    );
-    expect(activeTab).toBeTruthy();
-
     const panel = screen.getByRole("tabpanel");
-    expect(panel).toBeTruthy();
 
-    expect(activeTab.getAttribute("aria-controls")).toBe(panel.id);
-    expect(panel.getAttribute("aria-labelledby")).toBe(activeTab.id);
+    expect(tabs[0].getAttribute("aria-controls")).toBe(panel.id);
+    expect(tabs[1].getAttribute("aria-controls")).toBeNull();
+    expect(tabs[2].getAttribute("aria-controls")).toBeNull();
   });
 
   it("ChipRow renders thread filter chips inside TabList and ALL contacts button as an external sibling control", () => {

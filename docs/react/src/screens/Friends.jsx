@@ -662,28 +662,43 @@ export default function Friends() {
                   </ActionButton>
 
                   <ActionButton
-                    onClick={() =>
+                    onClick={() => {
+                      const currentBalance =
+                        typeof state.lindenBalance === "number"
+                          ? state.lindenBalance
+                          : 4250;
+                      const payFriend = (amount) => {
+                        if (currentBalance >= amount) {
+                          actions.setLindenBalance((b) =>
+                            Math.max(0, b - amount)
+                          );
+                          actions.notify(`Paid L$ ${amount} to ${f.name}`);
+                        } else {
+                          actions.notify("Insufficient L$ balance");
+                        }
+                      };
                       actions.setDialog({
                         icon: "banknote",
                         kind: "PAY RESIDENT",
                         title: `Pay ${f.name}`,
                         body: "Send Linden Dollars directly to this resident:",
+                        meta: `Current Balance: L$ ${currentBalance.toLocaleString(
+                          "en-US"
+                        )}`,
                         buttons: [
                           {
                             label: "PAY L$ 50",
-                            pick: () =>
-                              actions.notify(`Paid L$ 50 to ${f.name}`),
+                            pick: () => payFriend(50),
                           },
                           {
                             label: "PAY L$ 100",
                             primary: true,
-                            pick: () =>
-                              actions.notify(`Paid L$ 100 to ${f.name}`),
+                            pick: () => payFriend(100),
                           },
                           { label: "CANCEL", dim: true },
                         ],
-                      })
-                    }
+                      });
+                    }}
                     aria-label={`Pay ${f.name}`}
                   >
                     <Icon name="banknote" size={13} />
