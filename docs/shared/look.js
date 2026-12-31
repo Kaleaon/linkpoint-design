@@ -579,9 +579,12 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isActive = false,
     isShaded = false,
     isSweepDesk = false,
+    isStargateDesk = false,
     layoutId,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isStargate =
+    !isSweepDesk && (isStargateDesk || resolvedLayoutId === "stargate");
   const shadowPolicy =
     LK?.shadowPolicy ||
     (LK?.head === "titlebar"
@@ -609,6 +612,16 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
       : isActive
         ? "0 18px 48px rgba(0,0,0,.65)"
         : "0 6px 18px rgba(0,0,0,.34)";
+
+  if (isStargate) {
+    const cut = isShaded ? "6px" : "10px";
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: "0px",
+      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
+      boxShadow,
+    };
+  }
 
   return {
     border:
