@@ -122,3 +122,40 @@ export function getDefaultWorldHudTopEssentials(isTabletViewport = false) {
     ? [...cfg.defaultTopEssentialsTablet]
     : [...cfg.defaultTopEssentialsCompact];
 }
+
+/**
+ * Canonical Build Studio progressive-disclosure contract from declutter-contracts.v1.json.
+ */
+export function getBuildStudioContract() {
+  return DECLUTTER_CONTRACTS.buildStudio;
+}
+
+/**
+ * Returns the declutter contract entry for a Build Studio tab by id or label (case-insensitive).
+ */
+export function getBuildStudioTabContract(tabIdOrLabel) {
+  const needle = String(tabIdOrLabel || "").toLowerCase();
+  const tabs = DECLUTTER_CONTRACTS.buildStudio?.tabs || [];
+  return (
+    tabs.find(
+      (tab) =>
+        tab.id.toLowerCase() === needle || tab.label.toLowerCase() === needle
+    ) || null
+  );
+}
+
+/**
+ * Returns the initial set of expanded section IDs across all Build Studio tabs.
+ */
+export function getBuildStudioDefaultExpandedSectionIds() {
+  const tabs = DECLUTTER_CONTRACTS.buildStudio?.tabs || [];
+  const expanded = new Set();
+  for (const tab of tabs) {
+    for (const section of tab.sections || []) {
+      if (section.defaultExpanded) {
+        expanded.add(section.id);
+      }
+    }
+  }
+  return expanded;
+}

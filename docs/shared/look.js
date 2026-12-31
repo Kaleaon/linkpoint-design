@@ -25,6 +25,113 @@ export function fullBorder(width, color) {
   return out;
 }
 
+export function noBorder() {
+  const out = {};
+  for (const s of SIDES) {
+    out["border" + s + "Style"] = "none";
+    out["border" + s + "Width"] = 0;
+    out["border" + s + "Color"] = "transparent";
+  }
+  return out;
+}
+
+// High Contrast 2px (2dp) stroke floor across Cyberpunk overlays and themed chrome.
+export const HIGH_CONTRAST_STROKE_FLOOR_PX = 2;
+
+export function resolveHighContrastHairlineWidth(
+  highContrast,
+  baseWidthPx = 1
+) {
+  const safeBase = Number.isFinite(baseWidthPx) ? Math.max(0, baseWidthPx) : 1;
+  if (!highContrast || safeBase <= 0) return safeBase;
+  return Math.max(safeBase, HIGH_CONTRAST_STROKE_FLOOR_PX);
+}
+
+// Centralized tonal border suppression rule (Android PR #7880):
+// When tonal cards (Material 3) are active in normal contrast, flat solid
+// default borders are suppressed unless explicitly opted in via allowOnTonal.
+export function shouldSuppressTonalSurfaceBorder({
+  cardKind,
+  layoutId,
+  highContrast = false,
+  allowOnTonal = false,
+  isSolidBorder = true,
+} = {}) {
+  const isTonal =
+    cardKind === "tonal" || (!cardKind && layoutId === "material3");
+  return isTonal && !highContrast && !allowOnTonal && isSolidBorder;
+}
+
+// Brutalist borderless opt-out rule (Android PR #7850):
+// In Brutalist layout, disabling the default border requires either an
+// explicit border or explicit allowBorderlessInBrutalist: true intent.
+export function resolveBrutalistBorderPolicy({
+  layoutId,
+  useDefaultBorder = true,
+  allowBorderlessInBrutalist = false,
+  hasExplicitBorder = false,
+} = {}) {
+  const isBrutalist = layoutId === "brutalist";
+  if (!isBrutalist) {
+    return {
+      renderBorder: Boolean(useDefaultBorder || hasExplicitBorder),
+      requiresExplicitOptOut: false,
+    };
+  }
+  if (useDefaultBorder || hasExplicitBorder) {
+    return { renderBorder: true, requiresExplicitOptOut: false };
+  }
+  if (allowBorderlessInBrutalist) {
+    return { renderBorder: false, requiresExplicitOptOut: false };
+  }
+  // Unannounced borderless Brutalist surface: force hard border and flag violation.
+  return { renderBorder: true, requiresExplicitOptOut: true };
+}
+
+// Centralized themed border resolver aligning Android Modifier.themedBorder:
+// suppresses flat solid borders on retro bevel chrome (unless allowOnRetroBevel)
+// and on tonal surfaces in normal contrast (unless allowOnTonal), and enforces
+// the High Contrast stroke floor on active borders.
+export function resolveThemedBorderSpec({
+  V = {},
+  LK = {},
+  layoutId,
+  color,
+  widthPx = 1,
+  allowOnRetroBevel = false,
+  allowOnTonal = false,
+  highContrast = false,
+  isSolidBorder = true,
+} = {}) {
+  const cardKind = LK?.card || "box";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isRetroBevel =
+    cardKind === "bevel" &&
+    (V?.rp === "0px" || V?.rs === "0px" || LK?.head === "titlebar");
+  const suppressForRetroBevel =
+    !allowOnRetroBevel && isRetroBevel && isSolidBorder;
+  const suppressForTonal = shouldSuppressTonalSurfaceBorder({
+    cardKind,
+    layoutId: resolvedLayoutId,
+    highContrast,
+    allowOnTonal,
+    isSolidBorder,
+  });
+  const resolvedColor = color || V.outv || "transparent";
+  const resolvedWidthPx =
+    suppressForRetroBevel || suppressForTonal || resolvedColor === "transparent"
+      ? 0
+      : resolveHighContrastHairlineWidth(highContrast, widthPx);
+  return {
+    widthPx: resolvedWidthPx,
+    width: `${resolvedWidthPx}px`,
+    color: resolvedWidthPx > 0 ? resolvedColor : "transparent",
+    suppressed: resolvedWidthPx === 0,
+    suppressedForRetroBevel: suppressForRetroBevel,
+    suppressedForTonal: suppressForTonal,
+  };
+}
+
 // Authentic Windows 98 / Retro OS directional 3D bevels:
 // light top/left, dark bottom/right when raised; inverted inset when active/pressed.
 // Uses translucent specular highlight/shadow so bevels stay decoupled from palette hues.
@@ -69,10 +176,99 @@ export function retroBevelInset() {
   };
 }
 
-export function cardLooks(V, pad) {
+export const CHROME_PROFILES = {
+  polished: "BOTTOM_DOCK",
+  orbital: "ORBITAL_HUD",
+  compact: "COMPACT_DOCK",
+  stargate: "STARGATE_COMMAND",
+  winamp: "WINAMP_CLASSIC",
+  psp_xmb: "PSP_XMB",
+  mac_aqua: "MAC_AQUA",
+  modern_glass: "LIQUID_GLASS",
+  retro_os: "WIN95_CLASSIC",
+  lcars: "LCARS_SPLIT_FRAME",
+  sweep: "LCARS_SPLIT_FRAME",
+  metro: "TOP_PIVOT",
+  material3: "M3_EXPRESSIVE",
+  pipboy: "PIP_BOY",
+  skeuomorph: "SKEUOMORPH",
+  frutiger_aero: "FRUTIGER_AERO",
+  cyberpunk: "CYBERPUNK",
+  brutalist: "BRUTALIST",
+  swiss: "SWISS_GRID",
+  press: "BOTTOM_EDITORIAL",
+  terminal: "BOTTOM_TERMINAL",
+  art_deco: "LEFT_RAIL",
+};
+
+export function resolveChromeProfile(layoutId, LK, V) {
+  const resolvedId = layoutId || LK?.layoutId || V?.layoutId;
+  if (resolvedId && CHROME_PROFILES[resolvedId]) {
+    return CHROME_PROFILES[resolvedId];
+  }
+  const cardKind = LK?.card;
+  if (cardKind === "frosted") return "LIQUID_GLASS";
+  if (cardKind === "tonal") return "M3_EXPRESSIVE";
+  if (cardKind === "crt") return "PIP_BOY";
+  if (cardKind === "gloss") return "FRUTIGER_AERO";
+  if (cardKind === "cap") return "LCARS_SPLIT_FRAME";
+  if (cardKind === "flat") return "TOP_PIVOT";
+  if (cardKind === "quiet") return "BOTTOM_EDITORIAL";
+  if (cardKind === "rule") return "SWISS_GRID";
+  if (cardKind === "chamfer") return "CYBERPUNK";
+  if (cardKind === "bevel") {
+    return LK?.head === "titlebar" || V?.rp === "0px" || V?.rs === "0px"
+      ? "WIN95_CLASSIC"
+      : "SKEUOMORPH";
+  }
+  if (cardKind === "soft") return "BOTTOM_DOCK";
+  return "BOTTOM_TERMINAL";
+}
+
+function compactPadValue(pad) {
+  if (typeof pad === "number")
+    return Math.max(0, Math.round(pad * 0.75)) + "px";
+  if (typeof pad === "string") {
+    const m = pad.trim().match(/^(\d+(?:\.\d+)?)px$/);
+    if (m) {
+      const px = parseFloat(m[1]);
+      return Math.max(0, Math.round(px * 0.75)) + "px";
+    }
+  }
+  return pad;
+}
+
+export function cardLooks(V, pad, layoutIdOrOptions = {}) {
+  const opts =
+    typeof layoutIdOrOptions === "string"
+      ? { layoutId: layoutIdOrOptions }
+      : layoutIdOrOptions || {};
+  const { layoutId, highContrast = false, allowOnTonal = false } = opts;
   const surfC = V.surfaceContainer || V.surf;
   const surfLow = V.surfaceContainerLow || V.surf;
-  const isSharpBevel = V.rp === "0px" || V.rs === "0px";
+  const surfLowest = V.surfaceContainerLowest || V.bg || surfC;
+  const resolvedId = layoutId || V?.layoutId;
+  const profile = resolvedId ? CHROME_PROFILES[resolvedId] : null;
+  const isWinamp = profile === "WINAMP_CLASSIC";
+  const isSharpBevel = !isWinamp && (V.rp === "0px" || V.rs === "0px");
+  const isStargate = profile === "STARGATE_COMMAND";
+  const isCompact = profile === "COMPACT_DOCK";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isPspXmb = profile === "PSP_XMB";
+  const chamferBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
+  const suppressTonalBorder = shouldSuppressTonalSurfaceBorder({
+    cardKind: "tonal",
+    highContrast,
+    allowOnTonal,
+  });
+  const tonalBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
   const frosted = {
     ...fullBorder("1px", V.outv || "rgba(255,255,255,0.18)"),
     borderRadius: V.rp,
@@ -83,26 +279,87 @@ export function cardLooks(V, pad) {
     backdropFilter: "blur(16px) saturate(160%)",
     WebkitBackdropFilter: "blur(16px) saturate(160%)",
   };
-  return {
-    box: {
-      ...fullBorder("1px", V.outv),
-      borderRadius: V.rs || V.rp,
-      background: surfC,
-      padding: pad,
-    },
-    crt: {
-      ...fullBorder("1px", V.outv),
-      borderRadius: V.rs || V.rp,
-      background: surfC,
-      padding: pad,
-    },
-    flat: {
-      ...sideBorder("Left", "4px", V.pri || "transparent"),
-      borderRadius: "0px",
-      background: surfLow,
-      padding: pad,
-    },
-    bevel: isSharpBevel
+
+  const softBase = {
+    ...fullBorder("1px", V.outv || "rgba(255,255,255,0.16)"),
+    borderRadius: V.rp || "14px",
+    backgroundColor: surfLow,
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 45%, rgba(0,0,0,.04) 100%)",
+    padding: pad,
+    boxShadow:
+      "0 4px 14px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22)",
+    backdropFilter: "blur(10px) saturate(125%)",
+    WebkitBackdropFilter: "blur(10px) saturate(125%)",
+  };
+
+  const soft = isOrbital
+    ? {
+        ...fullBorder("1px", V.pri || V.outv),
+        borderRadius: V.rp || "20px",
+        backgroundColor: surfLow,
+        backgroundImage:
+          "linear-gradient(165deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 55%, rgba(0,0,0,.08) 100%)",
+        padding: pad,
+        boxShadow:
+          "0 8px 24px rgba(0,0,0,.28), inset 0 1px 0 " +
+          (V.pri || "rgba(255,255,255,.35)"),
+        backdropFilter: "blur(14px) saturate(140%)",
+        WebkitBackdropFilter: "blur(14px) saturate(140%)",
+      }
+    : isMacAqua
+      ? {
+          ...fullBorder("1px", V.outv || "rgba(0,0,0,0.22)"),
+          borderRadius: V.rp || "10px",
+          backgroundColor: surfC,
+          backgroundImage:
+            "repeating-linear-gradient(180deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.04) 1px 2px)",
+          padding: pad,
+          boxShadow:
+            "0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.10)",
+        }
+      : isPspXmb
+        ? {
+            ...fullBorder("1px", V.outv || "rgba(255,255,255,0.22)"),
+            borderRadius: V.rp || "14px",
+            backgroundColor: surfLow,
+            backgroundImage:
+              "linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.10) 100%)",
+            padding: pad,
+            boxShadow:
+              "0 4px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+            backdropFilter: "blur(12px) saturate(135%)",
+            WebkitBackdropFilter: "blur(12px) saturate(135%)",
+          }
+        : softBase;
+
+  const box = isCompact
+    ? {
+        ...fullBorder("1px", V.outv),
+        borderRadius: V.rs || "4px",
+        background: surfC,
+        padding: compactPadValue(pad),
+        boxShadow: "inset 2px 0 0 " + (V.pri || V.outv),
+      }
+    : {
+        ...fullBorder("1px", V.outv),
+        borderRadius: V.rs || V.rp,
+        background: surfC,
+        padding: pad,
+      };
+
+  const bevel = isWinamp
+    ? {
+        ...fullBorder("1px", V.outv || "rgba(255,255,255,0.20)"),
+        borderRadius: "2px",
+        backgroundColor: surfLowest,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(0,0,0,.16) 100%)",
+        padding: pad,
+        boxShadow:
+          "inset 0 2px 4px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.18), 0 1px 0 rgba(255,255,255,.12)",
+      }
+    : isSharpBevel
       ? {
           ...retroBevelRaised(),
           borderRadius: "0px",
@@ -118,7 +375,44 @@ export function cardLooks(V, pad) {
           padding: pad,
           boxShadow:
             "0 2px 5px rgba(0,0,0,.32), 0 1px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.24)",
-        },
+        };
+
+  const chamfer = isStargate
+    ? {
+        ...fullBorder(chamferBorderWidth, V.pri || V.outv),
+        borderRadius: "0px",
+        backgroundColor: surfC,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.10) 100%)",
+        padding: pad,
+        clipPath:
+          "polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)",
+        boxShadow: "inset 0 2px 0 " + (V.pri || V.outv),
+      }
+    : {
+        ...fullBorder(chamferBorderWidth, V.pri || V.outv),
+        borderRadius: "0px",
+        background: surfC,
+        padding: pad,
+        clipPath:
+          "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+      };
+
+  return {
+    box,
+    crt: {
+      ...fullBorder("1px", V.outv),
+      borderRadius: V.rs || V.rp,
+      background: surfC,
+      padding: pad,
+    },
+    flat: {
+      ...sideBorder("Left", "4px", V.pri || "transparent"),
+      borderRadius: "0px",
+      background: surfLow,
+      padding: pad,
+    },
+    bevel,
     gloss: {
       ...fullBorder("1px", V.outv || "rgba(255,255,255,0.28)"),
       borderRadius: V.rp,
@@ -132,7 +426,7 @@ export function cardLooks(V, pad) {
       WebkitBackdropFilter: "blur(6px) saturate(130%)",
     },
     frosted,
-    soft: frosted,
+    soft,
     rule: {
       ...sideBorder("Top", "1px", V.outv),
       borderRadius: "0px",
@@ -152,25 +446,68 @@ export function cardLooks(V, pad) {
       padding: pad,
     },
     tonal: {
-      border: "none",
+      ...(suppressTonalBorder
+        ? { border: "none" }
+        : fullBorder(tonalBorderWidth, V.outv)),
       borderRadius: V.rp || "16px",
       background: V.surf2 || V.surf,
       padding: pad,
       boxShadow: "0 2px 8px rgba(0,0,0,.18)",
     },
-    chamfer: {
-      ...fullBorder("1px", V.pri || V.outv),
-      borderRadius: "0px",
-      background: surfC,
-      padding: pad,
-      clipPath:
-        "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
-    },
+    chamfer,
   };
 }
 
-export function cardAccentStyle(cardKind, V, accent) {
+export function cardAccentStyle(cardKind, V, accent, layoutId) {
   if (!accent) return null;
+  const resolvedId = layoutId || V?.layoutId;
+  const profile = resolvedId ? CHROME_PROFILES[resolvedId] : null;
+  if (profile === "WINAMP_CLASSIC") {
+    return {
+      borderTopColor: accent,
+      borderRightColor: accent,
+      borderBottomColor: accent,
+      borderLeftColor: accent,
+      boxShadow:
+        "inset 3px 0 0 " +
+        accent +
+        ", inset 0 2px 4px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.18)",
+    };
+  }
+  if (profile === "MAC_AQUA") {
+    return {
+      boxShadow:
+        "inset 4px 0 0 " +
+        accent +
+        ", 0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.55)",
+    };
+  }
+  if (profile === "ORBITAL_HUD") {
+    return {
+      borderTopColor: accent,
+      borderRightColor: accent,
+      borderBottomColor: accent,
+      borderLeftColor: accent,
+      boxShadow: "inset 0 2px 0 " + accent + ", 0 8px 24px rgba(0,0,0,.28)",
+    };
+  }
+  if (profile === "PSP_XMB") {
+    return {
+      boxShadow:
+        "inset 4px 0 0 " +
+        accent +
+        ", 0 4px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+    };
+  }
+  if (profile === "COMPACT_DOCK") {
+    return {
+      borderTopColor: accent,
+      borderRightColor: accent,
+      borderBottomColor: accent,
+      borderLeftColor: accent,
+      boxShadow: "inset 2px 0 0 " + accent,
+    };
+  }
   if (cardKind === "box" || cardKind === "crt" || cardKind === "chamfer")
     return {
       borderTopColor: accent,
@@ -200,6 +537,13 @@ export function cardAccentStyle(cardKind, V, accent) {
         accent +
         ", 0 4px 14px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.55)",
     };
+  if (cardKind === "soft")
+    return {
+      boxShadow:
+        "inset 3px 0 0 " +
+        accent +
+        ", 0 4px 14px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22)",
+    };
   return {
     boxShadow:
       "inset 4px 0 0 " +
@@ -208,32 +552,76 @@ export function cardAccentStyle(cardKind, V, accent) {
   };
 }
 
-export function panelLook(V, LK, pad, accent) {
+export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
+  const opts =
+    typeof layoutIdOrOptions === "string"
+      ? { layoutId: layoutIdOrOptions }
+      : layoutIdOrOptions || {};
+  const {
+    layoutId = LK?.layoutId || V?.layoutId,
+    highContrast = false,
+    useDefaultBorder = true,
+    allowBorderlessInBrutalist = false,
+    allowOnTonal = false,
+    hasExplicitBorder = false,
+  } = opts;
   const cardKind = LK?.card || "box";
-  const looks = cardLooks(V, pad);
+  const looks = cardLooks(V, pad, { layoutId, highContrast, allowOnTonal });
   const base = looks[cardKind] || looks.box;
-  const acc = cardAccentStyle(cardKind, V, accent);
-  return { ...base, ...acc };
+  const acc = cardAccentStyle(cardKind, V, accent, layoutId);
+  const resolved = { ...base, ...acc };
+  if (!useDefaultBorder) {
+    const brutalistPolicy = resolveBrutalistBorderPolicy({
+      layoutId,
+      useDefaultBorder,
+      allowBorderlessInBrutalist,
+      hasExplicitBorder,
+    });
+    if (!brutalistPolicy.renderBorder) {
+      return { ...resolved, ...noBorder() };
+    }
+  }
+  return resolved;
 }
 
-export function actionButtonStyle(V, font, a, cardKind) {
+export function actionButtonStyle(V, font, a, cardKind, layoutId) {
+  const resolvedLayoutId = layoutId || V?.layoutId;
+  const profile = resolvedLayoutId ? CHROME_PROFILES[resolvedLayoutId] : null;
+  const isWinamp = profile === "WINAMP_CLASSIC";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isStargate = profile === "STARGATE_COMMAND";
+  const isCompact = profile === "COMPACT_DOCK";
+  const isPspXmb = profile === "PSP_XMB";
   const isSharp = V.rs === "0px";
-  const isSharpBevel = cardKind === "bevel" && isSharp;
-  const isBevel = cardKind === "bevel" && !isSharp;
+  const isSharpBevel = !isWinamp && cardKind === "bevel" && isSharp;
+  const isBevel = !isWinamp && cardKind === "bevel" && !isSharp;
   const isGloss = cardKind === "gloss";
-  const isPill = V.rs === "999px";
+  const isPill = V.rs === "999px" || isMacAqua || isOrbital;
   const isFlat = cardKind === "flat";
   const borderStyle = isSharpBevel
     ? retroBevelRaised()
     : isFlat
       ? { borderWidth: 0, borderStyle: "none", borderColor: "transparent" }
-      : { borderWidth: "1px", borderStyle: "solid", borderColor: V.outv };
+      : {
+          borderWidth: "1px",
+          borderStyle: "solid",
+          borderColor: isStargate ? V.pri || V.outv : V.outv,
+        };
   const base = {
     flex: 1,
     height: "44px",
     minHeight: "44px",
     ...borderStyle,
-    borderRadius: isSharpBevel ? "0px" : V.rs,
+    borderRadius: isWinamp
+      ? "2px"
+      : isMacAqua
+        ? "999px"
+        : isPspXmb
+          ? V.rs || "12px"
+          : isSharpBevel
+            ? "0px"
+            : V.rs,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -242,25 +630,51 @@ export function actionButtonStyle(V, font, a, cardKind) {
     fontWeight: "700",
     lineHeight: "1",
     fontFamily: font,
-    letterSpacing: isPill ? ".18em" : isSharp ? ".08em" : ".14em",
-    textTransform: isPill || isSharp ? "uppercase" : "none",
+    letterSpacing: isCompact
+      ? ".06em"
+      : isPill
+        ? ".18em"
+        : isSharp
+          ? ".08em"
+          : ".14em",
+    textTransform:
+      isPill || isSharp || isStargate || isWinamp ? "uppercase" : "none",
     color: V.ink,
     cursor: "pointer",
-    ...(isBevel
+    ...(isWinamp
       ? {
           backgroundImage:
-            "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+            "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.22) 100%)",
           boxShadow:
-            "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+            "inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.65)",
         }
-      : isGloss
+      : isMacAqua
         ? {
             backgroundImage:
-              "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+              "linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.10) 48%, rgba(0,0,0,.08) 100%)",
             boxShadow:
-              "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+              "0 2px 6px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.70)",
           }
-        : null),
+        : isStargate
+          ? {
+              clipPath:
+                "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)",
+            }
+          : isBevel
+            ? {
+                backgroundImage:
+                  "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+                boxShadow:
+                  "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+              }
+            : isGloss
+              ? {
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+                  boxShadow:
+                    "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+                }
+              : null),
   };
   if (a.primary)
     return {
@@ -347,7 +761,11 @@ export function segLooks(V, font) {
 export function segOnLooks(V) {
   return {
     fill: { background: undefined }, // filled in by caller with `on` shared style
-    pivot: { color: V.pri, fontWeight: 400 },
+    pivot: {
+      color: V.pri,
+      fontWeight: 400,
+      boxShadow: "inset 0 -2px 0 " + V.pri,
+    },
     text: { color: V.pri, boxShadow: "inset 0 -2px 0 " + V.pri },
   };
 }
@@ -355,16 +773,26 @@ export function segOnLooks(V) {
 export function bottomTabBarStyle(V, LK, layoutId) {
   const cardKind = LK?.card || "box";
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
-  const isCrt = cardKind === "crt";
-  const isTitlebarBevel = cardKind === "bevel" && LK?.head === "titlebar";
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isCrt = profile === "PIP_BOY" || cardKind === "crt";
+  const isTitlebarBevel =
+    profile === "WIN95_CLASSIC" ||
+    (cardKind === "bevel" && LK?.head === "titlebar");
+  const isWinamp = profile === "WINAMP_CLASSIC";
   const isFrosted =
+    profile === "LIQUID_GLASS" ||
     cardKind === "frosted" ||
-    cardKind === "soft" ||
     (!LK?.card && resolvedLayoutId === "modern_glass");
+  const isPolished = profile === "BOTTOM_DOCK";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isCompact = profile === "COMPACT_DOCK";
   const isTonal =
-    cardKind === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
-  const isBevel = cardKind === "bevel" && !isTitlebarBevel;
-  const isGloss = cardKind === "gloss";
+    profile === "M3_EXPRESSIVE" ||
+    cardKind === "tonal" ||
+    (!LK?.card && resolvedLayoutId === "material3");
+  const isBevel = !isWinamp && !isTitlebarBevel && cardKind === "bevel";
+  const isGloss = profile === "FRUTIGER_AERO" || cardKind === "gloss";
 
   const base = {
     flex: "none",
@@ -387,6 +815,93 @@ export function bottomTabBarStyle(V, LK, layoutId) {
       WebkitBackdropFilter: "blur(20px)",
       boxShadow:
         "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
+    };
+  }
+  if (isPolished) {
+    return {
+      ...base,
+      gap: "4px",
+      borderTop: "1px solid " + V.outv,
+      borderLeft: "1px solid " + V.outv,
+      borderRight: "1px solid " + V.outv,
+      borderRadius: "18px 18px 0 0",
+      margin: "0 8px",
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.04) 100%)",
+      paddingTop: "6px",
+      paddingRight: "6px",
+      paddingLeft: "6px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      backdropFilter: "blur(12px) saturate(130%)",
+      WebkitBackdropFilter: "blur(12px) saturate(130%)",
+      boxShadow:
+        "0 -4px 16px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.24)",
+    };
+  }
+  if (isOrbital) {
+    return {
+      ...base,
+      gap: "6px",
+      border: "1px solid " + (V.pri || V.outv),
+      borderRadius: "24px",
+      margin: "0 14px 10px",
+      backgroundImage:
+        "linear-gradient(165deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.08) 100%)",
+      paddingTop: "6px",
+      paddingRight: "8px",
+      paddingLeft: "8px",
+      paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
+      backdropFilter: "blur(14px) saturate(145%)",
+      WebkitBackdropFilter: "blur(14px) saturate(145%)",
+      boxShadow:
+        "0 8px 24px rgba(0,0,0,.30), inset 0 1px 0 " +
+        (V.pri || "rgba(255,255,255,.35)"),
+    };
+  }
+  if (isMacAqua) {
+    return {
+      ...base,
+      gap: "6px",
+      borderTop: "1px solid " + V.outv,
+      borderLeft: "1px solid " + V.outv,
+      borderRight: "1px solid " + V.outv,
+      borderRadius: "14px 14px 0 0",
+      backgroundColor: V.surfaceContainer || V.surf,
+      backgroundImage:
+        "repeating-linear-gradient(180deg, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.04) 1px 2px)",
+      paddingTop: "6px",
+      paddingRight: "8px",
+      paddingLeft: "8px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      boxShadow:
+        "inset 0 1px 0 rgba(255,255,255,.52), 0 -3px 10px rgba(0,0,0,.16)",
+    };
+  }
+  if (isWinamp) {
+    return {
+      ...base,
+      gap: "3px",
+      backgroundColor: V.surfaceContainerLowest || V.bg || V.surf2 || V.surf,
+      borderTop: "2px solid " + V.outv,
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.28) 100%)",
+      paddingTop: "5px",
+      paddingRight: "6px",
+      paddingLeft: "6px",
+      paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
+      boxShadow:
+        "inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 4px rgba(0,0,0,.65)",
+    };
+  }
+  if (isCompact) {
+    return {
+      ...base,
+      gap: "2px",
+      borderTop: "2px solid " + V.outv,
+      paddingTop: "4px",
+      paddingRight: "4px",
+      paddingLeft: "4px",
+      paddingBottom: "calc(6px + env(safe-area-inset-bottom, 0px))",
     };
   }
   if (isCrt) {
@@ -470,16 +985,26 @@ export function bottomTabBarStyle(V, LK, layoutId) {
 export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
   const cardKind = LK?.card || "box";
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
-  const isCrt = cardKind === "crt";
-  const isTitlebarBevel = cardKind === "bevel" && LK?.head === "titlebar";
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isCrt = profile === "PIP_BOY" || cardKind === "crt";
+  const isTitlebarBevel =
+    profile === "WIN95_CLASSIC" ||
+    (cardKind === "bevel" && LK?.head === "titlebar");
+  const isWinamp = profile === "WINAMP_CLASSIC";
   const isFrosted =
+    profile === "LIQUID_GLASS" ||
     cardKind === "frosted" ||
-    cardKind === "soft" ||
     (!LK?.card && resolvedLayoutId === "modern_glass");
+  const isPolished = profile === "BOTTOM_DOCK";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isCompact = profile === "COMPACT_DOCK";
   const isTonal =
-    cardKind === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
-  const isBevel = cardKind === "bevel" && !isTitlebarBevel;
-  const isGloss = cardKind === "gloss";
+    profile === "M3_EXPRESSIVE" ||
+    cardKind === "tonal" ||
+    (!LK?.card && resolvedLayoutId === "material3");
+  const isBevel = !isWinamp && !isTitlebarBevel && cardKind === "bevel";
+  const isGloss = profile === "FRUTIGER_AERO" || cardKind === "gloss";
 
   const base = {
     flex: 1,
@@ -495,6 +1020,72 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
     position: "relative",
   };
 
+  if (isPolished) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "12px",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 -2px 0 " + V.pri : undefined,
+    };
+  }
+  if (isOrbital) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "999px",
+      border: active ? "1px solid " + V.pri : "1px solid transparent",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 1px 0 " + V.pri : undefined,
+    };
+  }
+  if (isMacAqua) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "999px",
+      border: active ? "1px solid " + V.pri : "1px solid transparent",
+      backgroundColor: active ? V.priC : "transparent",
+      backgroundImage: active
+        ? "linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.08) 50%, rgba(0,0,0,.10) 100%)"
+        : undefined,
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active
+        ? "inset 0 1px 0 rgba(255,255,255,.65), 0 2px 6px rgba(0,0,0,.20)"
+        : undefined,
+    };
+  }
+  if (isWinamp) {
+    return {
+      ...base,
+      minHeight: "56px",
+      padding: "6px 4px",
+      borderRadius: "2px",
+      border: "1px solid " + (active ? V.pri : V.outv),
+      backgroundColor: active ? V.priC : V.surf,
+      backgroundImage: active
+        ? "linear-gradient(180deg, rgba(0,0,0,.22) 0%, rgba(255,255,255,.06) 100%)"
+        : "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.20) 100%)",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active
+        ? "inset 0 3px 0 " + V.pri + ", inset 0 2px 5px rgba(0,0,0,.55)"
+        : "inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.55)",
+    };
+  }
+  if (isCompact) {
+    return {
+      ...base,
+      minHeight: "52px",
+      padding: "4px 2px",
+      gap: "2px",
+      borderRadius: V.rs || "4px",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 2px 0 " + V.pri : undefined,
+    };
+  }
   if (isCrt) {
     return {
       ...base,
@@ -560,6 +1151,7 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
       borderRadius: V.navr || "999px",
       background: active ? V.priC : "transparent",
       color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 -2px 0 " + V.pri : undefined,
     };
   }
   if (isFrosted) {
@@ -569,9 +1161,13 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
       borderRadius: "999px",
       background: active ? V.priC : "transparent",
       color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 -2px 0 " + V.pri : undefined,
     };
   }
-  return base;
+  return {
+    ...base,
+    boxShadow: active ? "inset 0 2px 0 " + V.pri : undefined,
+  };
 }
 
 export function floaterWindowChromeStyle(V, LK, options = {}) {
@@ -579,14 +1175,92 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isActive = false,
     isShaded = false,
     isSweepDesk = false,
+    isStargateDesk = false,
     layoutId,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isStargate =
+    !isSweepDesk && (isStargateDesk || profile === "STARGATE_COMMAND");
+  const isLcarsSweep =
+    !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
+
+  if (isStargate) {
+    const cut = isShaded ? "6px" : "12px";
+    return {
+      border: "2px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: "0px",
+      clipPath: `polygon(${cut} 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% calc(100% - ${cut}), calc(100% - ${cut}) 100%, ${cut} 100%, 0 calc(100% - ${cut}), 0 ${cut})`,
+      boxShadow: isActive
+        ? "0 12px 32px rgba(0,0,0,.55), inset 0 2px 0 " + V.pri
+        : "0 4px 14px rgba(0,0,0,.35)",
+    };
+  }
+  if (profile === "WINAMP_CLASSIC") {
+    return {
+      border: "2px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: "2px",
+      boxShadow: isActive
+        ? "0 10px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.70)"
+        : "0 4px 14px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.60)",
+    };
+  }
+  if (profile === "PSP_XMB") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? V.rs || "10px" : V.rp || "14px",
+      backdropFilter: "blur(12px) saturate(135%)",
+      WebkitBackdropFilter: "blur(12px) saturate(135%)",
+      boxShadow: isActive
+        ? "0 14px 36px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.32)"
+        : "0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22)",
+    };
+  }
+  if (profile === "MAC_AQUA") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? "8px" : V.rp || "10px",
+      boxShadow: isActive
+        ? "0 16px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.55)"
+        : "0 6px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.40)",
+    };
+  }
+  if (profile === "ORBITAL_HUD") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? "16px" : V.rp || "20px",
+      backdropFilter: "blur(14px) saturate(145%)",
+      WebkitBackdropFilter: "blur(14px) saturate(145%)",
+      boxShadow: isActive
+        ? "0 16px 42px rgba(0,0,0,.52), inset 0 1px 0 " + V.pri
+        : "0 6px 20px rgba(0,0,0,.30)",
+    };
+  }
+  if (profile === "BOTTOM_DOCK") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? V.rs || "10px" : V.rp || "14px",
+      backdropFilter: "blur(10px) saturate(125%)",
+      WebkitBackdropFilter: "blur(10px) saturate(125%)",
+      boxShadow: isActive
+        ? "0 14px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.24)"
+        : "0 5px 16px rgba(0,0,0,.24)",
+    };
+  }
+  if (profile === "COMPACT_DOCK") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: V.rs || "4px",
+      boxShadow: isActive
+        ? "0 8px 22px rgba(0,0,0,.45), inset 2px 0 0 " + V.pri
+        : "0 3px 10px rgba(0,0,0,.28)",
+    };
+  }
   const shadowPolicy =
     LK?.shadowPolicy ||
     (LK?.head === "titlebar"
       ? "bevel"
-      : isSweepDesk ||
+      : isLcarsSweep ||
           resolvedLayoutId === "brutalist" ||
           resolvedLayoutId === "metro" ||
           resolvedLayoutId === "lcars"
@@ -612,8 +1286,9 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
 
   return {
     border:
-      (isSweepDesk ? "2px solid " : "1px solid ") + (isActive ? V.pri : V.outv),
-    borderRadius: isSweepDesk
+      (isLcarsSweep ? "2px solid " : "1px solid ") +
+      (isActive ? V.pri : V.outv),
+    borderRadius: isLcarsSweep
       ? isShaded
         ? "22px"
         : "22px 22px 14px 14px"
@@ -632,8 +1307,16 @@ export const navActive = (screen, id) =>
 // Attach to globalThis for browser script tag / x-dc inclusion
 if (typeof globalThis !== "undefined") {
   const api = {
+    CHROME_PROFILES,
+    resolveChromeProfile,
     sideBorder,
     fullBorder,
+    noBorder,
+    HIGH_CONTRAST_STROKE_FLOOR_PX,
+    resolveHighContrastHairlineWidth,
+    shouldSuppressTonalSurfaceBorder,
+    resolveBrutalistBorderPolicy,
+    resolveThemedBorderSpec,
     RETRO_BEVEL_LIGHT,
     RETRO_BEVEL_DARK,
     retroBevelRaised,

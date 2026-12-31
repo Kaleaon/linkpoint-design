@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import Icon from "./Icon.jsx";
+import FormSwitch from "./FormSwitch.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
@@ -124,6 +125,7 @@ export default function WornHudPanel({
               label="Done picking HUDs"
               data-testid="worn-hud-panel-done"
               style={{
+                position: "relative",
                 minHeight: "44px",
                 minWidth: "44px",
                 padding: "0 10px",
@@ -184,29 +186,12 @@ export default function WornHudPanel({
                     border: "1px solid " + (isAdjusting ? V.pri : V.outv),
                   }}
                 >
-                  <KInteractive
-                    as="button"
-                    role="switch"
-                    aria-checked={visible}
+                  <FormSwitch
+                    checked={visible}
+                    onChange={() => onToggleVisibility(h.id)}
                     aria-label={`Toggle visibility for ${h.name}`}
                     data-testid={`worn-hud-visibility-${h.id}`}
-                    onClick={() => onToggleVisibility(h.id)}
-                    style={{
-                      minWidth: "44px",
-                      minHeight: "44px",
-                      flex: "none",
-                      borderRadius: V.rs,
-                      border: "1px solid " + (visible ? V.pri : V.outv),
-                      background: visible ? V.pri : "transparent",
-                      color: visible ? V.onpri : V.ink2,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <Icon name={visible ? "eye" : "eye-off"} size={16} />
-                  </KInteractive>
+                  />
 
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div

@@ -4,7 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateScreenCatalog } from "./validate-screen-catalog.mjs";
+import {
+  validateScreenCatalog,
+  validateAndroidOverlays,
+  validateAndroidSubViewParity,
+} from "./validate-screen-catalog.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -162,8 +166,8 @@ describe("validate-screen-catalog parity validator", () => {
         platform: "android",
         screens: [
           {
-            id: "PERFORMANCE_DECK",
-            source: "MoreScreens.kt",
+            id: "UNMODELED_SYNTHETIC_SCREEN",
+            source: "UnmodeledSyntheticScreen.kt",
             ships: true,
           },
         ],
@@ -174,7 +178,7 @@ describe("validate-screen-catalog parity validator", () => {
       result.errors.some(
         (e) =>
           e.includes("Cross-repo (android)") &&
-          e.includes("PERFORMANCE_DECK") &&
+          e.includes("UNMODELED_SYNTHETIC_SCREEN") &&
           e.includes("missing from docs/screen-catalog.json")
       ),
       `Expected unmodeled client screen error, got: ${result.errors.join("\n")}`
@@ -230,5 +234,143 @@ describe("validate-screen-catalog parity validator", () => {
       true,
       `Expected matching manifests to pass, got:\n${result.errors.join("\n")}`
     );
+  });
+
+  it("fails Android overlay validation when an overlay source file is missing or bypasses its archetype", () => {
+    const tmpAndroid = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-android-stub-")
+    );
+    try {
+      const uiDir = path.join(
+        tmpAndroid,
+        "feature-inventory/src/main/kotlin/app/linkpoint/viewer/ui"
+      );
+      fs.mkdirSync(uiDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(uiDir, "BadReaderSheet.kt"),
+        "package app.linkpoint.viewer.ui\nfun BadReaderSheet() { ThemedDialog() }\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(uiDir, "BadStudioSheet.kt"),
+        "package app.linkpoint.viewer.ui\nfun BadStudioSheet() { ThemedDialog() }\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(uiDir, "GoodReaderSheet.kt"),
+        "package app.linkpoint.viewer.ui\nfun GoodReaderSheet() { ThemedBottomSheet(archetype = AdaptiveSheetArchetype.CONTENT_READER) }\n",
+        "utf8"
+      );
+
+      const stubCatalog = {
+        androidOverlays: [
+          {
+            id: "missing-sheet",
+            androidSource: "DoesNotExist.kt",
+            archetype: "content-reader-sheet",
+          },
+          {
+            id: "bad-reader",
+            androidSource: "BadReaderSheet.kt",
+            archetype: "content-reader-sheet",
+          },
+          {
+            id: "bad-studio",
+            androidSource: "BadStudioSheet.kt",
+            archetype: "creative-studio-sheet",
+          },
+          {
+            id: "good-reader",
+            androidSource: "GoodReaderSheet.kt",
+            archetype: "content-reader-sheet",
+          },
+        ],
+      };
+
+      const errors = validateAndroidOverlays(tmpAndroid, stubCatalog);
+      assert.ok(
+        errors.some((e) => e.includes('missing androidSource "DoesNotExist.kt"')),
+        `Expected missing androidSource error, got: ${errors.join("\n")}`
+      );
+      assert.ok(
+        errors.some((e) =>
+          e.includes(
+            'content-reader-sheet overlay "bad-reader" (BadReaderSheet.kt) must use AdaptiveSheetArchetype.CONTENT_READER'
+          )
+        ),
+        `Expected CONTENT_READER archetype error, got: ${errors.join("\n")}`
+      );
+      assert.ok(
+        errors.some((e) =>
+          e.includes(
+            'creative-studio-sheet overlay "bad-studio" (BadStudioSheet.kt) must use AdaptiveSheetArchetype.CREATIVE_STUDIO or LocalAdaptiveSheetSpec'
+          )
+        ),
+        `Expected CREATIVE_STUDIO archetype error, got: ${errors.join("\n")}`
+      );
+      assert.equal(
+        errors.some((e) => e.includes("good-reader")),
+        false,
+        "Expected good-reader to pass"
+      );
+    } finally {
+      fs.rmSync(tmpAndroid, { recursive: true, force: true });
+    }
+  });
+
+  it("fails Android CSUB parity validation when ScreenSubViewRegistry drifts or omits SCREEN_TELEPORT", () => {
+    const tmpAndroid = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-android-csub-")
+    );
+    try {
+      const hostDir = path.join(
+        tmpAndroid,
+        "viewer-host/src/main/kotlin/app/linkpoint/viewer"
+      );
+      fs.mkdirSync(hostDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(hostDir, "ScreenSubViewRegistry.kt"),
+        `package app.linkpoint.viewer
+class ScreenSubViewRegistry {
+  companion object {
+    val LIVE_SHELL_SCREENS: Set<String> = linkedSetOf(
+      SCREEN_CHAT,
+    )
+    val CSUB: Map<String, List<SubViewEntry>> = linkedMapOf(
+      SCREEN_PEOPLE to listOf(
+        SubViewEntry(id = "all"),
+        SubViewEntry(id = "online"),
+        SubViewEntry(id = "nearby"),
+      ),
+    )
+  }
+}
+`,
+        "utf8"
+      );
+
+      const liveCatalog = JSON.parse(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "docs/screen-catalog.json"),
+          "utf8"
+        )
+      );
+      const errors = validateAndroidSubViewParity(tmpAndroid, liveCatalog);
+      assert.ok(
+        errors.some((e) =>
+          e.includes("LIVE_SHELL_SCREENS must include SCREEN_TELEPORT")
+        ),
+        `Expected SCREEN_TELEPORT error, got: ${errors.join("\n")}`
+      );
+      assert.ok(
+        errors.some((e) =>
+          e.includes('subViews for "Friends"') &&
+          e.includes("SCREEN_PEOPLE")
+        ),
+        `Expected Friends CSUB drift error, got: ${errors.join("\n")}`
+      );
+    } finally {
+      fs.rmSync(tmpAndroid, { recursive: true, force: true });
+    }
   });
 });
