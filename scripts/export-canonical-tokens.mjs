@@ -1044,6 +1044,29 @@ export async function readCanonicalTokenSources({
       );
     }
 
+    const parityChecks = [
+      ["cardLook", profileDef.cardLook, layoutDef.look?.card, "look.card"],
+      ["headLook", profileDef.headLook, layoutDef.look?.head, "look.head"],
+      ["segLook", profileDef.segLook, layoutDef.look?.seg, "look.seg"],
+      ["navModel", profileDef.navModel, layoutDef.nav, "nav"],
+    ];
+    for (const [
+      jsonField,
+      jsonValue,
+      layoutValue,
+      layoutField,
+    ] of parityChecks) {
+      if (jsonValue !== layoutValue) {
+        throw new Error(
+          `Layout "${canonicalId}" parity mismatch: docs/layout-variations.json has ${jsonField}=${JSON.stringify(
+            jsonValue
+          )}, but docs/react/src/theme/layouts.js has ${layoutField}=${JSON.stringify(
+            layoutValue
+          )}`
+        );
+      }
+    }
+
     const look = {
       head: String(layoutDef.look.head).toUpperCase(),
       card: String(layoutDef.look.card).toUpperCase(),

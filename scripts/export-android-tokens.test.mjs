@@ -629,4 +629,264 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(win95.desktopAdaptation.sweep.elbowWidthDp, 28);
     assert.equal(win95.desktopAdaptation.sweep.titleCapRadiusDp, 0);
   });
+
+  it("maintains full colors.surf2 vs colorScheme.surfaceVariant parity across all 64 exported palettes", async () => {
+    const fixedCommit = "0123456789abcdef0123456789abcdef01234567";
+    const defaultBundle = await exportAndroidTokens({
+      repoRoot: REPO_ROOT,
+      sourceCommit: fixedCommit,
+      includeAndroidOverrides: true,
+    });
+    const baseBundle = await exportAndroidTokens({
+      repoRoot: REPO_ROOT,
+      sourceCommit: fixedCommit,
+      includeAndroidOverrides: false,
+    });
+
+    assert.equal(
+      serializeAndroidTokenBundle(defaultBundle),
+      serializeAndroidTokenBundle(baseBundle),
+      "Default export must match base export byte-for-byte with zero active overrides"
+    );
+
+    assert.equal(defaultBundle.palettes.length, 64);
+    for (const palette of defaultBundle.palettes) {
+      assert.equal(
+        palette.colors.surf2.toUpperCase(),
+        palette.colorScheme.surfaceVariant.toUpperCase(),
+        `Palette "${palette.canonicalId}" colors.surf2 (${palette.colors.surf2}) must match colorScheme.surfaceVariant (${palette.colorScheme.surfaceVariant})`
+      );
+    }
+
+    // Explicitly verify all 15 palettes previously reverted by stale overrides
+    const previouslyRevertedIds = [
+      "noir",
+      "aurora",
+      "slateg",
+      "solarpunk",
+      "stargate_atlantis",
+      "cyberv",
+      "celestial",
+      "frost",
+      "parchment",
+      "pipboy_blue",
+      "pipboy_white",
+      "stargate_destiny",
+      "liquid_sky",
+      "xmb_wave",
+      "aqua_pinstripe",
+    ];
+    const byId = new Map(defaultBundle.palettes.map((p) => [p.canonicalId, p]));
+    for (const id of previouslyRevertedIds) {
+      const palette = byId.get(id);
+      assert.ok(palette, `Missing palette "${id}"`);
+      assert.equal(
+        palette.colorScheme.surfaceVariant.toUpperCase(),
+        PALETTES[id].c.surf2.toUpperCase(),
+        `Palette "${id}" colorScheme.surfaceVariant must match canonical palettes.js surf2`
+      );
+    }
+  });
+
+  it("rejects colors.surf2 vs colorScheme.surfaceVariant mismatches and redundant overrides in validation and CLI", async () => {
+    const baseBundle = await exportAndroidTokens({
+      repoRoot: REPO_ROOT,
+      includeAndroidOverrides: false,
+    });
+
+    // 1. Direct coherence mismatch fails validateAndroidTokenBundle()
+    const mismatched = structuredClone(baseBundle);
+    mismatched.palettes[0].colorScheme.surfaceVariant = "#123456";
+    const mismatchRes = validateAndroidTokenBundle(mismatched);
+    assert.equal(mismatchRes.valid, false);
+    assert.ok(
+      mismatchRes.errors.some(
+        (e) =>
+          e.includes(mismatched.palettes[0].canonicalId) &&
+          e.includes("colors.surf2") &&
+          e.includes("colorScheme.surfaceVariant")
+      ),
+      `Expected surf2/surfaceVariant mismatch error, got: ${mismatchRes.errors.join(
+        "; "
+      )}`
+    );
+
+    // 2. Documented exception policy allows intentional surfaceVariant deviation
+    const documentedOverride = {
+      schemaVersion: 6,
+      palettes: {
+        [mismatched.palettes[0].canonicalId]: {
+          colorScheme: { surfaceVariant: "#123456" },
+        },
+      },
+      surfaceVariantExceptions: {
+        [mismatched.palettes[0].canonicalId]:
+          "Reviewed Android contrast exception",
+      },
+    };
+    const exemptedRes = validateAndroidTokenBundle(mismatched, undefined, {
+      baseBundle,
+      overrides: documentedOverride,
+    });
+    assert.equal(
+      exemptedRes.valid,
+      true,
+      `Expected documented exception to pass, got:\n${exemptedRes.errors.join(
+        "\n"
+      )}`
+    );
+
+    // 3. Redundant override fails validateAndroidTokenBundle() when baseBundle + overrides provided
+    const redundantOverride = {
+      schemaVersion: 6,
+      palettes: {
+        [baseBundle.palettes[0].canonicalId]: {
+          colorScheme: {
+            surfaceVariant: baseBundle.palettes[0].colorScheme.surfaceVariant,
+          },
+        },
+      },
+    };
+    const redundantRes = validateAndroidTokenBundle(baseBundle, undefined, {
+      baseBundle,
+      overrides: redundantOverride,
+    });
+    assert.equal(redundantRes.valid, false);
+    assert.ok(
+      redundantRes.errors.some((e) => e.includes("redundant override")),
+      `Expected redundant override error, got: ${redundantRes.errors.join(
+        "; "
+      )}`
+    );
+
+    // 4. CLI --validate exits non-zero on synthetic redundant override and mismatch override
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-override-guardrails-")
+    );
+    try {
+      const redundantFile = path.join(tmpDir, "redundant.json");
+      fs.writeFileSync(
+        redundantFile,
+        JSON.stringify(redundantOverride, null, 2),
+        "utf8"
+      );
+      assert.throws(
+        () =>
+          execFileSync(
+            process.execPath,
+            [
+              path.join(REPO_ROOT, "scripts", "export-android-tokens.mjs"),
+              "--validate",
+              "--overrides",
+              redundantFile,
+            ],
+            { cwd: REPO_ROOT, encoding: "utf8", stdio: "pipe" }
+          ),
+        (err) => err.status !== 0 && /redundant override/i.test(err.stderr)
+      );
+
+      const mismatchFile = path.join(tmpDir, "mismatch.json");
+      fs.writeFileSync(
+        mismatchFile,
+        JSON.stringify(
+          {
+            schemaVersion: 6,
+            palettes: {
+              noir: { colorScheme: { surfaceVariant: "#1C2130" } },
+            },
+          },
+          null,
+          2
+        ),
+        "utf8"
+      );
+      assert.throws(
+        () =>
+          execFileSync(
+            process.execPath,
+            [
+              path.join(REPO_ROOT, "scripts", "export-android-tokens.mjs"),
+              "--validate",
+              "--overrides",
+              mismatchFile,
+            ],
+            { cwd: REPO_ROOT, encoding: "utf8", stdio: "pipe" }
+          ),
+        (err) =>
+          err.status !== 0 &&
+          /noir/.test(err.stderr) &&
+          /surfaceVariant/.test(err.stderr)
+      );
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects layout parity drift between docs/layout-variations.json and docs/react/src/theme/layouts.js", async () => {
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-layout-parity-")
+    );
+    try {
+      const tmpDocsDir = path.join(tmpDir, "docs");
+      fs.mkdirSync(tmpDocsDir, { recursive: true });
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "shared"),
+        path.join(tmpDocsDir, "shared"),
+        "dir"
+      );
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "react"),
+        path.join(tmpDocsDir, "react"),
+        "dir"
+      );
+
+      const originalVariations = JSON.parse(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "docs", "layout-variations.json"),
+          "utf8"
+        )
+      );
+
+      const driftCases = [
+        { field: "cardLook", value: "box", expectedLayoutField: "look.card" },
+        {
+          field: "headLook",
+          value: "clean",
+          expectedLayoutField: "look.head",
+        },
+        { field: "segLook", value: "pill", expectedLayoutField: "look.seg" },
+        { field: "navModel", value: "TILES", expectedLayoutField: "nav" },
+      ];
+
+      for (const { field, value, expectedLayoutField } of driftCases) {
+        const drifted = structuredClone(originalVariations);
+        const winamp = drifted.layouts.find((entry) => entry.id === "winamp");
+        assert.ok(winamp, "Missing winamp in docs/layout-variations.json");
+        winamp[field] = value;
+
+        fs.writeFileSync(
+          path.join(tmpDocsDir, "layout-variations.json"),
+          JSON.stringify(drifted, null, 2),
+          "utf8"
+        );
+
+        await assert.rejects(
+          () =>
+            exportAndroidTokens({
+              repoRoot: tmpDir,
+              sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+            }),
+          new RegExp(
+            `Layout "winamp" parity mismatch:.*${field}.*${expectedLayoutField.replace(
+              ".",
+              "\\."
+            )}`
+          ),
+          `Expected exportAndroidTokens to reject drifted winamp.${field}`
+        );
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });

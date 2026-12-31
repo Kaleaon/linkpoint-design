@@ -113,7 +113,9 @@ describe("Canonical motion-contracts.v1 React integration", () => {
         </ThemeProvider>
       </AppProvider>
     );
-    expect(container.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(
+      container.querySelector('nav[aria-label="Pivot Navigation"]')
+    ).not.toBeNull();
     unmount();
 
     setupMatchMedia(true);
@@ -124,7 +126,9 @@ describe("Canonical motion-contracts.v1 React integration", () => {
         </ThemeProvider>
       </AppProvider>
     );
-    expect(reduced.container.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(
+      reduced.container.querySelector('nav[aria-label="Pivot Navigation"]')
+    ).not.toBeNull();
     reduced.unmount();
   });
 
