@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { validateJsonAgainstSchema } from "./v2-schema-validator.mjs";
 
@@ -620,16 +621,210 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+export const REQUIRED_MOTION_PROFILES = ["STANDARD", "EXPRESSIVE", "REDUCED"];
+
+function loadMotionContractsEsm(esmPath) {
+  const source = fs.readFileSync(esmPath, "utf8");
+  const transformed = source
+    .replace(/\bexport\s+const\s+/g, "const ")
+    .replace(/\bexport\s+function\s+/g, "function ");
+  const script = new vm.Script(
+    `${transformed}\n;({ MOTION_CONTRACTS });`,
+    { filename: esmPath }
+  );
+  const sandbox = {};
+  const result = script.runInNewContext(sandbox);
+  return result?.MOTION_CONTRACTS;
+}
+
+/**
+ * Validates docs/motion-contracts.v1.json against docs/motion-contracts-schema.v1.json,
+ * checks spring bounds and reduced-motion invariants, and enforces exact JSON-to-ESM
+ * parity with docs/shared/motionContracts.js.
+ */
+export function validateMotionContracts(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "motion-contracts-schema.v1.json");
+  const dataPath = path.join(docsDir, "motion-contracts.v1.json");
+  const esmPath = path.join(docsDir, "shared", "motionContracts.js");
+
+  if (!fs.existsSync(schemaPath)) {
+    return {
+      valid: false,
+      errors: [`docs/motion-contracts-schema.v1.json: file not found`],
+      counts: { profiles: 0, reducedMotionRules: 0 },
+    };
+  }
+  if (!fs.existsSync(dataPath)) {
+    return {
+      valid: false,
+      errors: [`docs/motion-contracts.v1.json: file not found`],
+      counts: { profiles: 0, reducedMotionRules: 0 },
+    };
+  }
+
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/motion-contracts.v1.json: $schema (${data.$schema}) does not match motion-contracts-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/motion-contracts.v1.json: ${err}`);
+  }
+
+  const bounds = data.springBounds || {};
+  for (const profileName of REQUIRED_MOTION_PROFILES) {
+    const profile = data.profiles?.[profileName];
+    if (!profile) {
+      errors.push(
+        `docs/motion-contracts.v1.json: missing required motion profile "${profileName}"`
+      );
+      continue;
+    }
+
+    if (
+      Array.isArray(profile.pressRangeMs) &&
+      profile.pressRangeMs.length === 2
+    ) {
+      const [minPress, maxPress] = profile.pressRangeMs;
+      if (minPress > maxPress) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" pressRangeMs min (${minPress}) exceeds max (${maxPress})`
+        );
+      } else if (profile.pressMs < minPress || profile.pressMs > maxPress) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" pressMs (${profile.pressMs}) is outside pressRangeMs [${minPress}, ${maxPress}]`
+        );
+      }
+    }
+
+    if (profileName === "REDUCED") {
+      for (const field of [
+        "settleMs",
+        "pressMs",
+        "reflowMs",
+        "toggleSlideMs",
+        "overlayMs",
+      ]) {
+        if (profile[field] !== 0) {
+          errors.push(
+            `docs/motion-contracts.v1.json: REDUCED profile ${field} must be 0 (got ${profile[field]})`
+          );
+        }
+      }
+      if (profile.spring?.enabled !== false) {
+        errors.push(
+          `docs/motion-contracts.v1.json: REDUCED profile spring.enabled must be false`
+        );
+      }
+    }
+
+    const spring = profile.spring || {};
+    for (const [param, range] of Object.entries(bounds)) {
+      const val = spring[param];
+      if (
+        typeof val === "number" &&
+        range &&
+        typeof range.min === "number" &&
+        typeof range.max === "number" &&
+        (val < range.min || val > range.max)
+      ) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" spring.${param} (${val}) outside springBounds [${range.min}, ${range.max}]`
+        );
+      }
+    }
+
+    // Verify cubic-bezier x-coordinates are within [0, 1]
+    for (const [curveName, tuple] of Object.entries(profile.curves || {})) {
+      if (
+        !Array.isArray(tuple) ||
+        tuple.length !== 4 ||
+        tuple[0] < 0 ||
+        tuple[0] > 1 ||
+        tuple[2] < 0 ||
+        tuple[2] > 1
+      ) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" curve "${curveName}" has invalid cubic-bezier x-coordinates`
+        );
+      }
+    }
+  }
+
+  // Verify reducedMotionPolicy invariants
+  const rmp = data.reducedMotionPolicy || {};
+  for (const key of ["imperative", "spatial", "infinite"]) {
+    if (rmp[key]?.durationMs !== 0) {
+      errors.push(
+        `docs/motion-contracts.v1.json: reducedMotionPolicy.${key}.durationMs must be 0`
+      );
+    }
+  }
+  if (rmp.overlay?.mode === "INSTANT" && rmp.overlay?.durationMs !== 0) {
+    errors.push(
+      `docs/motion-contracts.v1.json: reducedMotionPolicy.overlay.durationMs must be 0 when mode is INSTANT`
+    );
+  }
+  if (rmp.overlay?.mode === "CROSSFADE" && rmp.overlay?.durationMs <= 0) {
+    errors.push(
+      `docs/motion-contracts.v1.json: reducedMotionPolicy.overlay.durationMs must be > 0 when mode is CROSSFADE`
+    );
+  }
+
+  // Enforce exact JSON-to-ESM parity with docs/shared/motionContracts.js
+  if (!fs.existsSync(esmPath)) {
+    errors.push(
+      `docs/shared/motionContracts.js: missing ESM mirror of docs/motion-contracts.v1.json`
+    );
+  } else {
+    try {
+      const esmData = loadMotionContractsEsm(esmPath);
+      if (JSON.stringify(esmData) !== JSON.stringify(data)) {
+        errors.push(
+          `docs/shared/motionContracts.js: MOTION_CONTRACTS ESM mirror drifted from docs/motion-contracts.v1.json`
+        );
+      }
+    } catch (err) {
+      errors.push(
+        `docs/shared/motionContracts.js: failed to load ESM mirror (${err.message})`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      profiles: Object.keys(data.profiles || {}).length,
+      reducedMotionRules: Object.keys(data.reducedMotionPolicy || {}).length,
+    },
+  };
+}
+
 export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const icons = validateIconRegistry(repoRoot);
   const skins = validateSkinContracts(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
+  const motion = validateMotionContracts(repoRoot);
   return {
-    valid: icons.valid && skins.valid && declutter.valid,
-    errors: [...icons.errors, ...skins.errors, ...declutter.errors],
+    valid: icons.valid && skins.valid && declutter.valid && motion.valid,
+    errors: [
+      ...icons.errors,
+      ...skins.errors,
+      ...declutter.errors,
+      ...motion.errors,
+    ],
     icons,
     skins,
     declutter,
+    motion,
   };
 }
 
@@ -645,6 +840,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts.`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.motion.counts.profiles} motion profiles (${result.motion.counts.reducedMotionRules} reduced-motion rules).`
   );
 }

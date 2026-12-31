@@ -543,13 +543,26 @@ describe("Android schema v6 token exporter", () => {
         ],
         { cwd: REPO_ROOT, encoding: "utf8" }
       );
-      assert.match(stdout, /Wrote schema v6 bundle/);
+      assert.match(stdout, /Wrote schema v7 bundle/);
       assert.ok(fs.existsSync(outFile), "Expected output file to be written");
 
       const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
-      assert.equal(parsed.schemaVersion, 6);
+      assert.equal(parsed.schemaVersion, 7);
       assert.equal(parsed.palettes.length, 64);
       assert.equal(parsed.layouts.length, 21);
+      assert.equal(parsed.motionContracts.id, "linkpoint-motion-contracts-v1");
+      assert.equal(parsed.motionContracts.profiles.STANDARD.settleMs, 280);
+      assert.equal(parsed.motionContracts.profiles.EXPRESSIVE.settleMs, 340);
+      assert.equal(parsed.motionContracts.profiles.REDUCED.settleMs, 0);
+      assert.equal(parsed.motionContracts.reducedMotionPolicy.overlay.mode, "CROSSFADE");
+
+      const missingMotion = structuredClone(parsed);
+      delete missingMotion.motionContracts;
+      assert.equal(
+        validateAndroidTokenBundle(missingMotion).valid,
+        false,
+        "Missing motionContracts must fail schema v7 validation"
+      );
 
       const payloadCore = { ...parsed };
       delete payloadCore.sourceCommit;

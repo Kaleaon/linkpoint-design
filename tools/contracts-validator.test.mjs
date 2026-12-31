@@ -8,6 +8,7 @@ import {
   validateBrandSkinContracts,
   validateDeclutterContracts,
   validateIconRegistry,
+  validateMotionContracts,
   validateSkinContracts,
 } from "./contracts-validator.mjs";
 
@@ -41,6 +42,8 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v1.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "motion-contracts.v1.json",
+    "motion-contracts-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -48,6 +51,11 @@ function makeTempContractsRepo() {
       path.join(docsDest, file)
     );
   }
+  fs.mkdirSync(path.join(docsDest, "shared"), { recursive: true });
+  fs.copyFileSync(
+    path.join(REPO_ROOT, "docs", "shared", "motionContracts.js"),
+    path.join(docsDest, "shared", "motionContracts.js")
+  );
   copyDirRecursive(
     path.join(REPO_ROOT, "docs", "react", "src"),
     path.join(docsDest, "react", "src")
@@ -72,6 +80,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.motion.counts.profiles, 3);
+    assert.equal(result.motion.counts.reducedMotionRules, 4);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -256,6 +266,48 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
           "; "
         )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when docs/shared/motionContracts.js drifts from docs/motion-contracts.v1.json", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const esmPath = path.join(tmpRoot, "docs", "shared", "motionContracts.js");
+      const content = fs.readFileSync(esmPath, "utf8");
+      fs.writeFileSync(esmPath, content.replace("settleMs: 280", "settleMs: 300"));
+
+      const result = validateMotionContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("ESM mirror drifted")),
+        `Expected ESM drift error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when REDUCED motion profile has non-zero duration or spring outside bounds", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const jsonPath = path.join(tmpRoot, "docs", "motion-contracts.v1.json");
+      const data = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+      data.profiles.REDUCED.settleMs = 50;
+      data.profiles.EXPRESSIVE.spring.swiftUiResponseSec = 0.9;
+      fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
+
+      const result = validateMotionContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("REDUCED profile settleMs must be 0")),
+        `Expected REDUCED settleMs error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("swiftUiResponseSec")),
+        `Expected swiftUiResponseSec bounds error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

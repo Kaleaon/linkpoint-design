@@ -18,6 +18,7 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "motion-contracts.v1.json",
 ]);
 
 const __filename = fileURLToPath(import.meta.url);

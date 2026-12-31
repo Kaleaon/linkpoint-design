@@ -41,9 +41,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v7.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
 
 export const PALETTE_COLOR_KEYS = [
@@ -1251,11 +1251,22 @@ export async function exportAndroidTokens({
     "desktopAdaptation"
   );
 
+  const motionContractsPath = path.join(docsDir, "motion-contracts.v1.json");
+  if (!fs.existsSync(motionContractsPath)) {
+    throw new Error(
+      `Missing canonical motion contracts file: ${motionContractsPath}`
+    );
+  }
+  const motionContracts = JSON.parse(
+    fs.readFileSync(motionContractsPath, "utf8")
+  );
+
   let payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
     desktopAdaptation,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1283,6 +1294,7 @@ export async function exportAndroidTokens({
     sourceCommit: resolvedCommit,
     contentHash,
     desktopAdaptation: payloadCore.desktopAdaptation,
+    motionContracts: payloadCore.motionContracts,
     layoutAliases: payloadCore.layoutAliases,
     paletteAliases: payloadCore.paletteAliases,
     layouts: payloadCore.layouts,
@@ -1291,15 +1303,15 @@ export async function exportAndroidTokens({
 }
 
 /**
- * Validate an exported schema v6 Android token bundle against
- * schemas/android-canonical-tokens.schema.v6.json.
+ * Validate an exported schema v7 Android token bundle against
+ * schemas/android-canonical-tokens.schema.v7.json.
  */
 export function validateAndroidTokenBundle(
   bundle,
   schemaPath = path.join(
     DEFAULT_REPO_ROOT,
     "schemas",
-    "android-canonical-tokens.schema.v6.json"
+    "android-canonical-tokens.schema.v7.json"
   )
 ) {
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
@@ -1421,7 +1433,7 @@ async function main() {
     const result = validateAndroidTokenBundle(bundle);
     if (!result.valid) {
       console.error(
-        `[export-android-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
+        `[export-android-tokens] Schema v7 validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);

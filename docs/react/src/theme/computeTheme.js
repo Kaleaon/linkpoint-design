@@ -7,8 +7,20 @@ import {
   TYPOGRAPHY_SCALES,
   buildTypographyCssVars,
 } from "../../../shared/typography.js";
+import { createThemeMotionTokens } from "../../../shared/motionContracts.js";
 
 export { TYPOGRAPHY_SCALES };
+
+const EXPRESSIVE_LAYOUT_IDS = new Set([
+  "modern_glass",
+  "liquid_glass",
+  "material3",
+  "m3_expressive",
+  "cyberpunk",
+  "orbital",
+  "stargate",
+  "psp_xmb",
+]);
 
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
@@ -230,14 +242,10 @@ export function computeThemeTokens(state) {
   const pad = state.dense ? "8px" : V.pad;
   const LK = L.look;
   const ink = (bg, candidates) => pickInk(bg, candidates);
-  const motion = {
-    duration: "300ms",
-    durationFast: "150ms",
-    durationSlow: "500ms",
-    durationReduced: "0ms",
-    easing: "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
-    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
-  };
+  const motionProfile = EXPRESSIVE_LAYOUT_IDS.has(state.layout)
+    ? "EXPRESSIVE"
+    : "STANDARD";
+  const motion = createThemeMotionTokens(motionProfile);
 
   // Requirement 3 & 5: Audit critical theme pairs (primary vs background, surface vs text, outline vs surface)
   const priColor = V.pri || V.primary || "#D4AF37";
