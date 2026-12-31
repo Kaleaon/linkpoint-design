@@ -39,7 +39,7 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|wearable-ergonomics\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
+        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
@@ -67,6 +67,11 @@ repos:
         files: ^docs/wearable-ergonomics\.v1\.json$
         types: [json]
         args: ["--schemafile", "docs/wearable-ergonomics-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (wear companion tokens)
+        files: ^docs/wear-companion-tokens\.v1\.json$
+        types: [json]
+        args: ["--schemafile", "docs/wear-companion-tokens-schema.v1.json"]
       - id: check-jsonschema
         name: check-jsonschema (screen catalog)
         files: ^docs/screen-catalog\.json$
