@@ -14,8 +14,9 @@ import {
   DIRECTORY_CLASSIFIEDS,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
-import KInteractive from "../components/KInteractive.jsx";
+import KInteractive, { KButton } from "../components/KInteractive.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "../components/TabGroup.jsx";
 import { SkeletonCardList } from "../components/Skeletons.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -121,6 +122,10 @@ export default function Search() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [joinedGroups, setJoinedGroups] = useState({});
 
+  const activeDirectoryTabIndex = Math.max(
+    0,
+    DIRECTORY_TABS.findIndex((tb) => tb.id === directoryTab)
+  );
   const q = (state.searchQuery || "").trim().toLowerCase();
   const friendNames = useMemo(() => new Set(FRIEND_ROWS.map((r) => r[0])), []);
 
@@ -423,12 +428,10 @@ export default function Search() {
             key={item.id}
             pad="10px 12px"
             accent={isSelected ? V.pri : undefined}
-            onClick={() => setSelectedItem(item)}
             style={{
               display: "flex",
               alignItems: "center",
               gap,
-              cursor: "pointer",
             }}
           >
             <Icon
@@ -469,10 +472,7 @@ export default function Search() {
               compact
               variant={IM_CHIPS.includes(item.name) ? "primary" : "default"}
               label={`IM ${item.name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                startIm(item.name);
-              }}
+              onClick={() => startIm(item.name)}
               style={{
                 height: "30px",
                 padding: `0 ${pad}`,
@@ -492,12 +492,10 @@ export default function Search() {
             key={item.id}
             pad="10px 12px"
             accent={isSelected ? V.pri : undefined}
-            onClick={() => setSelectedItem(item)}
             style={{
               display: "flex",
               alignItems: "center",
               gap,
-              cursor: "pointer",
             }}
           >
             <Icon
@@ -558,10 +556,7 @@ export default function Search() {
               compact
               variant={IM_CHIPS.includes(item.name) ? "primary" : "default"}
               label={`IM ${item.name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                startIm(item.name);
-              }}
+              onClick={() => startIm(item.name)}
               style={{
                 height: "30px",
                 padding: `0 ${pad}`,
@@ -689,12 +684,10 @@ export default function Search() {
         key={item.id}
         pad="10px 12px"
         accent={isSelected ? V.pri : undefined}
-        onClick={() => setSelectedItem(item)}
         style={{
           display: "flex",
           alignItems: "center",
           gap,
-          cursor: "pointer",
         }}
       >
         <Icon
@@ -702,7 +695,20 @@ export default function Search() {
           size={18}
           style={{ color: V.pri, flex: "none" }}
         />
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <KButton
+          onClick={() => setSelectedItem(item)}
+          label={`Inspect ${item.name}`}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            textAlign: "left",
+            background: "transparent",
+            border: "none",
+            padding: 0,
+            cursor: "pointer",
+            display: "block",
+          }}
+        >
           <div
             style={{
               display: "flex",
@@ -743,16 +749,13 @@ export default function Search() {
           >
             {subtitle}
           </div>
-        </div>
+        </KButton>
         {item.kind === "group" ? (
           <ActionButton
             compact
             variant={isJoined ? "default" : "primary"}
             label={`${isJoined ? "Leave" : "Join"} ${item.name}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleJoinGroup(item);
-            }}
+            onClick={() => toggleJoinGroup(item)}
             style={{
               height: "30px",
               padding: `0 ${pad}`,
@@ -768,10 +771,7 @@ export default function Search() {
             compact
             variant="primary"
             label={`Teleport to ${item.name}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerTeleport(item);
-            }}
+            onClick={() => triggerTeleport(item)}
             style={{
               height: "30px",
               padding: `0 ${pad}`,
@@ -892,7 +892,6 @@ export default function Search() {
             CLOSE
           </ActionButton>
         </div>
-
         {selectedItem.description || selectedItem.charter ? (
           <div
             style={{
@@ -1008,29 +1007,24 @@ export default function Search() {
           padding: `${pad} calc(${pad} * 1.35) ${pad}`,
         }}
       >
-        <div
+        <KButton
           onClick={() => actions.setScreen(state.searchFrom || "Friends")}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              actions.setScreen(state.searchFrom || "Friends");
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label="Go back"
+          label="Go back"
           style={{
             width: "44px",
             height: "44px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            background: "transparent",
+            border: "none",
+            padding: 0,
             color: V.pri,
             cursor: "pointer",
           }}
         >
           <Icon name="chevron-left" size={22} />
-        </div>
+        </KButton>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
@@ -1090,83 +1084,46 @@ export default function Search() {
       </div>
 
       {/* Six Firestorm directory tabs */}
-      <div
-        role="tablist"
-        aria-label="Directory categories"
+      <TabGroup
+        baseId="search-directory-tabs"
+        activeIndex={activeDirectoryTabIndex}
+        onSelect={(idx) => {
+          if (DIRECTORY_TABS[idx]) selectDirectoryTab(DIRECTORY_TABS[idx].id);
+        }}
         style={{
-          flex: "none",
+          flex: 1,
+          minHeight: 0,
           display: "flex",
-          flexWrap: "wrap",
-          gap: tightGap,
-          padding: `0 calc(${pad} * 1.35) ${pad}`,
+          flexDirection: "column",
         }}
       >
-        {DIRECTORY_TABS.map((tb) => {
-          const on = directoryTab === tb.id;
-          return (
-            <KInteractive
-              key={tb.id}
-              as="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => selectDirectoryTab(tb.id)}
-              style={{
-                flex: "1 1 auto",
-                minWidth: "88px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: tightGap,
-                height: "34px",
-                padding: `0 calc(${pad} * 0.7)`,
-                borderRadius: V.rs,
-                border: "1px solid " + (on ? V.pri : V.outv),
-                background: on ? V.priC : V.surf,
-                color: on ? V.onpriC : V.ink2,
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".1em",
-                cursor: "pointer",
-              }}
-            >
-              <Icon name={tb.icon} size={13} />
-              {tb.label}
-            </KInteractive>
-          );
-        })}
-      </div>
-
-      {/* PEOPLE sub-filters: FRIENDS, NEARBY, GRID */}
-      {directoryTab === "PEOPLE" ? (
-        <div
-          role="group"
-          aria-label="People scope"
+        <TabList
+          aria-label="Directory categories"
           style={{
             flex: "none",
             display: "flex",
-            gap,
+            flexWrap: "wrap",
+            gap: tightGap,
             padding: `0 calc(${pad} * 1.35) ${pad}`,
           }}
         >
-          {PEOPLE_SUB_TABS.map((sub) => {
-            const on = peopleSub === sub.id;
+          {DIRECTORY_TABS.map((tb, idx) => {
+            const on = directoryTab === tb.id;
             return (
-              <KInteractive
-                key={sub.id}
+              <Tab
+                key={tb.id}
+                index={idx}
                 as="button"
-                aria-pressed={on}
-                onClick={() => selectPeopleSub(sub.id)}
+                type="button"
                 style={{
-                  flex: 1,
+                  flex: "1 1 auto",
+                  minWidth: "88px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: tightGap,
-                  height: "32px",
+                  height: "34px",
+                  padding: `0 calc(${pad} * 0.7)`,
                   borderRadius: V.rs,
                   border: "1px solid " + (on ? V.pri : V.outv),
                   background: on ? V.priC : V.surf,
@@ -1177,191 +1134,199 @@ export default function Search() {
                     lineHeight: "1",
                     family: t.font,
                   }),
-                  letterSpacing: ".12em",
+                  letterSpacing: ".1em",
                   cursor: "pointer",
                 }}
               >
-                <Icon name={sub.icon} size={13} />
-                {sub.label}
-              </KInteractive>
+                <Icon name={tb.icon} size={13} />
+                {tb.label}
+              </Tab>
             );
           })}
-        </div>
-      ) : null}
+        </TabList>
 
-      {/* Search box */}
-      <div
-        style={{
-          flex: "none",
-          margin: "0 16px 8px",
-          height: "44px",
-          display: "flex",
-          alignItems: "center",
-          gap,
-          padding: `0 ${pad}`,
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
-          background: V.surf,
-        }}
-      >
-        <Icon name="search" size={16} style={{ color: V.ink2 }} />
-        <SearchCombobox
-          controlsId="search-results-list"
-          resultCount={items.length}
-          itemLabel={
-            directoryTab === "PEOPLE" ? "residents" : directoryTab.toLowerCase()
-          }
-          ariaLabel={
-            directoryTab === "PEOPLE"
-              ? "Filter or search residents by name"
-              : `Search ${directoryTab.toLowerCase()}`
-          }
-          value={state.searchQuery}
-          onChange={(e) => {
-            actions.setSearchQuery(e.target.value);
-            setPage(1);
-          }}
-          placeholder={
-            directoryTab === "PEOPLE"
-              ? peopleSub === "SEARCH"
-                ? "resident name (min 2 chars)"
-                : "filter by name"
-              : `search ${directoryTab.toLowerCase()}...`
-          }
-          style={{
-            flex: 1,
-            minWidth: 0,
-            border: "none",
-            background: "transparent",
-            ...createTypographyStyle({
-              weight: "400",
-              size: "var(--ktheme-font-size-body, 13px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            color: V.ink,
-          }}
-        />
-      </div>
-
-      {/* Maturity rating chips + Category & Sort controls for directory tabs */}
-      {isDirectoryTab ? (
-        <div
-          style={{
-            flex: "none",
-            display: "flex",
-            flexDirection: "column",
-            gap: tightGap,
-            margin: "0 16px 10px",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: tightGap,
-            }}
-          >
-            <div
-              role="group"
-              aria-label="Maturity rating filters"
-              style={{ display: "flex", flexWrap: "wrap", gap: tightGap }}
-            >
-              {MATURITY_RATINGS.map((m) => {
-                const on = !!maturities[m.id];
-                const tone = maturityTone(m.id, V);
-                return (
-                  <KInteractive
-                    key={m.id}
-                    as="button"
-                    aria-pressed={on}
-                    onClick={() => toggleMaturity(m.id)}
-                    style={{
-                      height: "28px",
-                      padding: `0 calc(${pad} * 0.75)`,
-                      borderRadius: V.rs,
-                      border: "1px solid " + (on ? tone : V.outv),
-                      background: on ? V.priC : V.surf,
-                      color: on ? tone : V.ink2,
-                      ...createTypographyStyle({
-                        weight: "700",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.font,
-                      }),
-                      letterSpacing: ".1em",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {m.label}
-                  </KInteractive>
-                );
-              })}
-            </div>
-
-            {activeSortObj ? (
-              <KInteractive
-                as="button"
-                label={`Sort ${directoryTab.toLowerCase()}: ${
-                  activeSortObj.label
-                }`}
-                onClick={cycleSort}
-                style={{
-                  height: "28px",
-                  padding: `0 calc(${pad} * 0.75)`,
-                  borderRadius: V.rs,
-                  border: "1px solid " + V.outv,
-                  background: V.surf,
-                  color: V.ink,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: tightGap,
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  letterSpacing: ".08em",
-                  cursor: "pointer",
-                }}
-              >
-                <Icon name="arrow-up-down" size={12} />
-                SORT: {activeSortObj.label}
-              </KInteractive>
-            ) : null}
-          </div>
-
+        {/* PEOPLE sub-filters: FRIENDS, NEARBY, GRID */}
+        {directoryTab === "PEOPLE" ? (
           <div
             role="group"
-            aria-label={`Filter ${directoryTab.toLowerCase()} category`}
-            style={{ display: "flex", flexWrap: "wrap", gap: tightGap }}
+            aria-label="People scope"
+            style={{
+              flex: "none",
+              display: "flex",
+              gap,
+              padding: `0 calc(${pad} * 1.35) ${pad}`,
+            }}
           >
-            {categories.map((cat) => {
-              const on = activeCategory === cat;
+            {PEOPLE_SUB_TABS.map((sub) => {
+              const on = peopleSub === sub.id;
               return (
                 <KInteractive
-                  key={cat}
+                  key={sub.id}
                   as="button"
                   aria-pressed={on}
-                  onClick={() => {
-                    setCategoryByTab((prev) => ({
-                      ...prev,
-                      [directoryTab]: cat,
-                    }));
-                    setPage(1);
-                  }}
+                  onClick={() => selectPeopleSub(sub.id)}
                   style={{
-                    height: "26px",
-                    padding: `0 calc(${pad} * 0.7)`,
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: tightGap,
+                    height: "32px",
                     borderRadius: V.rs,
                     border: "1px solid " + (on ? V.pri : V.outv),
                     background: on ? V.priC : V.surf,
                     color: on ? V.onpriC : V.ink2,
                     ...createTypographyStyle({
-                      weight: "600",
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    letterSpacing: ".12em",
+                    cursor: "pointer",
+                  }}
+                >
+                  <Icon name={sub.icon} size={13} />
+                  {sub.label}
+                </KInteractive>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {/* Search box */}
+        <div
+          style={{
+            flex: "none",
+            margin: "0 16px 8px",
+            height: "44px",
+            display: "flex",
+            alignItems: "center",
+            gap,
+            padding: `0 ${pad}`,
+            border: "1px solid " + V.outv,
+            borderRadius: V.rs,
+            background: V.surf,
+          }}
+        >
+          <Icon name="search" size={16} style={{ color: V.ink2 }} />
+          <SearchCombobox
+            controlsId="search-results-list"
+            resultCount={items.length}
+            itemLabel={
+              directoryTab === "PEOPLE"
+                ? "residents"
+                : directoryTab.toLowerCase()
+            }
+            ariaLabel={
+              directoryTab === "PEOPLE"
+                ? "Filter or search residents by name"
+                : `Search ${directoryTab.toLowerCase()}`
+            }
+            value={state.searchQuery}
+            onChange={(e) => {
+              actions.setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder={
+              directoryTab === "PEOPLE"
+                ? peopleSub === "SEARCH"
+                  ? "resident name (min 2 chars)"
+                  : "filter by name"
+                : `search ${directoryTab.toLowerCase()}...`
+            }
+            style={{
+              flex: 1,
+              minWidth: 0,
+              border: "none",
+              background: "transparent",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          />
+        </div>
+
+        {/* Maturity rating chips + Category & Sort controls for directory tabs */}
+        {isDirectoryTab ? (
+          <div
+            style={{
+              flex: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: tightGap,
+              margin: "0 16px 10px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: tightGap,
+              }}
+            >
+              <div
+                role="group"
+                aria-label="Maturity rating filters"
+                style={{ display: "flex", flexWrap: "wrap", gap: tightGap }}
+              >
+                {MATURITY_RATINGS.map((m) => {
+                  const on = !!maturities[m.id];
+                  const tone = maturityTone(m.id, V);
+                  return (
+                    <KInteractive
+                      key={m.id}
+                      as="button"
+                      aria-pressed={on}
+                      onClick={() => toggleMaturity(m.id)}
+                      style={{
+                        height: "28px",
+                        padding: `0 calc(${pad} * 0.75)`,
+                        borderRadius: V.rs,
+                        border: "1px solid " + (on ? tone : V.outv),
+                        background: on ? V.priC : V.surf,
+                        color: on ? tone : V.ink2,
+                        ...createTypographyStyle({
+                          weight: "700",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
+                        letterSpacing: ".1em",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {m.label}
+                    </KInteractive>
+                  );
+                })}
+              </div>
+
+              {activeSortObj ? (
+                <KInteractive
+                  as="button"
+                  label={`Sort ${directoryTab.toLowerCase()}: ${
+                    activeSortObj.label
+                  }`}
+                  onClick={cycleSort}
+                  style={{
+                    height: "28px",
+                    padding: `0 calc(${pad} * 0.75)`,
+                    borderRadius: V.rs,
+                    border: "1px solid " + V.outv,
+                    background: V.surf,
+                    color: V.ink,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: tightGap,
+                    ...createTypographyStyle({
+                      weight: "700",
                       size: "var(--ktheme-font-size-micro, 10px)",
                       lineHeight: "1",
                       family: t.font,
@@ -1370,169 +1335,231 @@ export default function Search() {
                     cursor: "pointer",
                   }}
                 >
-                  {cat === "ALL" ? "ALL" : cat.toUpperCase()}
+                  <Icon name="arrow-up-down" size={12} />
+                  SORT: {activeSortObj.label}
                 </KInteractive>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+              ) : null}
+            </div>
 
-      {renderDetailDrawer()}
-
-      <ScreenContainer
-        id="search-results-list"
-        padding="0 16px 16px"
-        gap={LK?.gap ?? "8px"}
-        style={{ minHeight: "300px" }}
-      >
-        {isLoading || state.asyncQueryState?.search?.status === "loading" ? (
-          <SkeletonCardList style={{ minHeight: "300px" }} />
-        ) : state.asyncQueryState?.search?.status === "timeout" ||
-          state.asyncQueryState?.search?.status === "error" ? (
-          <SurfacePanel
-            accent={V.err || "#FF6C6C"}
-            pad="20px 16px"
-            style={{
-              background: V.surf2,
-              textAlign: "center",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap,
-            }}
-          >
             <div
-              style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: V.rs,
-                border: "1px solid " + (V.err || "#FF6C6C"),
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: V.err || "#FF6C6C",
-              }}
+              role="group"
+              aria-label={`Filter ${directoryTab.toLowerCase()} category`}
+              style={{ display: "flex", flexWrap: "wrap", gap: tightGap }}
             >
-              <Icon name="wifi-off" size={22} />
-            </div>
-            <div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-medium, 14px)",
-                    lineHeight: "1.3",
-                    family: t.dfont,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                SEARCH QUERY TIMEOUT
-              </div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  marginTop: "4px",
-                  maxWidth: "280px",
-                }}
-              >
-                High grid server load prevented search query from completing.
-                Centralized recovery injected.
-              </div>
-            </div>
-            <ActionButton
-              variant="primary"
-              label="Retry Search"
-              onClick={() => {
-                actions.runAsyncQuery(
-                  "search",
-                  () => new Promise((resolve) => setTimeout(resolve, 300))
+              {categories.map((cat) => {
+                const on = activeCategory === cat;
+                return (
+                  <KInteractive
+                    key={cat}
+                    as="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setCategoryByTab((prev) => ({
+                        ...prev,
+                        [directoryTab]: cat,
+                      }));
+                      setPage(1);
+                    }}
+                    style={{
+                      height: "26px",
+                      padding: `0 calc(${pad} * 0.7)`,
+                      borderRadius: V.rs,
+                      border: "1px solid " + (on ? V.pri : V.outv),
+                      background: on ? V.priC : V.surf,
+                      color: on ? V.onpriC : V.ink2,
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                      letterSpacing: ".08em",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {cat === "ALL" ? "ALL" : cat.toUpperCase()}
+                  </KInteractive>
                 );
-              }}
-              style={{
-                padding: `0 calc(${pad} * 1.35)`,
-                gap,
-                letterSpacing: ".14em",
-              }}
-            >
-              <Icon name="refresh-cw" size={14} />
-              RETRY SEARCH
-            </ActionButton>
-          </SurfacePanel>
-        ) : (
-          <>
-            {pageItems.map(renderRow)}
-            {items.length === 0 ? (
-              <div
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {renderDetailDrawer()}
+
+        <TabPanel
+          index={activeDirectoryTabIndex}
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <ScreenContainer
+            id="search-results-list"
+            padding="0 16px 16px"
+            gap={LK?.gap ?? "8px"}
+            style={{ minHeight: "300px" }}
+          >
+            {isLoading ||
+            state.asyncQueryState?.search?.status === "loading" ? (
+              <SkeletonCardList style={{ minHeight: "300px" }} />
+            ) : state.asyncQueryState?.search?.status === "timeout" ||
+              state.asyncQueryState?.search?.status === "error" ? (
+              <SurfacePanel
+                accent={V.err || "#FF6C6C"}
+                pad="20px 16px"
                 style={{
-                  padding: `calc(${pad} * 2) 0`,
+                  background: V.surf2,
                   textAlign: "center",
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                }}
-              >
-                {emptyText}
-              </div>
-            ) : null}
-            {totalPages > 1 ? (
-              <div
-                style={{
                   display: "flex",
+                  flexDirection: "column",
                   alignItems: "center",
-                  justifyContent: "space-between",
                   gap,
-                  paddingTop: `calc(${pad} * 0.5)`,
                 }}
               >
-                <ActionButton
-                  compact
-                  label="Previous page"
-                  disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  style={{ height: "30px", padding: `0 calc(${pad} * 0.85)` }}
-                >
-                  PREV
-                </ActionButton>
                 <div
                   style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                    color: V.ink2,
-                    letterSpacing: ".1em",
+                    width: "44px",
+                    height: "44px",
+                    borderRadius: V.rs,
+                    border: "1px solid " + (V.err || "#FF6C6C"),
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: V.err || "#FF6C6C",
                   }}
                 >
-                  PAGE {safePage} OF {totalPages} · {items.length} RESULTS
+                  <Icon name="wifi-off" size={22} />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.3",
+                        family: t.dfont,
+                      }),
+                      color: V.ink,
+                    }}
+                  >
+                    SEARCH QUERY TIMEOUT
+                  </div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.5",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                      marginTop: "4px",
+                      maxWidth: "280px",
+                    }}
+                  >
+                    High grid server load prevented search query from
+                    completing. Centralized recovery injected.
+                  </div>
                 </div>
                 <ActionButton
-                  compact
-                  label="Next page"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  style={{ height: "30px", padding: `0 calc(${pad} * 0.85)` }}
+                  variant="primary"
+                  label="Retry Search"
+                  onClick={() => {
+                    actions.runAsyncQuery(
+                      "search",
+                      () => new Promise((resolve) => setTimeout(resolve, 300))
+                    );
+                  }}
+                  style={{
+                    padding: `0 calc(${pad} * 1.35)`,
+                    gap,
+                    letterSpacing: ".14em",
+                  }}
                 >
-                  NEXT
+                  <Icon name="refresh-cw" size={14} />
+                  RETRY SEARCH
                 </ActionButton>
-              </div>
-            ) : null}
-          </>
-        )}
-      </ScreenContainer>
+              </SurfacePanel>
+            ) : (
+              <>
+                {pageItems.map(renderRow)}
+                {items.length === 0 ? (
+                  <div
+                    style={{
+                      padding: `calc(${pad} * 2) 0`,
+                      textAlign: "center",
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.5",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    {emptyText}
+                  </div>
+                ) : null}
+                {totalPages > 1 ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap,
+                      paddingTop: `calc(${pad} * 0.5)`,
+                    }}
+                  >
+                    <ActionButton
+                      compact
+                      label="Previous page"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      style={{
+                        height: "30px",
+                        padding: `0 calc(${pad} * 0.85)`,
+                      }}
+                    >
+                      PREV
+                    </ActionButton>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
+                        color: V.ink2,
+                        letterSpacing: ".1em",
+                      }}
+                    >
+                      PAGE {safePage} OF {totalPages} · {items.length} RESULTS
+                    </div>
+                    <ActionButton
+                      compact
+                      label="Next page"
+                      disabled={safePage >= totalPages}
+                      onClick={() =>
+                        setPage((p) => Math.min(totalPages, p + 1))
+                      }
+                      style={{
+                        height: "30px",
+                        padding: `0 calc(${pad} * 0.85)`,
+                      }}
+                    >
+                      NEXT
+                    </ActionButton>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </ScreenContainer>
+        </TabPanel>
+      </TabGroup>
     </div>
   );
 }

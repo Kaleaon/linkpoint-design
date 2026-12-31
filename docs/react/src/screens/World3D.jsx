@@ -179,19 +179,32 @@ export default function World3D() {
     const parentRect = container
       ? container.getBoundingClientRect()
       : e.currentTarget.getBoundingClientRect();
-    // D42: keyboard activation carries no pointer position (clientX/Y are 0), // so centre the menu on the figure itself instead of clamping to (115, 115).
+    // D42: keyboard activation carries no pointer position (clientX/Y are 0),
+    // so centre the menu on the figure itself instead of clamping to (115, 115).
     const rect = e.currentTarget.getBoundingClientRect();
     const px = e.clientX || rect.left + rect.width / 2;
     const py = e.clientY || rect.top + rect.height / 2;
-    const x = px - parentRect.left;
-    const y = py - parentRect.top;
     const margin = RADIAL_PIE_GEOMETRY.safeMargin;
+    const viewportW = typeof window !== "undefined" ? window.innerWidth : 0;
+    const viewportH = typeof window !== "undefined" ? window.innerHeight : 0;
+    const minX =
+      parentRect.width >= margin * 2 ? parentRect.left + margin : margin;
+    const maxX =
+      parentRect.width >= margin * 2
+        ? parentRect.right - margin
+        : Math.max(margin, viewportW - margin);
+    const minY =
+      parentRect.height >= margin * 2 ? parentRect.top + margin : margin;
+    const maxY =
+      parentRect.height >= margin * 2
+        ? parentRect.bottom - margin
+        : Math.max(margin, viewportH - margin);
     setActionSheetTarget(null);
     setToolsMenuOpen(false);
     setPieMenu({
       target,
-      x: Math.max(margin, Math.min(parentRect.width - margin, x)),
-      y: Math.max(margin, Math.min(parentRect.height - margin, y)),
+      x: Math.max(minX, Math.min(maxX, px)),
+      y: Math.max(minY, Math.min(maxY, py)),
     });
   };
 

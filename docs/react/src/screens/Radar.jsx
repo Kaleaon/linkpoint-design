@@ -6,7 +6,13 @@ import Icon from "../components/Icon.jsx";
 import ElevationBadge from "../components/ElevationBadge.jsx";
 import KInteractive from "../components/KInteractive.jsx";
 import RadarScope from "../components/RadarScope.jsx";
+import AccordionSection from "../components/AccordionSection.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
+import {
+  isRadarFilterStripDefaultExpanded,
+  isRadarModerationDefaultExpanded,
+  isRadarSecondaryActionsDefaultExpanded,
+} from "../theme/declutterContracts.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
@@ -99,12 +105,28 @@ export default function Radar() {
   const actions = useAppActions();
   const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
   const [overflowTarget, setOverflowTarget] = useState(null);
+  const [filtersExpanded, setFiltersExpanded] = useState(() =>
+    isRadarFilterStripDefaultExpanded()
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [avatarFilter, setAvatarFilter] = useState("ALL");
   const [avatarSort, setAvatarSort] = useState("DISTANCE");
+  const [freezeOrder, setFreezeOrder] = useState(false);
+  const [secondaryExpanded, setSecondaryExpanded] = useState(() =>
+    isRadarSecondaryActionsDefaultExpanded()
+  );
+  const [moderationExpanded, setModerationExpanded] = useState(() =>
+    isRadarModerationDefaultExpanded()
+  );
 
   const objMode = state.rMode === "OBJ";
   const allItems = objMode ? RADAR_OBJECTS : RADAR_AVATARS;
+  const activeFilterCount =
+    (searchQuery.trim() ? 1 : 0) +
+    (avatarFilter !== "ALL" ? 1 : 0) +
+    (avatarSort !== "DISTANCE" ? 1 : 0) +
+    (freezeOrder ? 1 : 0);
+
   const rSrc = useMemo(() => {
     if (objMode) {
       return RADAR_OBJECTS.slice().sort((a, b) => a.distance - b.distance);
@@ -115,6 +137,18 @@ export default function Radar() {
       sort: avatarSort,
     });
   }, [objMode, searchQuery, avatarFilter, avatarSort]);
+
+  const openOverflow = (target) => {
+    setSecondaryExpanded(isRadarSecondaryActionsDefaultExpanded());
+    setModerationExpanded(isRadarModerationDefaultExpanded());
+    setOverflowTarget(target);
+  };
+
+  const closeOverflow = () => {
+    setOverflowTarget(null);
+    setSecondaryExpanded(isRadarSecondaryActionsDefaultExpanded());
+    setModerationExpanded(isRadarModerationDefaultExpanded());
+  };
 
   return (
     <>
@@ -173,126 +207,156 @@ export default function Radar() {
 
       {!objMode && (
         <div
-          data-testid="radar-filter-controls"
           style={{
             flex: "none",
-            display: "flex",
-            flexDirection: "column",
-            gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            padding: bleed
-              ? `calc(${pad} * 0.5) ${pad}`
-              : `calc(${pad} * 0.5) calc(${pad} * 1.35)`,
+            padding: bleed ? `0 ${pad}` : `0 calc(${pad} * 1.35)`,
           }}
         >
-          <SurfacePanel
-            pad={`calc(${pad} * 0.45) ${pad}`}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              minHeight: "40px",
-            }}
+          <AccordionSection
+            id="filters"
+            testIdPrefix="radar"
+            title="FILTERS & UTILITIES"
+            icon="sliders"
+            expanded={filtersExpanded}
+            onToggle={() => setFiltersExpanded((prev) => !prev)}
+            count={activeFilterCount > 0 ? activeFilterCount : undefined}
+            hasActiveOverride={activeFilterCount > 0}
+            activeBadgeText={`${activeFilterCount} ACTIVE`}
           >
-            <Icon name="search" size={14} style={{ color: V.ink2 }} />
-            <SearchCombobox
-              controlsId="radar-avatar-results"
-              resultCount={rSrc.length}
-              itemLabel="avatars"
-              placeholder="Filter nearby avatars..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+            <div
+              data-testid="radar-filter-controls"
               style={{
-                flex: 1,
-                background: "transparent",
-                border: "none",
-                color: V.ink,
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1.3",
-                  family: t.font,
-                }),
-              }}
-              ariaLabel="Filter nearby avatars"
-            />
-            {searchQuery && (
-              <ActionButton
-                compact
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear radar search"
-              >
-                <Icon name="x" size={12} />
-              </ActionButton>
-            )}
-          </SurfacePanel>
-
-          <div
-            role="group"
-            aria-label="Radar avatar filters"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            {RADAR_AVATAR_FILTERS.map((f) => {
-              const active = avatarFilter === f.id;
-              return (
-                <ActionButton
-                  key={f.id}
-                  compact
-                  primary={active}
-                  data-testid={`radar-filter-${f.id.toLowerCase()}`}
-                  aria-pressed={active}
-                  onClick={() => setAvatarFilter(f.id)}
-                >
-                  {f.label}
-                </ActionButton>
-              );
-            })}
-          </div>
-
-          <div
-            role="group"
-            aria-label="Sort nearby avatars"
-            data-testid="radar-sort-controls"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            <span
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                letterSpacing: ".12em",
-                color: V.ink2,
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
               }}
             >
-              SORT
-            </span>
-            {RADAR_AVATAR_SORTS.map((opt) => {
-              const active = avatarSort === opt.id;
-              return (
+              <SurfacePanel
+                pad={`calc(${pad} * 0.45) ${pad}`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  minHeight: "44px",
+                }}
+              >
+                <Icon name="search" size={14} style={{ color: V.ink2 }} />
+                <SearchCombobox
+                  controlsId="radar-avatar-results"
+                  resultCount={rSrc.length}
+                  itemLabel="avatars"
+                  placeholder="Filter nearby avatars..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{
+                    flex: 1,
+                    background: "transparent",
+                    border: "none",
+                    color: V.ink,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
+                  }}
+                  ariaLabel="Filter nearby avatars"
+                />
+                {searchQuery && (
+                  <ActionButton
+                    compact
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear radar search"
+                    style={{ minHeight: "44px" }}
+                  >
+                    <Icon name="x" size={12} />
+                  </ActionButton>
+                )}
+              </SurfacePanel>
+
+              <div
+                role="group"
+                aria-label="Radar avatar filters"
+                data-testid="radar-filter-chip-strip"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                {RADAR_AVATAR_FILTERS.map((f) => {
+                  const active = avatarFilter === f.id;
+                  return (
+                    <ActionButton
+                      key={f.id}
+                      compact
+                      primary={active}
+                      data-testid={`radar-filter-${f.id.toLowerCase()}`}
+                      aria-pressed={active}
+                      onClick={() => setAvatarFilter(f.id)}
+                      style={{ minHeight: "44px" }}
+                    >
+                      {f.label}
+                    </ActionButton>
+                  );
+                })}
                 <ActionButton
-                  key={opt.id}
                   compact
-                  primary={active}
-                  data-testid={`radar-sort-${opt.id.toLowerCase()}`}
-                  aria-pressed={active}
-                  onClick={() => setAvatarSort(opt.id)}
+                  primary={freezeOrder}
+                  data-testid="radar-freeze-order"
+                  aria-pressed={freezeOrder}
+                  onClick={() => setFreezeOrder((prev) => !prev)}
+                  label="Freeze radar order"
+                  style={{ minHeight: "44px" }}
                 >
-                  {opt.label}
+                  {freezeOrder ? "ORDER FROZEN" : "FREEZE ORDER"}
                 </ActionButton>
-              );
-            })}
-          </div>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Sort nearby avatars"
+                data-testid="radar-sort-controls"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    letterSpacing: ".12em",
+                    color: V.ink2,
+                  }}
+                >
+                  SORT
+                </span>
+                {RADAR_AVATAR_SORTS.map((opt) => {
+                  const active = avatarSort === opt.id;
+                  return (
+                    <ActionButton
+                      key={opt.id}
+                      compact
+                      primary={active}
+                      data-testid={`radar-sort-${opt.id.toLowerCase()}`}
+                      aria-pressed={active}
+                      onClick={() => setAvatarSort(opt.id)}
+                      style={{ minHeight: "44px" }}
+                    >
+                      {opt.label}
+                    </ActionButton>
+                  );
+                })}
+              </div>
+            </div>
+          </AccordionSection>
         </div>
       )}
 
@@ -648,7 +712,7 @@ export default function Radar() {
                   <ActionButton
                     data-testid="radar-action-more"
                     onClick={() =>
-                      setOverflowTarget({
+                      openOverflow({
                         name,
                         objMode,
                         secondaryActs,
@@ -703,69 +767,74 @@ export default function Radar() {
                     </span>
                     <ActionButton
                       compact
-                      onClick={() => setOverflowTarget(null)}
+                      onClick={closeOverflow}
                       label="Close more actions sheet"
                     >
                       <Icon name="x" size={13} />
                     </ActionButton>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    }}
+                  <AccordionSection
+                    id="secondary"
+                    testIdPrefix="radar-overflow"
+                    title={objMode ? "OBJECT ACTIONS" : "SECONDARY ACTIONS"}
+                    count={secondaryActs.length}
+                    expanded={secondaryExpanded}
+                    onToggle={() => setSecondaryExpanded((prev) => !prev)}
                   >
-                    {secondaryActs.map((label, i) => (
-                      <ActionButton
-                        key={i}
-                        onClick={() => {
-                          handleAction(label);
-                          setOverflowTarget(null);
-                        }}
-                        label={label}
-                      >
-                        {label}
-                      </ActionButton>
-                    ))}
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.dfont,
-                      }),
-                      letterSpacing: ".18em",
-                      color: V.err,
-                      paddingTop: "4px",
-                      borderTop: "1px solid " + V.outv,
-                    }}
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      {secondaryActs.map((label, i) => (
+                        <ActionButton
+                          key={i}
+                          onClick={() => {
+                            handleAction(label);
+                            closeOverflow();
+                          }}
+                          label={label}
+                          style={{ minHeight: "44px" }}
+                        >
+                          {label}
+                        </ActionButton>
+                      ))}
+                    </div>
+                  </AccordionSection>
+                  <AccordionSection
+                    id="moderation"
+                    testIdPrefix="radar-overflow"
+                    title={objMode ? "OBJECT MODERATION" : "MODERATION"}
+                    danger
+                    count={mods.length}
+                    expanded={moderationExpanded}
+                    onToggle={() => setModerationExpanded((prev) => !prev)}
                   >
-                    {objMode ? "OBJECT MODERATION" : "MODERATION"}
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    }}
-                  >
-                    {mods.map((label, i) => (
-                      <ActionButton
-                        key={i}
-                        danger
-                        onClick={() => {
-                          handleModeration(label);
-                          setOverflowTarget(null);
-                        }}
-                        label={label}
-                      >
-                        {label}
-                      </ActionButton>
-                    ))}
-                  </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      {mods.map((label, i) => (
+                        <ActionButton
+                          key={i}
+                          danger
+                          onClick={() => {
+                            handleModeration(label);
+                            closeOverflow();
+                          }}
+                          label={label}
+                          style={{ minHeight: "44px" }}
+                        >
+                          {label}
+                        </ActionButton>
+                      ))}
+                    </div>
+                  </AccordionSection>
                 </div>
               ) : null}
             </SurfacePanel>

@@ -25,8 +25,8 @@ import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import { parShift } from "./ConsoleFrame.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
-import RadialPieMenu from "./RadialPieMenu.jsx";
-import KInteractive from "./KInteractive.jsx";
+import RadialPieMenu, { RADIAL_PIE_GEOMETRY } from "./RadialPieMenu.jsx";
+import KInteractive, { KButton } from "./KInteractive.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
@@ -150,6 +150,8 @@ const DesktopScene = memo(function DesktopScene({
 
   return (
     <div
+      tabIndex={0}
+      aria-label="Desktop 3D Scene — Heliotrope Land"
       onMouseDown={actions.sceneDown}
       onMouseMove={actions.sceneMove}
       onMouseUp={actions.sceneUp}
@@ -158,6 +160,11 @@ const DesktopScene = memo(function DesktopScene({
       onContextMenu={(e) =>
         openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
       }
+      onKeyDown={(e) => {
+        if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+          openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e);
+        }
+      }}
       style={flScene}
     >
       <div style={flHorizon} />
@@ -172,21 +179,62 @@ const DesktopScene = memo(function DesktopScene({
           bottom: "52px",
           display: "flex",
           alignItems: "center",
-          height: "24px",
-          padding: "0 11px",
-          background: V.surf,
-          color: V.ink2,
-          ...createTypographyStyle({
-            weight: "500",
-            size: "var(--ktheme-font-size-micro, 10px)",
-            lineHeight: "1",
-            family: t.font,
-          }),
-          letterSpacing: ".08em",
-          borderLeft: "5px solid " + V.sec2,
+          gap: "6px",
         }}
       >
-        {regionRead}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            height: "24px",
+            padding: "0 11px",
+            background: V.surf,
+            color: V.ink2,
+            ...createTypographyStyle({
+              weight: "500",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".08em",
+            borderLeft: "5px solid " + V.sec2,
+          }}
+        >
+          {regionRead}
+        </div>
+        <KButton
+          data-testid="desktop-scene-context-trigger"
+          label="Open scene context menu for Heliotrope Land"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) =>
+            openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
+          }
+          style={{
+            height: "24px",
+            minHeight:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            padding: "0 9px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "5px",
+            background: V.surf,
+            color: V.pri,
+            border: "1px solid " + V.outv,
+            borderRadius: isSweepDesk ? "999px" : V.rs,
+            cursor: "pointer",
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".08em",
+          }}
+        >
+          <Icon name="crosshair" size={12} />
+          <span>SCENE MENU</span>
+        </KButton>
       </div>
 
       {/* Firestorm Camera & Orbit HUD Overlay */}
@@ -510,10 +558,22 @@ export default function FloatersDesktop() {
   const openPieMenu = useCallback((target, e) => {
     e.preventDefault();
     e.stopPropagation();
+    const rect = e.currentTarget?.getBoundingClientRect?.();
+    const rawX =
+      e.clientX ||
+      (rect && rect.width > 0
+        ? rect.left + rect.width / 2
+        : window.innerWidth / 2);
+    const rawY =
+      e.clientY ||
+      (rect && rect.height > 0
+        ? rect.top + rect.height / 2
+        : window.innerHeight / 2);
+    const margin = RADIAL_PIE_GEOMETRY.safeMargin;
     setPieMenu({
       target,
-      x: Math.max(120, Math.min(window.innerWidth - 120, e.clientX)),
-      y: Math.max(120, Math.min(window.innerHeight - 120, e.clientY)),
+      x: Math.max(margin, Math.min(window.innerWidth - margin, rawX)),
+      y: Math.max(margin, Math.min(window.innerHeight - margin, rawY)),
     });
   }, []);
 
