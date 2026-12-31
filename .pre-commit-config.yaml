@@ -58,6 +58,11 @@ repos:
         types: [json]
         args: ["--schemafile", "docs/skin-contracts-schema.v1.json"]
       - id: check-jsonschema
+        name: check-jsonschema (skin contracts v2)
+        files: ^docs/skin-contracts\.v2\.json$
+        types: [json]
+        args: ["--schemafile", "docs/skin-contracts-schema.v2.json"]
+      - id: check-jsonschema
         name: check-jsonschema (declutter contracts)
         files: ^docs/declutter-contracts\.v1\.json$
         types: [json]

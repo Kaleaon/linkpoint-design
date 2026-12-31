@@ -620,15 +620,159 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+export const REQUIRED_BANNER_TONES = [
+  "ERROR",
+  "WARNING",
+  "POSITIVE",
+  "PRIMARY",
+  "NEUTRAL",
+];
+
+export const REQUIRED_BEVEL_FORWARDING_SURFACES = [
+  "FLOATER_CAPTION_BUTTON",
+  "DESKTOP_TASKBAR_TOGGLE",
+  "SEGMENTED_SELECTOR",
+  "THEMED_SURFACE",
+  "TEXT_FIELD_WELL",
+];
+
+/**
+ * Validates docs/skin-contracts.v2.json against docs/skin-contracts-schema.v2.json
+ * and checks cross-platform invariants for inline status banners, tactile bevel
+ * forwarding surfaces, theme contrast policies, control semantics, and adaptive layouts.
+ */
+export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "skin-contracts-schema.v2.json");
+  const dataPath = path.join(docsDir, "skin-contracts.v2.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/skin-contracts.v2.json: $schema (${data.$schema}) does not match skin-contracts-schema.v2.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/skin-contracts.v2.json: ${err}`);
+  }
+
+  // Verify 5 semantic banner tones & live-region priority
+  const tones = data.inlineStatusBanner?.tones || {};
+  for (const tone of REQUIRED_BANNER_TONES) {
+    if (!tones[tone]) {
+      errors.push(
+        `docs/skin-contracts.v2.json: inlineStatusBanner.tones missing required tone "${tone}"`
+      );
+    }
+  }
+  if (tones.ERROR && tones.ERROR.liveRegionPriority !== "ASSERTIVE") {
+    errors.push(
+      `docs/skin-contracts.v2.json: inlineStatusBanner.tones.ERROR must use ASSERTIVE liveRegionPriority`
+    );
+  }
+  for (const politeTone of ["WARNING", "POSITIVE", "PRIMARY", "NEUTRAL"]) {
+    if (
+      tones[politeTone] &&
+      tones[politeTone].liveRegionPriority !== "POLITE"
+    ) {
+      errors.push(
+        `docs/skin-contracts.v2.json: inlineStatusBanner.tones.${politeTone} must use POLITE liveRegionPriority`
+      );
+    }
+  }
+
+  // Verify all 5 bevel forwarding surfaces & non-color disabled guardrail
+  const surfaceNames = new Set(
+    (data.tactileBevelSurfaces?.forwardingSurfaces || []).map((s) => s.name)
+  );
+  for (const reqSurface of REQUIRED_BEVEL_FORWARDING_SURFACES) {
+    if (!surfaceNames.has(reqSurface)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: tactileBevelSurfaces missing required forwarding surface "${reqSurface}"`
+      );
+    }
+  }
+  if (data.tactileBevelSurfaces?.disabledConveyedByBevelAlphaAlone !== false) {
+    errors.push(
+      `docs/skin-contracts.v2.json: tactileBevelSurfaces.disabledConveyedByBevelAlphaAlone must be false`
+    );
+  }
+
+  // Verify Mac Aqua, Liquid Glass, Pip-Boy high-contrast floors
+  const macAqua = data.themeContrastPolicies?.macAqua;
+  if (
+    macAqua &&
+    (macAqua.highContrastTextFloor < 7 || macAqua.highContrastChromeFloor < 4.5)
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themeContrastPolicies.macAqua must preserve 7.0:1 text and 4.5:1 chrome high-contrast floors`
+    );
+  }
+
+  // Verify control semantics non-color & mutual exclusion invariants
+  if (
+    data.controlSemantics?.themedButtonStateSemantics
+      ?.checkedAndSelectedMutuallyExclusive !== true
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themedButtonStateSemantics.checkedAndSelectedMutuallyExclusive must be true`
+    );
+  }
+  if (
+    data.controlSemantics?.themedTextFieldErrorPolicy?.errorIsColorOnly !==
+    false
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themedTextFieldErrorPolicy.errorIsColorOnly must be false`
+    );
+  }
+
+  // Verify adaptive split cockpit bounds
+  const split = data.adaptiveLayouts?.adaptiveSplitCockpit;
+  if (
+    split &&
+    (split.wideLayoutMinWidth !== 840 ||
+      split.minPaneWidth !== 320 ||
+      split.maxPaneWidth !== 420)
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: adaptiveSplitCockpit must preserve wideLayoutMinWidth=840 and pane bounds 320..420`
+    );
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      bannerTones: Object.keys(tones).length,
+      bevelSurfaces: surfaceNames.size,
+      contrastPolicies: Object.keys(data.themeContrastPolicies || {}).length,
+      controlSemantics: Object.keys(data.controlSemantics || {}).length,
+      adaptiveLayouts: Object.keys(data.adaptiveLayouts || {}).length,
+    },
+  };
+}
+
 export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const icons = validateIconRegistry(repoRoot);
   const skins = validateSkinContracts(repoRoot);
+  const skinsV2 = validateSkinContractsV2(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
   return {
-    valid: icons.valid && skins.valid && declutter.valid,
-    errors: [...icons.errors, ...skins.errors, ...declutter.errors],
+    valid: icons.valid && skins.valid && skinsV2.valid && declutter.valid,
+    errors: [
+      ...icons.errors,
+      ...skins.errors,
+      ...skinsV2.errors,
+      ...declutter.errors,
+    ],
     icons,
     skins,
+    skinsV2,
     declutter,
   };
 }
@@ -645,6 +789,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts.`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, skin-contracts v2 (${result.skinsV2.counts.bannerTones} banner tones, ${result.skinsV2.counts.bevelSurfaces} bevel surfaces, ${result.skinsV2.counts.contrastPolicies} contrast policies, ${result.skinsV2.counts.controlSemantics} control semantics, ${result.skinsV2.counts.adaptiveLayouts} adaptive layouts), ${result.declutter.counts.contracts} declutter contracts.`
   );
 }

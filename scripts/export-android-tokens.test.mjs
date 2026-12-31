@@ -527,11 +527,12 @@ describe("Android schema v6 token exporter", () => {
     );
   });
 
-  it("supports CLI --out and --validate end-to-end", () => {
+  it("supports CLI --out, --skin-contracts-v2-out, and --validate end-to-end", () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "linkpoint-android-export-")
     );
     const outFile = path.join(tmpDir, "canonical-tokens.json");
+    const skinV2OutFile = path.join(tmpDir, "skin-contracts.v2.json");
     try {
       const stdout = execFileSync(
         process.execPath,
@@ -539,17 +540,38 @@ describe("Android schema v6 token exporter", () => {
           path.join(REPO_ROOT, "scripts", "export-android-tokens.mjs"),
           "--out",
           outFile,
+          "--skin-contracts-v2-out",
+          skinV2OutFile,
           "--validate",
         ],
         { cwd: REPO_ROOT, encoding: "utf8" }
       );
-      assert.match(stdout, /Wrote schema v6 bundle/);
+      assert.match(stdout, /Wrote schema v7 bundle/);
       assert.ok(fs.existsSync(outFile), "Expected output file to be written");
+      assert.ok(
+        fs.existsSync(skinV2OutFile),
+        "Expected skin-contracts.v2.json output file to be written"
+      );
 
       const parsed = JSON.parse(fs.readFileSync(outFile, "utf8"));
-      assert.equal(parsed.schemaVersion, 6);
+      assert.equal(parsed.schemaVersion, 7);
       assert.equal(parsed.palettes.length, 64);
       assert.equal(parsed.layouts.length, 21);
+      assert.equal(parsed.densityTokens.minTouchTarget, 48);
+      assert.deepEqual(Object.keys(parsed.densityTokens.tiers).sort(), [
+        "COMFORTABLE",
+        "COMPACT",
+        "STANDARD",
+      ]);
+      assert.equal(parsed.tactileBevel.disabledAlphaScale, 0.38);
+      assert.equal(parsed.tactileBevel.highContrastAlphaScale, 0);
+      assert.equal(parsed.tactileBevel.normalRimWidth, 1);
+      assert.equal(parsed.tactileBevel.highContrastRimWidthFloor, 2);
+
+      const skinV2 = JSON.parse(fs.readFileSync(skinV2OutFile, "utf8"));
+      assert.equal(skinV2.schemaVersion, 2);
+      assert.match(skinV2.contentHash, /^sha256:[0-9a-f]{64}$/);
+      assert.ok(skinV2.sourceCommit);
 
       const payloadCore = { ...parsed };
       delete payloadCore.sourceCommit;
@@ -558,6 +580,76 @@ describe("Android schema v6 token exporter", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("exports all 15 density tokens per tier, layout overrides, and tactile bevel alpha tables", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.schemaVersion, 7);
+    assert.equal(bundle.densityTokens.minTouchTarget, 48);
+    assert.deepEqual(bundle.densityTokens.compactGapClamp, { min: 4, max: 6 });
+
+    for (const tierName of ["COMPACT", "STANDARD", "COMFORTABLE"]) {
+      const tier = bundle.densityTokens.tiers[tierName];
+      assert.ok(tier, `Missing tier ${tierName}`);
+      assert.equal(
+        Object.keys(tier).length,
+        15,
+        `Tier ${tierName} must have exactly 15 resolved density tokens`
+      );
+      assert.equal(
+        tier.minTouchTarget,
+        48,
+        `Tier ${tierName} minTouchTarget must be 48`
+      );
+    }
+
+    assert.deepEqual(Object.keys(bundle.densityTokens.layoutOverrides).sort(), [
+      "BOTTOM_TERMINAL",
+      "FRUTIGER_AERO",
+      "SWISS_GRID",
+    ]);
+    assert.equal(
+      bundle.densityTokens.layoutOverrides.SWISS_GRID.rowVerticalPadding,
+      16
+    );
+    assert.equal(
+      bundle.densityTokens.layoutOverrides.SWISS_GRID.sectionSpacing,
+      24
+    );
+    assert.equal(
+      bundle.densityTokens.layoutOverrides.FRUTIGER_AERO
+        .inheritListSpacingFromGap,
+      true
+    );
+    assert.equal(
+      bundle.densityTokens.layoutOverrides.BOTTOM_TERMINAL.microSpacing,
+      3
+    );
+
+    assert.deepEqual(bundle.tactileBevel.raised.light, {
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.42,
+      bottomArc: 0.24,
+    });
+    assert.deepEqual(bundle.tactileBevel.raised.dark, {
+      topSheen: 0.08,
+      bottomSheen: 0.12,
+      topArc: 0.22,
+      bottomArc: 0.34,
+    });
+    assert.deepEqual(bundle.tactileBevel.sunken.light, {
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.28,
+      bottomArc: 0.24,
+    });
+    assert.deepEqual(bundle.tactileBevel.sunken.dark, {
+      topSheen: 0.22,
+      bottomSheen: 0.06,
+      topArc: 0.4,
+      bottomArc: 0.14,
+    });
   });
 
   it("keeps win95_classic adaptation and exported desktopAdaptation aligned with retro_os", async () => {

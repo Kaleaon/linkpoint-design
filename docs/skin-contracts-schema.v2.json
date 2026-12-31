@@ -1,0 +1,869 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical skin-control, AGSL shader, contrast, and adaptive layout contracts schema (v2)",
+  "description": "Schema for docs/skin-contracts.v2.json: extends v1 with declarative cross-platform contracts for ThemedInlineStatusBanner, tactile bevel forwarding surfaces, Mac Aqua / Liquid Glass / Pip-Boy contrast policies, ThemedButtonStateSemantics, ThemedTextFieldErrorPolicy, and adaptive layouts (AdaptiveSplitCockpit, AdaptiveComposerInputBar, AdaptiveCardActionBar, HingeSafeModalFrame).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "metadata",
+    "shaders",
+    "navChrome",
+    "chromeEnums",
+    "surfaceTreatments",
+    "accessibilityGuardrails",
+    "inlineStatusBanner",
+    "tactileBevelSurfaces",
+    "themeContrastPolicies",
+    "controlSemantics",
+    "adaptiveLayouts"
+  ],
+  "$defs": {
+    "scalarUniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "unit",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "default": { "type": "number" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "vec2Uniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "glslType", "unit", "min", "default", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float2" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "default": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "vec4Uniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "unit",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float4" },
+        "unit": { "type": "string", "minLength": 1 },
+        "min": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "max": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "default": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "colorUniform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "glslType",
+        "colorRole",
+        "alphaMin",
+        "alphaMax",
+        "description"
+      ],
+      "properties": {
+        "name": { "type": "string", "pattern": "^u[A-Z][A-Za-z0-9]*$" },
+        "glslType": { "type": "string", "const": "float4" },
+        "colorRole": { "type": "string", "minLength": 1 },
+        "alphaMin": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alphaMax": { "type": "number", "minimum": 0, "maximum": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "shaderContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceSymbol",
+        "sourceFile",
+        "minApiLevel",
+        "fallbackMinApiLevel",
+        "fallbackStrategy",
+        "defaultCornerRadiusDp",
+        "uniforms",
+        "derivedBounds"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+        "sourceSymbol": { "type": "string", "minLength": 1 },
+        "sourceFile": { "type": "string", "minLength": 1 },
+        "minApiLevel": { "type": "integer", "minimum": 33 },
+        "fallbackMinApiLevel": {
+          "type": "integer",
+          "minimum": 26,
+          "maximum": 32
+        },
+        "fallbackStrategy": { "type": "string", "minLength": 1 },
+        "defaultCornerRadiusDp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "uniforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/scalarUniform" },
+              { "$ref": "#/$defs/vec2Uniform" },
+              { "$ref": "#/$defs/vec4Uniform" },
+              { "$ref": "#/$defs/colorUniform" }
+            ]
+          }
+        },
+        "derivedBounds": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["number", "string", "boolean"]
+          }
+        }
+      }
+    },
+    "chromeEnumEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "bannerToneSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "containerSource",
+        "borderRole",
+        "contentRole",
+        "iconTintRole",
+        "liveRegionPriority"
+      ],
+      "properties": {
+        "containerSource": {
+          "type": "string",
+          "enum": [
+            "subtleErrorTint",
+            "subtlePrimaryTint",
+            "surfaceContainerLow"
+          ]
+        },
+        "borderRole": { "type": "string", "minLength": 1 },
+        "contentRole": { "type": "string", "minLength": 1 },
+        "iconTintRole": { "type": "string", "minLength": 1 },
+        "liveRegionPriority": {
+          "type": "string",
+          "enum": ["ASSERTIVE", "POLITE"]
+        }
+      }
+    },
+    "bevelSurfaceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "forwardsEnabled",
+        "forwardsHighContrast",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "FLOATER_CAPTION_BUTTON",
+            "DESKTOP_TASKBAR_TOGGLE",
+            "SEGMENTED_SELECTOR",
+            "THEMED_SURFACE",
+            "TEXT_FIELD_WELL"
+          ]
+        },
+        "forwardsEnabled": { "type": "boolean" },
+        "forwardsHighContrast": { "type": "boolean" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "version", "references"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "layoutSchema",
+            "webLookHelpers",
+            "androidShaders",
+            "androidLookResolver",
+            "androidSkinControls"
+          ],
+          "properties": {
+            "layoutSchema": { "type": "string", "minLength": 1 },
+            "webLookHelpers": { "type": "string", "minLength": 1 },
+            "androidShaders": { "type": "string", "minLength": 1 },
+            "androidLookResolver": { "type": "string", "minLength": 1 },
+            "androidSkinControls": { "type": "string", "minLength": 1 },
+            "tokenSchemaV7": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "shaders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["REFRACTIVE_GLASS_AGSL", "FRUTIGER_AERO_GLOSS_AGSL"],
+      "properties": {
+        "REFRACTIVE_GLASS_AGSL": { "$ref": "#/$defs/shaderContract" },
+        "FRUTIGER_AERO_GLOSS_AGSL": { "$ref": "#/$defs/shaderContract" }
+      }
+    },
+    "navChrome": {
+      "type": "array",
+      "minItems": 21,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "surfaceTreatment",
+          "webCardLook",
+          "requiresExplicitControlBranch",
+          "description"
+        ],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "surfaceTreatment": {
+            "type": "string",
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED", "AQUA_PORCELAIN"]
+          },
+          "webCardLook": {
+            "type": "string",
+            "enum": [
+              "bevel",
+              "box",
+              "cap",
+              "chamfer",
+              "crt",
+              "flat",
+              "frosted",
+              "gloss",
+              "quiet",
+              "rule",
+              "soft",
+              "tonal"
+            ]
+          },
+          "requiresExplicitControlBranch": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "chromeEnums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["SliderTrackStyle", "LoginHeaderStyle", "PreviewCardChrome"],
+      "properties": {
+        "SliderTrackStyle": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "LoginHeaderStyle": {
+          "type": "array",
+          "minItems": 22,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "PreviewCardChrome": {
+          "type": "array",
+          "minItems": 15,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        }
+      }
+    },
+    "surfaceTreatments": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "webCardLooks", "shaderId", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": ["STANDARD", "BEVEL", "GLOSS", "FROSTED", "AQUA_PORCELAIN"]
+          },
+          "webCardLooks": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "bevel",
+                "box",
+                "cap",
+                "chamfer",
+                "crt",
+                "flat",
+                "frosted",
+                "gloss",
+                "quiet",
+                "rule",
+                "soft",
+                "tonal"
+              ]
+            }
+          },
+          "shaderId": {
+            "type": ["string", "null"],
+            "enum": ["REFRACTIVE_GLASS_AGSL", "FRUTIGER_AERO_GLOSS_AGSL", null]
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "accessibilityGuardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minTouchTargetDp",
+        "appleHostMinTouchTargetPt",
+        "minChromeContrastRatio",
+        "minTextContrastRatio",
+        "highContrastChromeRatio",
+        "highContrastTextRatio",
+        "requiredSemantics"
+      ],
+      "properties": {
+        "minTouchTargetDp": { "type": "integer", "minimum": 48 },
+        "appleHostMinTouchTargetPt": { "type": "integer", "minimum": 44 },
+        "minChromeContrastRatio": { "type": "number", "minimum": 3.0 },
+        "minTextContrastRatio": { "type": "number", "minimum": 4.5 },
+        "highContrastChromeRatio": { "type": "number", "minimum": 4.5 },
+        "highContrastTextRatio": { "type": "number", "minimum": 7.0 },
+        "requiredSemantics": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "inlineStatusBanner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tones",
+        "tonalBorderSuppression",
+        "liveRegion",
+        "actionSlotPadding",
+        "surfaceRoleRouting"
+      ],
+      "properties": {
+        "tones": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ERROR", "WARNING", "POSITIVE", "PRIMARY", "NEUTRAL"],
+          "properties": {
+            "ERROR": { "$ref": "#/$defs/bannerToneSpec" },
+            "WARNING": { "$ref": "#/$defs/bannerToneSpec" },
+            "POSITIVE": { "$ref": "#/$defs/bannerToneSpec" },
+            "PRIMARY": { "$ref": "#/$defs/bannerToneSpec" },
+            "NEUTRAL": { "$ref": "#/$defs/bannerToneSpec" }
+          }
+        },
+        "tonalBorderSuppression": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "suppressedWhenCardStyleIs",
+            "restoredInHighContrast",
+            "tonalSemanticBlendFraction"
+          ],
+          "properties": {
+            "suppressedWhenCardStyleIs": { "type": "string", "const": "TONAL" },
+            "restoredInHighContrast": { "type": "boolean", "const": true },
+            "tonalSemanticBlendFraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "liveRegion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "errorPriority",
+            "defaultPriority",
+            "callerOverrideWins"
+          ],
+          "properties": {
+            "errorPriority": { "type": "string", "const": "ASSERTIVE" },
+            "defaultPriority": { "type": "string", "const": "POLITE" },
+            "callerOverrideWins": { "type": "boolean", "const": true }
+          }
+        },
+        "actionSlotPadding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "trailingOnlyVerticalPadding",
+            "defaultVerticalPadding",
+            "iconSize"
+          ],
+          "properties": {
+            "trailingOnlyVerticalPadding": { "type": "number", "minimum": 0 },
+            "defaultVerticalPadding": { "type": "number", "minimum": 0 },
+            "iconSize": { "type": "number", "minimum": 0 }
+          }
+        },
+        "surfaceRoleRouting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cardRoleCardStyles", "defaultRole"],
+          "properties": {
+            "cardRoleCardStyles": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "defaultRole": { "type": "string", "const": "TILE" }
+          }
+        }
+      }
+    },
+    "tactileBevelSurfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forwardingSurfaces",
+        "previewCardBevelChrome",
+        "disabledAlphaScale",
+        "highContrastAlphaScale",
+        "normalRimWidth",
+        "highContrastRimWidthFloor",
+        "disabledConveyedByBevelAlphaAlone"
+      ],
+      "properties": {
+        "forwardingSurfaces": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/bevelSurfaceEntry" }
+        },
+        "previewCardBevelChrome": {
+          "type": "string",
+          "const": "SKEUOMORPH_TACTILE"
+        },
+        "disabledAlphaScale": { "type": "number", "minimum": 0, "maximum": 1 },
+        "highContrastAlphaScale": { "type": "number", "const": 0 },
+        "normalRimWidth": { "type": "number", "minimum": 0 },
+        "highContrastRimWidthFloor": { "type": "number", "minimum": 2 },
+        "disabledConveyedByBevelAlphaAlone": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "themeContrastPolicies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["macAqua", "liquidGlass", "pipBoy"],
+      "properties": {
+        "macAqua": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "standardTextFloor",
+            "standardChromeFloor",
+            "highContrastTextFloor",
+            "highContrastChromeFloor",
+            "suppressEffectsWhenHighContrastOrGlassDisabled",
+            "forceOpaqueContainerWhenSuppressed",
+            "suppressedEffects"
+          ],
+          "properties": {
+            "standardTextFloor": { "type": "number", "minimum": 4.5 },
+            "standardChromeFloor": { "type": "number", "minimum": 3.0 },
+            "highContrastTextFloor": { "type": "number", "minimum": 7.0 },
+            "highContrastChromeFloor": { "type": "number", "minimum": 4.5 },
+            "suppressEffectsWhenHighContrastOrGlassDisabled": {
+              "type": "boolean",
+              "const": true
+            },
+            "forceOpaqueContainerWhenSuppressed": {
+              "type": "boolean",
+              "const": true
+            },
+            "suppressedEffects": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "liquidGlass": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "standardTextFloor",
+            "standardChromeFloor",
+            "highContrastTextFloor",
+            "highContrastChromeFloor",
+            "highContrastCollapsesToOpaqueSurfaceContainerHigh",
+            "sectionAlpha",
+            "sectionRefraction",
+            "chromeTokens"
+          ],
+          "properties": {
+            "standardTextFloor": { "type": "number", "minimum": 4.5 },
+            "standardChromeFloor": { "type": "number", "minimum": 3.0 },
+            "highContrastTextFloor": { "type": "number", "minimum": 7.0 },
+            "highContrastChromeFloor": { "type": "number", "minimum": 4.5 },
+            "highContrastCollapsesToOpaqueSurfaceContainerHigh": {
+              "type": "boolean",
+              "const": true
+            },
+            "sectionAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+            "sectionRefraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            },
+            "chromeTokens": {
+              "type": "array",
+              "minItems": 5,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "pipBoy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lightBackgroundLuminanceThreshold",
+            "outgoingFillMinSeparation",
+            "outgoingLiveFillMinSeparation",
+            "minTouchTarget",
+            "compassTickCount",
+            "joystickTickCount",
+            "crosshairAlpha",
+            "shoutRingAlpha",
+            "chatRingAlpha",
+            "whisperRingAlpha",
+            "darkTerrainScrimAlpha",
+            "lightTerrainScrimAlpha",
+            "standardTextFloor",
+            "highContrastTextFloor",
+            "standardChromeFloor",
+            "highContrastChromeFloor"
+          ],
+          "properties": {
+            "lightBackgroundLuminanceThreshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "outgoingFillMinSeparation": { "type": "number", "minimum": 1 },
+            "outgoingLiveFillMinSeparation": { "type": "number", "minimum": 1 },
+            "minTouchTarget": { "type": "number", "minimum": 48 },
+            "compassTickCount": { "type": "integer", "minimum": 1 },
+            "joystickTickCount": { "type": "integer", "minimum": 1 },
+            "crosshairAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+            "shoutRingAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+            "chatRingAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+            "whisperRingAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "darkTerrainScrimAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "lightTerrainScrimAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "standardTextFloor": { "type": "number", "minimum": 4.5 },
+            "highContrastTextFloor": { "type": "number", "minimum": 7.0 },
+            "standardChromeFloor": { "type": "number", "minimum": 3.0 },
+            "highContrastChromeFloor": { "type": "number", "minimum": 4.5 }
+          }
+        }
+      }
+    },
+    "controlSemantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["themedButtonStateSemantics", "themedTextFieldErrorPolicy"],
+      "properties": {
+        "themedButtonStateSemantics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkedAndSelectedMutuallyExclusive",
+            "roles",
+            "menuItemSupportsChecked",
+            "iconToggleActiveFillOpacity",
+            "iconToggleDisabledBorderOpacity",
+            "stateConveyedByColorAlone"
+          ],
+          "properties": {
+            "checkedAndSelectedMutuallyExclusive": {
+              "type": "boolean",
+              "const": true
+            },
+            "roles": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "menuItemSupportsChecked": { "type": "boolean", "const": false },
+            "iconToggleActiveFillOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "iconToggleDisabledBorderOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "stateConveyedByColorAlone": { "type": "boolean", "const": false }
+          }
+        },
+        "themedTextFieldErrorPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "errorIsColorOnly",
+            "requiresNonColorAffordance",
+            "effectiveErrorIncludesNonBlankMessage",
+            "callerSupportingTextTakesPrecedence",
+            "liveRegionPriority",
+            "deduplicateAnnouncements",
+            "androidMinTouchTargetDp",
+            "appleMinTouchTargetPt",
+            "cacheLimitBounds"
+          ],
+          "properties": {
+            "errorIsColorOnly": { "type": "boolean", "const": false },
+            "requiresNonColorAffordance": { "type": "boolean", "const": true },
+            "effectiveErrorIncludesNonBlankMessage": {
+              "type": "boolean",
+              "const": true
+            },
+            "callerSupportingTextTakesPrecedence": {
+              "type": "boolean",
+              "const": true
+            },
+            "liveRegionPriority": { "type": "string", "const": "POLITE" },
+            "deduplicateAnnouncements": { "type": "boolean", "const": true },
+            "androidMinTouchTargetDp": { "type": "number", "minimum": 48 },
+            "appleMinTouchTargetPt": { "type": "number", "minimum": 44 },
+            "cacheLimitBounds": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["minGb", "maxGb", "minMb", "maxMb"],
+              "properties": {
+                "minGb": { "type": "number", "minimum": 0 },
+                "maxGb": { "type": "number", "minimum": 0 },
+                "minMb": { "type": "integer", "minimum": 0 },
+                "maxMb": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "adaptiveLayouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptiveSplitCockpit",
+        "adaptiveComposerInputBar",
+        "adaptiveCardActionBar",
+        "hingeSafeModalFrame"
+      ],
+      "properties": {
+        "adaptiveSplitCockpit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wideLayoutMinWidth",
+            "minPaneWidth",
+            "maxPaneWidth",
+            "preferredPaneFraction",
+            "maxViewportFraction",
+            "androidMinTouchTargetDp",
+            "appleMinTouchTargetPt",
+            "headerBackgroundRoles"
+          ],
+          "properties": {
+            "wideLayoutMinWidth": { "type": "number", "const": 840 },
+            "minPaneWidth": { "type": "number", "const": 320 },
+            "maxPaneWidth": { "type": "number", "const": 420 },
+            "preferredPaneFraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5
+            },
+            "maxViewportFraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "androidMinTouchTargetDp": { "type": "number", "minimum": 48 },
+            "appleMinTouchTargetPt": { "type": "number", "minimum": 44 },
+            "headerBackgroundRoles": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "adaptiveComposerInputBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compactWidthThreshold",
+            "compactFontScaleThreshold",
+            "minComposerInputWidth",
+            "maxHorizontalSpacing",
+            "minTouchTarget"
+          ],
+          "properties": {
+            "compactWidthThreshold": { "type": "number", "minimum": 0 },
+            "compactFontScaleThreshold": { "type": "number", "minimum": 1 },
+            "minComposerInputWidth": { "type": "number", "minimum": 0 },
+            "maxHorizontalSpacing": { "type": "number", "minimum": 0 },
+            "minTouchTarget": { "type": "number", "minimum": 48 }
+          }
+        },
+        "adaptiveCardActionBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compactWidthThreshold",
+            "compactFontScaleThreshold",
+            "fourColumnMetricStripMinWidth",
+            "strategies",
+            "minTouchTarget"
+          ],
+          "properties": {
+            "compactWidthThreshold": { "type": "number", "minimum": 0 },
+            "compactFontScaleThreshold": { "type": "number", "minimum": 1 },
+            "fourColumnMetricStripMinWidth": { "type": "number", "minimum": 0 },
+            "strategies": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "minTouchTarget": { "type": "number", "minimum": 48 }
+          }
+        },
+        "hingeSafeModalFrame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minCreaseGap",
+            "minPaneSize",
+            "minTabletopImePaneHeight",
+            "nestedReusesAncestorMetrics"
+          ],
+          "properties": {
+            "minCreaseGap": { "type": "number", "minimum": 0 },
+            "minPaneSize": { "type": "number", "minimum": 0 },
+            "minTabletopImePaneHeight": { "type": "number", "minimum": 0 },
+            "nestedReusesAncestorMetrics": { "type": "boolean", "const": true }
+          }
+        }
+      }
+    }
+  }
+}
