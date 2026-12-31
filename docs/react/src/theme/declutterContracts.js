@@ -122,3 +122,73 @@ export function getDefaultWorldHudTopEssentials(isTabletViewport = false) {
     ? [...cfg.defaultTopEssentialsTablet]
     : [...cfg.defaultTopEssentialsCompact];
 }
+
+/**
+ * Resolves whether an Appearance Editor / Body Shape / Outfits accordion section
+ * is expanded given active category, hover height, search query, and manual overrides.
+ */
+export function isAppearanceSectionExpanded({
+  sectionId,
+  isActiveCategory = false,
+  hasMatchingSearchResults = false,
+  searchQuery = "",
+  hoverHeightMeters = 0,
+  manualOverrides = {},
+} = {}) {
+  const cfg = DECLUTTER_CONTRACTS.appearanceEditors;
+  if (
+    cfg.manualToggleOverridesSearchAutoExpand &&
+    Object.prototype.hasOwnProperty.call(manualOverrides, sectionId)
+  ) {
+    return Boolean(manualOverrides[sectionId]);
+  }
+  const hasQuery = String(searchQuery || "").trim().length > 0;
+  if (hasQuery && cfg.autoExpandOnSearchQuery) {
+    return Boolean(hasMatchingSearchResults);
+  }
+  if (sectionId === "hoverHeight") {
+    if (Math.abs(Number(hoverHeightMeters) || 0) > 0.004) return true;
+    return Boolean(cfg.hoverHeightExpandedByDefaultWhenZero);
+  }
+  if (isActiveCategory) {
+    return (cfg.defaultExpandedSections || []).includes("activeCategory");
+  }
+  if ((cfg.defaultExpandedSections || []).includes(sectionId)) return true;
+  if ((cfg.defaultCollapsedSections || []).includes(sectionId)) return false;
+  return false;
+}
+
+/**
+ * Default expanded state for Outfits WORN accordion groups.
+ */
+export function isOutfitsWornGroupDefaultExpanded(groupKey) {
+  const keyToSection = {
+    body: "wornBody",
+    clothing: "wornClothing",
+    attachments: "wornAttachments",
+  };
+  const sectionId = keyToSection[groupKey] || groupKey;
+  return isAppearanceSectionExpanded({ sectionId });
+}
+
+/**
+ * Primary vs overflow header action lists for Body Shape Studio.
+ */
+export function getBodyShapeHeaderActions() {
+  const cfg = DECLUTTER_CONTRACTS.appearanceEditors;
+  return {
+    primary: [...(cfg.bodyShapePrimaryHeaderActions || [])],
+    overflow: [...(cfg.bodyShapeOverflowActions || [])],
+  };
+}
+
+/**
+ * Primary vs overflow action lists for Outfits Detail Inspector.
+ */
+export function getOutfitsInspectorActions() {
+  const cfg = DECLUTTER_CONTRACTS.appearanceEditors;
+  return {
+    primary: [...(cfg.outfitsInspectorPrimaryActions || [])],
+    overflow: [...(cfg.outfitsInspectorOverflowActions || [])],
+  };
+}

@@ -70,7 +70,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 44);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
-    assert.equal(result.declutter.counts.contracts, 6);
+    assert.equal(result.declutter.counts.contracts, 7);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
   });
 

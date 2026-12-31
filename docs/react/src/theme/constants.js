@@ -827,6 +827,7 @@ export const CSUB = {
   Outfits: [
     ["WORN", "· 01"],
     ["SAVED", "· 02"],
+    ["APPEARANCE", "· 03"],
   ],
   Objects: [
     ["NEARBY", "· 01"],

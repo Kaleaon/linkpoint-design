@@ -603,11 +603,44 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Appearance editors: expanded vs collapsed sections and primary vs overflow actions must be disjoint
+  const appearanceCfg = data.appearanceEditors || {};
+  const expandedAppearance = new Set(
+    appearanceCfg.defaultExpandedSections || []
+  );
+  for (const sec of appearanceCfg.defaultCollapsedSections || []) {
+    if (expandedAppearance.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: appearanceEditors section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const primaryBodyShape = new Set(
+    appearanceCfg.bodyShapePrimaryHeaderActions || []
+  );
+  for (const act of appearanceCfg.bodyShapeOverflowActions || []) {
+    if (primaryBodyShape.has(act)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: appearanceEditors bodyShape action "${act}" cannot be both primary and overflow`
+      );
+    }
+  }
+  const primaryInspector = new Set(
+    appearanceCfg.outfitsInspectorPrimaryActions || []
+  );
+  for (const act of appearanceCfg.outfitsInspectorOverflowActions || []) {
+    if (primaryInspector.has(act)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: appearanceEditors outfitsInspector action "${act}" cannot be both primary and overflow`
+      );
+    }
+  }
+
   return {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 6,
+      contracts: 7,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -615,6 +648,9 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       chatOverflowActions: (data.chatChrome?.overflowMenuActions || []).length,
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
+      ).length,
+      appearanceEditorOverflowActions: (
+        appearanceCfg.bodyShapeOverflowActions || []
       ).length,
     },
   };
