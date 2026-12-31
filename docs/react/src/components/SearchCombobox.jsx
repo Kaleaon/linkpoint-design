@@ -1,61 +1,156 @@
 import { useEffect, useRef } from "react";
 import FormInput from "./FormInput.jsx";
+import Icon from "./Icon.jsx";
 import { useApp } from "../context/AppContext.jsx";
 
 /**
- * Reusable SearchCombobox component implementing ARIA combobox pattern.
+ * Reusable SearchFilter (aliased as SearchCombobox for backwards compatibility)
+ * implementing a semantic <search role="search"> landmark with a native
+ * <input type="search"> control, optional accessible clear button, Escape key
+ * clearing, and debounced live-region announcements.
+ *
+ * WCAG 2.2 SC 1.3.1 (Info and Relationships): https://www.w3.org/TR/WCAG22/#info-and-relationships
+ * WCAG 2.2 SC 2.1.1 (Keyboard): https://www.w3.org/TR/WCAG22/#keyboard
  * WCAG 2.2 SC 4.1.2 (Name, Role, Value): https://www.w3.org/TR/WCAG22/#name-role-value
  * WCAG 2.2 SC 4.1.3 (Status Messages): https://www.w3.org/TR/WCAG22/#status-messages
  */
-export default function SearchCombobox({
+export function SearchFilter({
   id,
   value = "",
   onChange,
+  onClear,
+  onKeyDown,
   placeholder,
   ariaLabel,
-  controlsId,
+  landmarkLabel,
+  clearable = true,
+  clearLabel = "Clear search",
   resultCount = 0,
   itemLabel = "results",
   style,
+  containerStyle,
   ...props
 }) {
   const { actions } = useApp();
+  const inputRef = useRef(null);
   const initialRef = useRef(true);
+  const stringValue = value ?? "";
+  const prevTrimmedRef = useRef(stringValue.trim());
 
   useEffect(() => {
+    const trimmed = stringValue.trim();
     if (initialRef.current) {
       initialRef.current = false;
+      prevTrimmedRef.current = trimmed;
       return;
     }
+
+    const hadQuery = prevTrimmedRef.current.length > 0;
+    prevTrimmedRef.current = trimmed;
+
     const timer = setTimeout(() => {
-      if (value && value.trim().length > 0) {
+      if (trimmed.length > 0) {
         const msg =
           resultCount === 0
             ? `No matching ${itemLabel} found`
             : `${resultCount} matching ${itemLabel} found`;
-        actions.announce(msg);
+        actions?.announce?.(msg);
+      } else if (hadQuery) {
+        actions?.announce?.("Search filter cleared");
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [value, resultCount, itemLabel, actions]);
+  }, [stringValue, resultCount, itemLabel, actions]);
 
-  const targetControlsId = controlsId || props["aria-controls"];
-  const targetAriaLabel = ariaLabel || props["aria-label"];
+  const restInputProps = { ...props };
+  const targetAriaLabel = ariaLabel || restInputProps["aria-label"];
+  delete restInputProps.controlsId;
+  delete restInputProps["aria-label"];
+  delete restInputProps["aria-controls"];
+  delete restInputProps["aria-autocomplete"];
+  delete restInputProps["aria-expanded"];
+  delete restInputProps.role;
+
+  const candidateLandmarkLabel = itemLabel ? `Search ${itemLabel}` : "Search";
+  const resolvedLandmarkLabel =
+    landmarkLabel ||
+    (candidateLandmarkLabel !== targetAriaLabel
+      ? candidateLandmarkLabel
+      : `${targetAriaLabel || "Search"} landmark`);
+  const hasValue = stringValue.length > 0;
+
+  const handleClear = () => {
+    if (onClear) {
+      onClear();
+    } else if (onChange) {
+      onChange({ target: { value: "" }, currentTarget: { value: "" } });
+    }
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e) => {
+    onKeyDown?.(e);
+    if (!e.defaultPrevented && clearable && e.key === "Escape" && hasValue) {
+      e.preventDefault();
+      handleClear();
+    }
+  };
 
   return (
-    <FormInput
-      id={id}
-      type="search"
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded={Boolean(value && resultCount > 0)}
-      aria-controls={targetControlsId}
-      aria-label={targetAriaLabel}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      style={style}
-      {...props}
-    />
+    <search
+      role="search"
+      aria-label={resolvedLandmarkLabel}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        alignItems: "center",
+        gap: "6px",
+        ...containerStyle,
+      }}
+    >
+      <FormInput
+        ref={inputRef}
+        id={id}
+        type="search"
+        aria-label={targetAriaLabel}
+        value={stringValue}
+        onChange={onChange}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          ...style,
+        }}
+        {...restInputProps}
+      />
+      {clearable && hasValue ? (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label={clearLabel}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "transparent",
+            border: "none",
+            color: "var(--ktheme-ink2, currentColor)",
+            cursor: "pointer",
+            padding: "4px",
+            minWidth: "24px",
+            minHeight: "24px",
+            borderRadius: "var(--ktheme-rs, 4px)",
+            flexShrink: 0,
+          }}
+        >
+          <Icon name="x" size={14} aria-hidden="true" />
+        </button>
+      ) : null}
+    </search>
   );
 }
+
+export { SearchFilter as SearchCombobox };
+export default SearchFilter;

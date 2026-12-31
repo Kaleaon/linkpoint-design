@@ -232,13 +232,14 @@ export default function Inventory() {
             style={{ opacity: 0.55, flexShrink: 0 }}
           />
           <SearchCombobox
-            controlsId="inventory-results-tree"
             resultCount={nodes.length}
             itemLabel="inventory items"
             ariaLabel="Filter inventory"
             placeholder="filter inventory…"
             value={state.invFilterQuery || ""}
             onChange={(e) => actions.setInvFilterQuery(e.target.value)}
+            onClear={() => actions.setInvFilterQuery("")}
+            clearLabel="Clear search"
             style={{
               flex: 1,
               minWidth: 0,
@@ -253,31 +254,6 @@ export default function Inventory() {
               color: V.ink,
             }}
           />
-          {state.invFilterQuery && (
-            <div
-              onClick={() => actions.setInvFilterQuery("")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  actions.setInvFilterQuery("");
-                }
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                color: V.ink2,
-                padding: `calc(${pad} * 0.35)`,
-                flexShrink: 0,
-              }}
-              role="button"
-              aria-label="Clear search"
-              tabIndex={0}
-            >
-              <Icon name="x" size={15} />
-            </div>
-          )}
         </div>
         <ActionButton
           label="New folder"
@@ -400,6 +376,8 @@ export default function Inventory() {
 
       <ScreenContainer
         id="inventory-results-tree"
+        role="region"
+        aria-label="Inventory items"
         data-view-mode={viewMode}
         padding={0}
         gap={bleed ? C.gap + "px" : 0}
@@ -507,8 +485,11 @@ export default function Inventory() {
             &apos;
           </div>
         ) : isGrid ? (
-          <div
+          <ul
+            aria-label="Inventory items"
             style={{
+              listStyle: "none",
+              margin: 0,
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(136px, 1fr))",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -519,57 +500,189 @@ export default function Inventory() {
             }}
           >
             {nodes.map((n) => (
-              <KInteractive
-                key={n.name}
-                onClick={() => handleRowClick(n)}
-                onPointerDown={() => handlePointerDown(n)}
-                onPointerUp={handlePointerUpOrLeave}
-                onPointerLeave={handlePointerUpOrLeave}
-                label={n.name}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  justifyContent: "space-between",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  minHeight: "88px",
-                  padding: pad,
-                  border: "1px solid " + (n.isSelected ? V.pri : V.outv),
-                  borderRadius: V.rs,
-                  background: n.isSelected ? V.priC : V.surf,
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleRowClick(n);
-                  }
-                }}
-                role="button"
-                aria-label={n.name}
-                tabIndex={0}
-              >
-                <div
+              <li key={n.name} style={{ display: "flex", minWidth: 0 }}>
+                <KInteractive
+                  onClick={() => handleRowClick(n)}
+                  onPointerDown={() => handlePointerDown(n)}
+                  onPointerUp={handlePointerUpOrLeave}
+                  onPointerLeave={handlePointerUpOrLeave}
+                  label={n.name}
                   style={{
-                    width: "100%",
+                    flex: 1,
+                    minWidth: 0,
                     display: "flex",
-                    alignItems: "center",
+                    flexDirection: "column",
+                    alignItems: "flex-start",
                     justifyContent: "space-between",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    minHeight: "88px",
+                    padding: pad,
+                    border: "1px solid " + (n.isSelected ? V.pri : V.outv),
+                    borderRadius: V.rs,
+                    background: n.isSelected ? V.priC : V.surf,
+                    cursor: "pointer",
+                    textAlign: "left",
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleRowClick(n);
+                    }
+                  }}
+                  role="button"
+                  aria-label={n.name}
+                  tabIndex={0}
                 >
                   <div
                     style={{
+                      width: "100%",
                       display: "flex",
                       alignItems: "center",
+                      justifyContent: "space-between",
                       gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      {state.invSelectMode && !n.isFolder && (
+                        <Icon
+                          name={n.isSelected ? "check-square" : "square"}
+                          size={15}
+                          style={{
+                            color: n.isSelected ? V.onpriC : V.pri,
+                            flexShrink: 0,
+                          }}
+                        />
+                      )}
+                      <Icon
+                        name={n.icon}
+                        size={18}
+                        style={{
+                          color: n.isSelected ? V.onpriC : V.sec2,
+                          flexShrink: 0,
+                        }}
+                      />
+                    </div>
+                    {n.isFolder ? (
+                      <Icon
+                        name={n.chev}
+                        size={14}
+                        style={{
+                          color: n.isSelected ? V.onpriC : V.pri,
+                          flexShrink: 0,
+                        }}
+                      />
+                    ) : n.ver ? (
+                      <span
+                        style={{
+                          ...createTypographyStyle(
+                            400,
+                            "var(--ktheme-font-size-2xs)",
+                            1,
+                            t.font
+                          ),
+                          color: n.isSelected ? V.onpriC : V.ink2,
+                        }}
+                      >
+                        {n.ver}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span
+                    style={{
+                      width: "100%",
+                      ...createTypographyStyle(
+                        500,
+                        "var(--ktheme-font-size-sm)",
+                        1.25,
+                        t.font
+                      ),
+                      color: n.isSelected ? V.onpriC : V.ink,
+                      overflow: "hidden",
+                      whiteSpace: "nowrap",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {n.name}
+                  </span>
+                </KInteractive>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul
+            aria-label="Inventory items"
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: bleed ? C.gap + "px" : 0,
+            }}
+          >
+            {nodes.map((n) => {
+              const indent = bleed
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    padding: pad + " 12px",
+                    paddingLeft: 10 + n.depth * 16 + "px",
+                    background: n.isSelected ? V.priC : V.surf,
+                    borderLeft:
+                      "4px solid " +
+                      (n.isSelected
+                        ? V.onpriC
+                        : n.depth === 0
+                          ? V.pri
+                          : n.depth === 1
+                            ? V.sec2
+                            : "transparent"),
+                    cursor: "pointer",
+                  }
+                : {
+                    flex: 1,
+                    minWidth: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    padding: pad + " 16px",
+                    paddingLeft: 16 + n.depth * 18 + "px",
+                    background: n.isSelected ? V.priC : "transparent",
+                    borderBottom: "1px solid " + V.outv,
+                    cursor: "pointer",
+                  };
+              return (
+                <li key={n.name} style={{ display: "flex", minWidth: 0 }}>
+                  <KInteractive
+                    onClick={() => handleRowClick(n)}
+                    onPointerDown={() => handlePointerDown(n)}
+                    onPointerUp={handlePointerUpOrLeave}
+                    onPointerLeave={handlePointerUpOrLeave}
+                    label={n.name}
+                    style={indent}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleRowClick(n);
+                      }
+                    }}
+                    role="button"
+                    aria-label={n.name}
+                    tabIndex={0}
                   >
                     {state.invSelectMode && !n.isFolder && (
                       <Icon
                         name={n.isSelected ? "check-square" : "square"}
-                        size={15}
+                        size={16}
                         style={{
                           color: n.isSelected ? V.onpriC : V.pri,
                           flexShrink: 0,
@@ -577,168 +690,56 @@ export default function Inventory() {
                       />
                     )}
                     <Icon
-                      name={n.icon}
-                      size={18}
-                      style={{
-                        color: n.isSelected ? V.onpriC : V.sec2,
-                        flexShrink: 0,
-                      }}
-                    />
-                  </div>
-                  {n.isFolder ? (
-                    <Icon
                       name={n.chev}
-                      size={14}
+                      size={16}
                       style={{
                         color: n.isSelected ? V.onpriC : V.pri,
                         flexShrink: 0,
                       }}
                     />
-                  ) : n.ver ? (
+                    <Icon
+                      name={n.icon}
+                      size={16}
+                      style={{
+                        color: n.isSelected ? V.onpriC : V.sec2,
+                        flexShrink: 0,
+                      }}
+                    />
                     <span
                       style={{
-                        ...createTypographyStyle(
-                          400,
-                          "var(--ktheme-font-size-2xs)",
-                          1,
-                          t.font
-                        ),
+                        flex: 1,
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
+                        color: n.isSelected ? V.onpriC : V.ink,
+                        overflow: "hidden",
+                        whiteSpace: "nowrap",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {n.name}
+                    </span>
+                    <span
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
                         color: n.isSelected ? V.onpriC : V.ink2,
                       }}
                     >
                       {n.ver}
                     </span>
-                  ) : null}
-                </div>
-                <span
-                  style={{
-                    width: "100%",
-                    ...createTypographyStyle(
-                      500,
-                      "var(--ktheme-font-size-sm)",
-                      1.25,
-                      t.font
-                    ),
-                    color: n.isSelected ? V.onpriC : V.ink,
-                    overflow: "hidden",
-                    whiteSpace: "nowrap",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {n.name}
-                </span>
-              </KInteractive>
-            ))}
-          </div>
-        ) : (
-          nodes.map((n) => {
-            const indent = bleed
-              ? {
-                  display: "flex",
-                  alignItems: "center",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  padding: pad + " 12px",
-                  paddingLeft: 10 + n.depth * 16 + "px",
-                  background: n.isSelected ? V.priC : V.surf,
-                  borderLeft:
-                    "4px solid " +
-                    (n.isSelected
-                      ? V.onpriC
-                      : n.depth === 0
-                        ? V.pri
-                        : n.depth === 1
-                          ? V.sec2
-                          : "transparent"),
-                  cursor: "pointer",
-                }
-              : {
-                  display: "flex",
-                  alignItems: "center",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  padding: pad + " 16px",
-                  paddingLeft: 16 + n.depth * 18 + "px",
-                  background: n.isSelected ? V.priC : "transparent",
-                  borderBottom: "1px solid " + V.outv,
-                  cursor: "pointer",
-                };
-            return (
-              <KInteractive
-                key={n.name}
-                onClick={() => handleRowClick(n)}
-                onPointerDown={() => handlePointerDown(n)}
-                onPointerUp={handlePointerUpOrLeave}
-                onPointerLeave={handlePointerUpOrLeave}
-                label={n.name}
-                style={indent}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleRowClick(n);
-                  }
-                }}
-                role="button"
-                aria-label={n.name}
-                tabIndex={0}
-              >
-                {state.invSelectMode && !n.isFolder && (
-                  <Icon
-                    name={n.isSelected ? "check-square" : "square"}
-                    size={16}
-                    style={{
-                      color: n.isSelected ? V.onpriC : V.pri,
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
-                <Icon
-                  name={n.chev}
-                  size={16}
-                  style={{
-                    color: n.isSelected ? V.onpriC : V.pri,
-                    flexShrink: 0,
-                  }}
-                />
-                <Icon
-                  name={n.icon}
-                  size={16}
-                  style={{
-                    color: n.isSelected ? V.onpriC : V.sec2,
-                    flexShrink: 0,
-                  }}
-                />
-                <span
-                  style={{
-                    flex: 1,
-                    ...createTypographyStyle({
-                      weight: "400",
-                      size: "var(--ktheme-font-size-body, 13px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: n.isSelected ? V.onpriC : V.ink,
-                    overflow: "hidden",
-                    whiteSpace: "nowrap",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {n.name}
-                </span>
-                <span
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "400",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                    color: n.isSelected ? V.onpriC : V.ink2,
-                  }}
-                >
-                  {n.ver}
-                </span>
-              </KInteractive>
-            );
-          })
+                  </KInteractive>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </ScreenContainer>
 

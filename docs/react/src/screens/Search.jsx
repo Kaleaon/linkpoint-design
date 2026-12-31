@@ -57,6 +57,7 @@ export default function Search() {
     const list = FRIEND_ROWS.filter(([n]) => !q || n.toLowerCase().includes(q));
     rows = list.map(([name, meta, online]) => (
       <SurfacePanel
+        as="li"
         key={name}
         pad="10px 12px"
         onClick={() => startIm(name)}
@@ -131,6 +132,7 @@ export default function Search() {
       .sort((a, b) => a.distance - b.distance);
     rows = list.map((r) => (
       <SurfacePanel
+        as="li"
         key={r.id || r.name}
         pad="10px 12px"
         onClick={() => startIm(r.name)}
@@ -246,6 +248,7 @@ export default function Search() {
             });
     rows = results.map((sr) => (
       <SurfacePanel
+        as="li"
         key={sr.name}
         pad="10px 12px"
         style={{
@@ -468,12 +471,12 @@ export default function Search() {
       >
         <Icon name="search" size={16} style={{ color: V.ink2 }} />
         <SearchCombobox
-          controlsId="search-results-list"
           resultCount={rows.length}
           itemLabel="residents"
           ariaLabel="Filter or search residents by name"
           value={state.searchQuery}
           onChange={(e) => actions.setSearchQuery(e.target.value)}
+          onClear={() => actions.setSearchQuery("")}
           placeholder={
             tab === "SEARCH" ? "resident name (min 2 chars)" : "filter by name"
           }
@@ -495,6 +498,8 @@ export default function Search() {
 
       <ScreenContainer
         id="search-results-list"
+        role="region"
+        aria-label="Search results"
         padding="0 16px 16px"
         gap={LK?.gap ?? "8px"}
         style={{ minHeight: "300px" }}
@@ -579,27 +584,36 @@ export default function Search() {
               RETRY SEARCH
             </ActionButton>
           </SurfacePanel>
-        ) : (
-          <>
+        ) : rows.length > 0 ? (
+          <ul
+            aria-label="Residents"
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap ?? "8px",
+            }}
+          >
             {rows}
-            {rows.length === 0 ? (
-              <div
-                style={{
-                  padding: `calc(${pad} * 2) 0`,
-                  textAlign: "center",
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                }}
-              >
-                {emptyText}
-              </div>
-            ) : null}
-          </>
+          </ul>
+        ) : (
+          <div
+            style={{
+              padding: `calc(${pad} * 2) 0`,
+              textAlign: "center",
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.5",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
+            {emptyText}
+          </div>
         )}
       </ScreenContainer>
     </div>
