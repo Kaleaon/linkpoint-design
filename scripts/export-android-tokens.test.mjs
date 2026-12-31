@@ -654,4 +654,72 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(layout.previewCardChrome, contractEntry.previewCardChrome);
     }
   });
+
+  it("rejects layout parity drift between docs/layout-variations.json and docs/react/src/theme/layouts.js", async () => {
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-layout-parity-")
+    );
+    try {
+      const tmpDocsDir = path.join(tmpDir, "docs");
+      fs.mkdirSync(tmpDocsDir, { recursive: true });
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "shared"),
+        path.join(tmpDocsDir, "shared"),
+        "dir"
+      );
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "react"),
+        path.join(tmpDocsDir, "react"),
+        "dir"
+      );
+
+      const originalVariations = JSON.parse(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "docs", "layout-variations.json"),
+          "utf8"
+        )
+      );
+
+      const driftCases = [
+        { field: "cardLook", value: "box", expectedLayoutField: "look.card" },
+        {
+          field: "headLook",
+          value: "clean",
+          expectedLayoutField: "look.head",
+        },
+        { field: "segLook", value: "pill", expectedLayoutField: "look.seg" },
+        { field: "navModel", value: "TILES", expectedLayoutField: "nav" },
+      ];
+
+      for (const { field, value, expectedLayoutField } of driftCases) {
+        const drifted = structuredClone(originalVariations);
+        const winamp = drifted.layouts.find((entry) => entry.id === "winamp");
+        assert.ok(winamp, "Missing winamp in docs/layout-variations.json");
+        winamp[field] = value;
+
+        fs.writeFileSync(
+          path.join(tmpDocsDir, "layout-variations.json"),
+          JSON.stringify(drifted, null, 2),
+          "utf8"
+        );
+
+        await assert.rejects(
+          () =>
+            exportAndroidTokens({
+              repoRoot: tmpDir,
+              sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+            }),
+          new RegExp(
+            `Layout "winamp" parity mismatch:.*${field}.*${expectedLayoutField.replace(
+              ".",
+              "\\."
+            )}`
+          ),
+          `Expected exportAndroidTokens to reject drifted winamp.${field}`
+        );
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
