@@ -585,7 +585,9 @@ export function validateWearablePaletteContracts(palettesBySlug) {
         errors.push(
           `${fileLabel}: wearableAdaptation[derivedDarkTokens]: surface (${
             dt.surface
-          }) luminance ${surfLum.toFixed(4)} exceeds surfaceElevationBounds.maxLuminance (${
+          }) luminance ${surfLum.toFixed(
+            4
+          )} exceeds surfaceElevationBounds.maxLuminance (${
             bounds.maxLuminance
           })`
         );

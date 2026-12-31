@@ -283,7 +283,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
             e.includes("REFRACTIVE_GLASS_AGSL") &&
             e.includes("enabledOnWearable")
         ),
-        `Expected unguarded watch shader error, got: ${result.errors.join("; ")}`
+        `Expected unguarded watch shader error, got: ${result.errors.join(
+          "; "
+        )}`
       );
       assert.ok(
         result.errors.some(
