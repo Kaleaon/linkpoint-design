@@ -1,0 +1,694 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v6.json",
+  "title": "Linkpoint Platform-Neutral Canonical Design Tokens Schema v6",
+  "description": "Deterministic platform-neutral schema v6 bundle exported from Kaleaon/linkpoint-design for Apple, Android, and downstream clients, containing all 64 palettes (34 color tokens each including muted, onok, onerr, and onwarn, plus effects and per-palette desktopAdaptation), 21 canonical layouts with explicit four-corner navigation indicator radii, display/body font tokens, corner/density/motion profiles, shadow policies, and desktopAdaptation, top-level default desktopAdaptation, backward-compatible aliases, and upstream provenance metadata.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "source",
+    "schemaVersion",
+    "sourceCommit",
+    "contentHash",
+    "desktopAdaptation",
+    "layoutAliases",
+    "paletteAliases",
+    "layouts",
+    "palettes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "6-digit RGB hex color."
+    },
+    "cornerRadiiDp": {
+      "type": "object",
+      "description": "Explicit four-corner radius specification in density-independent units (dp/pt) preserving asymmetric corner radii.",
+      "required": ["topStart", "topEnd", "bottomEnd", "bottomStart"],
+      "additionalProperties": false,
+      "properties": {
+        "topStart": {
+          "type": "number",
+          "minimum": 0
+        },
+        "topEnd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bottomEnd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bottomStart": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "desktopShadow": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "offsetXDp",
+        "offsetYDp",
+        "blurRadiusDp",
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "offsetXDp": {
+          "type": "number"
+        },
+        "offsetYDp": {
+          "type": "number"
+        },
+        "blurRadiusDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{8}$",
+          "description": "8-digit RGBA hex color."
+        }
+      }
+    },
+    "desktopAdaptation": {
+      "type": "object",
+      "description": "Desktop window/menu/taskbar/camera-HUD/sweep adaptation tokens (dp/sp numbers, enum tokens, RGBA shadow colors).",
+      "required": ["windowChrome", "menuBar", "taskbar", "cameraHud", "sweep"],
+      "additionalProperties": false,
+      "properties": {
+        "windowChrome": {
+          "type": "object",
+          "required": [
+            "titleBarHeightDp",
+            "headerStyle",
+            "cornerStyle",
+            "panelRadiusDp",
+            "controlRadiusDp",
+            "borderWidthDp",
+            "shadow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "titleBarHeightDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "headerStyle": {
+              "type": "string",
+              "enum": [
+                "EDITORIAL",
+                "FLAT",
+                "GEOMETRIC_STEPPED",
+                "GLASS",
+                "LCARS_ELBOW",
+                "RULE",
+                "STANDARD",
+                "TERMINAL_BAR"
+              ]
+            },
+            "cornerStyle": {
+              "type": "string",
+              "enum": ["PILL", "QUIET", "ROUNDED", "SHARP"]
+            },
+            "panelRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "controlRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "borderWidthDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shadow": {
+              "$ref": "#/$defs/desktopShadow"
+            }
+          }
+        },
+        "menuBar": {
+          "type": "object",
+          "required": [
+            "heightDp",
+            "fontSizeSp",
+            "letterSpacingEm",
+            "textTransform",
+            "dropdownRadiusDp",
+            "dropdownShadow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "heightDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "fontSizeSp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "letterSpacingEm": {
+              "type": "number"
+            },
+            "textTransform": {
+              "type": "string",
+              "enum": ["LOWERCASE", "NONE", "UPPERCASE"]
+            },
+            "dropdownRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dropdownShadow": {
+              "$ref": "#/$defs/desktopShadow"
+            }
+          }
+        },
+        "taskbar": {
+          "type": "object",
+          "required": [
+            "heightDp",
+            "buttonRadiusDp",
+            "dockAlignment",
+            "quickChatBorderRadiusDp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "heightDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "buttonRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dockAlignment": {
+              "type": "string",
+              "enum": ["CENTER", "LEFT", "RIGHT"]
+            },
+            "quickChatBorderRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "cameraHud": {
+          "type": "object",
+          "required": ["panelRadiusDp", "buttonRadiusDp", "shadow"],
+          "additionalProperties": false,
+          "properties": {
+            "panelRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "buttonRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shadow": {
+              "$ref": "#/$defs/desktopShadow"
+            }
+          }
+        },
+        "sweep": {
+          "type": "object",
+          "required": [
+            "elbowWidthDp",
+            "titleCapRadiusDp",
+            "accentBand",
+            "showElbowBar"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "elbowWidthDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "titleCapRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "accentBand": {
+              "type": "string",
+              "enum": ["PRIMARY", "SECONDARY"]
+            },
+            "showElbowBar": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "layoutLook": {
+      "type": "object",
+      "required": ["head", "card", "seg", "chips", "gapDp"],
+      "additionalProperties": false,
+      "properties": {
+        "head": {
+          "type": "string",
+          "enum": ["STACK", "SWEEP", "PIVOT", "RULE", "EDITORIAL", "TITLEBAR"]
+        },
+        "card": {
+          "type": "string",
+          "enum": [
+            "BOX",
+            "RULE",
+            "BEVEL",
+            "CAP",
+            "CRT",
+            "FLAT",
+            "GLOSS",
+            "QUIET",
+            "FROSTED",
+            "TONAL",
+            "CHAMFER",
+            "SOFT"
+          ]
+        },
+        "seg": {
+          "type": "string",
+          "enum": ["FILL", "TEXT", "PIVOT"]
+        },
+        "chips": {
+          "type": "boolean"
+        },
+        "gapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "measureDp": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "layoutEntry": {
+      "type": "object",
+      "required": [
+        "canonicalId",
+        "key",
+        "constName",
+        "name",
+        "canonicalName",
+        "subtitle",
+        "navChrome",
+        "cornerSmallDp",
+        "cornerMediumDp",
+        "cornerLargeDp",
+        "navIndicatorRadiusDp",
+        "borderWidthDp",
+        "useVoidBackground",
+        "uppercaseHeaders",
+        "displayFontFamily",
+        "bodyFontFamily",
+        "displayFontToken",
+        "bodyFontToken",
+        "spacingUnitDp",
+        "headerLetterSpacing",
+        "look",
+        "cornerProfile",
+        "densityProfile",
+        "motionProfile",
+        "shadowPolicy",
+        "desktopAdaptation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constName": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonicalName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "navChrome": {
+          "type": "string",
+          "enum": [
+            "BOTTOM_DOCK",
+            "BOTTOM_EDITORIAL",
+            "BOTTOM_TERMINAL",
+            "BRUTALIST",
+            "COMPACT_DOCK",
+            "CYBERPUNK",
+            "FRUTIGER_AERO",
+            "LCARS_SPLIT_FRAME",
+            "LEFT_RAIL",
+            "LIQUID_GLASS",
+            "M3_EXPRESSIVE",
+            "MAC_AQUA",
+            "ORBITAL_HUD",
+            "PIP_BOY",
+            "PSP_XMB",
+            "SKEUOMORPH",
+            "STARGATE_COMMAND",
+            "SWISS_GRID",
+            "TOP_PIVOT",
+            "WIN95_CLASSIC",
+            "WINAMP_CLASSIC"
+          ]
+        },
+        "cornerSmallDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cornerMediumDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cornerLargeDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "navIndicatorRadiusDp": {
+          "$ref": "#/$defs/cornerRadiiDp"
+        },
+        "borderWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "useVoidBackground": {
+          "type": "boolean"
+        },
+        "uppercaseHeaders": {
+          "type": "boolean"
+        },
+        "displayFontFamily": {
+          "type": "string",
+          "enum": ["Monospace", "SansSerif", "Serif"]
+        },
+        "bodyFontFamily": {
+          "type": "string",
+          "enum": ["Monospace", "SansSerif", "Serif"]
+        },
+        "displayFontToken": {
+          "type": "string",
+          "enum": [
+            "ANTONIO",
+            "INTER",
+            "JETBRAINS_MONO",
+            "JOST",
+            "MONOSPACE",
+            "NUNITO_SANS",
+            "OPEN_SANS",
+            "ROBOTO",
+            "SANS_SERIF",
+            "SERIF",
+            "SHARE_TECH_MONO",
+            "SOURCE_SERIF_4"
+          ]
+        },
+        "bodyFontToken": {
+          "type": "string",
+          "enum": [
+            "ANTONIO",
+            "INTER",
+            "JETBRAINS_MONO",
+            "JOST",
+            "MONOSPACE",
+            "NUNITO_SANS",
+            "OPEN_SANS",
+            "ROBOTO",
+            "SANS_SERIF",
+            "SERIF",
+            "SHARE_TECH_MONO",
+            "SOURCE_SERIF_4"
+          ]
+        },
+        "spacingUnitDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerLetterSpacing": {
+          "type": "number"
+        },
+        "look": {
+          "$ref": "#/$defs/layoutLook"
+        },
+        "cornerProfile": {
+          "type": "string",
+          "enum": ["SHARP", "ROUNDED", "PILLED"]
+        },
+        "densityProfile": {
+          "type": "string",
+          "enum": ["COMPACT", "STANDARD", "COMFORTABLE"]
+        },
+        "motionProfile": {
+          "type": "string",
+          "enum": ["REDUCED", "STANDARD", "EXPRESSIVE"]
+        },
+        "shadowPolicy": {
+          "type": "string",
+          "enum": ["BEVEL", "ELEVATED", "NONE"]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        }
+      }
+    },
+    "paletteColors": {
+      "type": "object",
+      "description": "All 27 semantic, contrast, and scene color tokens (23 base colors + muted, onok, onerr, onwarn).",
+      "required": [
+        "bg",
+        "surf",
+        "surf2",
+        "ink",
+        "ink2",
+        "muted",
+        "pri",
+        "onpri",
+        "priC",
+        "onpriC",
+        "sec",
+        "onsec",
+        "sec2",
+        "bdg",
+        "onbdg",
+        "info",
+        "outv",
+        "ok",
+        "onok",
+        "err",
+        "onerr",
+        "warn",
+        "onwarn",
+        "sky1",
+        "sky2",
+        "gnd",
+        "gnd2"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bg": { "$ref": "#/$defs/hexColor" },
+        "surf": { "$ref": "#/$defs/hexColor" },
+        "surf2": { "$ref": "#/$defs/hexColor" },
+        "ink": { "$ref": "#/$defs/hexColor" },
+        "ink2": { "$ref": "#/$defs/hexColor" },
+        "muted": { "$ref": "#/$defs/hexColor" },
+        "pri": { "$ref": "#/$defs/hexColor" },
+        "onpri": { "$ref": "#/$defs/hexColor" },
+        "priC": { "$ref": "#/$defs/hexColor" },
+        "onpriC": { "$ref": "#/$defs/hexColor" },
+        "sec": { "$ref": "#/$defs/hexColor" },
+        "onsec": { "$ref": "#/$defs/hexColor" },
+        "sec2": { "$ref": "#/$defs/hexColor" },
+        "bdg": { "$ref": "#/$defs/hexColor" },
+        "onbdg": { "$ref": "#/$defs/hexColor" },
+        "info": { "$ref": "#/$defs/hexColor" },
+        "outv": { "$ref": "#/$defs/hexColor" },
+        "ok": { "$ref": "#/$defs/hexColor" },
+        "onok": { "$ref": "#/$defs/hexColor" },
+        "err": { "$ref": "#/$defs/hexColor" },
+        "onerr": { "$ref": "#/$defs/hexColor" },
+        "warn": { "$ref": "#/$defs/hexColor" },
+        "onwarn": { "$ref": "#/$defs/hexColor" },
+        "sky1": { "$ref": "#/$defs/hexColor" },
+        "sky2": { "$ref": "#/$defs/hexColor" },
+        "gnd": { "$ref": "#/$defs/hexColor" },
+        "gnd2": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "surfaceTokens": {
+      "type": "object",
+      "description": "All 7 Material 3 tonal surface container tokens.",
+      "required": [
+        "surfaceDim",
+        "surfaceContainerLowest",
+        "surfaceContainerLow",
+        "surfaceContainer",
+        "surfaceContainerHigh",
+        "surfaceContainerHighest",
+        "surfaceBright"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surfaceDim": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerLowest": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerLow": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainer": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerHigh": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerHighest": { "$ref": "#/$defs/hexColor" },
+        "surfaceBright": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "paletteColorScheme": {
+      "type": "object",
+      "description": "Optional canonical Material 3 colorScheme container, surfaceVariant, and outline role overrides.",
+      "additionalProperties": false,
+      "properties": {
+        "secondaryContainer": { "$ref": "#/$defs/hexColor" },
+        "onSecondaryContainer": { "$ref": "#/$defs/hexColor" },
+        "tertiaryContainer": { "$ref": "#/$defs/hexColor" },
+        "onTertiaryContainer": { "$ref": "#/$defs/hexColor" },
+        "errorContainer": { "$ref": "#/$defs/hexColor" },
+        "onErrorContainer": { "$ref": "#/$defs/hexColor" },
+        "surfaceVariant": { "$ref": "#/$defs/hexColor" },
+        "outline": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "paletteEntry": {
+      "type": "object",
+      "required": [
+        "canonicalId",
+        "key",
+        "name",
+        "light",
+        "note",
+        "family",
+        "colors",
+        "surfaceTokens",
+        "effects",
+        "desktopAdaptation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "light": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "TERMINAL_NEON",
+            "MODERN_DARK",
+            "CONSOLE_AMBER",
+            "METAL_JEWEL",
+            "DAYLIGHT"
+          ]
+        },
+        "colors": {
+          "$ref": "#/$defs/paletteColors"
+        },
+        "surfaceTokens": {
+          "$ref": "#/$defs/surfaceTokens"
+        },
+        "colorScheme": {
+          "$ref": "#/$defs/paletteColorScheme"
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v6.json"
+    },
+    "source": {
+      "type": "string",
+      "const": "https://github.com/Kaleaon/linkpoint-design"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 6
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|unknown)$",
+      "description": "Upstream Kaleaon/linkpoint-design git commit SHA that produced this snapshot."
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Deterministic SHA-256 digest of the canonical token payload (excluding provenance fields)."
+    },
+    "desktopAdaptation": {
+      "$ref": "#/$defs/desktopAdaptation"
+    },
+    "layoutAliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "paletteAliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "layouts": {
+      "type": "array",
+      "minItems": 21,
+      "maxItems": 21,
+      "items": {
+        "$ref": "#/$defs/layoutEntry"
+      }
+    },
+    "palettes": {
+      "type": "array",
+      "minItems": 64,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/paletteEntry"
+      }
+    }
+  }
+}
