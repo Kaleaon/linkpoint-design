@@ -726,7 +726,7 @@
       "id": "world-hud-drawer",
       "name": "World HUD Drawer",
       "summary": "Non-blocking floating side or bottom drawer anchored over the live 3D viewport so residents can adjust camera, lighting, pose, AO, or quick preferences while watching changes in real time.",
-      "referenceComponent": "docs/react/src/components/WorldHudDrawer.jsx",
+      "referenceComponent": "docs/react/src/components/WorldHudDrawerShell.jsx",
       "slots": [
         "header-title",
         "live-viewport-peek",

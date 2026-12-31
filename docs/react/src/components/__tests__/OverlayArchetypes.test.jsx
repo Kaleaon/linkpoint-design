@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
-import WorldHudDrawer, { WORLD_HUD_DRAWERS } from "../WorldHudDrawer.jsx";
+import { WORLD_HUD_DRAWERS } from "../WorldHudDrawerShell.jsx";
 import CreativeStudioSheet, {
   CREATIVE_STUDIOS,
 } from "../CreativeStudioSheet.jsx";
@@ -43,24 +43,47 @@ function Configurator({ layout, palette }) {
 }
 
 describe("Overlay Archetype Reference Views", () => {
-  it("renders WorldHudDrawer across all 5 mapped Android drawers with interactive controls", () => {
-    const onClose = vi.fn();
-    render(
-      <ThemeHarness layout="terminal" palette="ink">
-        <WorldHudDrawer inline={true} formFactor="phone" onClose={onClose} />
-      </ThemeHarness>
+  it("renders all 5 World HUD drawers through WorldHudDrawerShell in inline and non-modal portal modes", () => {
+    const drawerEntries = Object.entries(WORLD_HUD_DRAWERS);
+    expect(drawerEntries).toHaveLength(5);
+
+    for (const [drawerId, DrawerComponent] of drawerEntries) {
+      const onClose = vi.fn();
+      const { container, unmount } = render(
+        <ThemeHarness layout="terminal" palette="ink">
+          <DrawerComponent inline={true} onClose={onClose} />
+        </ThemeHarness>
+      );
+
+      const shell = screen.getByTestId(`hud-drawer-${drawerId}`);
+      expect(shell).toBeInTheDocument();
+      expect(container.contains(shell)).toBe(true);
+      expect(shell).toHaveStyle({ zIndex: "100" });
+
+      fireEvent.click(screen.getByTestId(`hud-drawer-close-${drawerId}`));
+      expect(onClose).toHaveBeenCalledTimes(1);
+      unmount();
+    }
+
+    // Default portal mode renders non-modal in #modal-root at V.z.overlay (100) and closes on Escape
+    const onPortalClose = vi.fn();
+    const { unmount } = render(
+      <div id="app-root">
+        <ThemeHarness layout="terminal" palette="ink">
+          <WORLD_HUD_DRAWERS.Phototools onClose={onPortalClose} />
+        </ThemeHarness>
+      </div>
     );
 
-    expect(WORLD_HUD_DRAWERS).toHaveLength(5);
-    expect(screen.getByText(/PhototoolsDrawer\.kt/i)).toBeInTheDocument();
+    const modalRoot = document.getElementById("modal-root");
+    const portalLayer = screen.getByTestId("hud-drawer-portal-Phototools");
+    expect(modalRoot).toContainElement(portalLayer);
+    expect(portalLayer).toHaveStyle({ zIndex: "100", pointerEvents: "none" });
+    expect(document.getElementById("app-root")).not.toHaveAttribute("inert");
 
-    fireEvent.click(screen.getByRole("tab", { name: "Poser" }));
-    expect(screen.getByText(/PoserDrawer\.kt/i)).toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Close World HUD Drawer" })
-    );
-    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onPortalClose).toHaveBeenCalledTimes(1);
+    unmount();
   });
 
   it("renders CreativeStudioSheet across all 6 mapped Android studios with mode tabs and save", () => {

@@ -17,6 +17,7 @@ import {
   WorldAoDrawer,
 } from "./WorldHudDrawerShell.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
+import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 
 const mockTheme = {
   V: {
@@ -31,13 +32,21 @@ const mockTheme = {
     err: "#ff5566",
     rs: "4px",
     rl: "8px",
+    z: {
+      overlay: 100,
+      modal: 500,
+    },
   },
   t: { font: "sans-serif", dfont: "monospace" },
 };
 
 function renderWithTheme(ui) {
   return render(
-    <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+    <div id="app-root">
+      <FocusStackProvider>
+        <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+      </FocusStackProvider>
+    </div>
   );
 }
 
@@ -78,14 +87,18 @@ describe("WorldToolsMenu", () => {
 
     // Enabling Developer Mode reveals the Diagnostics category
     rerender(
-      <ThemeContext.Provider value={mockTheme}>
-        <WorldToolsMenu
-          activeDrawer="Phototools"
-          onSelectTool={onSelectTool}
-          onTeleport={onTeleport}
-          developerMode={true}
-        />
-      </ThemeContext.Provider>
+      <div id="app-root">
+        <FocusStackProvider>
+          <ThemeContext.Provider value={mockTheme}>
+            <WorldToolsMenu
+              activeDrawer="Phototools"
+              onSelectTool={onSelectTool}
+              onTeleport={onTeleport}
+              developerMode={true}
+            />
+          </ThemeContext.Provider>
+        </FocusStackProvider>
+      </div>
     );
     expect(screen.getByTestId("tools-category-diagnostics")).toBeTruthy();
 
@@ -133,6 +146,38 @@ describe("WorldToolsMenu", () => {
       expect.objectContaining({ region: "Heliotrope" })
     );
   });
+
+  it("portals through AccessibleDialogPortal at V.z.modal (500), traps focus, and dismisses sub-panel before closing on Escape", () => {
+    const onClose = vi.fn();
+    renderWithTheme(<WorldToolsMenu onClose={onClose} />);
+
+    const modalRoot = document.getElementById("modal-root");
+    const backdrop = screen.getByTestId("world-tools-menu-backdrop");
+    const dialog = screen.getByRole("dialog", { name: "World Tools Menu" });
+    expect(modalRoot.contains(backdrop)).toBe(true);
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(backdrop.style.zIndex).toBe("500");
+    expect(modalRoot.querySelector('[data-sentinel="start"]')).toBeTruthy();
+    expect(modalRoot.querySelector('[data-sentinel="end"]')).toBeTruthy();
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      true
+    );
+
+    // Enter Teleport History sub-panel; first Escape returns to main tools view
+    fireEvent.click(
+      screen.getByTestId("tools-accordion-toggle-navigation_world")
+    );
+    fireEvent.click(screen.getByTestId("tool-teleport-history"));
+    expect(screen.getByTestId("tools-teleport-history-panel")).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("tools-teleport-history-panel")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Second Escape closes the dialog
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("WornHudPanel", () => {
@@ -174,6 +219,30 @@ describe("WornHudPanel", () => {
 
     fireEvent.click(detachBtn);
     expect(onDetach).toHaveBeenCalledWith(sampleHuds[0]);
+  });
+
+  it("portals through AccessibleDialogPortal at V.z.modal (500), marks background inert, and closes on Escape", () => {
+    const onClose = vi.fn();
+    renderWithTheme(
+      <WornHudPanel
+        huds={sampleHuds}
+        hudOn={{ ao: true, meter: false }}
+        onClose={onClose}
+      />
+    );
+
+    const modalRoot = document.getElementById("modal-root");
+    const backdrop = screen.getByTestId("worn-hud-panel-backdrop");
+    const dialog = screen.getByRole("dialog", { name: "Worn HUDs" });
+    expect(modalRoot.contains(backdrop)).toBe(true);
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(backdrop.style.zIndex).toBe("500");
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      true
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -331,5 +400,32 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
     expect(
       screen.getByTestId("phototools-accordion-active-atmosphere")
     ).toBeTruthy();
+  });
+
+  it("portals non-modally at V.z.overlay (100) with Escape close and supports inline preview mode", () => {
+    const onClose = vi.fn();
+    const { unmount } = renderWithTheme(<PhototoolsDrawer onClose={onClose} />);
+
+    const modalRoot = document.getElementById("modal-root");
+    const portalLayer = screen.getByTestId("hud-drawer-portal-Phototools");
+    expect(modalRoot.contains(portalLayer)).toBe(true);
+    expect(portalLayer.style.zIndex).toBe("100");
+    expect(portalLayer.style.pointerEvents).toBe("none");
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      false
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+
+    // Inline mode renders directly inside container without portaling
+    const { container } = renderWithTheme(
+      <PhototoolsDrawer inline={true} onClose={onClose} />
+    );
+    const inlineShell = screen.getByTestId("hud-drawer-Phototools");
+    expect(container.contains(inlineShell)).toBe(true);
+    expect(screen.queryByTestId("hud-drawer-portal-Phototools")).toBeNull();
+    expect(inlineShell.style.zIndex).toBe("100");
   });
 });

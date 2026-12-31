@@ -41,7 +41,7 @@ function createTempRepoCopy() {
     "docs/mockup-to-react.yaml",
     "docs/react/src/components/ScreenBody.jsx",
     "docs/react/src/components/PivotHeader.jsx",
-    "docs/react/src/components/WorldHudDrawer.jsx",
+    "docs/react/src/components/WorldHudDrawerShell.jsx",
     "docs/react/src/components/CreativeStudioSheet.jsx",
     "docs/react/src/components/CommerceConfirmationModal.jsx",
     "docs/react/src/components/ContentReaderSheet.jsx",

@@ -2663,7 +2663,7 @@ compact viewports (`>= 48dp` on Android).
 
 ### 1. World HUD Drawer (`world-hud-drawer`)
 
-- **Reference component:** `docs/react/src/components/WorldHudDrawer.jsx`
+- **Reference component:** `docs/react/src/components/WorldHudDrawerShell.jsx`
 - **Mapped Android overlays (5):** `PhototoolsDrawer.kt`, `PlacesDrawer.kt`,
   `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`.
 - **Slots:** `header-title`, `live-viewport-peek`, `control-strip`,

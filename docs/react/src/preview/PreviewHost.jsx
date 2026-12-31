@@ -5,7 +5,7 @@ import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
 import LiveRegionAnnouncer from "../components/LiveRegionAnnouncer.jsx";
 import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
-import WorldHudDrawer from "../components/WorldHudDrawer.jsx";
+import { PhototoolsDrawer } from "../components/WorldHudDrawerShell.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
@@ -371,9 +371,8 @@ function PreviewShell() {
       </div>
 
       {activeArchetype === "world-hud-drawer" ? (
-        <WorldHudDrawer
+        <PhototoolsDrawer
           isOpen={true}
-          formFactor={formFactor}
           onClose={() => setActiveArchetype(null)}
         />
       ) : null}
