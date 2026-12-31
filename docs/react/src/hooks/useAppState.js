@@ -32,6 +32,12 @@ import {
   checkRegionHealth,
 } from "../data/content.js";
 import {
+  LOGIN_AUTH_PHASES,
+  filterMfaCode,
+  isMfaCodePresent,
+  normalizeMfaCode,
+} from "../screens/loginAuthHelpers.js";
+import {
   decodeSharedTheme,
   encodeSharedTheme,
   readSavedTheme,
@@ -112,6 +118,7 @@ export function formatDocumentTitle(screenName) {
 
 export const LINKPOINT_ACCOUNTS_KEY = "linkpoint_stored_accounts";
 export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
+export const TELEMETRY_PAUSED_STORAGE_KEY = "linkpoint_telemetry_paused";
 export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
 
 const DEFAULT_TOGGLES = {
@@ -131,6 +138,7 @@ const DEFAULT_TOGGLES = {
   cacheOnExit: false,
   audioMuted: false,
   developerMode: false,
+  telemetryPaused: false,
 };
 
 const DEFAULT_PREFS = {
@@ -185,6 +193,20 @@ function readSavedPreferences() {
     /* ignore storage or parse error */
   }
   return null;
+}
+
+function prefersReducedMotionDefault() {
+  try {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function"
+    ) {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+  } catch {
+    /* ignore matchMedia error */
+  }
+  return false;
 }
 
 export const INITIAL_CONSOLE_LOGS = [
@@ -353,16 +375,35 @@ export function useAppState() {
     const merged = savedToggles
       ? { ...DEFAULT_TOGGLES, ...savedToggles }
       : { ...DEFAULT_TOGGLES };
+    let hasExplicitTelemetryOverride =
+      typeof savedToggles?.telemetryPaused === "boolean";
     try {
       const storedLargeType = localStorage.getItem(LARGE_TYPE_STORAGE_KEY);
       if (storedLargeType === "true" || storedLargeType === "false") {
         merged.largeType = storedLargeType === "true";
       }
+      const storedTelemetryPaused = localStorage.getItem(
+        TELEMETRY_PAUSED_STORAGE_KEY
+      );
+      if (
+        storedTelemetryPaused === "true" ||
+        storedTelemetryPaused === "false"
+      ) {
+        merged.telemetryPaused = storedTelemetryPaused === "true";
+        hasExplicitTelemetryOverride = true;
+      }
     } catch {
       /* ignore storage error */
     }
+    if (!hasExplicitTelemetryOverride) {
+      merged.telemetryPaused = prefersReducedMotionDefault();
+    }
     return merged;
   });
+  const togglesRef = useRef(toggles);
+  useEffect(() => {
+    togglesRef.current = toggles;
+  }, [toggles]);
   // Everything the preferences screens expose as a <select>: one flat bag so a
   // new preference is one entry here plus one card, not a new state key each time.
   const [prefs, setPrefs] = useState(() => {
@@ -516,9 +557,17 @@ export function useAppState() {
       : "••••••••";
   });
   const [loginMode, setLoginModeState] = useState("grid");
-  const [loginGrid, setLoginGrid] = useState("agni");
+  const [loginGrid, setLoginGridState] = useState("agni");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState(null);
+  const [loginAuthPhase, setLoginAuthPhaseState] = useState(
+    LOGIN_AUTH_PHASES.IDLE
+  );
+  const [loginMfaCode, setLoginMfaCodeState] = useState("");
+  const [loginMfaTrustDevice, setLoginMfaTrustDeviceState] = useState(false);
+  const [loginMfaHash, setLoginMfaHash] = useState("");
+  const [loginMfaError, setLoginMfaError] = useState(null);
+  const [loginStatusMessage, setLoginStatusMessage] = useState(null);
   const [customGrids, setCustomGrids] = useState([]);
   const [addGrid, setAddGrid] = useState(false);
   const [addGridName, setAddGridName] = useState("");
@@ -1011,8 +1060,29 @@ export function useAppState() {
     (key) => setDismissed((s) => ({ ...s, [key]: true })),
     []
   );
+  const setTelemetryPaused = useCallback(
+    (nextPaused) => {
+      const resolved = Boolean(nextPaused);
+      togglesRef.current = { ...togglesRef.current, telemetryPaused: resolved };
+      setToggles((s) => ({ ...s, telemetryPaused: resolved }));
+      try {
+        localStorage.setItem(TELEMETRY_PAUSED_STORAGE_KEY, String(resolved));
+      } catch {
+        /* ignore storage error */
+      }
+      announce(resolved ? "Live telemetry paused" : "Live telemetry resumed");
+    },
+    [announce]
+  );
+  const toggleTelemetryPaused = useCallback(() => {
+    setTelemetryPaused(!togglesRef.current.telemetryPaused);
+  }, [setTelemetryPaused]);
   const toggleSetting = useCallback(
-    (key) =>
+    (key) => {
+      if (key === "telemetryPaused") {
+        setTelemetryPaused(!togglesRef.current.telemetryPaused);
+        return;
+      }
       setToggles((s) => {
         const nextVal = !s[key];
         if (key === "largeType") {
@@ -1023,8 +1093,9 @@ export function useAppState() {
           }
         }
         return { ...s, [key]: nextVal };
-      }),
-    []
+      });
+    },
+    [setTelemetryPaused]
   );
   const setTelemetryVerbosity = useCallback((mode) => {
     const validMode = mode === "advanced" ? "advanced" : "simple";
@@ -1301,6 +1372,10 @@ export function useAppState() {
       if (prefs.telemetryVerbosity) {
         localStorage.setItem("telemetryVerbosity", prefs.telemetryVerbosity);
       }
+      localStorage.setItem(
+        TELEMETRY_PAUSED_STORAGE_KEY,
+        String(Boolean(toggles.telemetryPaused))
+      );
       notify("Preferences saved to local storage");
       return true;
     } catch {
@@ -1407,7 +1482,7 @@ export function useAppState() {
         setLoginAvatarNameState(match.avatarName || "");
         setLoginPasswordState(unobscureToken(match.token) || "");
         if (match.gridKey) {
-          setLoginGrid(match.gridKey);
+          setLoginGridState(match.gridKey);
         }
       }
     },
@@ -1521,37 +1596,249 @@ export function useAppState() {
   // All known grids: the built-in Second Life / OpenSim presets plus
   // whatever the resident has added themselves this session.
   const allGrids = useCallback(() => GRIDS.concat(customGrids), [customGrids]);
-  const setLoginMode = useCallback((m) => {
-    setLoginModeState(m);
-    setLoginError(null);
+  const setLoginMode = useCallback(
+    (m) => {
+      if (loginBusy) return;
+      setLoginModeState(m);
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+      setLoginMfaCodeState("");
+    },
+    [loginBusy]
+  );
+  const setLoginGrid = useCallback(
+    (gridKey) => {
+      if (loginBusy) return;
+      setLoginGridState(gridKey);
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+      setLoginMfaCodeState("");
+    },
+    [loginBusy]
+  );
+  const setLoginMfaCode = useCallback((raw) => {
+    setLoginMfaCodeState(filterMfaCode(raw));
+    setLoginMfaError(null);
   }, []);
-  const connectLogin = useCallback(() => {
-    setLoginBusy((busy) => {
-      if (busy) return busy;
+  const setLoginMfaTrustDevice = useCallback((trusted) => {
+    setLoginMfaTrustDeviceState(Boolean(trusted));
+  }, []);
+  const cancelMfaChallenge = useCallback(() => {
+    if (loginBusy) return;
+    setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+    setLoginMfaCodeState("");
+    setLoginMfaError(null);
+    setLoginStatusMessage(null);
+    setLoginError(null);
+  }, [loginBusy]);
+  const triggerLoginAuthPhase = useCallback(
+    (phase, customMessage) => {
+      clearTimeout(loginTimerRef.current);
+      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      if (phase === LOGIN_AUTH_PHASES.CONNECTING) {
+        setLoginBusy(true);
+        setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
+        setLoginError(null);
+        setLoginMfaError(null);
+        setLoginStatusMessage(customMessage || `Connecting to ${grid.label}…`);
+        return;
+      }
+      setLoginBusy(false);
+      setLoginAuthPhaseState(phase || LOGIN_AUTH_PHASES.IDLE);
+      if (phase === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
+        setLoginError(null);
+        setLoginMfaError(null);
+        setLoginStatusMessage(
+          customMessage ||
+            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
+        );
+      } else if (phase === LOGIN_AUTH_PHASES.MFA_FAILED) {
+        setLoginError(null);
+        setLoginMfaError(
+          customMessage ||
+            "Authenticator code was rejected. Check the code and try again."
+        );
+        setLoginStatusMessage(
+          `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
+        );
+      } else if (phase === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
+        setLoginMfaError(null);
+        setLoginStatusMessage(null);
+        setLoginError(
+          customMessage ||
+            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
+        );
+      } else if (phase === LOGIN_AUTH_PHASES.ERROR) {
+        setLoginMfaError(null);
+        setLoginStatusMessage(null);
+        setLoginError(
+          customMessage ||
+            "Unable to reach " +
+              grid.host +
+              " — check your connection and try again."
+        );
+      } else {
+        setLoginError(null);
+        setLoginMfaError(null);
+        setLoginStatusMessage(customMessage || null);
+      }
+    },
+    [allGrids, loginGrid]
+  );
+  const applyJoinCredentials = useCallback(
+    ({ username, password }) => {
+      if (!username || !password) return;
+      setSelectedAccountId("");
+      setLoginAvatarNameState(username);
+      setLoginPasswordState(password);
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+      setLoginMfaCodeState("");
+      setLoginStatusMessage(
+        `Account ${username} is ready. Select Connect to Grid to sign in.`
+      );
+      notify(`Prefilled login for ${username}`);
+    },
+    [notify]
+  );
+  const connectLogin = useCallback(
+    (options) => {
+      if (loginBusy) return;
+      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      const inMfaPhase =
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED;
+      const explicitOutcome =
+        options && typeof options === "object" && !("nativeEvent" in options)
+          ? options.simulateOutcome
+          : undefined;
+
+      if (loginMode === "grid" && inMfaPhase) {
+        if (!isMfaCodePresent(loginMfaCode)) {
+          setLoginMfaError("Enter your authenticator code to continue.");
+          return;
+        }
+        setLoginMfaError(null);
+        setLoginError(null);
+        setLoginBusy(true);
+        clearTimeout(loginTimerRef.current);
+        loginTimerRef.current = setTimeout(() => {
+          setLoginBusy(false);
+          const normalized = normalizeMfaCode(loginMfaCode);
+          const shouldFail =
+            explicitOutcome === LOGIN_AUTH_PHASES.MFA_FAILED ||
+            normalized.length < 6 ||
+            normalized === "000000";
+          if (shouldFail) {
+            setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_FAILED);
+            setLoginMfaError(
+              "Authenticator code was rejected. Check the code and try again."
+            );
+            setLoginStatusMessage(
+              `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
+            );
+            return;
+          }
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaCodeState("");
+          setLoginMfaError(null);
+          setLoginError(null);
+          if (loginMfaTrustDevice) {
+            setLoginMfaHash(`mfa_hash_${grid.key}_trusted`);
+          }
+          const msg = loginMfaTrustDevice
+            ? `Verified MFA for ${grid.label} (device trusted).`
+            : `Verified MFA for ${grid.label}.`;
+          setLoginStatusMessage(msg);
+          notify(msg);
+        }, 900);
+        return;
+      }
+
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginBusy(true);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
       clearTimeout(loginTimerRef.current);
       loginTimerRef.current = setTimeout(() => {
         setLoginBusy(false);
-        setLoginError(
-          loginMode === "grid"
-            ? "Unable to reach " +
-                (allGrids().find((g) => g.key === loginGrid) || GRIDS[0]).host +
-                " — check your connection and try again."
-            : null
-        );
+        if (loginMode !== "grid") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          return;
+        }
+
+        const lowerName = (loginAvatarName || "").trim().toLowerCase();
+        const lowerPass = (loginPassword || "").trim().toLowerCase();
+        let outcome = explicitOutcome;
+        if (!outcome) {
+          if (lowerName.includes("mfa")) {
+            outcome = LOGIN_AUTH_PHASES.MFA_REQUIRED;
+          } else if (
+            !lowerPass ||
+            lowerPass === "wrong" ||
+            lowerPass === "invalid"
+          ) {
+            outcome = LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
+          } else {
+            outcome = LOGIN_AUTH_PHASES.ERROR;
+          }
+        }
+
+        if (outcome === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_REQUIRED);
+          setLoginStatusMessage(
+            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
+          );
+          setLoginError(null);
+        } else if (outcome === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.BAD_CREDENTIALS);
+          setLoginError(
+            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
+          );
+        } else if (outcome === "success") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          setLoginStatusMessage(`Connected to ${grid.label}.`);
+        } else {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.ERROR);
+          setLoginError(
+            "Unable to reach " +
+              grid.host +
+              " — check your connection and try again."
+          );
+        }
       }, 900);
-      return true;
-    });
-    setLoginError(null);
-  }, [loginMode, loginGrid, allGrids]);
+    },
+    [
+      loginBusy,
+      loginMode,
+      loginGrid,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginAvatarName,
+      loginPassword,
+      allGrids,
+      notify,
+    ]
+  );
 
   // ---- login: add a custom grid ------------------------------------------
   // A resident can point the viewer at any OpenSim grid, not just the
   // built-in presets — this is the mockup's "add custom grid URI" flow.
   const openAddGrid = useCallback(() => {
+    if (loginBusy) return;
     setAddGrid(true);
     setAddGridName("");
     setAddGridHost("");
-  }, []);
+  }, [loginBusy]);
   const cancelAddGrid = useCallback(() => setAddGrid(false), []);
   const saveCustomGrid = useCallback(() => {
     const name = addGridName.trim(),
@@ -1570,10 +1857,10 @@ export function useAppState() {
       "-" +
       (customGrids.length + 1);
     setCustomGrids((g) => g.concat([{ key, label: name, host }]));
-    setLoginGrid(key);
+    setLoginGridState(key);
     setAddGrid(false);
     notify("Added grid — " + name);
-  }, [addGridName, addGridHost, customGrids]);
+  }, [addGridName, addGridHost, customGrids, notify]);
 
   // ---- resident search (searchAdd) ----------------------------------------
   const searchAdd = useCallback((name) => {
@@ -2081,6 +2368,23 @@ export function useAppState() {
     setInvSelected((sel) => {
       const count = sel.length;
       if (count > 0) {
+        const selectedNames = new Set(sel);
+        setInvItems((items) =>
+          items.map((item) => {
+            if (
+              !selectedNames.has(item.name) ||
+              item.isFolder ||
+              isSystemInventoryFolder(item.name)
+            ) {
+              return item;
+            }
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            if (tags.includes("worn")) {
+              return item;
+            }
+            return { ...item, tags: [...tags, "worn"] };
+          })
+        );
         notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
       }
       return [];
@@ -2566,26 +2870,30 @@ export function useAppState() {
           payload.amount > 0;
         if (payload.actionId === "TOP_UP_LINDEN") {
           screenPick("Transactions");
-          notify("Transactions — Top up L$");
+          if (!payload.suppressToast) {
+            notify("Transactions — Top up L$");
+          }
         } else {
           setDialog(null);
           if (hasCustomAmount) {
             setLindenBalance((prev) => Math.max(0, prev - payload.amount));
           }
-          const buttonLabel =
-            payload.label ||
-            (hasCustomAmount
-              ? `L$ ${payload.amount.toLocaleString("en-US")}`
-              : "") ||
-            payload.actionId ||
-            "";
-          const dlgTitle = payload.title || "";
-          if (dlgTitle && buttonLabel) {
-            notify(
-              dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
-            );
-          } else if (buttonLabel) {
-            notify(buttonLabel);
+          if (!payload.suppressToast) {
+            const buttonLabel =
+              payload.label ||
+              (hasCustomAmount
+                ? `L$ ${payload.amount.toLocaleString("en-US")}`
+                : "") ||
+              payload.actionId ||
+              "";
+            const dlgTitle = payload.title || "";
+            if (dlgTitle && buttonLabel) {
+              notify(
+                dlgTitle.split(" ").slice(0, 4).join(" ") + " — " + buttonLabel
+              );
+            } else if (buttonLabel) {
+              notify(buttonLabel);
+            }
           }
         }
       } else if (type === "DIALOG_CLOSE" || type === "DIALOG_DISMISS") {
@@ -2829,6 +3137,11 @@ export function useAppState() {
       toggleSidePaneVisible,
       setLoginMode,
       setLoginGrid,
+      setLoginMfaCode,
+      setLoginMfaTrustDevice,
+      cancelMfaChallenge,
+      triggerLoginAuthPhase,
+      applyJoinCredentials,
       connectLogin,
       openSearch,
       setSearchTab,
@@ -2858,6 +3171,8 @@ export function useAppState() {
       setVoicePttActive,
       setSoundSheetOpen,
       setTelemetryVerbosity,
+      setTelemetryPaused,
+      toggleTelemetryPaused,
       clearCache,
       clearAllCache,
       setCamPreset,
@@ -2982,6 +3297,13 @@ export function useAppState() {
       radarBlipPick,
       cyclePaneMode,
       toggleSidePaneVisible,
+      setLoginMode,
+      setLoginGrid,
+      setLoginMfaCode,
+      setLoginMfaTrustDevice,
+      cancelMfaChallenge,
+      triggerLoginAuthPhase,
+      applyJoinCredentials,
       connectLogin,
       openSearch,
       searchAdd,
@@ -3004,6 +3326,8 @@ export function useAppState() {
       setVoicePttActive,
       setSoundSheetOpen,
       setTelemetryVerbosity,
+      setTelemetryPaused,
+      toggleTelemetryPaused,
       clearCache,
       clearAllCache,
       toggleOfflineGrid,
@@ -3063,6 +3387,7 @@ export function useAppState() {
       chatTypingWho,
       toggles,
       developerMode: Boolean(toggles.developerMode),
+      telemetryPaused: Boolean(toggles.telemetryPaused),
       cond,
       hudOn,
       hudPos,
@@ -3102,6 +3427,12 @@ export function useAppState() {
       loginGrid,
       loginBusy,
       loginError,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginMfaHash,
+      loginMfaError,
+      loginStatusMessage,
       customGrids,
       addGrid,
       addGridName,

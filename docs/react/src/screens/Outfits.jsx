@@ -9,6 +9,7 @@ import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import AccordionSection from "../components/AccordionSection.jsx";
 import FormInput from "../components/FormInput.jsx";
+import SearchCombobox from "../components/SearchCombobox.jsx";
 import {
   isAppearanceSectionExpanded,
   isOutfitsWornGroupDefaultExpanded,
@@ -221,6 +222,7 @@ export default function Outfits() {
   const curSub = subView(state, "Outfits") || "WORN";
   const [worn, setWorn] = useState(DEFAULT_WORN);
   const [outfits, setOutfits] = useState(SAVED_OUTFITS);
+  const [query, setQuery] = useState("");
   const [headerOverflowOpen, setHeaderOverflowOpen] = useState(false);
   const [wornExpanded, setWornExpanded] = useState(() => ({
     body: isOutfitsWornGroupDefaultExpanded("body"),
@@ -315,6 +317,72 @@ export default function Outfits() {
     actions.notify(`Added items from ${outfit.name} to current look`);
   };
 
+  const confirmDeleteOutfit = (outfit) => {
+    actions.setDialog({
+      icon: "trash-2",
+      kind: "DELETE OUTFIT",
+      title: `Delete "${outfit.name}"?`,
+      body: "This removes the saved outfit from your lookbook. Your original inventory items will remain intact.",
+      meta: `${outfit.items} items · ${outfit.summary}`,
+      buttons: [
+        {
+          label: "DELETE OUTFIT",
+          primary: true,
+          pick: () => {
+            setOutfits((prev) => prev.filter((item) => item.id !== outfit.id));
+            actions.notify(`Deleted outfit: ${outfit.name}`);
+          },
+        },
+        { label: "CANCEL", dim: true },
+      ],
+    });
+  };
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const matchesWornItem = (item) => {
+    if (!normalizedQuery) return true;
+    return (
+      item.name.toLowerCase().includes(normalizedQuery) ||
+      item.slot.toLowerCase().includes(normalizedQuery) ||
+      item.meta.toLowerCase().includes(normalizedQuery)
+    );
+  };
+  const filteredWornSections = [
+    {
+      key: "body",
+      title: "BODY & SHAPE",
+      icon: "user",
+      list: worn.body.filter(matchesWornItem),
+    },
+    {
+      key: "clothing",
+      title: "CLOTHING & LAYERS",
+      icon: "shirt",
+      list: worn.clothing.filter(matchesWornItem),
+    },
+    {
+      key: "attachments",
+      title: "ATTACHMENTS & WORN HUDS",
+      icon: "layers",
+      list: worn.attachments.filter(matchesWornItem),
+    },
+  ];
+  const visibleWornSections = normalizedQuery
+    ? filteredWornSections.filter((sec) => sec.list.length > 0)
+    : filteredWornSections;
+  const filteredWornCount = filteredWornSections.reduce(
+    (sum, sec) => sum + sec.list.length,
+    0
+  );
+
+  const filteredOutfits = normalizedQuery
+    ? outfits.filter(
+        (o) =>
+          o.name.toLowerCase().includes(normalizedQuery) ||
+          o.summary.toLowerCase().includes(normalizedQuery)
+      )
+    : outfits;
+
   const totalWornCount =
     worn.body.length + worn.clothing.length + worn.attachments.length;
   const activeOutfit = outfits.find((o) => o.active) || outfits[0];
@@ -361,7 +429,7 @@ export default function Outfits() {
                   color: V.ink,
                 }}
               >
-                {activeOutfit.name}
+                {activeOutfit ? activeOutfit.name : "Current Appearance"}
               </div>
               <div
                 style={{
@@ -423,6 +491,18 @@ export default function Outfits() {
           >
             <Icon name="save" size={14} />
             SAVE AS NEW
+          </ActionButton>
+          <ActionButton
+            label="Force avatar texture rebake"
+            onClick={() => actions.notify("Requested avatar texture rebake")}
+            style={{
+              padding: `0 ${pad}`,
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <Icon name="refresh-cw" size={14} />
+            REBAKE
           </ActionButton>
           <div style={{ position: "relative" }}>
             <ActionButton
@@ -507,154 +587,240 @@ export default function Outfits() {
         </div>
       </SurfacePanel>
 
+      {/* Search bar for WORN items and SAVED outfits */}
+      {curSub !== "APPEARANCE" && (
+        <SurfacePanel
+          pad="6px 12px"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            minHeight: "44px",
+          }}
+        >
+          <Icon
+            name="search"
+            size={16}
+            style={{ color: V.ink2, flex: "none" }}
+          />
+          <SearchCombobox
+            id="outfits-search-input"
+            controlsId={
+              curSub === "WORN" ? "outfits-worn-list" : "outfits-saved-list"
+            }
+            resultCount={
+              curSub === "WORN" ? filteredWornCount : filteredOutfits.length
+            }
+            itemLabel={curSub === "WORN" ? "worn items" : "saved outfits"}
+            placeholder={
+              curSub === "WORN"
+                ? "Filter worn items by name or slot..."
+                : "Filter saved outfits by name or summary..."
+            }
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            ariaLabel="Filter outfits and worn items"
+            style={{
+              flex: 1,
+              background: "transparent",
+              border: "none",
+              color: V.ink,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
+            }}
+          />
+          {query && (
+            <ActionButton
+              compact
+              label="Clear outfit search"
+              onClick={() => setQuery("")}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: V.ink2,
+                minHeight: "32px",
+                padding: `calc(${pad} * 0.35) calc(${pad} * 0.5)`,
+              }}
+            >
+              CLEAR
+            </ActionButton>
+          )}
+        </SurfacePanel>
+      )}
+
       {/* Sub-view: WORN items */}
       {curSub === "WORN" && (
         <div
+          id="outfits-worn-list"
           style={{
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap ?? "10px",
           }}
         >
-          {[
-            {
-              key: "body",
-              title: "BODY & SHAPE",
-              icon: "user",
-              list: worn.body,
-            },
-            {
-              key: "clothing",
-              title: "CLOTHING & LAYERS",
-              icon: "shirt",
-              list: worn.clothing,
-            },
-            {
-              key: "attachments",
-              title: "ATTACHMENTS & WORN HUDS",
-              icon: "layers",
-              list: worn.attachments,
-            },
-          ].map((sec) => {
-            const hudCount = sec.list.filter((i) => i.hud).length;
-            return (
-              <SurfacePanel
-                key={sec.key}
-                pad={`0 ${pad}`}
-                style={{
-                  overflow: "hidden",
-                }}
-              >
-                <AccordionSection
-                  id={sec.key}
-                  title={sec.title}
-                  icon={sec.icon}
-                  count={sec.list.length}
-                  hasActiveOverride={hudCount > 0}
-                  activeBadgeText={`${hudCount} HUD`}
-                  expanded={Boolean(wornExpanded[sec.key])}
-                  testIdPrefix="outfits-worn"
-                  onToggle={() =>
-                    setWornExpanded((prev) => ({
-                      ...prev,
-                      [sec.key]: !prev[sec.key],
-                    }))
-                  }
+          {visibleWornSections.length === 0 ? (
+            <SurfacePanel
+              style={{
+                textAlign: "center",
+                padding: `calc(${pad} * 1.5) ${pad}`,
+                color: V.ink2,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.5",
+                  family: t.font,
+                }),
+              }}
+            >
+              No worn items matching &ldquo;{query.trim()}&rdquo;
+            </SurfacePanel>
+          ) : (
+            visibleWornSections.map((sec) => {
+              const hudCount = sec.list.filter((i) => i.hud).length;
+              return (
+                <SurfacePanel
+                  key={sec.key}
+                  pad={`0 ${pad}`}
+                  style={{
+                    overflow: "hidden",
+                  }}
                 >
-                  <div style={{ display: "flex", flexDirection: "column" }}>
-                    {sec.list.map((item, idx) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                          minHeight: "46px",
-                          padding: `calc(${pad} * 0.65) 0`,
-                          borderBottom:
-                            idx < sec.list.length - 1
-                              ? "1px solid " + V.outv
-                              : "none",
-                        }}
-                      >
-                        <Icon
-                          name={item.icon}
-                          size={18}
+                  <AccordionSection
+                    id={sec.key}
+                    title={sec.title}
+                    icon={sec.icon}
+                    count={sec.list.length}
+                    hasActiveOverride={hudCount > 0}
+                    activeBadgeText={`${hudCount} HUD`}
+                    expanded={
+                      Boolean(normalizedQuery) || Boolean(wornExpanded[sec.key])
+                    }
+                    testIdPrefix="outfits-worn"
+                    onToggle={() =>
+                      setWornExpanded((prev) => ({
+                        ...prev,
+                        [sec.key]: !prev[sec.key],
+                      }))
+                    }
+                  >
+                    <div style={{ display: "flex", flexDirection: "column" }}>
+                      {sec.list.map((item, idx) => (
+                        <div
+                          key={item.id}
                           style={{
-                            color: item.hud ? V.secText : V.pri,
-                            flex: "none",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                            minHeight: "46px",
+                            padding: `calc(${pad} * 0.65) 0`,
+                            borderBottom:
+                              idx < sec.list.length - 1
+                                ? "1px solid " + V.outv
+                                : "none",
                           }}
-                        />
-                        <div style={{ flex: 1, minWidth: 0 }}>
+                        >
+                          <Icon
+                            name={item.icon}
+                            size={18}
+                            style={{
+                              color: item.hud ? V.secText : V.pri,
+                              flex: "none",
+                            }}
+                          />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  ...createTypographyStyle({
+                                    weight: "500",
+                                    size: "var(--ktheme-font-size-body, 13px)",
+                                    lineHeight: "1.2",
+                                    family: t.font,
+                                  }),
+                                  color: V.ink,
+                                }}
+                              >
+                                {item.name}
+                              </span>
+                              {item.hud && (
+                                <span
+                                  style={{
+                                    padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
+                                    background: V.sec2,
+                                    color: V.onsec,
+                                    borderRadius: V.rs,
+                                    ...createTypographyStyle({
+                                      weight: "700",
+                                      size: "var(--ktheme-font-size-micro, 10px)",
+                                      lineHeight: "1",
+                                      family: t.dfont,
+                                    }),
+                                  }}
+                                >
+                                  HUD
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              style={{
+                                ...createTypographyStyle({
+                                  weight: "400",
+                                  size: "var(--ktheme-font-size-micro, 10px)",
+                                  lineHeight: "1.3",
+                                  family: t.font,
+                                }),
+                                color: V.ink2,
+                                marginTop: "2px",
+                              }}
+                            >
+                              {item.slot} · {item.meta}
+                            </div>
+                          </div>
                           <div
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                              gap: `calc(${
+                                LK?.gap || "var(--ktheme-gap, 8px)"
+                              } * 0.5)`,
+                              flex: "none",
                             }}
                           >
-                            <span
-                              style={{
-                                ...createTypographyStyle({
-                                  weight: "500",
-                                  size: "var(--ktheme-font-size-body, 13px)",
-                                  lineHeight: "1.2",
-                                  family: t.font,
-                                }),
-                                color: V.ink,
-                              }}
-                            >
-                              {item.name}
-                            </span>
                             {item.hud && (
-                              <span
+                              <ActionButton
+                                label={`Touch ${item.name}`}
+                                onClick={() =>
+                                  actions.notify(`Touched HUD: ${item.name}`)
+                                }
                                 style={{
-                                  padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
-                                  background: V.sec2,
-                                  color: V.onsec,
-                                  borderRadius: V.rs,
+                                  padding: `0 ${pad}`,
                                   ...createTypographyStyle({
-                                    weight: "700",
+                                    weight: "600",
                                     size: "var(--ktheme-font-size-micro, 10px)",
                                     lineHeight: "1",
                                     family: t.dfont,
                                   }),
+                                  letterSpacing: ".08em",
                                 }}
                               >
-                                HUD
-                              </span>
+                                TOUCH
+                              </ActionButton>
                             )}
-                          </div>
-                          <div
-                            style={{
-                              ...createTypographyStyle({
-                                weight: "400",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1.3",
-                                family: t.font,
-                              }),
-                              color: V.ink2,
-                              marginTop: "2px",
-                            }}
-                          >
-                            {item.slot} · {item.meta}
-                          </div>
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: `calc(${
-                              LK?.gap || "var(--ktheme-gap, 8px)"
-                            } * 0.5)`,
-                            flex: "none",
-                          }}
-                        >
-                          {item.hud && (
                             <ActionButton
-                              label={`Touch ${item.name}`}
+                              variant="danger"
+                              label={`Take off ${item.name}`}
                               onClick={() =>
-                                actions.notify(`Touched HUD: ${item.name}`)
+                                removeItem(sec.key, item.id, item.name)
                               }
                               style={{
                                 padding: `0 ${pad}`,
@@ -667,63 +833,56 @@ export default function Outfits() {
                                 letterSpacing: ".08em",
                               }}
                             >
-                              TOUCH
+                              {item.hud ? "DETACH" : "TAKE OFF"}
                             </ActionButton>
-                          )}
-                          <ActionButton
-                            variant="danger"
-                            label={`Take off ${item.name}`}
-                            onClick={() =>
-                              removeItem(sec.key, item.id, item.name)
-                            }
-                            style={{
-                              padding: `0 ${pad}`,
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1",
-                                family: t.dfont,
-                              }),
-                              letterSpacing: ".08em",
-                            }}
-                          >
-                            {item.hud ? "DETACH" : "TAKE OFF"}
-                          </ActionButton>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </AccordionSection>
-              </SurfacePanel>
-            );
-          })}
+                      ))}
+                    </div>
+                  </AccordionSection>
+                </SurfacePanel>
+              );
+            })
+          )}
         </div>
       )}
 
       {/* Sub-view: SAVED Outfits */}
       {curSub === "SAVED" && (
         <div
+          id="outfits-saved-list"
           style={{
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap ?? "8px",
           }}
         >
-          {outfits.map((o) => (
+          {filteredOutfits.length === 0 ? (
             <SurfacePanel
-              key={o.id}
-              accent={o.active ? V.pri : undefined}
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                textAlign: "center",
+                padding: `calc(${pad} * 1.5) ${pad}`,
+                color: V.ink2,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1.5",
+                  family: t.font,
+                }),
               }}
             >
-              <div
+              {normalizedQuery
+                ? `No saved outfits matching "${query.trim()}"`
+                : "No saved outfits"}
+            </SurfacePanel>
+          ) : (
+            filteredOutfits.map((o) => (
+              <SurfacePanel
+                key={o.id}
+                accent={o.active ? V.pri : undefined}
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  flexDirection: "column",
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 }}
               >
@@ -731,106 +890,127 @@ export default function Outfits() {
                   style={{
                     display: "flex",
                     alignItems: "center",
+                    justifyContent: "space-between",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
-                  <Icon
-                    name="folder-heart"
-                    size={20}
-                    style={{ color: o.active ? V.pri : V.ink2 }}
-                  />
-                  <div>
-                    <div
-                      style={{
-                        ...createTypographyStyle({
-                          weight: "600",
-                          size: "var(--ktheme-font-size-medium, 14px)",
-                          lineHeight: "1.2",
-                          family: t.dfont,
-                        }),
-                        color: V.ink,
-                      }}
-                    >
-                      {o.name}
-                    </div>
-                    <div
-                      style={{
-                        ...createTypographyStyle({
-                          weight: "400",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1.3",
-                          family: t.font,
-                        }),
-                        color: V.ink2,
-                        marginTop: "2px",
-                      }}
-                    >
-                      {o.items} items · {o.summary}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
+                  >
+                    <Icon
+                      name="folder-heart"
+                      size={20}
+                      style={{ color: o.active ? V.pri : V.ink2 }}
+                    />
+                    <div>
+                      <div
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-medium, 14px)",
+                            lineHeight: "1.2",
+                            family: t.dfont,
+                          }),
+                          color: V.ink,
+                        }}
+                      >
+                        {o.name}
+                      </div>
+                      <div
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "400",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
+                          color: V.ink2,
+                          marginTop: "2px",
+                        }}
+                      >
+                        {o.items} items · {o.summary}
+                      </div>
                     </div>
                   </div>
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                      flex: "none",
+                    }}
+                  >
+                    {o.updated}
+                  </span>
                 </div>
-                <span
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "400",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                    color: V.ink2,
-                    flex: "none",
-                  }}
-                >
-                  {o.updated}
-                </span>
-              </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  marginTop: "4px",
-                }}
-              >
-                <ActionButton
-                  variant="primary"
-                  label={o.active ? "Currently wearing" : `Wear ${o.name}`}
-                  onClick={() => wearOutfit(o)}
+                <div
                   style={{
-                    padding: `0 ${pad}`,
-                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-                    ...(o.active
-                      ? { background: V.priC, color: V.onpriC }
-                      : null),
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    marginTop: "4px",
                   }}
                 >
-                  <Icon name={o.active ? "check" : "shirt"} size={13} />
-                  {o.active ? "CURRENT" : "WEAR (REPLACE)"}
-                </ActionButton>
-                <ActionButton
-                  label={`Add ${o.name} to current look`}
-                  onClick={() => addOutfit(o)}
-                  style={{
-                    padding: `0 ${pad}`,
-                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-                  }}
-                >
-                  <Icon name="plus" size={13} />
-                  ADD TO LOOK
-                </ActionButton>
-                <ActionButton
-                  label={`Rename ${o.name}`}
-                  onClick={() =>
-                    actions.notify(`Rename outfit dialog: ${o.name}`)
-                  }
-                  style={{ padding: `0 ${pad}` }}
-                >
-                  RENAME
-                </ActionButton>
-              </div>
-            </SurfacePanel>
-          ))}
+                  <ActionButton
+                    variant="primary"
+                    label={o.active ? "Currently wearing" : `Wear ${o.name}`}
+                    onClick={() => wearOutfit(o)}
+                    style={{
+                      padding: `0 ${pad}`,
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                      ...(o.active
+                        ? { background: V.priC, color: V.onpriC }
+                        : null),
+                    }}
+                  >
+                    <Icon name={o.active ? "check" : "shirt"} size={13} />
+                    {o.active ? "CURRENT" : "WEAR (REPLACE)"}
+                  </ActionButton>
+                  <ActionButton
+                    label={`Add ${o.name} to current look`}
+                    onClick={() => addOutfit(o)}
+                    style={{
+                      padding: `0 ${pad}`,
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                    }}
+                  >
+                    <Icon name="plus" size={13} />
+                    ADD TO LOOK
+                  </ActionButton>
+                  <ActionButton
+                    label={`Rename ${o.name}`}
+                    onClick={() =>
+                      actions.notify(`Rename outfit dialog: ${o.name}`)
+                    }
+                    style={{ padding: `0 ${pad}` }}
+                  >
+                    RENAME
+                  </ActionButton>
+                  <ActionButton
+                    variant="danger"
+                    label={`Delete ${o.name}`}
+                    onClick={() => confirmDeleteOutfit(o)}
+                    style={{
+                      padding: `0 ${pad}`,
+                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                    }}
+                  >
+                    <Icon name="trash-2" size={13} />
+                    DELETE
+                  </ActionButton>
+                </div>
+              </SurfacePanel>
+            ))
+          )}
         </div>
       )}
 
@@ -915,7 +1095,9 @@ export default function Outfits() {
                 variant="primary"
                 data-testid="outfits-appearance-sync"
                 label="Sync shape to grid"
-                onClick={() => actions.notify("Synced shape parameters to grid")}
+                onClick={() =>
+                  actions.notify("Synced shape parameters to grid")
+                }
                 style={{
                   minHeight: "44px",
                   padding: `0 ${pad}`,
@@ -1114,7 +1296,8 @@ export default function Outfits() {
             const expanded = isAppearanceSectionExpanded({
               sectionId: `shape_${group.id}`,
               isActiveCategory: idx === 0,
-              hasMatchingSearchResults: q.length > 0 && matchingSliders.length > 0,
+              hasMatchingSearchResults:
+                q.length > 0 && matchingSliders.length > 0,
               searchQuery: q,
               manualOverrides: appearanceManualOverrides,
             });
@@ -1218,8 +1401,7 @@ export default function Outfits() {
           {/* Hover Height accordion (collapsed by default when 0.00m) */}
           {(() => {
             const q = appearanceSearch.trim().toLowerCase();
-            const matchesHover =
-              q.length > 0 && "hover height".includes(q);
+            const matchesHover = q.length > 0 && "hover height".includes(q);
             const hoverExpanded = isAppearanceSectionExpanded({
               sectionId: "hoverHeight",
               hasMatchingSearchResults: matchesHover,
@@ -1282,8 +1464,10 @@ export default function Outfits() {
             const tintExpanded = isAppearanceSectionExpanded({
               sectionId: "wearableTint",
               searchQuery: appearanceSearch.trim(),
-              hasMatchingSearchResults:
-                appearanceSearch.trim().toLowerCase().includes("tint"),
+              hasMatchingSearchResults: appearanceSearch
+                .trim()
+                .toLowerCase()
+                .includes("tint"),
               manualOverrides: appearanceManualOverrides,
             });
             return (
@@ -1344,8 +1528,10 @@ export default function Outfits() {
             const texExpanded = isAppearanceSectionExpanded({
               sectionId: "textureSlots",
               searchQuery: appearanceSearch.trim(),
-              hasMatchingSearchResults:
-                appearanceSearch.trim().toLowerCase().includes("texture"),
+              hasMatchingSearchResults: appearanceSearch
+                .trim()
+                .toLowerCase()
+                .includes("texture"),
               manualOverrides: appearanceManualOverrides,
             });
             return (
