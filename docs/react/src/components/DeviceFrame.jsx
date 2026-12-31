@@ -16,7 +16,7 @@ import { ShellContext } from "../context/ShellContext.jsx";
 // The React deliverable is the application itself, not the GitHub Pages
 // presentation canvas. Device bezels, fake OS chrome and design pickers remain
 // in docs/index.html; this root deliberately fills its host viewport.
-export default function DeviceFrame() {
+export default function DeviceFrame({ showSkipLink = true } = {}) {
   const { state } = useApp();
   const { V, t, LK, isFloat, isConsole } = useTheme();
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
@@ -62,7 +62,7 @@ export default function DeviceFrame() {
         data-card-look={LK?.card}
         data-head-look={LK?.head}
       >
-        <SkipLink />
+        {showSkipLink ? <SkipLink /> : null}
         <div style={frameStyle}>
           <MenuBar />
           <div style={cfWrap} data-cf-wrap="true">

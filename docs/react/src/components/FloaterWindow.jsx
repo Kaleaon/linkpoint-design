@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
@@ -26,6 +27,9 @@ export default function FloaterWindow({
   actions,
 }) {
   const isTitlebarChrome = isTitlebarChromeProp ?? LK?.head === "titlebar";
+  const headingId = `floater-heading-${String(floater.id)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")}`;
   const windowRef = useRef(null);
   const previewRef = useRef(null);
   const restoreFrameFocusRef = useRef(false);
@@ -65,7 +69,7 @@ export default function FloaterWindow({
       onKeyDown={(e) => actions.flMove(floater.id, e)}
       tabIndex={0}
       role="region"
-      aria-label={floater.title}
+      aria-labelledby={headingId}
       style={{
         position: "absolute",
         left: rect.x + "px",
@@ -146,11 +150,13 @@ export default function FloaterWindow({
           </span>
         )}
         <Icon name={floater.icon} size={13} />
-        <span
+        <Heading
+          level={isActive ? 1 : 2}
+          id={headingId}
           style={{
             flex: 1,
             minWidth: 0,
-            font: "inherit",
+            fontFamily: "inherit",
             letterSpacing: "inherit",
             overflow: "hidden",
             whiteSpace: "nowrap",
@@ -158,7 +164,7 @@ export default function FloaterWindow({
           }}
         >
           {floater.title}
-        </span>
+        </Heading>
         <KInteractive
           as="button"
           onPointerDown={(e) => e.stopPropagation()}
@@ -374,7 +380,7 @@ export default function FloaterWindow({
                 scrollPaddingBottom: TASKBAR_SCROLL_PADDING,
               }}
             >
-              <ScreenBody />
+              <ScreenBody as="div" />
             </div>
           )}
           <KInteractive
