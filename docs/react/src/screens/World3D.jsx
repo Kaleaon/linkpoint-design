@@ -127,12 +127,12 @@ export default function World3D() {
   const curSub = subView(state, "3D View");
   const hasBlockingOverlay = Boolean(
     state.hudPicker ||
-    state.targetPicker ||
-    toolsMenuOpen ||
-    activeDrawer ||
-    actionSheetTarget ||
-    pieMenu ||
-    state.navPeek
+      state.targetPicker ||
+      toolsMenuOpen ||
+      activeDrawer ||
+      actionSheetTarget ||
+      pieMenu ||
+      state.navPeek
   );
   const isCamGfxStripVisible = showCamGfxStrip && !hasBlockingOverlay;
   const overlayBtn = {
