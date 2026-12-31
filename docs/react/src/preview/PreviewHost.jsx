@@ -165,6 +165,9 @@ function PreviewShell() {
           <span style={{ fontWeight: 700, color: V.ink }}>
             Linkpoint Design Reference
           </span>
+          <span aria-hidden="true" style={{ color: V.ink2 }}>
+            ·
+          </span>
           <nav
             aria-label="Release links"
             style={{
@@ -174,9 +177,6 @@ function PreviewShell() {
               flexWrap: "wrap",
             }}
           >
-            <span aria-hidden="true" style={{ color: V.ink2 }}>
-              ·
-            </span>
             <a
               href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
               style={{ color: V.pri, textDecoration: "underline" }}
