@@ -19,6 +19,7 @@ export const LAYOUTS = {
     motionProfile: "STANDARD",
     font: '"JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"JetBrains Mono",monospace',
+    mfont: '"JetBrains Mono","IBM Plex Mono",monospace',
     s: {
       rs: "4px",
       rl: "8px",
@@ -45,6 +46,7 @@ export const LAYOUTS = {
     motionProfile: "STANDARD",
     font: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"Share Tech Mono","JetBrains Mono",monospace',
+    mfont: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
     s: {
       rs: "2px",
       rl: "2px",
@@ -123,6 +125,7 @@ export const LAYOUTS = {
     motionProfile: "STANDARD",
     font: 'Arial,"Helvetica Neue",sans-serif',
     dfont: '"Courier New",monospace',
+    mfont: '"Courier New",monospace',
     s: {
       rs: "0px",
       rl: "0px",
@@ -487,6 +490,7 @@ export const LAYOUTS = {
     motionProfile: "STANDARD",
     font: '"JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"JetBrains Mono",monospace',
+    mfont: '"JetBrains Mono","IBM Plex Mono",monospace',
     s: {
       rs: "0px",
       rl: "2px",

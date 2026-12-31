@@ -97,7 +97,8 @@ export default function Transactions() {
   const curSub = subView(state, "Transactions") || "ALL";
 
   const [query, setQuery] = useState("");
-  const [balance, setBalance] = useState(4250);
+  const balance =
+    typeof state.lindenBalance === "number" ? state.lindenBalance : 4250;
   const [keypadConfig, setKeypadConfig] = useState(null);
 
   const filteredTx = TRANSACTIONS_DATA.filter((tx) => {
@@ -148,7 +149,7 @@ export default function Transactions() {
       initialValue: 1000,
       presets: [500, 1000, 2500, 5000],
       onConfirm: (amt) => {
-        setBalance((b) => b + amt);
+        actions.setLindenBalance((b) => b + amt);
         actions.notify(`Purchased L$ ${amt.toLocaleString()} via LindeX`);
         setKeypadConfig(null);
       },
@@ -166,7 +167,7 @@ export default function Transactions() {
       max: balance,
       onConfirm: (amt) => {
         if (balance >= amt) {
-          setBalance((b) => b - amt);
+          actions.setLindenBalance((b) => Math.max(0, b - amt));
           actions.notify(`Sent L$ ${amt.toLocaleString()} to recipient`);
           setKeypadConfig(null);
         } else {
@@ -188,7 +189,7 @@ export default function Transactions() {
         {
           label: "L$ 1,000 ($4.02)",
           pick: () => {
-            setBalance((b) => b + 1000);
+            actions.setLindenBalance((b) => b + 1000);
             actions.notify("Purchased L$ 1,000 via LindeX");
           },
         },
@@ -196,7 +197,7 @@ export default function Transactions() {
           label: "L$ 2,500 ($10.06)",
           primary: true,
           pick: () => {
-            setBalance((b) => b + 2500);
+            actions.setLindenBalance((b) => b + 2500);
             actions.notify("Purchased L$ 2,500 via LindeX");
           },
         },
@@ -222,7 +223,7 @@ export default function Transactions() {
           primary: true,
           pick: () => {
             if (balance >= 100) {
-              setBalance((b) => b - 100);
+              actions.setLindenBalance((b) => Math.max(0, b - 100));
               actions.notify("Sent L$ 100 to Nyx Vaher");
             } else {
               actions.notify("Insufficient L$ balance");
@@ -233,7 +234,7 @@ export default function Transactions() {
           label: "PAY KIT SANDALWOOD (L$ 250)",
           pick: () => {
             if (balance >= 250) {
-              setBalance((b) => b - 250);
+              actions.setLindenBalance((b) => Math.max(0, b - 250));
               actions.notify("Sent L$ 250 to Kit Sandalwood");
             } else {
               actions.notify("Insufficient L$ balance");

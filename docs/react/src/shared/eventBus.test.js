@@ -273,6 +273,26 @@ describe("intentReducer Unit Tests", () => {
     expect(topUpState.toast).toBe("Transactions — Top up L$");
   });
 
+  it("skips generic toast on DIALOG_ACTION when suppressToast is true", () => {
+    const startState = {
+      ...initialState,
+      dialog: "CUSTOM",
+      toast: "Previous toast",
+    };
+    const nextState = intentReducer(startState, {
+      type: "DIALOG_ACTION",
+      payload: {
+        dialogKey: "LINDEX EXCHANGE",
+        actionId: "CUSTOM AMOUNT (KEYPAD)...",
+        label: "CUSTOM AMOUNT (KEYPAD)...",
+        title: "Buy Linden Dollars (L$)",
+        suppressToast: true,
+      },
+    });
+    expect(nextState.dialog).toBeNull();
+    expect(nextState.toast).toBe("Previous toast");
+  });
+
   it("handles DIALOG_CLOSE and DIALOG_DISMISS", () => {
     const intent = {
       type: "DIALOG_CLOSE",
