@@ -63,7 +63,7 @@ export default function DirectionalPad({
       ? "44px"
       : V.touchTargetMinDesktop ||
         "var(--ktheme-touch-target-min-desktop, 24px)");
-  const resolvedGap = gap || "var(--ktheme-gap-tight, 4px)";
+  const resolvedGap = gap || "var(--ktheme-gap, 4px)";
   const resolvedIconSize = iconSize ?? (useActionButton ? 16 : 12);
 
   const mergedLabels = { ...DEFAULT_LABELS, ...labels };
