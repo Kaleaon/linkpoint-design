@@ -756,6 +756,8 @@ export async function validateV2Contracts(repoRoot) {
     "icon-registry-schema.v1.json",
     "skin-contracts.v1.json",
     "skin-contracts-schema.v1.json",
+    "skin-contracts.v2.json",
+    "skin-contracts-schema.v2.json",
     "screen-catalog.json",
     "screen-catalog.schema.json",
     "navigation-taxonomy.v1.json",
