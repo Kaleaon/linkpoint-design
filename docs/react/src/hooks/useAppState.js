@@ -121,7 +121,7 @@ export const LARGE_TYPE_STORAGE_KEY = "linkpoint_large_type";
 export const TELEMETRY_PAUSED_STORAGE_KEY = "linkpoint_telemetry_paused";
 export const LINKPOINT_PREFS_KEY = "linkpoint_viewer_preferences";
 
-const DEFAULT_TOGGLES = {
+export const DEFAULT_TOGGLES = {
   largeType: false,
   push: true,
   voice: true,
@@ -145,7 +145,7 @@ const DEFAULT_TOGGLES = {
   telemetryPaused: false,
 };
 
-const DEFAULT_PREFS = {
+export const DEFAULT_PREFS = {
   draw: "96 m",
   quality: "Balanced",
   fps: "60 fps",
@@ -1388,6 +1388,39 @@ export function useAppState() {
       return false;
     }
   }, [prefs, toggles, dense, notify]);
+
+  const applySettingsSnapshot = useCallback(
+    (snapshot, message) => {
+      if (!snapshot || typeof snapshot !== "object") return false;
+      const nextPrefs = snapshot.prefs ?? prefs;
+      const nextToggles = snapshot.toggles ?? toggles;
+      const nextDense =
+        typeof snapshot.dense === "boolean" ? snapshot.dense : dense;
+      setPrefs(nextPrefs);
+      setToggles(nextToggles);
+      setDense(nextDense);
+      if (Array.isArray(snapshot.customGrids)) {
+        setCustomGrids(snapshot.customGrids);
+      }
+      try {
+        localStorage.setItem(
+          LINKPOINT_PREFS_KEY,
+          JSON.stringify({
+            prefs: nextPrefs,
+            toggles: nextToggles,
+            dense: nextDense,
+          })
+        );
+      } catch {
+        /* ignore storage error */
+      }
+      if (message) {
+        notify(message);
+      }
+      return true;
+    },
+    [prefs, toggles, dense, notify]
+  );
   const sendChat = useCallback((channelKey, replier, text) => {
     // Ported from the mockup's sendChat(channelKey, replier) (index.html:2320):
     // plain Enter sends (composeKeyDown, index.html:3583). The "⌘↩ sends"
@@ -3091,6 +3124,7 @@ export function useAppState() {
       setHomeRegion,
       teleportToAvatar,
       savePreferences,
+      applySettingsSnapshot,
       saveLandmark,
       toggleLandmarkPin,
       cycleLayout,
@@ -3261,6 +3295,7 @@ export function useAppState() {
       setHomeRegion,
       teleportToAvatar,
       savePreferences,
+      applySettingsSnapshot,
       saveLandmark,
       toggleLandmarkPin,
       cycleLayout,
