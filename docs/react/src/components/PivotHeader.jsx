@@ -40,6 +40,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import { useRovingNav } from "../hooks/useRovingNav.js";
 import KInteractive from "./KInteractive.jsx";
 import Icon from "./Icon.jsx";
 import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
@@ -186,6 +187,22 @@ export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
   const step = (dir) => settleTo(posRef.current + dir); // adjacent only, wraps
   const jumpTo = (i) => settleTo(N + i); // direct, any distance
 
+  const { setItemRef, setFocusedIndex, handleKeyDown, getTabIndex } =
+    useRovingNav({
+      count: N,
+      activeIndex: active,
+      orientation: "horizontal",
+      onNavigate: (nextIndex, key) => {
+        if (key === "ArrowRight") {
+          step(1);
+        } else if (key === "ArrowLeft") {
+          step(-1);
+        } else {
+          jumpTo(nextIndex);
+        }
+      },
+    });
+
   const onPointerDown = (e) => {
     dragRef.current = { x: e.clientX, dx: 0 };
     setSettling(false);
@@ -216,24 +233,10 @@ export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
     }, 50);
   };
 
-  const onKeyDown = (e) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      step(1);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      step(-1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      jumpTo(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      jumpTo(N - 1);
-    }
-  };
-
   // Three copies of the label row (prev / current / next set) so the
   // cyclical wrap animates instead of jumping — same technique as the sample.
+  // Only the middle copy (copy === 1) exposes semantic interactive buttons;
+  // outer wrap clones are decorative aria-hidden spans.
   const copies = [0, 1, 2];
 
   return (
@@ -358,19 +361,16 @@ export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
       </div>
       <div
         ref={viewportRef}
-        tabIndex={0}
         role="region"
         aria-label="Linkpoint sections. Use left and right arrow keys to move one section."
-        onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         style={{ position: "relative", overflow: "hidden" }}
       >
-        <div
-          role="tablist"
-          aria-label="Sections"
+        <nav
+          aria-label="Pivot Navigation"
           style={{
             display: "flex",
             alignItems: "baseline",
@@ -387,46 +387,76 @@ export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
             secs.map((sec, i) => {
               const idx = copy * N + i;
               const selected = idx === pos && hasActive;
+              const isActiveSection = hasActive && active === i;
+              const baseLabelStyle = {
+                flex: "none",
+                display: "inline-block",
+                appearance: "none",
+                background: "none",
+                borderTop: 0,
+                borderRight: 0,
+                borderLeft: 0,
+                borderBottom: selected
+                  ? `2px solid ${V.ink}`
+                  : "2px solid transparent",
+                boxSizing: "border-box",
+                margin: 0,
+                cursor: "pointer",
+                font: "inherit",
+                fontFamily: FONT_STACK,
+                fontSize: s.header,
+                fontWeight: 300,
+                lineHeight: 1.1,
+                letterSpacing: "-.01em",
+                textTransform: "lowercase",
+                color: V.ink,
+                opacity: selected ? 1 : PIVOT_UNSELECTED_OPACITY,
+                padding: `0 ${s.headerGap}px ${s.headerPadBottom}px 0`,
+              };
+
+              if (copy !== 1) {
+                return (
+                  <span
+                    key={`${copy}-${sec.id}`}
+                    aria-hidden="true"
+                    ref={(el) => {
+                      labelRefs.current[idx] = el;
+                    }}
+                    onClick={() => {
+                      if (suppressClickRef.current) return;
+                      jumpTo(i);
+                    }}
+                    style={baseLabelStyle}
+                  >
+                    {sec.id}
+                  </span>
+                );
+              }
+
               return (
-                <button
+                <KInteractive
+                  as="button"
                   key={`${copy}-${sec.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected ? "true" : "false"}
-                  tabIndex={selected ? 0 : -1}
+                  aria-current={isActiveSection ? "page" : undefined}
+                  tabIndex={getTabIndex(i)}
                   ref={(el) => {
                     labelRefs.current[idx] = el;
+                    setItemRef(i)(el);
                   }}
                   onClick={() => {
                     if (suppressClickRef.current) return;
                     jumpTo(i);
                   }}
-                  style={{
-                    appearance: "none",
-                    background: "none",
-                    border: 0,
-                    margin: 0,
-                    cursor: "pointer",
-                    font: "inherit",
-                    fontFamily: FONT_STACK,
-                    fontSize: s.header,
-                    fontWeight: 300,
-                    lineHeight: 1.1,
-                    letterSpacing: "-.01em",
-                    textTransform: "lowercase",
-                    // Colour-only selection: same size, same weight —
-                    // no underline, no pill, no bold.
-                    color: V.ink,
-                    opacity: selected ? 1 : PIVOT_UNSELECTED_OPACITY,
-                    padding: `0 ${s.headerGap}px ${s.headerPadBottom}px 0`,
-                  }}
+                  onKeyDown={(e) => handleKeyDown(i, e)}
+                  onFocus={() => setFocusedIndex(i)}
+                  style={baseLabelStyle}
                 >
                   {sec.id}
-                </button>
+                </KInteractive>
               );
             })
           )}
-        </div>
+        </nav>
       </div>
       {subtitle ? (
         <div

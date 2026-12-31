@@ -140,15 +140,16 @@ describe("Keyboard Accessibility in Refactored Controls", () => {
     expect(actions.setScreen).toHaveBeenCalledWith("Chat");
   });
 
-  it("BottomTabs items have role=tab, tabIndex=0, and trigger navigation on Enter/Space", () => {
+  it("BottomTabs items have role=button, aria-current='page', tabIndex=0, and trigger navigation on Enter/Space", () => {
     const { actions } = renderComponent(<BottomTabs />, {}, { nav: "tabs" });
-    const chatTab = screen.getByRole("tab", { name: /CHAT/i });
-    expect(chatTab.getAttribute("tabindex")).toBe("0");
+    const chatBtn = screen.getByRole("button", { name: /CHAT/i });
+    expect(chatBtn.getAttribute("tabindex")).toBe("0");
+    expect(chatBtn.getAttribute("aria-current")).toBe("page");
 
-    fireEvent.keyDown(chatTab, { key: "Enter" });
+    fireEvent.keyDown(chatBtn, { key: "Enter" });
     expect(actions.setScreen).toHaveBeenCalledWith("Chat");
 
-    fireEvent.keyDown(chatTab, { key: " " });
+    fireEvent.keyDown(chatBtn, { key: " " });
     expect(actions.setScreen).toHaveBeenCalledWith("Chat");
   });
 
