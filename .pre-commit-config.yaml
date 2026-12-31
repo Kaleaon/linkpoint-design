@@ -76,6 +76,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(docs/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json|scripts/(sync-community-themes\.mjs|theme-sync-config\.json))$
+      - id: layout-parity-check
+        name: layout-parity-check
+        entry: node tools/validate-layouts.mjs --all
+        language: system
+        pass_filenames: false
+        files: ^docs/(layout-variations\.json|shared/layouts\.js|react/src/theme/layouts\.js)$
       - id: ktheme-style-lint
         name: ktheme-style-lint
         entry: python3 scripts/ktheme-style-lint.py
