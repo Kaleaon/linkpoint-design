@@ -23,6 +23,7 @@ export default function FloaterWindow({
   titleBarHeight,
   isTitlebarChrome: isTitlebarChromeProp,
   isSweepDesk,
+  isStargateDesk = false,
   layoutId,
   V,
   t,
@@ -37,8 +38,12 @@ export default function FloaterWindow({
     (chromeProfile === "WIN95_CLASSIC" || LK?.head === "titlebar");
   const isLcarsDesk =
     chromeProfile === "LCARS_SPLIT_FRAME" ||
-    (Boolean(isSweepDesk) && chromeProfile !== "STARGATE_COMMAND");
-  const isStargate = chromeProfile === "STARGATE_COMMAND";
+    (Boolean(isSweepDesk) &&
+      !isStargateDesk &&
+      chromeProfile !== "STARGATE_COMMAND");
+  const isStargate =
+    !isLcarsDesk &&
+    (chromeProfile === "STARGATE_COMMAND" || Boolean(isStargateDesk));
   const isWinamp = chromeProfile === "WINAMP_CLASSIC";
   const isMacAqua = chromeProfile === "MAC_AQUA";
   const isPspXmb = chromeProfile === "PSP_XMB";
@@ -122,13 +127,14 @@ export default function FloaterWindow({
     display: "flex",
     alignItems: "center",
     gap: isTitlebarChrome || isCompact ? "4px" : "7px",
-    padding: isLcarsDesk
-      ? "0 5px 0 0"
-      : isTitlebarChrome
-        ? "0 3px 0 8px"
-        : isCompact
-          ? "0 4px 0 6px"
-          : "0 5px 0 9px",
+    padding:
+      isLcarsDesk || isStargate
+        ? "0 5px 0 0"
+        : isTitlebarChrome
+          ? "0 3px 0 8px"
+          : isCompact
+            ? "0 4px 0 6px"
+            : "0 5px 0 9px",
     background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
     color: isActive
       ? ink(V.pri, [V.onpri, V.bg, V.ink])
@@ -201,6 +207,7 @@ export default function FloaterWindow({
           isActive,
           isShaded,
           isSweepDesk: isLcarsDesk,
+          isStargateDesk: isStargate,
           layoutId: resolvedLayoutId,
         }),
         overflow: "hidden",
@@ -241,27 +248,30 @@ export default function FloaterWindow({
         )}
         {isStargate && (
           <span
-            data-testid="stargate-floater-chevron"
+            data-testid="stargate-floater-badge"
             style={{
-              display: "inline-flex",
+              display: "flex",
               alignItems: "center",
-              gap: "4px",
-              padding: "2px 6px",
-              background: isActive ? V.sec : V.surf,
-              color: isActive ? ink(V.sec, [V.onsec, V.bg, V.ink]) : V.pri,
-              clipPath:
-                "polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%)",
+              height: "100%",
+              padding: "0 10px 0 8px",
+              background: isActive ? V.sec : V.sec2,
+              color: isActive
+                ? ink(V.sec, [V.onsec, V.bg, V.ink])
+                : ink(V.sec2, [V.bg, V.onsec, V.ink]),
+              borderRadius: "0px",
+              clipPath: "polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%)",
               ...createTypographyStyle({
                 weight: "700",
                 size: "var(--ktheme-font-size-micro, 10px)",
                 lineHeight: "1",
                 family: t.dfont,
               }),
-              letterSpacing: ".1em",
+              letterSpacing: ".12em",
               flex: "none",
+              marginRight: "4px",
             }}
           >
-            CHV
+            {isActive ? "SGC" : "CHEV"}
           </span>
         )}
         <Icon name={floater.icon} size={13} />

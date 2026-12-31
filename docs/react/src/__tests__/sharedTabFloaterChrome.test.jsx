@@ -363,7 +363,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
       if (layout === "stargate") {
         expect(win.style.clipPath).toContain("polygon(");
         expect(
-          container.querySelector('[data-testid="stargate-floater-chevron"]')
+          container.querySelector('[data-testid="stargate-floater-badge"]')
         ).toBeTruthy();
         expect(
           container.querySelector('[data-testid="lcars-floater-badge"]')

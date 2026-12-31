@@ -19,6 +19,10 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     as: Component = "div",
     accent,
     pad: padOverride,
+    useDefaultBorder = true,
+    allowBorderlessInBrutalist = false,
+    allowOnTonal = false,
+    highContrast = false,
     style,
     className,
     children,
@@ -34,7 +38,13 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const pad = ctx?.pad || "12px";
   const layoutId = ctx?.layoutId || V?.layoutId;
   const effectivePad = padOverride !== undefined ? padOverride : pad;
-  const lookStyle = panelLook(V, LK, effectivePad, accent, layoutId);
+  const lookStyle = panelLook(V, LK, effectivePad, accent, {
+    layoutId,
+    highContrast,
+    useDefaultBorder,
+    allowBorderlessInBrutalist,
+    allowOnTonal,
+  });
 
   const chromeProfile = resolveChromeProfile(layoutId, LK, V);
 

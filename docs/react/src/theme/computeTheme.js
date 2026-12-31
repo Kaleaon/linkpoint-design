@@ -426,9 +426,11 @@ export function computeThemeRuntime(state, cf, tokens) {
   const consoleScene =
     isConsole && state.screen === "3D View" && state.cond === "normal";
   const isFloat = nav === "floaters";
-  const isSweepDesk =
-    isFloat && (state.layout === "sweep" || state.layout === "lcars");
   const isStargateDesk = isFloat && isStargate;
+  const isSweepDesk =
+    isFloat &&
+    !isStargate &&
+    (state.layout === "sweep" || state.layout === "lcars" || tNav === "SWEEP");
   const bleed = isConsole || isStargateConsole || isFloat;
 
   const scr = state.screen;
@@ -470,6 +472,7 @@ export function computeThemeRuntime(state, cf, tokens) {
     bare,
     immersive,
     headLook,
+    isStargate,
     isSweepDesk,
     isStargateDesk,
     C,

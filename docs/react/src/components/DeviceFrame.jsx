@@ -4,7 +4,7 @@ import SkipLink from "./SkipLink.jsx";
 import MenuBar from "./MenuBar.jsx";
 import Shell from "./Shell.jsx";
 import ConsoleFrame from "./ConsoleFrame.jsx";
-import StargateFrame from "./StargateFrame.jsx";
+import StargateCommandFrame from "./StargateCommandFrame.jsx";
 import FloatersDesktop from "./FloatersDesktop.jsx";
 import SystemDialog from "./SystemDialog.jsx";
 import Toast from "./Toast.jsx";
@@ -74,7 +74,7 @@ export default function DeviceFrame() {
             {isConsole ? (
               <ConsoleFrame />
             ) : isStargateConsole ? (
-              <StargateFrame />
+              <StargateCommandFrame />
             ) : isFloat ? (
               <FloatersDesktop />
             ) : (

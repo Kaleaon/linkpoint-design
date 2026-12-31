@@ -754,7 +754,16 @@ export default function Header({
   fontScale,
 } = {}) {
   const { state } = useApp();
-  const { headLook, condPack, scr, isConsole, layoutId, LK, V } = useTheme();
+  const {
+    headLook,
+    condPack,
+    scr,
+    isConsole,
+    isStargateConsole,
+    layoutId,
+    LK,
+    V,
+  } = useTheme();
   const resolvedLayoutId = layoutId || state.layout;
   const chromeProfile = resolveChromeProfile(resolvedLayoutId, LK, V);
 
@@ -819,8 +828,8 @@ export default function Header({
   }
   if (headLook === "none" || headLook === "sweep") {
     // "sweep" head only renders outside the console frame (isSweepHead requires
-    // !isConsole); when isConsole is true the console chrome draws its own title.
-    if (headLook === "sweep" && !isConsole) {
+    // !isConsole && !isStargateConsole); console shells draw their own header.
+    if (headLook === "sweep" && !isConsole && !isStargateConsole) {
       return (
         <>
           <SweepHead

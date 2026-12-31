@@ -342,10 +342,10 @@ describe("Shared layout surface primitives contract", () => {
       );
     }
 
-    it("routes stargate into dedicated StargateFrame and chevron header instead of LCARS ConsoleFrame", () => {
+    it("routes stargate into dedicated StargateCommandFrame and chevron header instead of LCARS ConsoleFrame", () => {
       const { container } = renderShellForLayout("stargate", <DeviceFrame />);
       expect(
-        container.querySelector('[data-testid="stargate-console-frame"]')
+        container.querySelector('[data-testid="stargate-command-frame"]')
       ).toBeTruthy();
       expect(
         container.querySelector('[data-testid="stargate-chevron-strip"]')
