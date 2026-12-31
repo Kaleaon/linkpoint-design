@@ -44,7 +44,9 @@ export default function StargateCommandFrame() {
       : (headMap[state.screen] || [state.screen, ""])[0];
 
   const telemetryReadout = isAdvanced
-    ? `SIM ${(21.4 + (tick % 13) * 0.1).toFixed(1)}MS · PING ${24 + (tick % 19)}MS · FPS ${58 - (tick % 5)}`
+    ? `SIM ${(21.4 + (tick % 13) * 0.1).toFixed(1)}MS · PING ${
+        24 + (tick % 19)
+      }MS · FPS ${58 - (tick % 5)}`
     : `${SIM_NAME} · Response: Good · FPS ${58 - (tick % 5)}`;
 
   const handleDockKeyDown = (index, e) => {
