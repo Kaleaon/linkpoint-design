@@ -21,14 +21,15 @@ pre-commit run --all-files
 
 This runs formatting (`prettier`, whitespace/EOF checks), YAML/JSON syntax checks, local ESLint 9 (JS, JSX, TS, TSX, and MJS with React, React Hooks, and TypeScript rules), JSON Schema validation (theme presets and v2 meta-schemas), `theme-parity-check`, and `ktheme-style-lint`.
 
-### 2. React Unit Tests
+### 2. React Unit Tests & Build
 
 Both local runs and CI resolve `@ktheme/react` and `@ktheme/tokens` from the vendored tarballs locked in `docs/react/package-lock.json` (`vendor/ktheme-react-*.tgz` and `vendor/ktheme-tokens-*.tgz`) by default—no sibling `../Ktheme` checkout is required or automatically used.
 
-Install dependencies in `docs/react` if needed (`cd docs/react && npm ci`), then run the Vitest suite:
+Install dependencies in `docs/react` if needed (`cd docs/react && npm ci`), then run the Vitest suite and production build:
 
 ```bash
 cd docs/react && npm test
+npm run build
 ```
 
 #### Opt-in Local Ktheme Override
@@ -44,3 +45,22 @@ USE_LOCAL_KTHEME=1 npm test
 ```
 
 If an override variable is set and the target directory does not contain a valid `@ktheme/react` checkout, Vite fails immediately with a descriptive error.
+
+### 3. Parity, Catalog, Tokens & Layout Validation
+
+Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, and layout validation suite:
+
+```bash
+npm run test:parity
+npm run check:catalog
+npm run test:catalog
+npm run test:android-tokens
+npm run validate:wear-tokens
+npm run test:wear-tokens
+npm run test:contracts
+check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v6.json
+node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
+check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v6.json /tmp/canonical-tokens.json
+npm run test:layouts
+node tools/validate-layouts.mjs --no-color --json-out layout-audit-report.json
+```

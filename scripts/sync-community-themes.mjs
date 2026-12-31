@@ -222,6 +222,7 @@ export function runSync({
         f !== "layout-variations.json" &&
         f !== "icon-registry.v1.json" &&
         f !== "skin-contracts.v1.json" &&
+        f !== "skin-contracts.v2.json" &&
         f !== "screen-catalog.json" &&
         f !== "navigation-taxonomy.v1.json" &&
         f !== "declutter-contracts.v1.json" &&
