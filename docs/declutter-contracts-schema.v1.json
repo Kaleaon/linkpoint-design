@@ -292,7 +292,8 @@
         "defaultTopEssentialsCompact",
         "defaultTopEssentialsTablet",
         "defaultTransientOverlaysCollapsed",
-        "transientOverlayDefaults"
+        "transientOverlayDefaults",
+        "poserDrawer"
       ],
       "properties": {
         "progressiveDisclosureClusters": {
@@ -351,6 +352,44 @@
             "chatMiniFeedExpanded": {
               "type": "boolean",
               "const": false
+            }
+          }
+        },
+        "poserDrawer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alwaysVisibleSections",
+            "defaultCollapsedSections",
+            "showActiveOverrideBadges"
+          ],
+          "properties": {
+            "alwaysVisibleSections": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["quick_presets", "body_group_joint"]
+              }
+            },
+            "defaultCollapsedSections": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "publish_capture",
+                  "timeline",
+                  "spatial_alignment",
+                  "group_presets"
+                ]
+              }
+            },
+            "showActiveOverrideBadges": {
+              "type": "boolean",
+              "const": true
             }
           }
         }

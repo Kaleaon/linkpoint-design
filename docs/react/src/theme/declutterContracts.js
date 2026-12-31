@@ -122,3 +122,29 @@ export function getDefaultWorldHudTopEssentials(isTabletViewport = false) {
     ? [...cfg.defaultTopEssentialsTablet]
     : [...cfg.defaultTopEssentialsCompact];
 }
+
+/**
+ * Always-visible primary section IDs for the World 3D Poser drawer.
+ */
+export function getPoserDrawerAlwaysVisibleSections() {
+  const cfg = DECLUTTER_CONTRACTS.worldHud?.poserDrawer;
+  return [...(cfg?.alwaysVisibleSections || [])];
+}
+
+/**
+ * Default-collapsed secondary section IDs for the World 3D Poser drawer.
+ */
+export function getPoserDrawerDefaultCollapsedSections() {
+  const cfg = DECLUTTER_CONTRACTS.worldHud?.poserDrawer;
+  return [...(cfg?.defaultCollapsedSections || [])];
+}
+
+/**
+ * Default expanded state predicate for a World 3D Poser drawer section.
+ */
+export function isPoserSectionDefaultExpanded(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.worldHud?.poserDrawer;
+  if ((cfg?.alwaysVisibleSections || []).includes(sectionId)) return true;
+  if ((cfg?.defaultCollapsedSections || []).includes(sectionId)) return false;
+  return false;
+}
