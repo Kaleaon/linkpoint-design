@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
-import { panelLook } from "../theme/look.js";
+import { panelLook, resolveChromeProfile } from "../theme/look.js";
 
 const FALLBACK_V = {
   surf: "var(--ktheme-surf)",
@@ -46,12 +46,15 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     allowOnTonal,
   });
 
+  const chromeProfile = resolveChromeProfile(layoutId, LK, V);
+
   return (
     <Component
       ref={ref}
       className={className}
       data-surface-panel="true"
       data-card-look={LK?.card || "box"}
+      data-chrome-profile={chromeProfile}
       style={{ ...lookStyle, ...style }}
       {...props}
     >
