@@ -55,9 +55,10 @@ function SharedStateHarness() {
       <button
         type="button"
         data-testid="change-url-btn"
-        onClick={() =>
-          actions.setParcelAudioUrl("https://radio.baycity.example/jazz")
-        }
+        onClick={() => {
+          actions.setParcelAudioUrl("https://radio.baycity.example/jazz");
+          actions.setParcelAudioStatus("playing", null);
+        }}
       >
         Change URL
       </button>
@@ -277,7 +278,7 @@ describe("ParcelAudioBar", () => {
       </AppProvider>
     );
 
-    // Idle parcel audio (empty URL) hides the bar until a stream URL is configured
+    // Idle parcel audio hides the bar until a stream is actively playing/loading/errored
     expect(screen.queryByTestId("parcel-audio-bar")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("change-url-btn"));
@@ -312,12 +313,18 @@ describe("ParcelAudioBar", () => {
     expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
     expect(screen.queryByTestId("voice-chat-bar")).toBeNull();
 
-    // Open unified Sound sheet and start music + join voice
+    // Open unified Sound sheet and start music, then join voice
     fireEvent.click(screen.getByTestId("topbar_sound_button"));
     fireEvent.click(screen.getByTestId("sound-sheet-music-play"));
-    fireEvent.click(screen.getByTestId("sound-sheet-voice-connect"));
-
     expect(screen.getByTestId("parcel-audio-bar")).toBeInTheDocument();
+    expect(screen.queryByTestId("voice-chat-bar")).toBeNull();
+
+    // Joining voice on Chat suppresses ParcelAudioBar so at most one bar renders
+    fireEvent.click(screen.getByTestId("sound-sheet-voice-connect"));
+    expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
     expect(screen.getByTestId("voice-chat-bar")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("voice-chat-bar-music-indicator")
+    ).toBeInTheDocument();
   });
 });

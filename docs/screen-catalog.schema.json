@@ -173,6 +173,10 @@
           "type": "string",
           "minLength": 1
         },
+        "foldable": {
+          "type": "string",
+          "minLength": 1
+        },
         "tablet": {
           "type": "string",
           "minLength": 1
@@ -481,6 +485,10 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9_]+\\.kt$"
         },
+        "reactComponent": {
+          "type": "string",
+          "pattern": "^docs/react/src/screens/[A-Za-z0-9_]+\\.jsx$"
+        },
         "archetype": {
           "$ref": "#/$defs/archetypeId"
         },
@@ -518,9 +526,14 @@
           "required": ["phone", "tablet", "desktop"],
           "properties": {
             "phone": { "type": "string", "minLength": 1 },
+            "foldable": { "type": "string", "minLength": 1 },
             "tablet": { "type": "string", "minLength": 1 },
             "desktop": { "type": "string", "minLength": 1 }
           }
+        },
+        "progressiveDisclosure": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

@@ -76,7 +76,8 @@ export default function BlockKeypad({
 
   const numVal = Number(value) || 0;
   const isLcars = LK?.card === "cap" || LK?.head === "sweep";
-  const btnRadius = isLcars ? "0px" : V.rs === "999px" ? "8px" : V.rs;
+  const controlRadius = V.rControl ?? "var(--ktheme-r-control, 4px)";
+  const btnRadius = isLcars ? "0px" : controlRadius;
   const dfontVar = `var(--ktheme-display-font, ${
     t?.dfont || t?.font || '"JetBrains Mono", monospace'
   })`;
@@ -252,7 +253,7 @@ export default function BlockKeypad({
             background: V.bg || "#000",
             border: "1px solid " + V.outv,
             borderLeft: "4px solid " + (V.ok || V.pri),
-            borderRadius: isLcars ? "0px" : "4px",
+            borderRadius: isLcars ? "0px" : controlRadius,
             display: "flex",
             alignItems: "baseline",
             justifyContent: "space-between",
@@ -321,7 +322,7 @@ export default function BlockKeypad({
                       ? ink(V.pri, [V.bg, V.onpri, V.ink])
                       : V.ink,
                   border: "1px solid " + (Number(value) === p ? V.pri : V.outv),
-                  borderRadius: isLcars ? "0px" : "3px",
+                  borderRadius: isLcars ? "0px" : controlRadius,
                   font: `var(--ktheme-font-weight-bold, 700) var(--ktheme-font-size-small, 12px)/1 ${dfontVar}`,
                   fontFamily: dfontVar,
                   fontSize: "var(--ktheme-font-size-small, 12px)",

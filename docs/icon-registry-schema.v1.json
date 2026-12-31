@@ -70,6 +70,49 @@
         "strokeLineJoin": {
           "type": "string",
           "enum": ["round", "miter", "bevel"]
+        },
+        "wearable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minOpticalSizeDp",
+            "maxOpticalSizeDp",
+            "complicationSizeDp",
+            "tileIconSizeDp",
+            "monochromeStrokeWidth",
+            "minTouchTargetDp"
+          ],
+          "properties": {
+            "minOpticalSizeDp": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 24
+            },
+            "maxOpticalSizeDp": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 24
+            },
+            "complicationSizeDp": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 20
+            },
+            "tileIconSizeDp": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 20
+            },
+            "monochromeStrokeWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.5
+            },
+            "minTouchTargetDp": {
+              "type": "number",
+              "minimum": 48
+            }
+          }
         }
       }
     },
@@ -174,11 +217,43 @@
             "type": ["string", "null"],
             "pattern": "^ic_[a-z0-9_]+$"
           },
+          "wearable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "opticalSizeDp",
+              "monochrome",
+              "complicationEligible",
+              "tileEligible",
+              "sfSymbol"
+            ],
+            "properties": {
+              "opticalSizeDp": {
+                "type": "integer",
+                "minimum": 16,
+                "maximum": 20
+              },
+              "monochrome": {
+                "type": "boolean"
+              },
+              "complicationEligible": {
+                "type": "boolean"
+              },
+              "tileEligible": {
+                "type": "boolean"
+              },
+              "sfSymbol": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.]*$"
+              }
+            }
+          },
           "appleSfSymbol": {
             "type": "object",
             "additionalProperties": false,
             "required": [
               "name",
+              "requiresExplicitRtlFlip",
               "minIosVersion",
               "renderingMode",
               "mirrorsInRtl"
@@ -187,7 +262,16 @@
               "name": {
                 "type": "string",
                 "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$",
-                "description": "Canonical Apple SF Symbol name."
+                "description": "Apple SF Symbol systemName available on the minimum iOS 17 / macOS 14 / visionOS 2.0 deployment targets."
+              },
+              "requiresExplicitRtlFlip": {
+                "type": "boolean",
+                "description": "True when SwiftUI requires .flipsForRightToLeftLayoutDirection(true) for fixed-direction SF Symbols."
+              },
+              "minOsVersion": {
+                "type": "string",
+                "pattern": "^[A-Za-z]+ [0-9]+(\\.[0-9]+)*$",
+                "description": "Optional minimum Apple OS version annotation (e.g. 'iOS 17.0')."
               },
               "minIosVersion": {
                 "type": "string",
@@ -231,7 +315,14 @@
           },
           "semanticRole": {
             "type": "string",
-            "enum": ["brand", "pip", "quick_settings", "shortcut"]
+            "enum": [
+              "brand",
+              "pip",
+              "quick_settings",
+              "shortcut",
+              "complication",
+              "tile"
+            ]
           },
           "viewportDp": {
             "type": "integer",
