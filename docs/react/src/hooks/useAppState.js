@@ -32,6 +32,10 @@ import {
   checkRegionHealth,
 } from "../data/content.js";
 import {
+  lookupGridInfoFixture,
+  normalizeGridUri,
+} from "../utils/gridDiscovery.js";
+import {
   decodeSharedTheme,
   encodeSharedTheme,
   readSavedTheme,
@@ -522,7 +526,10 @@ export function useAppState() {
   const [customGrids, setCustomGrids] = useState([]);
   const [addGrid, setAddGrid] = useState(false);
   const [addGridName, setAddGridName] = useState("");
-  const [addGridHost, setAddGridHost] = useState("");
+  const [addGridHost, setAddGridHostState] = useState("");
+  const [addGridLookupStatus, setAddGridLookupStatus] = useState("idle");
+  const [addGridLookupMessage, setAddGridLookupMessage] = useState("");
+  const [addGridInfo, setAddGridInfo] = useState(null);
   const [searchFrom, setSearchFrom] = useState("Friends");
   const [offlineRunning, setOfflineRunning] = useState(true);
   const [offlineUser, setOfflineUser] = useState({
@@ -648,6 +655,8 @@ export function useAppState() {
   const lxRef = useRef(0);
   const lyRef = useRef(0);
   const loginTimerRef = useRef(null);
+  const gridLookupTimerRef = useRef(null);
+  const autoFilledGridNameRef = useRef("");
   const searchTimerRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -661,6 +670,7 @@ export function useAppState() {
       clearTimeout(clpRef.current);
       clearTimeout(rlpRef.current);
       clearTimeout(loginTimerRef.current);
+      clearTimeout(gridLookupTimerRef.current);
       clearTimeout(searchTimerRef.current);
       clearTimeout(reconnectTimerRef.current);
       clearTimeout(toastTimerRef.current);
@@ -1546,34 +1556,124 @@ export function useAppState() {
 
   // ---- login: add a custom grid ------------------------------------------
   // A resident can point the viewer at any OpenSim grid, not just the
-  // built-in presets — this is the mockup's "add custom grid URI" flow.
+  // built-in presets — supports single-URI /get_grid_info lookup with
+  // host-derived fallback naming when metadata is unavailable.
+  const resetAddGridLookup = useCallback(() => {
+    clearTimeout(gridLookupTimerRef.current);
+    setAddGridLookupStatus("idle");
+    setAddGridLookupMessage("");
+    setAddGridInfo(null);
+  }, []);
+
+  const setAddGridHost = useCallback(
+    (value) => {
+      setAddGridHostState(value);
+      const prevAutoFilled = autoFilledGridNameRef.current;
+      if (prevAutoFilled) {
+        autoFilledGridNameRef.current = "";
+        setAddGridName((prev) => (prev === prevAutoFilled ? "" : prev));
+      }
+      resetAddGridLookup();
+    },
+    [resetAddGridLookup]
+  );
+
   const openAddGrid = useCallback(() => {
+    autoFilledGridNameRef.current = "";
     setAddGrid(true);
     setAddGridName("");
-    setAddGridHost("");
-  }, []);
-  const cancelAddGrid = useCallback(() => setAddGrid(false), []);
-  const saveCustomGrid = useCallback(() => {
-    const name = addGridName.trim(),
-      host = addGridHost.trim();
-    if (!name || !host) {
-      notify("Grid name and login URI are both required");
+    setAddGridHostState("");
+    resetAddGridLookup();
+  }, [resetAddGridLookup]);
+
+  const cancelAddGrid = useCallback(() => {
+    autoFilledGridNameRef.current = "";
+    resetAddGridLookup();
+    setAddGrid(false);
+  }, [resetAddGridLookup]);
+
+  const fetchCustomGridInfo = useCallback(() => {
+    clearTimeout(gridLookupTimerRef.current);
+    const parsed = normalizeGridUri(addGridHost);
+    if (!parsed.ok) {
+      setAddGridLookupStatus("error");
+      setAddGridLookupMessage(parsed.error);
+      setAddGridInfo(null);
       return;
     }
+
+    setAddGridLookupStatus("loading");
+    setAddGridLookupMessage(
+      "Fetching /get_grid_info from " + parsed.infoUrl + "…"
+    );
+    setAddGridInfo(null);
+
+    const requestedUri = addGridHost;
+    gridLookupTimerRef.current = setTimeout(() => {
+      const result = lookupGridInfoFixture(requestedUri);
+      setAddGridLookupStatus(result.status);
+      setAddGridLookupMessage(result.message);
+      setAddGridInfo(result.gridInfo);
+      if (result.status === "success" && result.gridInfo) {
+        const discoveredName =
+          result.gridInfo.gridName ||
+          result.gridInfo.gridNick ||
+          result.fallbackName;
+        if (discoveredName) {
+          autoFilledGridNameRef.current = discoveredName;
+          setAddGridName(discoveredName);
+        }
+        if (result.normalizedUri) setAddGridHostState(result.normalizedUri);
+      }
+    }, 180);
+  }, [addGridHost]);
+
+  const saveCustomGrid = useCallback(() => {
+    const parsed = normalizeGridUri(addGridHost);
+    if (!parsed.ok) {
+      setAddGridLookupStatus("error");
+      setAddGridLookupMessage(parsed.error);
+      notify(parsed.error);
+      return;
+    }
+    const resolvedName =
+      addGridName.trim() ||
+      addGridInfo?.gridName ||
+      addGridInfo?.gridNick ||
+      parsed.fallbackName;
+    const resolvedHost = addGridInfo?.loginUrl || parsed.normalizedUri;
     const key =
       "custom-" +
-      name
+      resolvedName
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "")
         .slice(0, 24) +
       "-" +
       (customGrids.length + 1);
-    setCustomGrids((g) => g.concat([{ key, label: name, host }]));
+    setCustomGrids((g) =>
+      g.concat([
+        {
+          key,
+          label: resolvedName,
+          host: resolvedHost,
+          gridInfo: addGridInfo || null,
+        },
+      ])
+    );
     setLoginGrid(key);
+    autoFilledGridNameRef.current = "";
+    resetAddGridLookup();
     setAddGrid(false);
-    notify("Added grid — " + name);
-  }, [addGridName, addGridHost, customGrids]);
+    notify("Added grid — " + resolvedName);
+  }, [
+    addGridName,
+    addGridHost,
+    addGridInfo,
+    customGrids,
+    notify,
+    resetAddGridLookup,
+  ]);
 
   // ---- resident search (searchAdd) ----------------------------------------
   const searchAdd = useCallback((name) => {
@@ -2765,6 +2865,7 @@ export function useAppState() {
       allGrids,
       openAddGrid,
       cancelAddGrid,
+      fetchCustomGridInfo,
       saveCustomGrid,
       setAddGridName,
       setAddGridHost,
@@ -2931,7 +3032,9 @@ export function useAppState() {
       allGrids,
       openAddGrid,
       cancelAddGrid,
+      fetchCustomGridInfo,
       saveCustomGrid,
+      setAddGridHost,
       setTab,
       setChip,
       setTileOk,
@@ -3127,6 +3230,9 @@ export function useAppState() {
       addGrid,
       addGridName,
       addGridHost,
+      addGridLookupStatus,
+      addGridLookupMessage,
+      addGridInfo,
       searchFrom,
       searchTab,
       searchQuery,
