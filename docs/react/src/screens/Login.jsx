@@ -12,6 +12,8 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
+import ToggleGroup, { ToggleButton } from "../components/ToggleGroup.jsx";
 
 /**
  * Pre-login header audio control contract (see docs/DESIGN_SYSTEM_GUIDELINES.md §3.7):
@@ -42,11 +44,34 @@ export default function Login() {
   const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const [animatedLogo, setAnimatedLogo] = useState(true);
+  const [fieldErrors, setFieldErrors] = useState({
+    avatarName: "",
+    password: "",
+  });
 
   const isGrid = state.loginMode === "grid";
   const hasSavedAccounts = Boolean(
     state.storedAccounts && state.storedAccounts.length > 0
   );
+  const loginErrorId = "login-error-banner";
+
+  const handleConnect = () => {
+    const nextErrors = {
+      avatarName: !(state.loginAvatarName || "").trim()
+        ? "Avatar name is required."
+        : "",
+      password:
+        isGrid && !(state.loginPassword || "").trim()
+          ? "Password is required."
+          : "",
+    };
+    if (nextErrors.avatarName || nextErrors.password) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+    setFieldErrors({ avatarName: "", password: "" });
+    actions.connectLogin();
+  };
 
   return (
     <ScreenContainer padding={0} gap={0} style={{ position: "relative" }}>
@@ -190,7 +215,8 @@ export default function Login() {
             gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
-          <div
+          <ToggleGroup
+            label="Login mode"
             style={{
               display: "flex",
               border: "1px solid " + V.outv,
@@ -205,44 +231,21 @@ export default function Login() {
             ].map((x) => {
               const active = x.mode === state.loginMode;
               return (
-                <div
+                <ToggleButton
                   key={x.mode}
-                  onClick={() => actions.setLoginMode(x.mode)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      actions.setLoginMode(x.mode);
-                    }
-                  }}
-                  aria-label={x.label}
-                  style={{
-                    flex: 1,
-                    textAlign: "center",
-                    padding: `calc(${pad} * 0.65) 0`,
-                    cursor: "pointer",
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                    letterSpacing: ".18em",
-                    ...(active
-                      ? {
-                          background: V.priC,
-                          color: V.onpriC,
-                          borderBottom: "2px solid " + V.pri,
-                        }
-                      : { color: V.ink2 }),
+                  variant="segmented"
+                  active={active}
+                  label={x.label}
+                  onClick={() => {
+                    setFieldErrors({ avatarName: "", password: "" });
+                    actions.setLoginMode(x.mode);
                   }}
                 >
                   {x.label}
-                </div>
+                </ToggleButton>
               );
             })}
-          </div>
+          </ToggleGroup>
 
           {isGrid ? (
             <div>
@@ -261,7 +264,8 @@ export default function Login() {
               >
                 GRID
               </div>
-              <div
+              <ToggleGroup
+                label="Target grid"
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
@@ -271,55 +275,22 @@ export default function Login() {
                 {actions.allGrids().map((g) => {
                   const active = state.loginGrid === g.key;
                   return (
-                    <div
+                    <ToggleButton
                       key={g.key}
+                      variant="chip"
+                      active={active}
+                      label={"Select grid " + g.label}
                       onClick={() => actions.setLoginGrid(g.key)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          actions.setLoginGrid(g.key);
-                        }
-                      }}
-                      aria-label={"Select grid " + g.label}
-                      style={{
-                        flex: "1 1 80px",
-                        minHeight: "44px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        textAlign: "center",
-                        padding: `calc(${pad} * 0.5) calc(${pad} * 0.35)`,
-                        border: "1px solid " + (active ? V.pri : V.outv),
-                        borderRadius: V.rs,
-                        ...createTypographyStyle({
-                          weight: "600",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1",
-                          family: t.font,
-                        }),
-                        letterSpacing: ".04em",
-                        color: active ? V.onpriC : V.ink2,
-                        background: active ? V.priC : "transparent",
-                        cursor: "pointer",
-                      }}
                     >
                       {g.label}
-                    </div>
+                    </ToggleButton>
                   );
                 })}
-                <div
+                <KInteractive
+                  as="button"
+                  type="button"
                   onClick={actions.openAddGrid}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      actions.openAddGrid();
-                    }
-                  }}
-                  aria-label="Add custom grid"
+                  label="Add custom grid"
                   style={{
                     flex: "1 1 80px",
                     minHeight: "44px",
@@ -343,8 +314,8 @@ export default function Login() {
                   }}
                 >
                   + CUSTOM
-                </div>
-              </div>
+                </KInteractive>
+              </ToggleGroup>
 
               {state.addGrid ? (
                 <div
@@ -525,12 +496,25 @@ export default function Login() {
             </FormField>
           ) : null}
 
-          <FormField label="AVATAR NAME">
+          <FormField
+            label="AVATAR NAME"
+            required
+            error={fieldErrors.avatarName || undefined}
+          >
             <FormInput
               value={state.loginAvatarName || ""}
-              onChange={(e) => actions.setLoginAvatarName(e.target.value)}
+              onChange={(e) => {
+                if (fieldErrors.avatarName) {
+                  setFieldErrors((prev) => ({ ...prev, avatarName: "" }));
+                }
+                actions.setLoginAvatarName(e.target.value);
+              }}
               placeholder="e.g. Ruth Resident"
               aria-label="Avatar Name"
+              aria-invalid={
+                Boolean(fieldErrors.avatarName || state.loginError) || undefined
+              }
+              aria-describedby={state.loginError ? loginErrorId : undefined}
               style={{
                 minHeight: "44px",
                 height: "44px",
@@ -539,7 +523,9 @@ export default function Login() {
                 display: "flex",
                 alignItems: "center",
                 padding: `0 ${pad}`,
-                border: "1px solid " + V.outv,
+                border:
+                  "1px solid " +
+                  (fieldErrors.avatarName || state.loginError ? V.err : V.outv),
                 borderRadius: V.rs,
                 background: V.bg,
                 ...createTypographyStyle({
@@ -554,13 +540,26 @@ export default function Login() {
           </FormField>
 
           {isGrid ? (
-            <FormField label="PASSWORD">
+            <FormField
+              label="PASSWORD"
+              required
+              error={fieldErrors.password || undefined}
+            >
               <FormInput
                 type="password"
                 value={state.loginPassword || ""}
-                onChange={(e) => actions.setLoginPassword(e.target.value)}
+                onChange={(e) => {
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({ ...prev, password: "" }));
+                  }
+                  actions.setLoginPassword(e.target.value);
+                }}
                 placeholder="••••••••"
                 aria-label="Password"
+                aria-invalid={
+                  Boolean(fieldErrors.password || state.loginError) || undefined
+                }
+                aria-describedby={state.loginError ? loginErrorId : undefined}
                 style={{
                   minHeight: "44px",
                   height: "44px",
@@ -569,7 +568,9 @@ export default function Login() {
                   display: "flex",
                   alignItems: "center",
                   padding: `0 ${pad}`,
-                  border: "1px solid " + V.outv,
+                  border:
+                    "1px solid " +
+                    (fieldErrors.password || state.loginError ? V.err : V.outv),
                   borderRadius: V.rs,
                   background: V.bg,
                   ...createTypographyStyle({
@@ -631,7 +632,7 @@ export default function Login() {
                   ? "Connect to Grid"
                   : "Enter Offline"
             }
-            onClick={actions.connectLogin}
+            onClick={handleConnect}
             style={{
               marginTop: "10px",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -672,25 +673,14 @@ export default function Login() {
             SETTINGS
           </ActionButton>
 
-          {state.loginError ? (
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.4",
-                  family: t.font,
-                }),
-                color: V.err,
-                marginTop: "6px",
-                border: "1px solid " + V.err,
-                borderRadius: V.rs,
-                padding: `calc(${pad} * 0.5)`,
-              }}
-            >
-              &gt; {state.loginError}
-            </div>
-          ) : (
+          <StatusBanner
+            id={loginErrorId}
+            severity="error"
+            variant="inline"
+            message={state.loginError}
+            style={{ marginTop: "6px" }}
+          />
+          {!state.loginError ? (
             <div
               style={{
                 ...createTypographyStyle({
@@ -705,7 +695,7 @@ export default function Login() {
             >
               &gt; last: Agni · Da Boom · 14:02 · biometric unlock available
             </div>
-          )}
+          ) : null}
         </SurfacePanel>
       </div>
     </ScreenContainer>

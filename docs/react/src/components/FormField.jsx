@@ -43,13 +43,25 @@ export function FormField({
 
   const labelId = `${inputId}-label`;
   const descId = descText ? `${inputId}-desc` : null;
-  const errorId = error ? `${inputId}-error` : null;
+  const liveErrorId = `${inputId}-error`;
+  const errorId = error ? liveErrorId : null;
 
-  const describedByParts = [];
-  if (descId) describedByParts.push(descId);
-  if (errorId) describedByParts.push(errorId);
-  const ariaDescribedBy =
-    describedByParts.length > 0 ? describedByParts.join(" ") : undefined;
+  const mergeIds = (...values) => {
+    const parts = values
+      .filter(Boolean)
+      .flatMap((v) => String(v).trim().split(/\s+/))
+      .filter(Boolean);
+    const unique = [...new Set(parts)];
+    return unique.length > 0 ? unique.join(" ") : undefined;
+  };
+
+  const ariaDescribedBy = mergeIds(descId, errorId);
+
+  const formattedError = error
+    ? /^error:/i.test(String(error).trim())
+      ? String(error).trim()
+      : `Error: ${error}`
+    : null;
 
   const contextValue = {
     id: inputId,
@@ -74,7 +86,10 @@ export function FormField({
       typeof child.type !== "string" || LABELLABLE_TAGS.includes(child.type);
     return React.cloneElement(child, {
       id: isLabellable ? child.props.id || inputId : child.props.id,
-      "aria-describedby": child.props["aria-describedby"] || ariaDescribedBy,
+      "aria-describedby": mergeIds(
+        ariaDescribedBy,
+        child.props["aria-describedby"]
+      ),
       "aria-invalid":
         child.props["aria-invalid"] !== undefined
           ? child.props["aria-invalid"]
@@ -149,23 +164,28 @@ export function FormField({
           </div>
         )}
 
-        {error && (
-          <div
-            id={errorId}
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.3",
-                family: t.font || "sans-serif",
-              }),
-              color: V.err || "#CF6679",
-              marginTop: "2px",
-            }}
-          >
-            &gt; {error}
-          </div>
-        )}
+        <div
+          id={liveErrorId}
+          role="alert"
+          aria-atomic="true"
+          data-form-field-error="true"
+          style={
+            formattedError
+              ? {
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font || "sans-serif",
+                  }),
+                  color: V.err || "#CF6679",
+                  marginTop: "2px",
+                }
+              : { minHeight: 0 }
+          }
+        >
+          {formattedError}
+        </div>
       </div>
     </FormFieldContext.Provider>
   );

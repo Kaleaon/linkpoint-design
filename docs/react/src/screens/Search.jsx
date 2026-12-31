@@ -15,6 +15,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 
 const TABS = [
   { id: "FRIENDS", label: "FRIENDS", icon: "users" },
@@ -310,6 +311,10 @@ export default function Search() {
   }
 
   const isLoading = state?.cond === "loading";
+  const isSearchError =
+    !isLoading &&
+    (state.asyncQueryState?.search?.status === "timeout" ||
+      state.asyncQueryState?.search?.status === "error");
 
   return (
     <div
@@ -499,67 +504,15 @@ export default function Search() {
         gap={LK?.gap ?? "8px"}
         style={{ minHeight: "300px" }}
       >
-        {isLoading || state.asyncQueryState?.search?.status === "loading" ? (
-          <SkeletonCardList style={{ minHeight: "300px" }} />
-        ) : state.asyncQueryState?.search?.status === "timeout" ||
-          state.asyncQueryState?.search?.status === "error" ? (
-          <SurfacePanel
-            accent={V.err || "#FF6C6C"}
-            pad="20px 16px"
-            style={{
-              background: V.surf2,
-              textAlign: "center",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            <div
-              style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: V.rs,
-                border: "1px solid " + (V.err || "#FF6C6C"),
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: V.err || "#FF6C6C",
-              }}
-            >
-              <Icon name="wifi-off" size={22} />
-            </div>
-            <div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-medium, 14px)",
-                    lineHeight: "1.3",
-                    family: t.dfont,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                SEARCH QUERY TIMEOUT
-              </div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  marginTop: "4px",
-                  maxWidth: "280px",
-                }}
-              >
-                High grid server load prevented search query from completing.
-                Centralized recovery injected.
-              </div>
-            </div>
+        <StatusBanner
+          id="search-error-banner"
+          variant="panel"
+          severity="error"
+          active={isSearchError}
+          icon="wifi-off"
+          title="SEARCH QUERY TIMEOUT"
+          message="High grid server load prevented search query from completing. Centralized recovery injected."
+          actions={
             <ActionButton
               variant="primary"
               label="Retry Search"
@@ -578,8 +531,11 @@ export default function Search() {
               <Icon name="refresh-cw" size={14} />
               RETRY SEARCH
             </ActionButton>
-          </SurfacePanel>
-        ) : (
+          }
+        />
+        {isLoading || state.asyncQueryState?.search?.status === "loading" ? (
+          <SkeletonCardList style={{ minHeight: "300px" }} />
+        ) : isSearchError ? null : (
           <>
             {rows}
             {rows.length === 0 ? (

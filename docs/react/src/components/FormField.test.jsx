@@ -42,11 +42,64 @@ describe("Linkpoint React FormField & Controls", () => {
     );
 
     const input = screen.getByPlaceholderText("Grid Name");
-    const errorMsg = screen.getByText("> Grid name already exists");
+    const errorMsg = screen.getByText("Error: Grid name already exists");
 
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(errorMsg.id).toBeTruthy();
+    expect(errorMsg.getAttribute("role")).toBe("alert");
+    expect(errorMsg.getAttribute("aria-atomic")).toBe("true");
     expect(input.getAttribute("aria-errormessage")).toBe(errorMsg.id);
+    expect(input.getAttribute("aria-describedby")).toContain(errorMsg.id);
+  });
+
+  it("keeps a persistent empty role='alert' live-region mounted before an error appears", () => {
+    const { rerender } = render(
+      <FormField id="avatar-field" label="AVATAR NAME">
+        <FormInput placeholder="Avatar Name" />
+      </FormField>
+    );
+
+    const liveRegion = screen.getByRole("alert");
+    expect(liveRegion.id).toBe("avatar-field-error");
+    expect(liveRegion.getAttribute("aria-atomic")).toBe("true");
+    expect(liveRegion.textContent).toBe("");
+
+    rerender(
+      <FormField
+        id="avatar-field"
+        label="AVATAR NAME"
+        error="Avatar name is required."
+      >
+        <FormInput placeholder="Avatar Name" />
+      </FormField>
+    );
+
+    expect(liveRegion.textContent).toBe("Error: Avatar name is required.");
+    const input = screen.getByPlaceholderText("Avatar Name");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe("avatar-field-error");
+  });
+
+  it("merges FormField aria-describedby with an explicit child aria-describedby", () => {
+    render(
+      <FormField
+        id="pwd-field"
+        label="PASSWORD"
+        description="Enter your grid password"
+        error="Password is required."
+      >
+        <FormInput
+          placeholder="Password"
+          aria-describedby="login-error-banner"
+        />
+      </FormField>
+    );
+
+    const input = screen.getByPlaceholderText("Password");
+    const describedBy = input.getAttribute("aria-describedby").split(/\s+/);
+    expect(describedBy).toContain("pwd-field-desc");
+    expect(describedBy).toContain("pwd-field-error");
+    expect(describedBy).toContain("login-error-banner");
   });
 
   it("renders FormSwitch with role='switch' and correct aria-checked", () => {
@@ -69,7 +122,7 @@ describe("Linkpoint React FormField & Controls", () => {
 
     const label = screen.getByText("TEST FIELD");
     const desc = screen.getByText("Test desc");
-    const errorMsg = screen.getByText("> Test err");
+    const errorMsg = screen.getByText("Error: Test err");
     const switchEl = screen.getByRole("switch");
 
     // Standard PALETTES.ink.c tokens: pri=#6CFF9A, ink2=#A7C8BC, err=#CF6679
@@ -96,7 +149,7 @@ describe("Linkpoint React FormField & Controls", () => {
     const label = screen.getByText("GRID SELECTOR");
     const select = screen.getByRole("combobox", { name: "Grid selector" });
     const desc = screen.getByText("Choose a Second Life or OpenSim grid");
-    const err = screen.getByText("> Selection required");
+    const err = screen.getByText("Error: Selection required");
 
     expect(select.id).toBe(label.getAttribute("for"));
     expect(select.getAttribute("aria-invalid")).toBe("true");
