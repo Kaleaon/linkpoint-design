@@ -21,9 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Clone Ktheme repository
-        run: git clone --depth 1 https://github.com/Kaleaon/Ktheme.git ../Ktheme
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -66,6 +63,12 @@ jobs:
 
       - name: Run Android Token Exporter Unit & Schema Tests
         run: npm run test:android-tokens
+
+      - name: Run Wear Companion Token Schema & Contrast Tests
+        run: |
+          npm run validate:wear-tokens
+          npm run test:wear-tokens
+          npm run test:contracts
 
       - name: Export & Validate Android Schema v6 Token Bundle
         run: |
