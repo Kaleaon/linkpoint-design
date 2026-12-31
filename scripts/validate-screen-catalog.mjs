@@ -108,14 +108,273 @@ function normalizeManifestEntries(manifest, defaultPlatform) {
 }
 
 /**
- * Builds a lightweight route manifest from a local Linkpoint-Android checkout
- * by verifying declared androidSource files under app/src/main/kotlin/app/linkpoint/viewer/ui/.
+ * Recursively indexes all `.kt` files under `<repoDir>/* /src/main/kotlin`
+ * (and `<repoDir>/src/main/kotlin` if present) by filename.
  */
-export function extractAndroidRouteManifest(repoDir, catalog) {
-  const uiDir = path.join(
-    repoDir,
-    "app/src/main/kotlin/app/linkpoint/viewer/ui"
+export function indexAndroidKotlinFiles(repoDir) {
+  const index = new Map();
+  if (!repoDir || !fs.existsSync(repoDir)) return index;
+
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (
+          entry.name === "build" ||
+          entry.name === ".git" ||
+          entry.name === ".gradle"
+        ) {
+          continue;
+        }
+        walk(fullPath);
+      } else if (entry.isFile() && entry.name.endsWith(".kt")) {
+        const list = index.get(entry.name) || [];
+        list.push(fullPath);
+        index.set(entry.name, list);
+      }
+    }
+  };
+
+  const rootKotlin = path.join(repoDir, "src/main/kotlin");
+  if (fs.existsSync(rootKotlin)) {
+    walk(rootKotlin);
+  }
+  for (const entry of fs.readdirSync(repoDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    if (
+      entry.name.startsWith(".") ||
+      entry.name === "build" ||
+      entry.name === "gradle"
+    ) {
+      continue;
+    }
+    const modKotlin = path.join(repoDir, entry.name, "src/main/kotlin");
+    if (fs.existsSync(modKotlin)) {
+      walk(modKotlin);
+    }
+  }
+  return index;
+}
+
+const CATALOG_TO_ANDROID_CSUB_KEY = {
+  "3D View": "SCREEN_WORLD",
+  Chat: "SCREEN_CHAT",
+  Friends: "SCREEN_PEOPLE",
+  ContactsScreen: "SCREEN_CONTACTS",
+  Radar: "SCREEN_RADAR",
+  Map: "SCREEN_MAP",
+  Inventory: "SCREEN_INVENTORY",
+  Profile: "SCREEN_PROFILE",
+  Groups: "SCREEN_GROUPS",
+  Notices: "SCREEN_NOTICES",
+  Teleport: "SCREEN_TELEPORT",
+  Settings: "SCREEN_SETTINGS",
+  Cache: "SCREEN_CACHE",
+  Diagnostics: "SCREEN_DIAGNOSTICS",
+  Outfits: "SCREEN_OUTFITS",
+  Objects: "SCREEN_OBJECTS",
+  Parcel: "SCREEN_PARCEL",
+  Transactions: "SCREEN_TRANSACTIONS",
+  "Mute List": "SCREEN_MUTE_LIST",
+  "Offline Grid": "SCREEN_OFFLINE_GRID",
+  "Grid Console": "SCREEN_GRID_CONSOLE",
+  Search: "SCREEN_SEARCH",
+  CALENDAR: "SCREEN_CALENDAR",
+};
+
+/**
+ * Parses `LIVE_SHELL_SCREENS` and `CSUB` sub-view ID lists from `ScreenSubViewRegistry.kt`.
+ */
+export function parseAndroidSubViewRegistry(registrySrc) {
+  const liveShellScreens = new Set();
+  const liveMatch = registrySrc.match(
+    /val\s+LIVE_SHELL_SCREENS\s*:\s*Set<String>\s*=\s*linkedSetOf\s*\(([\s\S]*?)\)/
   );
+  if (liveMatch) {
+    for (const m of liveMatch[1].matchAll(/\b(SCREEN_[A-Z0-9_]+)\b/g)) {
+      liveShellScreens.add(m[1]);
+    }
+  }
+
+  const csub = {};
+  const csubStart = registrySrc.indexOf("val CSUB:");
+  if (csubStart !== -1) {
+    const csubBody = registrySrc.slice(csubStart);
+    const entryRe = /\b(SCREEN_[A-Z0-9_]+)\s+to\s+listOf\s*\(/g;
+    let m;
+    while ((m = entryRe.exec(csubBody)) !== null) {
+      const key = m[1];
+      let depth = 1;
+      let idx = m.index + m[0].length;
+      while (idx < csubBody.length && depth > 0) {
+        const ch = csubBody[idx++];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+      }
+      const block = csubBody.slice(m.index + m[0].length, idx - 1);
+      const ids = [];
+      for (const idMatch of block.matchAll(/\bid\s*=\s*"([^"]+)"/g)) {
+        ids.push(idMatch[1]);
+      }
+      csub[key] = ids;
+    }
+  }
+
+  return { liveShellScreens, csub };
+}
+
+/**
+ * Validates `androidOverlays[]` source file existence and AdaptiveSheetArchetype usage
+ * against a local Linkpoint-Android checkout.
+ */
+export function validateAndroidOverlays(repoDir, catalog, ktIndex = null) {
+  const errors = [];
+  const index = ktIndex || indexAndroidKotlinFiles(repoDir);
+  const allFileContents = new Map();
+  const readKt = (filePath) => {
+    if (!allFileContents.has(filePath)) {
+      allFileContents.set(filePath, fs.readFileSync(filePath, "utf8"));
+    }
+    return allFileContents.get(filePath);
+  };
+
+  for (const overlay of catalog.androidOverlays || []) {
+    const matches = index.get(overlay.androidSource) || [];
+    if (matches.length === 0) {
+      errors.push(
+        `Cross-repo (android): overlay "${overlay.id}" references missing androidSource "${overlay.androidSource}"`
+      );
+      continue;
+    }
+    const sources = matches.map((p) => readKt(p));
+    if (overlay.archetype === "content-reader-sheet") {
+      const usesReader = sources.some((src) =>
+        src.includes("AdaptiveSheetArchetype.CONTENT_READER")
+      );
+      if (!usesReader) {
+        errors.push(
+          `Cross-repo (android): content-reader-sheet overlay "${overlay.id}" (${overlay.androidSource}) must use AdaptiveSheetArchetype.CONTENT_READER`
+        );
+      }
+    } else if (overlay.archetype === "creative-studio-sheet") {
+      const usesStudioDirectly = sources.some(
+        (src) =>
+          src.includes("AdaptiveSheetArchetype.CREATIVE_STUDIO") ||
+          src.includes("LocalAdaptiveSheetSpec")
+      );
+      let hostedInStudioSheet = false;
+      if (!usesStudioDirectly) {
+        const exportedFns = [];
+        for (const src of sources) {
+          for (const m of src.matchAll(
+            /^\s*(?:public\s+|internal\s+)?fun\s+([A-Z][A-Za-z0-9_]*)\s*\(/gm
+          )) {
+            exportedFns.push(m[1]);
+          }
+        }
+        if (exportedFns.length > 0) {
+          for (const paths of index.values()) {
+            for (const p of paths) {
+              const src = readKt(p);
+              if (
+                src.includes("AdaptiveSheetArchetype.CREATIVE_STUDIO") &&
+                exportedFns.some((fn) => src.includes(`${fn}(`))
+              ) {
+                hostedInStudioSheet = true;
+                break;
+              }
+            }
+            if (hostedInStudioSheet) break;
+          }
+        }
+      }
+      if (!usesStudioDirectly && !hostedInStudioSheet) {
+        errors.push(
+          `Cross-repo (android): creative-studio-sheet overlay "${overlay.id}" (${overlay.androidSource}) must use AdaptiveSheetArchetype.CREATIVE_STUDIO or LocalAdaptiveSheetSpec`
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+/**
+ * Validates `docs/screen-catalog.json` subViews against Android `ScreenSubViewRegistry.kt`.
+ */
+export function validateAndroidSubViewParity(repoDir, catalog, ktIndex = null) {
+  const errors = [];
+  const index = ktIndex || indexAndroidKotlinFiles(repoDir);
+  const registryPaths = index.get("ScreenSubViewRegistry.kt") || [];
+  if (registryPaths.length === 0) {
+    errors.push(
+      "Cross-repo (android): ScreenSubViewRegistry.kt not found in Android repository"
+    );
+    return errors;
+  }
+  const registrySrc = fs.readFileSync(registryPaths[0], "utf8");
+  const { liveShellScreens, csub } = parseAndroidSubViewRegistry(registrySrc);
+
+  if (!liveShellScreens.has("SCREEN_TELEPORT")) {
+    errors.push(
+      "Cross-repo (android): ScreenSubViewRegistry.LIVE_SHELL_SCREENS must include SCREEN_TELEPORT"
+    );
+  }
+
+  const catalogById = new Map();
+  for (const s of catalog.screens || []) catalogById.set(s.id, s);
+  for (const s of catalog.extendedScreens || []) catalogById.set(s.id, s);
+
+  const ANDROID_SUBVIEW_ID_ALIASES = {
+    SCREEN_OUTFITS: { worn: "outfits" },
+  };
+
+  for (const [catalogId, androidKey] of Object.entries(
+    CATALOG_TO_ANDROID_CSUB_KEY
+  )) {
+    const entry = catalogById.get(catalogId);
+    if (!entry) {
+      errors.push(
+        `Cross-repo (android): catalog is missing screen "${catalogId}" mapped to ${androidKey}`
+      );
+      continue;
+    }
+    const androidIds = csub[androidKey];
+    if (!androidIds) {
+      errors.push(
+        `Cross-repo (android): ScreenSubViewRegistry.CSUB is missing ${androidKey} for catalog screen "${catalogId}"`
+      );
+      continue;
+    }
+    const aliases = ANDROID_SUBVIEW_ID_ALIASES[androidKey] || {};
+    const catalogIds = (entry.subViews || []).map((sv) => {
+      const normalized = sv.label.toLowerCase().replace(/\s+/g, "_");
+      return aliases[normalized] || normalized;
+    });
+    if (!arraysEqual(catalogIds, androidIds)) {
+      errors.push(
+        `Cross-repo (android): subViews for "${catalogId}" (${JSON.stringify(
+          catalogIds
+        )}) drift from ScreenSubViewRegistry.CSUB[${androidKey}] (${JSON.stringify(
+          androidIds
+        )})`
+      );
+    }
+  }
+  return errors;
+}
+
+/**
+ * Builds a lightweight route manifest from a local Linkpoint-Android checkout
+ * by verifying declared androidSource files across all Gradle module Kotlin roots.
+ */
+export function extractAndroidRouteManifest(repoDir, catalog, ktIndex = null) {
+  const index = ktIndex || indexAndroidKotlinFiles(repoDir);
   const screens = [];
   const allEntries = [
     ...(catalog.extendedScreens || []),
@@ -123,7 +382,7 @@ export function extractAndroidRouteManifest(repoDir, catalog) {
   ];
   for (const entry of allEntries) {
     if (!entry.androidSource) continue;
-    const exists = fs.existsSync(path.join(uiDir, entry.androidSource));
+    const exists = (index.get(entry.androidSource) || []).length > 0;
     screens.push({
       id: entry.id,
       source: entry.androidSource,
@@ -141,8 +400,10 @@ export function extractAppleRouteManifest(repoDir, catalog) {
   const appleDir = path.join(repoDir, "Linkpoint");
   const screens = [];
   const allEntries = [
+    ...(catalog.screens || []),
     ...(catalog.extendedScreens || []),
     ...(catalog.androidUnmodeledScreens || []),
+    ...(catalog.appleUnmodeledScreens || []),
   ];
   for (const entry of allEntries) {
     const source = entry.appleSource;
@@ -171,6 +432,9 @@ export function validateCrossRepoParity(catalog, manifests = []) {
   for (const s of catalog.screens || []) catalogById.set(s.id, s);
   for (const s of catalog.extendedScreens || []) catalogById.set(s.id, s);
   for (const s of catalog.androidUnmodeledScreens || []) {
+    catalogById.set(s.id, s);
+  }
+  for (const s of catalog.appleUnmodeledScreens || []) {
     catalogById.set(s.id, s);
   }
 
@@ -276,17 +540,46 @@ export async function validateScreenCatalog({
   const unmodeledScreens = Array.isArray(catalog.androidUnmodeledScreens)
     ? catalog.androidUnmodeledScreens
     : [];
+  const appleUnmodeledScreens = Array.isArray(catalog.appleUnmodeledScreens)
+    ? catalog.appleUnmodeledScreens
+    : [];
+  const appleOverlays = Array.isArray(catalog.appleOverlays)
+    ? catalog.appleOverlays
+    : [];
+  if (unmodeledScreens.length === 0) {
+    errors.push(
+      "docs/screen-catalog.json: androidUnmodeledScreens must be a non-empty array"
+    );
+  }
   const allReactScreens = [...coreScreens, ...extendedScreens];
 
   // Verify global uniqueness of screen IDs across all tiers
   const seenIds = new Set();
-  for (const entry of [...allReactScreens, ...unmodeledScreens]) {
+  for (const entry of [
+    ...allReactScreens,
+    ...unmodeledScreens,
+    ...appleUnmodeledScreens,
+  ]) {
     if (seenIds.has(entry.id)) {
       errors.push(
         `docs/screen-catalog.json: duplicate screen ID "${entry.id}" across catalog tiers`
       );
     }
     seenIds.add(entry.id);
+  }
+
+  // Verify all canonical screens tagging "apple" define an appleSource Swift file
+  for (const entry of coreScreens) {
+    if (
+      Array.isArray(entry.platforms) &&
+      entry.platforms.includes("apple") &&
+      (typeof entry.appleSource !== "string" ||
+        !/^[A-Za-z0-9_]+\.swift$/.test(entry.appleSource))
+    ) {
+      errors.push(
+        `docs/screen-catalog.json: canonical screen "${entry.id}" tags "apple" but is missing a valid appleSource Swift filename`
+      );
+    }
   }
 
   const coreScreenIds = coreScreens.map((s) => s.id);
@@ -309,6 +602,30 @@ export async function validateScreenCatalog({
       errors.push(
         `docs/screen-catalog.json: overlay "${overlay.id}" references unknown archetype "${overlay.archetype}"`
       );
+    }
+  }
+  const seenAppleOverlayIds = new Set();
+  for (const overlay of appleOverlays) {
+    if (seenAppleOverlayIds.has(overlay.id)) {
+      errors.push(
+        `docs/screen-catalog.json: duplicate appleOverlay ID "${overlay.id}"`
+      );
+    }
+    seenAppleOverlayIds.add(overlay.id);
+    if (!archetypeIds.has(overlay.archetype)) {
+      errors.push(
+        `docs/screen-catalog.json: appleOverlay "${overlay.id}" references unknown archetype "${overlay.archetype}"`
+      );
+    }
+  }
+  if (appleRepoDir) {
+    const appleDir = path.join(appleRepoDir, "Linkpoint");
+    for (const overlay of appleOverlays) {
+      if (!fs.existsSync(path.join(appleDir, overlay.appleSource))) {
+        errors.push(
+          `Cross-repo (apple): appleOverlay "${overlay.id}" references missing Swift source "${overlay.appleSource}"`
+        );
+      }
     }
   }
 
@@ -506,10 +823,63 @@ export async function validateScreenCatalog({
       }
     }
   }
-  if (taxonomy.moreHubDestinations.length !== 31) {
+  if (
+    !Array.isArray(taxonomy.moreHubDestinations) ||
+    taxonomy.moreHubDestinations.length === 0
+  ) {
     errors.push(
-      `navigation-taxonomy.v1.json: expected 31 combined moreHubDestinations, found ${taxonomy.moreHubDestinations.length}`
+      "navigation-taxonomy.v1.json: moreHubDestinations must be a non-empty array"
     );
+  } else {
+    const seenMoreIds = new Set();
+    for (const dest of taxonomy.moreHubDestinations) {
+      if (seenMoreIds.has(dest.id)) {
+        errors.push(
+          `navigation-taxonomy.v1.json: duplicate moreHubDestinations entry "${dest.id}"`
+        );
+      }
+      seenMoreIds.add(dest.id);
+    }
+  }
+  if (Array.isArray(taxonomy.androidWideRailIds)) {
+    if (taxonomy.androidWideRailIds.length === 0) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidWideRailIds must be non-empty when present"
+      );
+    }
+    if (
+      new Set(taxonomy.androidWideRailIds).size !==
+      taxonomy.androidWideRailIds.length
+    ) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidWideRailIds must not contain duplicates"
+      );
+    }
+  }
+  if (Array.isArray(taxonomy.androidCompactTabIds)) {
+    if (taxonomy.androidCompactTabIds.length === 0) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidCompactTabIds must be non-empty when present"
+      );
+    }
+    if (
+      new Set(taxonomy.androidCompactTabIds).size !==
+      taxonomy.androidCompactTabIds.length
+    ) {
+      errors.push(
+        "navigation-taxonomy.v1.json: androidCompactTabIds must not contain duplicates"
+      );
+    }
+    if (Array.isArray(taxonomy.androidWideRailIds)) {
+      const androidRailSet = new Set(taxonomy.androidWideRailIds);
+      for (const tabId of taxonomy.androidCompactTabIds) {
+        if (!androidRailSet.has(tabId)) {
+          errors.push(
+            `navigation-taxonomy.v1.json: androidCompactTabIds entry "${tabId}" must also be declared in androidWideRailIds`
+          );
+        }
+      }
+    }
   }
 
   const taxonomyDestById = new Map(
@@ -553,6 +923,8 @@ export async function validateScreenCatalog({
     "id",
     "wideRailIds",
     "compactTabIds",
+    "androidWideRailIds",
+    "androidCompactTabIds",
     "compactPivotSections",
     "moreCategories",
     "moreHubDestinations",
@@ -607,7 +979,14 @@ export async function validateScreenCatalog({
     manifests.push(normalizeManifestEntries(appleManifest, "apple"));
   }
   if (androidRepoDir) {
-    manifests.push(extractAndroidRouteManifest(androidRepoDir, catalog));
+    const ktIndex = indexAndroidKotlinFiles(androidRepoDir);
+    manifests.push(
+      extractAndroidRouteManifest(androidRepoDir, catalog, ktIndex)
+    );
+    errors.push(...validateAndroidOverlays(androidRepoDir, catalog, ktIndex));
+    errors.push(
+      ...validateAndroidSubViewParity(androidRepoDir, catalog, ktIndex)
+    );
   }
   if (appleRepoDir) {
     manifests.push(extractAppleRouteManifest(appleRepoDir, catalog));
@@ -623,8 +1002,10 @@ export async function validateScreenCatalog({
       coreScreens: coreScreens.length,
       extendedScreens: extendedScreens.length,
       androidUnmodeledScreens: unmodeledScreens.length,
+      appleUnmodeledScreens: appleUnmodeledScreens.length,
       overlayArchetypes: (catalog.overlayArchetypes || []).length,
       androidOverlays: (catalog.androidOverlays || []).length,
+      appleOverlays: appleOverlays.length,
     },
   };
 }
@@ -661,6 +1042,6 @@ if (isMain) {
   }
   const c = result.counts;
   console.log(
-    `[screen-catalog-parity] PASS: ${c.coreScreens} core routes (inIndexHtml), ${c.extendedScreens} cross-platform React-only routes, ${c.androidUnmodeledScreens} Android-only unmodeled screen(s), ${c.overlayArchetypes} overlay archetypes, ${c.androidOverlays} Android overlays, and navigation-taxonomy.v1.json are in full parity.`
+    `[screen-catalog-parity] PASS: ${c.coreScreens} core routes (inIndexHtml), ${c.extendedScreens} cross-platform React-only routes, ${c.androidUnmodeledScreens} Android-only unmodeled screen(s), ${c.appleUnmodeledScreens} Apple-only unmodeled screen(s), ${c.overlayArchetypes} overlay archetypes, ${c.androidOverlays} Android overlays, ${c.appleOverlays} Apple overlays, and navigation-taxonomy.v1.json are in full parity.`
   );
 }

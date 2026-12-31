@@ -7,6 +7,7 @@ import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
+import { isValidAutoComplete } from "../docs/react/src/components/autocompleteValidation.js";
 import { validateV2Contracts } from "./v2-schema-validator.mjs";
 import { validateBrandSkinContracts } from "./contracts-validator.mjs";
 
@@ -14,10 +15,12 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "layout-variations.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "skin-contracts.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
 ]);
 
@@ -89,8 +92,7 @@ ${colors.bold}FLAGS:${colors.reset}
   --a11y              Run automated WCAG 2.1 AA accessibility auditing
   --visual            Run Playwright visual snapshot regression suite
   --dialog            Run dialog keyboard test (Space / Enter / Escape on the
-                      Permissions dialog — the node replication of
-                      test_page_eval.py, D147)
+                      Permissions dialog, plus dialog contract and focus probes)
   --layouts           Run layout design invariant & accessibility validator suite
   --update-snapshots, --update  Update visual baseline snapshots
   --port <number>     Specify static server port override
@@ -256,9 +258,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -604,37 +609,6 @@ async function taskUnitTests() {
   if (hasReactVitest) {
     log("Executing React Linkpoint Vitest Suite...", "info");
     const reactDir = path.join(cwd, "docs/react");
-
-    const candidateKthemeDirs = [
-      path.resolve(cwd, "../Ktheme"),
-      path.resolve(cwd, "../../Ktheme"),
-      "/app/Ktheme",
-    ];
-    const kthemeFound = candidateKthemeDirs.some((d) =>
-      fs.existsSync(path.join(d, "packages/react"))
-    );
-    if (!kthemeFound) {
-      log(
-        "Ktheme dependency repository not found locally. Cloning shallow Ktheme copy for unit test suite...",
-        "info"
-      );
-      try {
-        const cloneTarget = path.resolve(cwd, "../Ktheme");
-        spawnSync(
-          "git",
-          [
-            "clone",
-            "--depth",
-            "1",
-            "https://github.com/Kaleaon/Ktheme.git",
-            cloneTarget,
-          ],
-          { stdio: "inherit" }
-        );
-      } catch (err) {
-        log(`Failed to clone Ktheme repository: ${err.message}`, "warn");
-      }
-    }
 
     ensureDeps(reactDir);
     const res = spawnSync("npm", ["test"], {
@@ -1188,14 +1162,18 @@ async function taskSchemaValidation() {
       shell: false,
     });
   let res = runKthemeCheck(cmd, cmdArgs);
-  if (res.status !== 0 && !fs.existsSync(binPath) && ensureDeps(targetDir)) {
-    // Retry with the locally installed (vendored) binary before any npx
-    // fallback: ktheme-schema is a file: dependency and is not on the
-    // public registry, so npx can only 404 for it.
-    res = runKthemeCheck(binPath, cmdArgs);
+  if (res.status !== 0 && !fs.existsSync(binPath)) {
+    // ktheme-schema is a vendored file: dependency (@kaleaon/ktheme-schema-cli)
+    // and is not published to the public npm registry, so never fall back to npx.
+    if (ensureDeps(targetDir) && fs.existsSync(binPath)) {
+      res = runKthemeCheck(binPath, cmdArgs);
+    }
   }
   if (res.status !== 0 && !fs.existsSync(binPath)) {
-    res = runKthemeCheck("npx", ["ktheme-schema", "sync", "--check"]);
+    log(
+      `Missing vendored @kaleaon/ktheme-schema-cli binary (${binPath}). Run "npm install" to install local dependencies.`,
+      "error"
+    );
   }
   if (res.stdout) process.stdout.write(res.stdout);
   if (res.stderr) process.stderr.write(res.stderr);
@@ -1642,9 +1620,166 @@ async function taskPaletteCheck() {
   }
 }
 
+// Static & HTML autocomplete attribute audit (WCAG 2.2 SC 1.3.5 / H98 / F107)
+function walkSourceFiles(dir, extensions, results = []) {
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name === "dist") continue;
+      walkSourceFiles(full, extensions, results);
+    } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function extractFormFieldBlock(content, labelText) {
+  const escaped = labelText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(
+    `<FormField\\b[^>]*label=["']${escaped}["'][^>]*>[\\s\\S]*?<\\/FormField>`
+  );
+  const match = content.match(pattern);
+  return match ? match[0] : null;
+}
+
+function auditAutocompleteSources() {
+  const errors = [];
+
+  // 1. Verify required personal-data inputs in React screens
+  const requiredReactFields = [
+    {
+      file: "docs/react/src/screens/Login.jsx",
+      label: "AVATAR NAME",
+      expectedToken: "username",
+    },
+    {
+      file: "docs/react/src/screens/Login.jsx",
+      label: "PASSWORD",
+      expectedToken: "current-password",
+    },
+    {
+      file: "docs/react/src/screens/OfflineGrid.jsx",
+      label: "FIRST NAME",
+      expectedToken: "given-name",
+    },
+    {
+      file: "docs/react/src/screens/OfflineGrid.jsx",
+      label: "LAST NAME",
+      expectedToken: "family-name",
+    },
+    {
+      file: "docs/react/src/screens/OfflineGrid.jsx",
+      label: "LOCAL PASSWORD",
+      expectedToken: "new-password",
+    },
+  ];
+
+  for (const req of requiredReactFields) {
+    const fullPath = path.join(cwd, req.file);
+    if (!fs.existsSync(fullPath)) continue;
+    const content = fs.readFileSync(fullPath, "utf8");
+    const block = extractFormFieldBlock(content, req.label);
+    if (!block) {
+      errors.push(
+        `[autocomplete] Missing FormField "${req.label}" in ${req.file}`
+      );
+      continue;
+    }
+    const tokenMatch = block.match(/\bautoComplete=["']([^"']*)["']/);
+    if (!tokenMatch) {
+      errors.push(
+        `[autocomplete] Personal-data field "${req.label}" in ${req.file} is missing autoComplete="${req.expectedToken}"`
+      );
+    } else if (tokenMatch[1] !== req.expectedToken) {
+      errors.push(
+        `[autocomplete] Personal-data field "${req.label}" in ${req.file} has autoComplete="${tokenMatch[1]}", expected "${req.expectedToken}"`
+      );
+    } else if (!isValidAutoComplete(tokenMatch[1])) {
+      errors.push(
+        `[autocomplete] Personal-data field "${req.label}" in ${req.file} has invalid WHATWG token "${tokenMatch[1]}"`
+      );
+    }
+  }
+
+  // 2. Verify server config fields in Login.jsx do not receive personal autocomplete tokens
+  const loginPath = path.join(cwd, "docs/react/src/screens/Login.jsx");
+  if (fs.existsSync(loginPath)) {
+    const loginContent = fs.readFileSync(loginPath, "utf8");
+    for (const serverLabel of ["GRID NAME", "LOGIN URI"]) {
+      const block = extractFormFieldBlock(loginContent, serverLabel);
+      if (block && /\bautoComplete=["'][^"']+["']/.test(block)) {
+        errors.push(
+          `[autocomplete] Server config field "${serverLabel}" in docs/react/src/screens/Login.jsx must not declare a personal autoComplete token`
+        );
+      }
+    }
+  }
+
+  // 3. Validate all literal JSX autoComplete="..." tokens across docs/react/src/ (excluding tests)
+  const reactSrcDir = path.join(cwd, "docs/react/src");
+  const reactFiles = walkSourceFiles(reactSrcDir, [
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+  ]).filter((f) => !f.includes(".test."));
+  for (const file of reactFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    const rel = path.relative(cwd, file);
+    for (const match of content.matchAll(
+      /(?<![-\w])autoComplete=["']([^"']*)["']/g
+    )) {
+      const token = match[1];
+      if (!isValidAutoComplete(token)) {
+        errors.push(
+          `[autocomplete] Invalid WHATWG autoComplete token "${token}" in ${rel}`
+        );
+      }
+    }
+  }
+
+  // 4. Validate lowercase autocomplete="..." attributes on any static HTML form inputs in docs/index.html
+  const docsIndexPath = path.join(cwd, "docs/index.html");
+  if (fs.existsSync(docsIndexPath)) {
+    const htmlContent = fs.readFileSync(docsIndexPath, "utf8");
+    for (const tagMatch of htmlContent.matchAll(
+      /<(input|select|textarea)\b([^>]*)>/gi
+    )) {
+      const attrs = tagMatch[2];
+      const acMatch = attrs.match(/(?<![-\w])autocomplete=["']([^"']*)["']/i);
+      if (acMatch) {
+        const token = acMatch[1];
+        if (!isValidAutoComplete(token)) {
+          errors.push(
+            `[autocomplete] Invalid WHATWG autocomplete token "${token}" in docs/index.html`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
 // TASK 5: WCAG 2.1 AA Accessibility Audit
 async function taskA11yAudit() {
   log("Running WCAG 2.1 AA Accessibility Audit on Live DOM Nodes...", "header");
+
+  const autocompleteSourceErrors = auditAutocompleteSources();
+  if (autocompleteSourceErrors.length > 0) {
+    log(
+      `Found ${autocompleteSourceErrors.length} autocomplete token validation errors:`,
+      "error"
+    );
+    autocompleteSourceErrors.forEach((msg) => console.log(`  - ${msg}`));
+  } else {
+    log(
+      "Static autocomplete token validation passed (React screens & docs/index.html).",
+      "success"
+    );
+  }
 
   let server;
   let targetUrl;
@@ -1863,8 +1998,261 @@ async function taskA11yAudit() {
             }
           }
 
-          return { auditedNodes, issues, contrastCandidates };
+          const autocompleteCandidates = Array.from(
+            document.querySelectorAll("input, select, textarea")
+          )
+            .filter((el) => el.hasAttribute("autocomplete"))
+            .map((el) => ({
+              element: el.tagName.toLowerCase(),
+              value: el.getAttribute("autocomplete"),
+              snippet: el.outerHTML.slice(0, 100),
+            }));
+
+          return {
+            auditedNodes,
+            issues,
+            contrastCandidates,
+            autocompleteCandidates,
+          };
         });
+
+        // 3. Interactive Overlay Hit-Target Audit (WCAG 2.2 SC 2.5.8 / D36)
+        // Opens WorldHudDrawer and WornHudPanel in Playwright and verifies via
+        // document.elementFromPoint that no sibling pseudo-element occludes
+        // interactive buttons, tabs, sliders, or switches.
+        if (targetUrl.endsWith("/docs/index.html")) {
+          const checkOverlayHitTargets = async (rootSelector, overlayName) => {
+            return page.evaluate(
+              ({ selector, name }) => {
+                const root = document.querySelector(selector);
+                if (!root) {
+                  return {
+                    checkedCount: 0,
+                    issues: [
+                      {
+                        type: "hit-target-missing-overlay",
+                        element: selector,
+                        snippet: selector,
+                        message: `[${name}] Expected overlay container "${selector}" was not found`,
+                      },
+                    ],
+                  };
+                }
+
+                const controls = Array.from(
+                  root.querySelectorAll(
+                    'button, [role="button"], [role="tab"], [role="switch"], input, select, textarea, a[href]'
+                  )
+                ).filter((el) => {
+                  if (el.offsetParent === null) return false;
+                  const st = window.getComputedStyle(el);
+                  return (
+                    st.visibility !== "hidden" &&
+                    st.display !== "none" &&
+                    st.pointerEvents !== "none"
+                  );
+                });
+
+                const overlayIssues = [];
+                let checkedCount = 0;
+
+                for (const el of controls) {
+                  el.scrollIntoView({ block: "center", inline: "center" });
+                  const rect = el.getBoundingClientRect();
+                  if (rect.width <= 0 || rect.height <= 0) continue;
+                  checkedCount++;
+
+                  const label =
+                    el.getAttribute("aria-label") ||
+                    el.getAttribute("data-testid") ||
+                    (el.innerText || el.textContent || "").trim() ||
+                    el.tagName.toLowerCase();
+
+                  if (rect.width < 24 || rect.height < 24) {
+                    overlayIssues.push({
+                      type: "hit-target-too-small",
+                      element: el.tagName.toLowerCase(),
+                      snippet: el.outerHTML.slice(0, 100),
+                      message: `[${name}] Target "${label}" is ${Math.round(
+                        rect.width
+                      )}x${Math.round(
+                        rect.height
+                      )}px (< 24x24px WCAG 2.2 SC 2.5.8 minimum)`,
+                    });
+                  }
+
+                  const cx = rect.left + rect.width / 2;
+                  const cy = rect.top + rect.height / 2;
+                  const hit = document.elementFromPoint(cx, cy);
+                  if (!hit || (hit !== el && !el.contains(hit))) {
+                    const hitDesc = hit
+                      ? `${hit.tagName.toLowerCase()}${
+                          hit.getAttribute("role")
+                            ? `[role="${hit.getAttribute("role")}"]`
+                            : ""
+                        }${
+                          hit.getAttribute("aria-label")
+                            ? `[aria-label="${hit.getAttribute("aria-label")}"]`
+                            : ""
+                        }`
+                      : "null";
+                    overlayIssues.push({
+                      type: "hit-target-occluded",
+                      element: el.tagName.toLowerCase(),
+                      snippet: el.outerHTML.slice(0, 100),
+                      message: `[${name}] Interactive target "${label}" center (${Math.round(
+                        cx
+                      )}, ${Math.round(
+                        cy
+                      )}) is occluded by ${hitDesc} (WCAG 2.2 SC 2.5.8)`,
+                    });
+                  }
+                }
+
+                return { checkedCount, issues: overlayIssues };
+              },
+              { selector: rootSelector, name: overlayName }
+            );
+          };
+
+          // 3a. WorldHudDrawer overlay hit-target & interaction check
+          const worldHudBtn = page.getByRole("button", {
+            name: "World HUD Drawer",
+          });
+          await worldHudBtn.click();
+          await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+            state: "visible",
+            timeout: 5000,
+          });
+
+          const drawerAudit = await checkOverlayHitTargets(
+            '[data-archetype="world-hud-drawer"]',
+            "WorldHudDrawer"
+          );
+          auditResults.auditedNodes += drawerAudit.checkedCount;
+          auditResults.issues.push(...drawerAudit.issues);
+
+          // Verify real pointer clicks reach tabs, switches, RESET PRESET, and CLOSE
+          if (drawerAudit.issues.length === 0) {
+            const drawerScope = page.locator(
+              '[data-archetype="world-hud-drawer"]'
+            );
+            const firstSwitch = drawerScope.locator('[role="switch"]').first();
+            const beforeChecked =
+              await firstSwitch.getAttribute("aria-checked");
+            await firstSwitch.click({ timeout: 5000 });
+            const afterChecked = await firstSwitch.getAttribute("aria-checked");
+            if (beforeChecked === afterChecked) {
+              auditResults.issues.push({
+                type: "hit-target-click-failed",
+                element: "span[role='switch']",
+                snippet: "WorldHudDrawer switch",
+                message:
+                  "[WorldHudDrawer] Clicking switch did not toggle aria-checked state",
+              });
+            }
+
+            await drawerScope
+              .getByRole("tab", { name: "Poser" })
+              .click({ timeout: 5000 });
+            await drawerScope
+              .getByRole("button", { name: "RESET PRESET" })
+              .click({ timeout: 5000 });
+            await drawerScope
+              .getByRole("button", { name: "Close World HUD Drawer" })
+              .click({ timeout: 5000 });
+            await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+              state: "detached",
+              timeout: 5000,
+            });
+          } else {
+            await page.keyboard.press("Escape");
+            await page
+              .waitForSelector('[data-archetype="world-hud-drawer"]', {
+                state: "detached",
+                timeout: 5000,
+              })
+              .catch(() => {});
+          }
+
+          // 3b. WornHudPanel overlay hit-target & interaction check
+          await page
+            .getByRole("button", { name: "iPhone 15 Pro", exact: true })
+            .click({ timeout: 5000 });
+          await page
+            .getByRole("button", { name: "3D View", exact: true })
+            .click({ timeout: 5000 });
+          const hudPickerTrigger = page.locator(
+            '[aria-label="Open HUD picker"]'
+          );
+          await hudPickerTrigger.waitFor({ state: "visible", timeout: 5000 });
+          await hudPickerTrigger.click({ timeout: 5000 });
+          await page.waitForSelector('[data-testid="worn-hud-panel"]', {
+            state: "visible",
+            timeout: 5000,
+          });
+
+          const wornHudAudit = await checkOverlayHitTargets(
+            '[data-testid="worn-hud-panel"]',
+            "WornHudPanel"
+          );
+          auditResults.auditedNodes += wornHudAudit.checkedCount;
+          auditResults.issues.push(...wornHudAudit.issues);
+
+          // Verify real pointer clicks reach visibility switch, Detach, Re-attach, and DONE
+          if (wornHudAudit.issues.length === 0) {
+            const wornPanel = page.locator('[data-testid="worn-hud-panel"]');
+            const wornSwitch = wornPanel.locator('[role="switch"]').first();
+            const wornBefore = await wornSwitch.getAttribute("aria-checked");
+            await wornSwitch.click({ timeout: 5000 });
+            const wornAfter = await wornSwitch.getAttribute("aria-checked");
+            if (wornBefore === wornAfter) {
+              auditResults.issues.push({
+                type: "hit-target-click-failed",
+                element: "span[role='switch']",
+                snippet: "WornHudPanel switch",
+                message:
+                  "[WornHudPanel] Clicking visibility switch did not toggle aria-checked state",
+              });
+            }
+
+            await wornPanel
+              .locator('[data-testid^="worn-hud-detach-"]')
+              .first()
+              .click({ timeout: 5000 });
+            const reattachBtn = wornPanel
+              .locator('[data-testid^="worn-hud-reattach-"]')
+              .first();
+            await reattachBtn.waitFor({ state: "visible", timeout: 5000 });
+            const wornReattachAudit = await checkOverlayHitTargets(
+              '[data-testid="worn-hud-panel"]',
+              "WornHudPanel (with detached HUD)"
+            );
+            auditResults.auditedNodes += wornReattachAudit.checkedCount;
+            auditResults.issues.push(...wornReattachAudit.issues);
+
+            if (wornReattachAudit.issues.length === 0) {
+              await reattachBtn.click({ timeout: 5000 });
+              await wornPanel
+                .locator('[data-testid="worn-hud-panel-done"]')
+                .click({ timeout: 5000 });
+              await page.waitForSelector('[data-testid="worn-hud-panel"]', {
+                state: "detached",
+                timeout: 5000,
+              });
+            }
+          }
+
+          const overlayHitErrors = auditResults.issues.filter((i) =>
+            i.type.startsWith("hit-target-")
+          );
+          if (overlayHitErrors.length === 0) {
+            log(
+              `Overlay hit-target audit passed for WorldHudDrawer (${drawerAudit.checkedCount} controls) and WornHudPanel (${wornHudAudit.checkedCount} controls).`,
+              "success"
+            );
+          }
+        }
 
         await browser.close();
         break;
@@ -1877,6 +2265,26 @@ async function taskA11yAudit() {
         );
         await new Promise((r) => setTimeout(r, 500));
       }
+    }
+
+    for (const ac of auditResults.autocompleteCandidates || []) {
+      if (!isValidAutoComplete(ac.value)) {
+        auditResults.issues.push({
+          type: "wcag-invalid-autocomplete",
+          element: ac.element,
+          snippet: ac.snippet,
+          message: `Invalid WHATWG autocomplete attribute "${ac.value}" on <${ac.element}> (WCAG 2.2 SC 1.3.5 / F107)`,
+        });
+      }
+    }
+
+    for (const msg of autocompleteSourceErrors) {
+      auditResults.issues.push({
+        type: "wcag-autocomplete-source",
+        element: "source",
+        snippet: "n/a",
+        message: msg,
+      });
     }
 
     for (const candidate of auditResults.contrastCandidates) {
@@ -1947,16 +2355,13 @@ async function taskA11yAudit() {
   }
 }
 
-// TASK 6: Dialog Keyboard Test (D147 — node replication of test_page_eval.py)
-// The Python suite cannot run here (no Python playwright; installing it plus
-// browser binaries is a download blocked by the disk floor), so the repo's
-// own node harness carries the same steps with real key presses: Space
-// closes via the CLOSE span, Enter closes via ALLOW ONCE, Escape closes
-// (D75). The modal-accessibility skill's remaining checks ride along as
-// probes: the dialog contract (role=dialog, aria-modal, labelledby) and
-// focus return to the trigger plus the Tab trap. The two probes are
-// reported but do not flip the task — the task asserts exactly what the
-// Python test asserted, plus Escape.
+// TASK 6: Dialog Keyboard Test (D147)
+// Exercises the Permissions dialog with real key presses: Space closes via
+// the CLOSE span, Enter closes via ALLOW ONCE, and Escape closes (D75).
+// The modal-accessibility skill's remaining checks ride along as probes:
+// the dialog contract (role=dialog, aria-modal, labelledby) and focus
+// return to the trigger plus the Tab trap. Those probes are reported but
+// do not flip the task — the task asserts Space, Enter, and Escape dismissal.
 async function taskDialogTest() {
   log("Running Dialog Keyboard Test (Space / Enter / Escape)...", "header");
 
@@ -2043,7 +2448,7 @@ async function taskDialogTest() {
       contract ? JSON.stringify(contract) : "no dialog"
     );
 
-    // 1. Space on CLOSE closes (test_page_eval.py step 1, real key press).
+    // 1. Space on CLOSE closes (real key press).
     const closeBtn = page.locator(
       '[role="dialog"] span[role="button"][aria-label="Close dialog"]'
     );
@@ -2066,11 +2471,9 @@ async function taskDialogTest() {
       returnedToTrigger ? "" : `activeElement is ${await describeActive()}`
     );
 
-    // 2. Enter on ALLOW ONCE closes (test_page_eval.py step 2, real key
-    // press first — the Python test dispatched a synthetic event because
-    // "Playwright press('Enter') sometimes fails on custom divs"; a real
-    // key that fails here is a finding, so the synthetic path is only a
-    // fallback and is reported as such).
+    // 2. Enter on ALLOW ONCE closes (real key press first — a real key
+    // that fails on custom role="button" divs is a finding, so the
+    // synthetic keydown dispatch is only a fallback and is reported as such).
     await openDialog();
     const allowOnce = page.locator(
       '[role="dialog"] div[role="button"]:has-text("ALLOW ONCE")'

@@ -1,12 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
+import DirectionalPad from "./DirectionalPad.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
-import { floaterWindowChromeStyle, retroBevelRaised } from "../theme/look.js";
+import {
+  floaterWindowChromeStyle,
+  retroBevelRaised,
+  resolveChromeProfile,
+} from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TASKBAR_SCROLL_PADDING = "40px";
+const FLOATER_STEP_PX = 24;
 
 export default function FloaterWindow({
   floater,
@@ -20,16 +27,67 @@ export default function FloaterWindow({
   isTitlebarChrome: isTitlebarChromeProp,
   isSweepDesk,
   isStargateDesk = false,
+  layoutId,
   V,
   t,
   LK,
   ink,
   actions,
 }) {
-  const isTitlebarChrome = isTitlebarChromeProp ?? LK?.head === "titlebar";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const chromeProfile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isTitlebarChrome =
+    isTitlebarChromeProp ??
+    (chromeProfile === "WIN95_CLASSIC" || LK?.head === "titlebar");
+  const isLcarsDesk =
+    chromeProfile === "LCARS_SPLIT_FRAME" ||
+    (Boolean(isSweepDesk) &&
+      !isStargateDesk &&
+      chromeProfile !== "STARGATE_COMMAND");
+  const isStargate =
+    !isLcarsDesk &&
+    (chromeProfile === "STARGATE_COMMAND" || Boolean(isStargateDesk));
+  const isWinamp = chromeProfile === "WINAMP_CLASSIC";
+  const isMacAqua = chromeProfile === "MAC_AQUA";
+  const isPspXmb = chromeProfile === "PSP_XMB";
+  const isOrbital = chromeProfile === "ORBITAL_HUD";
+  const isPolished = chromeProfile === "BOTTOM_DOCK";
+  const isCompact = chromeProfile === "COMPACT_DOCK";
+  const headingId = `floater-heading-${String(floater.id)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")}`;
   const windowRef = useRef(null);
   const previewRef = useRef(null);
   const restoreFrameFocusRef = useRef(false);
+  const toggleBtnRef = useRef(null);
+  const popoverRef = useRef(null);
+  const [controlsOpen, setControlsOpen] = useState(false);
+
+  const closeControls = (restoreFocus = false) => {
+    setControlsOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        toggleBtnRef.current?.focus();
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!controlsOpen) return undefined;
+    const handlePointerDownOutside = (e) => {
+      if (
+        popoverRef.current?.contains(e.target) ||
+        toggleBtnRef.current?.contains(e.target)
+      ) {
+        return;
+      }
+      setControlsOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDownOutside);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDownOutside);
+    };
+  }, [controlsOpen]);
 
   // If keyboard focus entered via the preview list that unmounts when the
   // floater activates and swaps to <ScreenBody />, keep focus on the window
@@ -57,16 +115,117 @@ export default function FloaterWindow({
     }
   };
 
+  const controlButtonChrome = isTitlebarChrome
+    ? {
+        width: "28px",
+        height: "28px",
+        background: V.surf,
+        color: V.ink,
+        borderRadius: "0px",
+        ...retroBevelRaised(),
+      }
+    : isMacAqua
+      ? {
+          border: "1px solid currentColor",
+          borderRadius: "999px",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 50%, rgba(0,0,0,.12) 100%)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.65)",
+          opacity: 0.95,
+        }
+      : isWinamp
+        ? {
+            border: "1px solid currentColor",
+            borderRadius: "2px",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.60)",
+            opacity: 0.92,
+          }
+        : isStargate
+          ? {
+              border: "1px solid currentColor",
+              borderRadius: "0px",
+              clipPath:
+                "polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)",
+              opacity: 0.92,
+            }
+          : {
+              border: "1px solid currentColor",
+              borderRadius:
+                isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
+              opacity: 0.85,
+            };
+
+  const titlebarStyle = {
+    flex: "none",
+    height: titleBarHeight + "px",
+    display: "flex",
+    alignItems: "center",
+    gap: isTitlebarChrome || isCompact ? "4px" : "7px",
+    padding:
+      isLcarsDesk || isStargate
+        ? "0 5px 0 0"
+        : isTitlebarChrome
+          ? "0 3px 0 8px"
+          : isCompact
+            ? "0 4px 0 6px"
+            : "0 5px 0 9px",
+    background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
+    color: isActive
+      ? ink(V.pri, [V.onpri, V.bg, V.ink])
+      : isTitlebarChrome
+        ? ink(V.sec, [V.onsec, V.ink, V.bg])
+        : V.ink2,
+    ...createTypographyStyle({
+      weight: "700",
+      size: "var(--ktheme-font-size-micro, 10px)",
+      lineHeight: "1",
+      family: t.dfont,
+    }),
+    letterSpacing: isTitlebarChrome || isCompact ? ".04em" : ".14em",
+    cursor: "move",
+    userSelect: "none",
+    touchAction: "none",
+    ...(isMacAqua
+      ? {
+          backgroundImage:
+            "repeating-linear-gradient(180deg, rgba(255,255,255,.14) 0 1px, rgba(0,0,0,.05) 1px 2px)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.50)",
+        }
+      : isWinamp
+        ? {
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.28) 100%)",
+            borderBottom: "1px solid " + V.outv,
+          }
+        : isPspXmb
+          ? {
+              backgroundImage:
+                "linear-gradient(135deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.12) 100%)",
+            }
+          : isOrbital
+            ? {
+                borderBottom: "1px solid " + (isActive ? V.pri : V.outv),
+              }
+            : isPolished
+              ? {
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.04) 100%)",
+                }
+              : null),
+  };
+
   return (
     <div
       ref={windowRef}
       data-floater-id={floater.id}
+      data-chrome-profile={chromeProfile}
       onPointerDown={() => actions.flFocus(floater.id)}
       onFocus={handleFocus}
       onKeyDown={(e) => actions.flMove(floater.id, e)}
       tabIndex={0}
       role="region"
-      aria-label={floater.title}
+      aria-labelledby={headingId}
       style={{
         position: "absolute",
         left: rect.x + "px",
@@ -82,54 +241,24 @@ export default function FloaterWindow({
         ...floaterWindowChromeStyle(V, LK, {
           isActive,
           isShaded,
-          isSweepDesk,
-          isStargateDesk,
-          layoutId: isStargateDesk
-            ? "stargate"
-            : t?.nav === "TILES"
-              ? "metro"
-              : undefined,
+          isSweepDesk: isLcarsDesk,
+          isStargateDesk: isStargate,
+          layoutId: resolvedLayoutId,
         }),
-        overflow: "hidden",
+        overflow: controlsOpen ? "visible" : "hidden",
       }}
     >
       <div
+        data-floater-titlebar="true"
         onPointerDown={(e) => actions.flDrag(floater.id, e, "move")}
         onDoubleClick={() =>
           actions.dispatchIntent("FLOATER_SHADE", { id: floater.id })
         }
-        style={{
-          flex: "none",
-          height: titleBarHeight + "px",
-          display: "flex",
-          alignItems: "center",
-          gap: isTitlebarChrome ? "4px" : "7px",
-          padding:
-            isSweepDesk || isStargateDesk
-              ? "0 5px 0 0"
-              : isTitlebarChrome
-                ? "0 3px 0 8px"
-                : "0 5px 0 9px",
-          background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
-          color: isActive
-            ? ink(V.pri, [V.onpri, V.bg, V.ink])
-            : isTitlebarChrome
-              ? ink(V.sec, [V.onsec, V.ink, V.bg])
-              : V.ink2,
-          ...createTypographyStyle({
-            weight: "700",
-            size: "var(--ktheme-font-size-micro, 10px)",
-            lineHeight: "1",
-            family: t.dfont,
-          }),
-          letterSpacing: isTitlebarChrome ? ".04em" : ".14em",
-          cursor: "move",
-          userSelect: "none",
-          touchAction: "none",
-        }}
+        style={titlebarStyle}
       >
-        {isSweepDesk && (
+        {isLcarsDesk && (
           <span
+            data-testid="lcars-floater-badge"
             style={{
               display: "flex",
               alignItems: "center",
@@ -152,7 +281,7 @@ export default function FloaterWindow({
             {isActive ? "LCARS" : "SYS"}
           </span>
         )}
-        {!isSweepDesk && isStargateDesk && (
+        {isStargate && (
           <span
             data-testid="stargate-floater-badge"
             style={{
@@ -181,11 +310,13 @@ export default function FloaterWindow({
           </span>
         )}
         <Icon name={floater.icon} size={13} />
-        <span
+        <Heading
+          level={isActive ? 1 : 2}
+          id={headingId}
           style={{
             flex: 1,
             minWidth: 0,
-            font: "inherit",
+            fontFamily: "inherit",
             letterSpacing: "inherit",
             overflow: "hidden",
             whiteSpace: "nowrap",
@@ -193,7 +324,60 @@ export default function FloaterWindow({
           }}
         >
           {floater.title}
-        </span>
+        </Heading>
+        <KInteractive
+          ref={toggleBtnRef}
+          as="button"
+          data-testid={`floater-controls-toggle-${floater.id}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            actions.flFocus(floater.id);
+            setControlsOpen((v) => !v);
+          }}
+          aria-expanded={controlsOpen}
+          aria-haspopup="dialog"
+          label={`Move or resize ${floater.title} window`}
+          aria-label={`Move or resize ${floater.title} window`}
+          className={isTitlebarChrome ? "retro-bevel-btn" : undefined}
+          style={{
+            width:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            height:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            flex: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            ...(isTitlebarChrome
+              ? {
+                  width: "28px",
+                  height: "28px",
+                  background: controlsOpen ? V.pri : V.surf,
+                  color: controlsOpen
+                    ? ink(V.pri, [V.onpri, V.bg, V.ink])
+                    : V.ink,
+                  borderRadius: "0px",
+                  ...retroBevelRaised(),
+                }
+              : {
+                  border: "1px solid currentColor",
+                  borderRadius: isSweepDesk ? "999px" : V.rs,
+                  opacity: controlsOpen ? 1 : 0.85,
+                }),
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            cursor: "pointer",
+          }}
+        >
+          <Icon name="move" size={11} />
+        </KInteractive>
         <KInteractive
           as="button"
           onPointerDown={(e) => e.stopPropagation()}
@@ -215,20 +399,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isTitlebarChrome
-              ? {
-                  width: "28px",
-                  height: "28px",
-                  background: V.surf,
-                  color: V.ink,
-                  borderRadius: "0px",
-                  ...retroBevelRaised(),
-                }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: 0.85,
-                }),
+            ...controlButtonChrome,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -261,20 +432,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isTitlebarChrome
-              ? {
-                  width: "28px",
-                  height: "28px",
-                  background: V.surf,
-                  color: V.ink,
-                  borderRadius: "0px",
-                  ...retroBevelRaised(),
-                }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: 0.85,
-                }),
+            ...controlButtonChrome,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -307,20 +465,7 @@ export default function FloaterWindow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isTitlebarChrome
-              ? {
-                  width: "28px",
-                  height: "28px",
-                  background: V.surf,
-                  color: V.ink,
-                  borderRadius: "0px",
-                  ...retroBevelRaised(),
-                }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: 0.85,
-                }),
+            ...controlButtonChrome,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -333,6 +478,228 @@ export default function FloaterWindow({
           &times;
         </KInteractive>
       </div>
+      {controlsOpen && (
+        <div
+          ref={popoverRef}
+          role="dialog"
+          aria-label={`${floater.title} move and resize controls`}
+          data-testid={`floater-controls-popover-${floater.id}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              closeControls(true);
+            }
+          }}
+          style={{
+            position: "absolute",
+            top: titleBarHeight + 4 + "px",
+            right: "4px",
+            zIndex: 30,
+            padding: "8px",
+            background: V.surf,
+            color: V.ink,
+            border: "1px solid " + V.outv,
+            borderRadius: isSweepDesk ? "14px" : V.rs,
+            boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              borderBottom: "1px solid " + V.outv,
+              paddingBottom: "4px",
+            }}
+          >
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".08em",
+                color: V.ink2,
+              }}
+            >
+              MOVE &amp; RESIZE
+            </span>
+            <KInteractive
+              as="button"
+              onClick={() => closeControls(true)}
+              label={`Close ${floater.title} position controls`}
+              aria-label={`Close ${floater.title} position controls`}
+              style={{
+                width:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                height:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: V.ink2,
+                borderRadius: isSweepDesk ? "999px" : V.rs,
+              }}
+            >
+              <Icon name="x" size={11} />
+            </KInteractive>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
+                  color: V.ink2,
+                }}
+              >
+                MOVE
+              </span>
+              <DirectionalPad
+                round={isSweepDesk}
+                groupLabel={`Move ${floater.title} window`}
+                testIdPrefix={`floater-move-${floater.id}`}
+                onUp={() =>
+                  actions.flMoveBy?.(
+                    floater.id,
+                    0,
+                    -FLOATER_STEP_PX,
+                    windowRef.current
+                  )
+                }
+                onDown={() =>
+                  actions.flMoveBy?.(
+                    floater.id,
+                    0,
+                    FLOATER_STEP_PX,
+                    windowRef.current
+                  )
+                }
+                onLeft={() =>
+                  actions.flMoveBy?.(
+                    floater.id,
+                    -FLOATER_STEP_PX,
+                    0,
+                    windowRef.current
+                  )
+                }
+                onRight={() =>
+                  actions.flMoveBy?.(
+                    floater.id,
+                    FLOATER_STEP_PX,
+                    0,
+                    windowRef.current
+                  )
+                }
+                onReset={() => actions.flReset?.(floater.id, windowRef.current)}
+                labels={{
+                  up: `Move ${floater.title} up`,
+                  down: `Move ${floater.title} down`,
+                  left: `Move ${floater.title} left`,
+                  right: `Move ${floater.title} right`,
+                  reset: `Reset ${floater.title} position`,
+                }}
+              />
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.dfont,
+                  }),
+                  color: V.ink2,
+                }}
+              >
+                RESIZE
+              </span>
+              <DirectionalPad
+                round={isSweepDesk}
+                groupLabel={`Resize ${floater.title} window`}
+                testIdPrefix={`floater-resize-${floater.id}`}
+                onUp={() =>
+                  actions.flResizeBy?.(
+                    floater.id,
+                    0,
+                    -FLOATER_STEP_PX,
+                    windowRef.current
+                  )
+                }
+                onDown={() =>
+                  actions.flResizeBy?.(
+                    floater.id,
+                    0,
+                    FLOATER_STEP_PX,
+                    windowRef.current
+                  )
+                }
+                onLeft={() =>
+                  actions.flResizeBy?.(
+                    floater.id,
+                    -FLOATER_STEP_PX,
+                    0,
+                    windowRef.current
+                  )
+                }
+                onRight={() =>
+                  actions.flResizeBy?.(
+                    floater.id,
+                    FLOATER_STEP_PX,
+                    0,
+                    windowRef.current
+                  )
+                }
+                onReset={() => actions.flReset?.(floater.id, windowRef.current)}
+                labels={{
+                  up: `Decrease ${floater.title} height`,
+                  down: `Increase ${floater.title} height`,
+                  left: `Decrease ${floater.title} width`,
+                  right: `Increase ${floater.title} width`,
+                  reset: `Reset ${floater.title} size`,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       {!isShaded && (
         <>
           {rows ? (
@@ -409,7 +776,7 @@ export default function FloaterWindow({
                 scrollPaddingBottom: TASKBAR_SCROLL_PADDING,
               }}
             >
-              <ScreenBody />
+              <ScreenBody as="div" />
             </div>
           )}
           <KInteractive
