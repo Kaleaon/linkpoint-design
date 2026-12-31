@@ -7,7 +7,7 @@ import Heading from "../components/Heading.jsx";
 import SkipLink from "../components/SkipLink.jsx";
 import LiveRegionAnnouncer from "../components/LiveRegionAnnouncer.jsx";
 import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
-import WorldHudDrawer from "../components/WorldHudDrawer.jsx";
+import { PhototoolsDrawer } from "../components/WorldHudDrawerShell.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
@@ -175,20 +175,34 @@ function PreviewShell() {
           <Heading level={1} style={{ fontWeight: 700, color: V.ink }}>
             Linkpoint Design Reference
           </Heading>
-          <span style={{ color: V.ink2 }}>·</span>
-          <a
-            href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
-            style={releaseLinkStyle}
+          <span aria-hidden="true" style={{ color: V.ink2 }}>
+            ·
+          </span>
+          <nav
+            aria-label="Release links"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
           >
-            v2.0.0.11 (Android)
-          </a>
-          <span style={{ color: V.ink2 }}>·</span>
-          <a
-            href="https://github.com/Kaleaon/Linkpoint-Android/releases"
-            style={releaseLinkStyle}
-          >
-            All releases
-          </a>
+            <a
+              href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
+              style={releaseLinkStyle}
+            >
+              v2.0.0.11 (Android)
+            </a>
+            <span aria-hidden="true" style={{ color: V.ink2 }}>
+              ·
+            </span>
+            <a
+              href="https://github.com/Kaleaon/Linkpoint-Android/releases"
+              style={releaseLinkStyle}
+            >
+              All releases
+            </a>
+          </nav>
         </div>
         <button
           type="button"
@@ -212,7 +226,7 @@ function PreviewShell() {
       >
         <div style={stageWrapStyle}>
           <div style={frameBoxStyle}>
-            <DeviceFrame includeSkipLink={false} />
+            <DeviceFrame showSkipLink={false} />
           </div>
         </div>
 
@@ -391,9 +405,8 @@ function PreviewShell() {
       </div>
 
       {activeArchetype === "world-hud-drawer" ? (
-        <WorldHudDrawer
+        <PhototoolsDrawer
           isOpen={true}
-          formFactor={formFactor}
           onClose={() => setActiveArchetype(null)}
         />
       ) : null}

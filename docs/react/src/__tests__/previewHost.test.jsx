@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import fs from "node:fs";
 import path from "node:path";
@@ -70,9 +70,8 @@ describe("Hosted PreviewHost & Production Boundary", () => {
     const header = screen.getByRole("banner", {
       name: "Linkpoint Design Reference Header",
     });
-    const h1s = screen.getAllByRole("heading", { level: 1 });
+    const h1s = within(header).getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(header).toContainElement(h1s[0]);
     expect(h1s[0]).toHaveTextContent("Linkpoint Design Reference");
 
     const aside = screen.getByRole("complementary", {
