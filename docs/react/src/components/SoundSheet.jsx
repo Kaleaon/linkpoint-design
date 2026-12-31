@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
@@ -24,9 +24,16 @@ const SECTION_LABEL_STYLE = (t, V) => ({
   margin: 0,
 });
 
-export default function SoundSheet({ open, onClose }) {
+export default function SoundSheet({ open, onClose, initialSection = null }) {
   const { state, actions } = useApp();
   const { V, t } = useTheme();
+  const [voiceExpanded, setVoiceExpanded] = useState(true);
+
+  useEffect(() => {
+    if (open && initialSection === "voice") {
+      setVoiceExpanded(true);
+    }
+  }, [open, initialSection]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -455,7 +462,34 @@ export default function SoundSheet({ open, onClose }) {
               gap: "8px",
             }}
           >
-            <h3 style={SECTION_LABEL_STYLE(t, V)}>Voice</h3>
+            <KInteractive
+              as="button"
+              data-testid="sound-sheet-voice-toggle"
+              aria-expanded={voiceExpanded}
+              onClick={() => setVoiceExpanded((prev) => !prev)}
+              label={
+                voiceExpanded
+                  ? "Collapse Voice controls"
+                  : "Expand Voice controls"
+              }
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                minHeight: "44px",
+                padding: "0 6px 0 0",
+                background: "transparent",
+                border: "none",
+                color: V.ink2,
+                cursor: "pointer",
+              }}
+            >
+              <Icon
+                name={voiceExpanded ? "chevron-down" : "chevron-right"}
+                size={14}
+              />
+              <h3 style={SECTION_LABEL_STYLE(t, V)}>Voice</h3>
+            </KInteractive>
             <span
               data-testid="sound-sheet-voice-status"
               style={{
@@ -481,64 +515,66 @@ export default function SoundSheet({ open, onClose }) {
                     : "IDLE"}
             </span>
           </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              flexWrap: "wrap",
-            }}
-          >
-            <KInteractive
-              as="button"
-              data-testid="sound-sheet-voice-connect"
-              aria-pressed={voiceConnected || voiceConnecting}
-              onClick={handleToggleVoiceConnection}
-              label={
-                voiceConnected || voiceConnecting
-                  ? "Leave spatial voice"
-                  : "Join spatial voice"
-              }
-              style={controlBtnStyle(voiceConnected, voiceFailed)}
+          {voiceExpanded && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                flexWrap: "wrap",
+              }}
             >
-              <Icon name={voiceConnected ? "mic" : "mic-off"} size={15} />
-              <span>
-                {voiceConnected || voiceConnecting
-                  ? "LEAVE VOICE"
-                  : "JOIN VOICE"}
-              </span>
-            </KInteractive>
-            <KInteractive
-              as="button"
-              data-testid="sound-sheet-voice-mode-muted"
-              aria-pressed={voice.mode === "muted"}
-              onClick={() => handleVoiceMode("muted")}
-              label="Set microphone muted"
-              style={controlBtnStyle(voice.mode === "muted")}
-            >
-              <span>MUTED</span>
-            </KInteractive>
-            <KInteractive
-              as="button"
-              data-testid="sound-sheet-voice-mode-active"
-              aria-pressed={voice.mode === "active"}
-              onClick={() => handleVoiceMode("active")}
-              label="Set open microphone"
-              style={controlBtnStyle(voice.mode === "active")}
-            >
-              <span>OPEN MIC</span>
-            </KInteractive>
-            <KInteractive
-              as="button"
-              data-testid="sound-sheet-voice-mode-ptt"
-              aria-pressed={voice.mode === "ptt"}
-              onClick={() => handleVoiceMode("ptt")}
-              label="Set Push-to-Talk mode"
-              style={controlBtnStyle(voice.mode === "ptt")}
-            >
-              <span>PTT</span>
-            </KInteractive>
-          </div>
+              <KInteractive
+                as="button"
+                data-testid="sound-sheet-voice-connect"
+                aria-pressed={voiceConnected || voiceConnecting}
+                onClick={handleToggleVoiceConnection}
+                label={
+                  voiceConnected || voiceConnecting
+                    ? "Leave spatial voice"
+                    : "Join spatial voice"
+                }
+                style={controlBtnStyle(voiceConnected, voiceFailed)}
+              >
+                <Icon name={voiceConnected ? "mic" : "mic-off"} size={15} />
+                <span>
+                  {voiceConnected || voiceConnecting
+                    ? "LEAVE VOICE"
+                    : "JOIN VOICE"}
+                </span>
+              </KInteractive>
+              <KInteractive
+                as="button"
+                data-testid="sound-sheet-voice-mode-muted"
+                aria-pressed={voice.mode === "muted"}
+                onClick={() => handleVoiceMode("muted")}
+                label="Set microphone muted"
+                style={controlBtnStyle(voice.mode === "muted")}
+              >
+                <span>MUTED</span>
+              </KInteractive>
+              <KInteractive
+                as="button"
+                data-testid="sound-sheet-voice-mode-active"
+                aria-pressed={voice.mode === "active"}
+                onClick={() => handleVoiceMode("active")}
+                label="Set open microphone"
+                style={controlBtnStyle(voice.mode === "active")}
+              >
+                <span>OPEN MIC</span>
+              </KInteractive>
+              <KInteractive
+                as="button"
+                data-testid="sound-sheet-voice-mode-ptt"
+                aria-pressed={voice.mode === "ptt"}
+                onClick={() => handleVoiceMode("ptt")}
+                label="Set Push-to-Talk mode"
+                style={controlBtnStyle(voice.mode === "ptt")}
+              >
+                <span>PTT</span>
+              </KInteractive>
+            </div>
+          )}
         </section>
       </div>
     </div>

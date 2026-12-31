@@ -45,6 +45,8 @@ const NON_PALETTE_JSONS = new Set([
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "declutter-contracts-schema.v1.json",
+  "wearable-ergonomics.v1.json",
+  "wearable-ergonomics-schema.v1.json",
   "wear-companion-tokens.v1.json",
   "wear-companion-tokens-schema.v1.json",
 ]);
