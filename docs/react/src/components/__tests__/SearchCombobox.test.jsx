@@ -43,6 +43,7 @@ describe("SearchCombobox Component & WCAG Compliance", () => {
     expect(input).toBeDefined();
     expect(input.getAttribute("type")).toBe("search");
     expect(input.getAttribute("aria-autocomplete")).toBe("list");
+    expect(input.getAttribute("aria-haspopup")).toBe("listbox");
     expect(input.getAttribute("aria-controls")).toBe("test-results");
     expect(input.getAttribute("aria-label")).toBe("Filter items");
     expect(input.getAttribute("aria-expanded")).toBe("false");
@@ -84,6 +85,30 @@ describe("SearchCombobox Component & WCAG Compliance", () => {
     expect(screen.getByRole("combobox").getAttribute("aria-expanded")).toBe(
       "false"
     );
+  });
+
+  it("supports custom popupRole such as tree via aria-haspopup", () => {
+    const mockAppContext = {
+      state: {},
+      actions: { announce: vi.fn() },
+    };
+
+    render(
+      <AppContext.Provider value={mockAppContext}>
+        <SearchCombobox
+          id="tree-combo"
+          controlsId="tree-results"
+          popupRole="tree"
+          ariaLabel="Filter tree"
+          value=""
+          resultCount={0}
+          onChange={() => {}}
+        />
+      </AppContext.Provider>
+    );
+
+    const input = screen.getByRole("combobox");
+    expect(input.getAttribute("aria-haspopup")).toBe("tree");
   });
 
   it("debounces announcement messages by 300ms and announces matching result counts", () => {
@@ -241,9 +266,22 @@ describe("Screen Integration: Search.jsx, Inventory.jsx, Friends.jsx", () => {
     const combobox = screen.getByRole("combobox");
     expect(combobox).toBeDefined();
     expect(combobox.getAttribute("aria-controls")).toBe("search-results-list");
+    expect(combobox.getAttribute("aria-haspopup")).toBe("listbox");
 
     const resultsList = document.getElementById("search-results-list");
     expect(resultsList).not.toBeNull();
+    expect(resultsList.getAttribute("role")).toBe("listbox");
+    expect(resultsList.getAttribute("aria-label")).toBeTruthy();
+
+    const options = Array.from(resultsList.querySelectorAll('[role="option"]'));
+    expect(options.length).toBeGreaterThan(0);
+    for (const option of options) {
+      expect(
+        option.querySelector(
+          'button, a[href], input, select, textarea, [role="button"]'
+        )
+      ).toBeNull();
+    }
 
     // Type query to filter
     fireEvent.change(combobox, { target: { value: "Nyx" } });
@@ -271,10 +309,23 @@ describe("Screen Integration: Search.jsx, Inventory.jsx, Friends.jsx", () => {
     expect(combobox.getAttribute("aria-controls")).toBe(
       "inventory-results-tree"
     );
+    expect(combobox.getAttribute("aria-haspopup")).toBe("tree");
     expect(combobox.getAttribute("placeholder")).toBe("filter inventory…");
 
     const tree = document.getElementById("inventory-results-tree");
     expect(tree).not.toBeNull();
+    expect(tree.getAttribute("role")).toBe("tree");
+    expect(tree.getAttribute("aria-label")).toBeTruthy();
+
+    const treeitems = Array.from(tree.querySelectorAll('[role="treeitem"]'));
+    expect(treeitems.length).toBeGreaterThan(0);
+    for (const item of treeitems) {
+      expect(
+        item.querySelector(
+          'button, a[href], input, select, textarea, [role="button"]'
+        )
+      ).toBeNull();
+    }
 
     // Filter items with "mesh"
     fireEvent.change(combobox, { target: { value: "mesh" } });
@@ -300,9 +351,22 @@ describe("Screen Integration: Search.jsx, Inventory.jsx, Friends.jsx", () => {
     const combobox = screen.getByRole("combobox");
     expect(combobox).toBeDefined();
     expect(combobox.getAttribute("aria-controls")).toBe("friends-results-list");
+    expect(combobox.getAttribute("aria-haspopup")).toBe("listbox");
 
     const list = document.getElementById("friends-results-list");
     expect(list).not.toBeNull();
+    expect(list.getAttribute("role")).toBe("listbox");
+    expect(list.getAttribute("aria-label")).toBeTruthy();
+
+    const options = Array.from(list.querySelectorAll('[role="option"]'));
+    expect(options.length).toBeGreaterThan(0);
+    for (const option of options) {
+      expect(
+        option.querySelector(
+          'button, a[href], input, select, textarea, [role="button"]'
+        )
+      ).toBeNull();
+    }
 
     // Filter friends with query
     fireEvent.change(combobox, { target: { value: "Nyx" } });

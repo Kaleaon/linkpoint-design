@@ -14,6 +14,7 @@ export default function SearchCombobox({
   placeholder,
   ariaLabel,
   controlsId,
+  popupRole = "listbox",
   resultCount = 0,
   itemLabel = "results",
   style,
@@ -48,6 +49,7 @@ export default function SearchCombobox({
       type="search"
       role="combobox"
       aria-autocomplete="list"
+      aria-haspopup={popupRole}
       aria-expanded={Boolean(value && resultCount > 0)}
       aria-controls={targetControlsId}
       aria-label={targetAriaLabel}

@@ -61,46 +61,65 @@ export default function Search() {
       <SurfacePanel
         key={name}
         pad="10px 12px"
-        onClick={() => startIm(name)}
         style={{
           display: "flex",
           alignItems: "center",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          cursor: "pointer",
         }}
       >
-        <Icon
-          name={online ? "circle-dot" : "circle"}
-          size={20}
-          style={{ color: online ? V.ok : V.ink2, flex: "none" }}
-        />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-body, 13px)",
-                lineHeight: "1.3",
-                family: t.font,
-              }),
-              color: V.ink,
-            }}
-          >
-            {name}
-          </div>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.3",
-                family: t.font,
-              }),
-              color: V.ink2,
-              marginTop: "1px",
-            }}
-          >
-            {meta}
+        <div
+          role="option"
+          aria-selected={false}
+          tabIndex={0}
+          onClick={() => startIm(name)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              startIm(name);
+            }
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            flex: 1,
+            minWidth: 0,
+            cursor: "pointer",
+          }}
+        >
+          <Icon
+            name={online ? "circle-dot" : "circle"}
+            size={20}
+            style={{ color: online ? V.ok : V.ink2, flex: "none" }}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              {name}
+            </div>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink2,
+                marginTop: "1px",
+              }}
+            >
+              {meta}
+            </div>
           </div>
         </div>
         <ActionButton
@@ -135,67 +154,86 @@ export default function Search() {
       <SurfacePanel
         key={r.id || r.name}
         pad="10px 12px"
-        onClick={() => startIm(r.name)}
         style={{
           display: "flex",
           alignItems: "center",
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          cursor: "pointer",
         }}
       >
-        <Icon
-          name="circle-user-round"
-          size={20}
-          style={{ color: V.sec2, flex: "none" }}
-        />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-body, 13px)",
-                lineHeight: "1.3",
-                family: t.font,
-              }),
-              color: V.ink,
-            }}
-          >
-            {r.name}
+        <div
+          role="option"
+          aria-selected={false}
+          tabIndex={0}
+          onClick={() => startIm(r.name)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              startIm(r.name);
+            }
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            flex: 1,
+            minWidth: 0,
+            cursor: "pointer",
+          }}
+        >
+          <Icon
+            name="circle-user-round"
+            size={20}
+            style={{ color: V.sec2, flex: "none" }}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              {r.name}
+            </div>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink2,
+                marginTop: "1px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {r.meta}
+            </div>
           </div>
           <div
             style={{
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+              border: "1px solid " + V.outv,
+              borderRadius: V.rs,
               ...createTypographyStyle({
                 weight: "400",
                 size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.3",
+                lineHeight: "1",
                 family: t.font,
               }),
               color: V.ink2,
-              marginTop: "1px",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              flex: "none",
             }}
           >
-            {r.meta}
+            {r.distance}m
           </div>
-        </div>
-        <div
-          style={{
-            padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
-            border: "1px solid " + V.outv,
-            borderRadius: V.rs,
-            ...createTypographyStyle({
-              weight: "400",
-              size: "var(--ktheme-font-size-micro, 10px)",
-              lineHeight: "1",
-              family: t.font,
-            }),
-            color: V.ink2,
-            flex: "none",
-          }}
-        >
-          {r.distance}m
         </div>
         <ActionButton
           compact
@@ -256,38 +294,59 @@ export default function Search() {
           gap: LK?.gap || "var(--ktheme-gap, 8px)",
         }}
       >
-        <Icon
-          name="circle-user-round"
-          size={22}
-          style={{ color: V.sec2, flex: "none" }}
-        />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-body, 13px)",
-                lineHeight: "1.3",
-                family: t.font,
-              }),
-              color: V.ink,
-            }}
-          >
-            {sr.name}
-          </div>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.3",
-                family: t.font,
-              }),
-              color: V.ink2,
-              marginTop: "1px",
-            }}
-          >
-            resident · {sr.id}
+        <div
+          role="option"
+          aria-selected={sr.pillOn}
+          tabIndex={0}
+          onClick={sr.pick}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              sr.pick();
+            }
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            flex: 1,
+            minWidth: 0,
+            cursor: sr.canAdd ? "pointer" : "default",
+          }}
+        >
+          <Icon
+            name="circle-user-round"
+            size={22}
+            style={{ color: V.sec2, flex: "none" }}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              {sr.name}
+            </div>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink2,
+                marginTop: "1px",
+              }}
+            >
+              resident · {sr.id}
+            </div>
           </div>
         </div>
         <ActionButton
@@ -312,6 +371,13 @@ export default function Search() {
   }
 
   const isLoading = state?.cond === "loading";
+  const isSearchLoading =
+    isLoading || state.asyncQueryState?.search?.status === "loading";
+  const isSearchError =
+    !isSearchLoading &&
+    (state.asyncQueryState?.search?.status === "timeout" ||
+      state.asyncQueryState?.search?.status === "error");
+  const isSearchEmpty = !isSearchLoading && !isSearchError && rows.length === 0;
 
   return (
     <div
@@ -471,6 +537,7 @@ export default function Search() {
         <Icon name="search" size={16} style={{ color: V.ink2 }} />
         <SearchCombobox
           controlsId="search-results-list"
+          popupRole="listbox"
           resultCount={rows.length}
           itemLabel="residents"
           ariaLabel="Filter or search residents by name"
@@ -497,14 +564,29 @@ export default function Search() {
 
       <ScreenContainer
         id="search-results-list"
-        padding="0 16px 16px"
+        role="listbox"
+        aria-label="Resident search results"
+        padding={isSearchError || isSearchEmpty ? 0 : "0 16px 16px"}
         gap={LK?.gap ?? "8px"}
-        style={{ minHeight: "300px" }}
+        style={
+          isSearchError || isSearchEmpty
+            ? { minHeight: 0, flex: "none" }
+            : { minHeight: "300px" }
+        }
       >
-        {isLoading || state.asyncQueryState?.search?.status === "loading" ? (
+        {isSearchLoading ? (
           <SkeletonCardList style={{ minHeight: "300px" }} />
-        ) : state.asyncQueryState?.search?.status === "timeout" ||
-          state.asyncQueryState?.search?.status === "error" ? (
+        ) : isSearchError || isSearchEmpty ? null : (
+          rows
+        )}
+      </ScreenContainer>
+
+      {isSearchError ? (
+        <ScreenContainer
+          padding="0 16px 16px"
+          gap={LK?.gap ?? "8px"}
+          style={{ minHeight: "300px" }}
+        >
           <SurfacePanel
             accent={V.err || "#FF6C6C"}
             pad="20px 16px"
@@ -581,29 +663,24 @@ export default function Search() {
               RETRY SEARCH
             </ActionButton>
           </SurfacePanel>
-        ) : (
-          <>
-            {rows}
-            {rows.length === 0 ? (
-              <div
-                style={{
-                  padding: `calc(${pad} * 2) 0`,
-                  textAlign: "center",
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                }}
-              >
-                {emptyText}
-              </div>
-            ) : null}
-          </>
-        )}
-      </ScreenContainer>
+        </ScreenContainer>
+      ) : isSearchEmpty ? (
+        <div
+          style={{
+            padding: `calc(${pad} * 2) 16px`,
+            textAlign: "center",
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: "1.5",
+              family: t.font,
+            }),
+            color: V.ink2,
+          }}
+        >
+          {emptyText}
+        </div>
+      ) : null}
     </div>
   );
 }
