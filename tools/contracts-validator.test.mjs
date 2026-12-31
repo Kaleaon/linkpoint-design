@@ -283,7 +283,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.equal(result.valid, false);
       assert.ok(
         result.errors.some((e) => e.includes("opticalSizeDp")),
-        `Expected wearable.opticalSizeDp error, got: ${result.errors.join("; ")}`
+        `Expected wearable.opticalSizeDp error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -315,7 +317,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
         result.errors.some((e) =>
           e.includes("navigation.allowRedundantBackButton")
         ),
-        `Expected allowRedundantBackButton error, got: ${result.errors.join("; ")}`
+        `Expected allowRedundantBackButton error, got: ${result.errors.join(
+          "; "
+        )}`
       );
       assert.ok(
         result.errors.some((e) => e.includes("nonexistent.icon")),
@@ -323,7 +327,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       );
       assert.ok(
         result.errors.some((e) => e.includes('deepLinkRoute "IM"')),
-        `Expected unread_im deepLinkRoute error, got: ${result.errors.join("; ")}`
+        `Expected unread_im deepLinkRoute error, got: ${result.errors.join(
+          "; "
+        )}`
       );
       assert.ok(
         result.errors.some((e) => e.includes("complicationEligible")),

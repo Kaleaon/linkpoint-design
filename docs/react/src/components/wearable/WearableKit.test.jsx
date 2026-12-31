@@ -86,7 +86,9 @@ describe("Wearable React reference kit", () => {
     const iconSize = Number(chip.getAttribute("data-icon-size-dp"));
     expect(iconSize).toBeGreaterThanOrEqual(16);
     expect(iconSize).toBeLessThanOrEqual(20);
-    expect(screen.getByTestId("voice-chip-icon").querySelector("svg")).not.toBeNull();
+    expect(
+      screen.getByTestId("voice-chip-icon").querySelector("svg")
+    ).not.toBeNull();
     expect(screen.getByText("Voice Live")).toBeTruthy();
     expect(screen.getByText("Tap to mute")).toBeTruthy();
 
@@ -103,7 +105,9 @@ describe("Wearable React reference kit", () => {
     );
 
     for (const section of wearableErgonomics.overviewGroups.sections) {
-      const header = screen.getByTestId(`wearable-section-header-${section.id}`);
+      const header = screen.getByTestId(
+        `wearable-section-header-${section.id}`
+      );
       expect(header.textContent).toBe(section.title);
       for (const item of section.items) {
         const chip = screen.getByTestId(`wearable-action-${item.actionId}`);
