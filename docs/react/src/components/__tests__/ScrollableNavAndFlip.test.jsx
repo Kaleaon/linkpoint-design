@@ -154,10 +154,13 @@ describe("computeThemeRuntime and navMode on keypad flip devices", () => {
     expect(screen.getByTestId("is-keypad").textContent).toBe("true");
     expect(screen.getByTestId("nav-mode").textContent).toBe("tabs");
     expect(screen.getByTestId("hook-nav-mode").textContent).toBe("tabs");
-    expect(
-      screen.getByRole("navigation", { name: "Bottom Tabs Navigation" })
-    ).toBeTruthy();
-    expect(screen.getAllByRole("tab")).toHaveLength(TABS_NAV_IDS.length);
+    const bottomNav = screen.getByRole("navigation", {
+      name: "Bottom Tabs Navigation",
+    });
+    expect(bottomNav).toBeTruthy();
+    expect(bottomNav.querySelectorAll("button")).toHaveLength(
+      TABS_NAV_IDS.length
+    );
     expect(
       screen.queryByRole("navigation", { name: "Tile Navigation" })
     ).toBeNull();
@@ -195,7 +198,7 @@ describe("TileNav scrollable container, scrollIntoView, and roving focus", () =>
       expect(btn.style.minWidth).toBe("68px");
       expect(btn.style.height).toBe("64px");
       expect(btn.style.scrollSnapAlign).toBe("start");
-      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.borderRadius).toBe(mockTheme.V.navr);
     });
 
     const mapBtn = within(nav).getByRole("button", { name: "Go to Map" });

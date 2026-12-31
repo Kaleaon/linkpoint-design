@@ -202,6 +202,13 @@ describe("Android schema v6 token exporter", () => {
 
     // Verify exact canonical M3 light & dark colorScheme overrides from docs/*.json
     const materialLight = exportedByKey.get("material_design");
+    assert.equal(materialLight.colors.ok, "#196B37");
+    assert.equal(materialLight.colors.onok, "#FFFFFF");
+    assert.notEqual(
+      materialLight.colors.ok.toUpperCase(),
+      materialLight.colors.pri.toUpperCase(),
+      "material_design ok token must be a distinct green hue rather than primary purple"
+    );
     assert.deepEqual(materialLight.colorScheme, {
       secondaryContainer: "#CAC7D2",
       onSecondaryContainer: "#21005D",
@@ -214,6 +221,13 @@ describe("Android schema v6 token exporter", () => {
     });
 
     const materialDark = exportedByKey.get("material_design_dark");
+    assert.equal(materialDark.colors.ok, "#6CE094");
+    assert.equal(materialDark.colors.onok, "#1F1F1F");
+    assert.notEqual(
+      materialDark.colors.ok.toUpperCase(),
+      materialDark.colors.pri.toUpperCase(),
+      "material_design_dark ok token must be a distinct green hue rather than primary purple"
+    );
     assert.deepEqual(materialDark.colorScheme, {
       secondaryContainer: "#4C3B68",
       onSecondaryContainer: "#FFFFFF",
@@ -598,5 +612,73 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(win95.desktopAdaptation.cameraHud.shadow.blurRadiusDp, 0);
     assert.equal(win95.desktopAdaptation.sweep.elbowWidthDp, 28);
     assert.equal(win95.desktopAdaptation.sweep.titleCapRadiusDp, 0);
+  });
+
+  it("rejects layout parity drift between docs/layout-variations.json and docs/react/src/theme/layouts.js", async () => {
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-layout-parity-")
+    );
+    try {
+      const tmpDocsDir = path.join(tmpDir, "docs");
+      fs.mkdirSync(tmpDocsDir, { recursive: true });
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "shared"),
+        path.join(tmpDocsDir, "shared"),
+        "dir"
+      );
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "react"),
+        path.join(tmpDocsDir, "react"),
+        "dir"
+      );
+
+      const originalVariations = JSON.parse(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "docs", "layout-variations.json"),
+          "utf8"
+        )
+      );
+
+      const driftCases = [
+        { field: "cardLook", value: "box", expectedLayoutField: "look.card" },
+        {
+          field: "headLook",
+          value: "clean",
+          expectedLayoutField: "look.head",
+        },
+        { field: "segLook", value: "pill", expectedLayoutField: "look.seg" },
+        { field: "navModel", value: "TILES", expectedLayoutField: "nav" },
+      ];
+
+      for (const { field, value, expectedLayoutField } of driftCases) {
+        const drifted = structuredClone(originalVariations);
+        const winamp = drifted.layouts.find((entry) => entry.id === "winamp");
+        assert.ok(winamp, "Missing winamp in docs/layout-variations.json");
+        winamp[field] = value;
+
+        fs.writeFileSync(
+          path.join(tmpDocsDir, "layout-variations.json"),
+          JSON.stringify(drifted, null, 2),
+          "utf8"
+        );
+
+        await assert.rejects(
+          () =>
+            exportAndroidTokens({
+              repoRoot: tmpDir,
+              sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+            }),
+          new RegExp(
+            `Layout "winamp" parity mismatch:.*${field}.*${expectedLayoutField.replace(
+              ".",
+              "\\."
+            )}`
+          ),
+          `Expected exportAndroidTokens to reject drifted winamp.${field}`
+        );
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

@@ -166,8 +166,8 @@ describe("validate-screen-catalog parity validator", () => {
         platform: "android",
         screens: [
           {
-            id: "PERFORMANCE_DECK",
-            source: "MoreScreens.kt",
+            id: "UNMODELED_SYNTHETIC_SCREEN",
+            source: "UnmodeledSyntheticScreen.kt",
             ships: true,
           },
         ],
@@ -178,7 +178,7 @@ describe("validate-screen-catalog parity validator", () => {
       result.errors.some(
         (e) =>
           e.includes("Cross-repo (android)") &&
-          e.includes("PERFORMANCE_DECK") &&
+          e.includes("UNMODELED_SYNTHETIC_SCREEN") &&
           e.includes("missing from docs/screen-catalog.json")
       ),
       `Expected unmodeled client screen error, got: ${result.errors.join("\n")}`

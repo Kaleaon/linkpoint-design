@@ -9,6 +9,7 @@ import {
   validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
+  validateSkinContractsV2,
 } from "./contracts-validator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,8 +40,12 @@ function makeTempContractsRepo() {
     "icon-registry-schema.v1.json",
     "skin-contracts.v1.json",
     "skin-contracts-schema.v1.json",
+    "skin-contracts.v2.json",
+    "skin-contracts-schema.v2.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "wear-companion-tokens.v1.json",
+    "wear-companion-tokens-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -63,15 +68,48 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       true,
       `Unexpected errors:\n${result.errors.join("\n")}`
     );
-    assert.ok(result.icons.counts.totalIcons >= 84);
+    assert.ok(result.icons.counts.totalIcons >= 320);
     assert.ok(result.icons.counts.directReactIcons >= 84);
     assert.equal(result.icons.counts.androidDrawables, 10);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 44);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
+    assert.equal(result.skinsV2.counts.navChrome, 21);
+    assert.equal(result.skinsV2.counts.controlVariants, 96);
+    assert.equal(result.skinsV2.counts.chamferModes, 3);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.wear.counts.resolvedPaletteProperties, 27);
+    assert.equal(result.wear.counts.spacingTokens, 8);
+    assert.equal(result.wear.counts.auditedPalettes, 64);
+  });
+
+  it("fails when an icon entry omits appleSfSymbol or conflicts with mirrorInRtl=false", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      delete reg.icons[0].appleSfSymbol;
+      const nonMirrored = reg.icons.find(
+        (i) => i.strokeGuidance?.mirrorInRtl === false
+      );
+      nonMirrored.appleSfSymbol.requiresExplicitRtlFlip = true;
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("appleSfSymbol")),
+        `Expected appleSfSymbol error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("requiresExplicitRtlFlip=true")),
+        `Expected RTL conflict error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -256,6 +294,68 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
           "; "
         )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("validates live docs/skin-contracts.v2.json with all 96 control variants and 21 packs", () => {
+    const result = validateSkinContractsV2(REPO_ROOT);
+    assert.equal(
+      result.valid,
+      true,
+      `Unexpected v2 errors:\n${result.errors.join("\n")}`
+    );
+    assert.equal(result.counts.navChrome, 21);
+    assert.equal(result.counts.controlVariants, 96);
+    assert.equal(result.counts.chamferModes, 3);
+    assert.equal(result.counts.shaders, 2);
+    assert.equal(result.counts.surfaceTreatments, 5);
+  });
+
+  it("fails v2 validation when a control variant, chamferMode, or LIQUID_GLASS high-contrast downgrade is broken", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinV2Path = path.join(tmpRoot, "docs", "skin-contracts.v2.json");
+      const skinV2 = JSON.parse(fs.readFileSync(skinV2Path, "utf8"));
+      skinV2.chromeEnums.SkinProgressStyle =
+        skinV2.chromeEnums.SkinProgressStyle.filter(
+          (e) => e.name !== "CHAMFERED_HUD"
+        );
+      const cyberpunk = skinV2.navChrome.find((n) => n.name === "CYBERPUNK");
+      cyberpunk.chamferMode = "NONE";
+      const liquidGlass = skinV2.navChrome.find(
+        (n) => n.name === "LIQUID_GLASS"
+      );
+      delete liquidGlass.highContrastControlProfile;
+      skinV2.controlBorderFloorPolicy.controlOverrides.editorialRadio.selectedMinWidthDp = 1.0;
+      skinV2.searchInputPreset.submitAction = "done";
+      fs.writeFileSync(skinV2Path, JSON.stringify(skinV2, null, 2));
+
+      const result = validateSkinContractsV2(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("CHAMFERED_HUD")),
+        `Expected missing CHAMFERED_HUD error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("CYBERPUNK")),
+        `Expected CYBERPUNK chamferMode error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("LIQUID_GLASS")),
+        `Expected LIQUID_GLASS highContrastControlProfile error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("selectedMinWidthDp")),
+        `Expected editorialRadio floor error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("searchInputPreset")),
+        `Expected searchInputPreset error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

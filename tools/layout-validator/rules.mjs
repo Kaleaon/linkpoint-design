@@ -13,6 +13,7 @@ import {
   isAchromatic,
   isValidHex6,
   normalizeHex,
+  relativeLuminance,
 } from "./color-math.mjs";
 
 export const REQUIRED_COLOR_SCHEME_ROLES = Object.freeze([
@@ -288,6 +289,14 @@ export function validateStructurePaletteDecoupling({
     ) {
       mismatches.push(
         `displayFont(${layoutDef.displayFont} != ${reactLayout.dfont})`
+      );
+    }
+    if (
+      normalizeFontStack(layoutDef.monoFont) !==
+      normalizeFontStack(reactLayout.mfont)
+    ) {
+      mismatches.push(
+        `monoFont(${layoutDef.monoFont} != ${reactLayout.mfont})`
       );
     }
 
@@ -644,6 +653,241 @@ export function validateStatusHueHygiene(colorScheme, paletteJsEntry, source) {
         })
       );
     }
+  }
+
+  return checks;
+}
+
+export const SURFACE_CONTAINER_STEPS = Object.freeze([
+  "surfaceContainerLowest",
+  "surfaceContainerLow",
+  "surfaceContainer",
+  "surfaceContainerHigh",
+  "surfaceContainerHighest",
+]);
+
+export const MAX_SURFACE_HUE_DELTA = 55;
+
+/**
+ * 4b. Validate surface-container elevation ladder:
+ *     - all 5 steps present and valid 6-digit hex
+ *     - 5 distinct hex values (no collapsed steps)
+ *     - monotonic relative luminance ordering by darkMode
+ *     - surfaceContainerLow and surfaceContainer separated from background
+ *     - hue alignment with canonical chromatic surface / surfaceVariant
+ */
+export function validateSurfaceHierarchy(
+  colorScheme,
+  surfaceContainers,
+  darkMode,
+  source
+) {
+  const checks = [];
+  const checkSource = source || "scripts/theme-catalog-overlay.json";
+
+  if (!surfaceContainers || typeof surfaceContainers !== "object") {
+    checks.push(
+      makeCheck({
+        id: "surface-hierarchy.valid-hex",
+        category: "surface-hierarchy",
+        pass: false,
+        message: "Missing surfaceContainers object",
+        source: checkSource,
+        expected: "5-step surfaceContainers object with #RRGGBB hex values",
+        actual: String(surfaceContainers),
+      })
+    );
+    return checks;
+  }
+
+  const invalidSteps = [];
+  const normalizedSteps = [];
+  for (const step of SURFACE_CONTAINER_STEPS) {
+    const raw = surfaceContainers[step];
+    if (!isValidHex6(raw)) {
+      invalidSteps.push(`${step}=${String(raw)}`);
+    } else {
+      normalizedSteps.push({ step, hex: normalizeHex(raw) });
+    }
+  }
+
+  checks.push(
+    makeCheck({
+      id: "surface-hierarchy.valid-hex",
+      category: "surface-hierarchy",
+      pass: invalidSteps.length === 0,
+      message:
+        invalidSteps.length === 0
+          ? "All 5 surfaceContainer steps use valid 6-digit #RRGGBB hex values"
+          : `Invalid or missing surfaceContainer hex value(s): ${invalidSteps.join(
+              ", "
+            )}`,
+      source: checkSource,
+      expected: "5 valid #RRGGBB hex values",
+      actual: invalidSteps.length === 0 ? "all valid" : invalidSteps.join(", "),
+    })
+  );
+
+  if (invalidSteps.length > 0) {
+    return checks;
+  }
+
+  const uniqueHexes = new Set(normalizedSteps.map((s) => s.hex));
+  const fiveDistinct = uniqueHexes.size === SURFACE_CONTAINER_STEPS.length;
+  checks.push(
+    makeCheck({
+      id: "surface-hierarchy.five-distinct-steps",
+      category: "surface-hierarchy",
+      pass: fiveDistinct,
+      message: fiveDistinct
+        ? "All 5 surfaceContainer elevation steps are distinct"
+        : `Collapsed surfaceContainer ladder: only ${
+            uniqueHexes.size
+          } distinct value(s) across 5 steps (${normalizedSteps
+            .map((s) => `${s.step}=${s.hex}`)
+            .join(", ")})`,
+      source: checkSource,
+      expected: "5 distinct surfaceContainer hex values",
+      actual: `${uniqueHexes.size} distinct value(s)`,
+    })
+  );
+
+  const isDark = Boolean(darkMode);
+  const lums = normalizedSteps.map((s) => ({
+    ...s,
+    lum: relativeLuminance(s.hex),
+  }));
+  const monotonicViolations = [];
+  for (let i = 0; i < lums.length - 1; i++) {
+    const curr = lums[i];
+    const next = lums[i + 1];
+    const ordered = isDark ? curr.lum < next.lum : curr.lum > next.lum;
+    if (!ordered) {
+      monotonicViolations.push(
+        `${curr.step}(${curr.hex}, L=${curr.lum.toFixed(4)}) ${
+          isDark ? ">=" : "<="
+        } ${next.step}(${next.hex}, L=${next.lum.toFixed(4)})`
+      );
+    }
+  }
+  checks.push(
+    makeCheck({
+      id: "surface-hierarchy.monotonic-luminance",
+      category: "surface-hierarchy",
+      pass: monotonicViolations.length === 0,
+      message:
+        monotonicViolations.length === 0
+          ? `surfaceContainer luminance is strictly ${
+              isDark ? "increasing" : "decreasing"
+            } for ${isDark ? "dark" : "light"} mode`
+          : `Non-monotonic surfaceContainer luminance (${
+              isDark ? "dark" : "light"
+            } mode): ${monotonicViolations.join("; ")}`,
+      source: checkSource,
+      expected: isDark
+        ? "strictly increasing luminance from Lowest to Highest"
+        : "strictly decreasing luminance from Lowest to Highest",
+      actual:
+        monotonicViolations.length === 0
+          ? "monotonic"
+          : monotonicViolations.join("; "),
+    })
+  );
+
+  const bgHex = normalizeHex(colorScheme?.background);
+  if (bgHex) {
+    const lowHex = normalizedSteps[1].hex;
+    const defaultHex = normalizedSteps[2].hex;
+    const bgMatches = [];
+    if (lowHex === bgHex) bgMatches.push(`surfaceContainerLow=${lowHex}`);
+    if (defaultHex === bgHex) bgMatches.push(`surfaceContainer=${defaultHex}`);
+    checks.push(
+      makeCheck({
+        id: "surface-hierarchy.background-separation",
+        category: "surface-hierarchy",
+        pass: bgMatches.length === 0,
+        message:
+          bgMatches.length === 0
+            ? `surfaceContainerLow (${lowHex}) and surfaceContainer (${defaultHex}) are separated from background (${bgHex})`
+            : `Card container step matches background (${bgHex}): ${bgMatches.join(
+                ", "
+              )}`,
+        source: checkSource,
+        expected: `surfaceContainerLow and surfaceContainer != ${bgHex}`,
+        actual: bgMatches.length === 0 ? "separated" : bgMatches.join(", "),
+      })
+    );
+  }
+
+  const surfHex = normalizeHex(colorScheme?.surface);
+  const surfVarHex = normalizeHex(colorScheme?.surfaceVariant);
+  const chromaticRefs = [];
+  if (surfHex && !isAchromatic(surfHex)) {
+    chromaticRefs.push({
+      role: "surface",
+      hex: surfHex,
+      hsl: hexToHsl(surfHex),
+    });
+  }
+  if (surfVarHex && !isAchromatic(surfVarHex)) {
+    chromaticRefs.push({
+      role: "surfaceVariant",
+      hex: surfVarHex,
+      hsl: hexToHsl(surfVarHex),
+    });
+  }
+
+  if (chromaticRefs.length > 0) {
+    const bothStronglyChromatic =
+      Boolean(surfHex && surfVarHex) &&
+      !isAchromatic(surfHex, 0.2) &&
+      !isAchromatic(surfVarHex, 0.2);
+
+    const hueViolations = [];
+    for (const { step, hex } of normalizedSteps) {
+      const hsl = hexToHsl(hex);
+      if (!hsl) continue;
+      if (!isAchromatic(hex)) {
+        const minDelta = Math.min(
+          ...chromaticRefs.map((ref) => hueDistance(hsl.h, ref.hsl.h))
+        );
+        if (minDelta > MAX_SURFACE_HUE_DELTA) {
+          hueViolations.push(
+            `${step}=${hex} (hue ${hsl.h}deg, ${minDelta}deg from canonical surface)`
+          );
+        }
+      } else if (
+        bothStronglyChromatic &&
+        step !== "surfaceContainerLowest" &&
+        hsl.l > 0.04 &&
+        hsl.l < 0.96 &&
+        hsl.s <= 0.14
+      ) {
+        hueViolations.push(
+          `${step}=${hex} is neutral grey (s=${hsl.s.toFixed(
+            2
+          )}) despite chromatic canonical surfaces (${surfHex}, ${surfVarHex})`
+        );
+      }
+    }
+
+    checks.push(
+      makeCheck({
+        id: "surface-hierarchy.hue-alignment",
+        category: "surface-hierarchy",
+        pass: hueViolations.length === 0,
+        message:
+          hueViolations.length === 0
+            ? `surfaceContainer hues align with canonical chromatic surface tokens (${chromaticRefs
+                .map((r) => `${r.role}=${r.hex}`)
+                .join(", ")})`
+            : `surfaceContainer hue misalignment: ${hueViolations.join("; ")}`,
+        source: checkSource,
+        expected: `hue within <= ${MAX_SURFACE_HUE_DELTA}deg of canonical chromatic surfaces and tinted when canonical surfaces are chromatic`,
+        actual:
+          hueViolations.length === 0 ? "aligned" : hueViolations.join("; "),
+      })
+    );
   }
 
   return checks;
