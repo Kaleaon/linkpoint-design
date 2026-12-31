@@ -139,6 +139,11 @@ jobs:
         if: inputs.install-playwright
         run: npx playwright install-deps chromium
 
+      - name: Validate Platform-Neutral Canonical Token Bundle
+        run: |
+          node scripts/export-canonical-tokens.mjs --validate --check-deterministic
+          node --test scripts/export-canonical-tokens.test.mjs scripts/export-android-tokens.test.mjs
+
       - name: Run Unified Validation CLI
         env:
           VISUAL_DIFF_TOLERANCE: "2.0"
