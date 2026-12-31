@@ -261,11 +261,11 @@ export default function GridConsole() {
         data-testid="console-log-stream"
         data-scroll-paused={isPaused ? "true" : "false"}
         pad="10px"
+        tone="recessed"
         style={{
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
-          background: "var(--ktheme-bg)",
           fontFamily: "var(--ktheme-font, 'JetBrains Mono', monospace)",
         }}
       >

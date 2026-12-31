@@ -8,8 +8,11 @@ const FALLBACK_V = {
   bg: "var(--ktheme-bg)",
   outv: "var(--ktheme-outv)",
   pri: "var(--ktheme-pri)",
+  priC: "var(--ktheme-priC)",
+  onpriC: "var(--ktheme-onpriC)",
   rp: "var(--ktheme-rp)",
   rs: "var(--ktheme-rs)",
+  rl: "var(--ktheme-rl)",
   ink: "var(--ktheme-ink)",
   ink2: "var(--ktheme-ink2)",
 };
@@ -19,6 +22,10 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     as: Component = "div",
     accent,
     pad: padOverride,
+    tone = "default",
+    elevation = "default",
+    shape = "default",
+    borderStyle = "default",
     style,
     className,
     children,
@@ -34,7 +41,12 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const pad = ctx?.pad || "12px";
   const layoutId = ctx?.layoutId || V?.layoutId;
   const effectivePad = padOverride !== undefined ? padOverride : pad;
-  const lookStyle = panelLook(V, LK, effectivePad, accent, layoutId);
+  const lookStyle = panelLook(V, LK, effectivePad, accent, layoutId, {
+    tone,
+    elevation,
+    shape,
+    borderStyle,
+  });
 
   return (
     <Component

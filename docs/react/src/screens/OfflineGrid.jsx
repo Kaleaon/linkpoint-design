@@ -184,8 +184,8 @@ export default function OfflineGrid() {
         <SurfacePanel
           accent={state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri}
           pad="14px"
+          tone="elevated"
           style={{
-            background: V.surf2,
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -333,7 +333,7 @@ export default function OfflineGrid() {
       )}
 
       {state.offlineAccountModal && (
-        <SurfacePanel accent={V.pri} pad="14px" style={{ background: V.surf2 }}>
+        <SurfacePanel accent={V.pri} pad="14px" tone="elevated">
           <Heading
             level={3}
             style={{

@@ -339,6 +339,8 @@ export default function Map() {
           {showSuggestions && suggestions.length > 0 ? (
             <SurfacePanel
               pad="0"
+              tone="elevated"
+              elevation="floating"
               style={{
                 position: "absolute",
                 top: "40px",
@@ -346,8 +348,6 @@ export default function Map() {
                 right: 0,
                 maxHeight: "180px",
                 overflowY: "auto",
-                background: "var(--ktheme-surf2)",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
                 zIndex: 20,
               }}
             >
@@ -685,6 +685,7 @@ export default function Map() {
             aria-label="Map controls"
             data-testid="map-controls-sheet"
             pad="10px"
+            elevation="floating"
             style={{
               position: "absolute",
               right: "62px",
@@ -694,7 +695,6 @@ export default function Map() {
               display: "flex",
               flexDirection: "column",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              boxShadow: "0 4px 16px rgba(0,0,0,0.35)",
             }}
           >
             <div

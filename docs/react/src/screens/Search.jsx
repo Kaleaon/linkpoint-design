@@ -506,8 +506,8 @@ export default function Search() {
           <SurfacePanel
             accent={V.err || "#FF6C6C"}
             pad="20px 16px"
+            tone="elevated"
             style={{
-              background: V.surf2,
               textAlign: "center",
               display: "flex",
               flexDirection: "column",
