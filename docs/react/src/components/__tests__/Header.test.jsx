@@ -310,9 +310,11 @@ describe("Header unified action slot contract and sub-screen back affordance", (
     expect(screen.getByTestId("parcel-audio-bar")).toBeTruthy();
     expect(soundBtn.getAttribute("data-sound-state")).toBe("music");
 
-    // Joining voice mounts VoiceChatBar and updates indicator
+    // Joining voice mounts VoiceChatBar, suppresses ParcelAudioBar on Chat, and updates indicator
     fireEvent.click(screen.getByTestId("sound-sheet-voice-connect"));
     expect(screen.getByTestId("voice-chat-bar")).toBeTruthy();
+    expect(screen.queryByTestId("parcel-audio-bar")).toBeNull();
+    expect(screen.getByTestId("voice-chat-bar-music-indicator")).toBeTruthy();
     expect(soundBtn.getAttribute("data-sound-state")).toBe("voice");
 
     // Master mute updates indicator
