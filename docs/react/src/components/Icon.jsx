@@ -1,9 +1,8 @@
-import * as LucideIcons from "lucide-react";
+import { ICON_REGISTRY } from "./iconRegistry.js";
 
 // The mockup renders icons by looking up a kebab-case lucide name (e.g.
-// "message-square") against window.lucide.icons[PascalCase]. lucide-react
-// exports the same icon set as named PascalCase components, so this just
-// does the same kebab -> Pascal conversion and looks the component up.
+// "message-square") against the explicit PascalCase icon registry so
+// Rollup/Vite can tree-shake unused lucide-react icons.
 function pascal(name) {
   return String(name || "").replace(/(^|-)([a-z0-9])/g, (_, __, c) =>
     c.toUpperCase()
@@ -15,7 +14,9 @@ function resolve(name) {
   if (!name) return null;
   if (cache.has(name)) return cache.get(name);
   const key = pascal(name);
-  const Cmp = LucideIcons[key] || null;
+  const Cmp = Object.prototype.hasOwnProperty.call(ICON_REGISTRY, key)
+    ? ICON_REGISTRY[key]
+    : null;
   cache.set(name, Cmp);
   return Cmp;
 }

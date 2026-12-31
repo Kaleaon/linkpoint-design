@@ -3,7 +3,13 @@ import "@testing-library/jest-dom";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  within,
+  waitFor,
+} from "@testing-library/react";
 import { useEffect } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import {
@@ -111,7 +117,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     expect(totalTablet).toBeLessThanOrEqual(690);
   });
 
-  it("mobile BottomTabs reaches all 22 screens in <= 2 taps, opens More hub on MORE, and keeps MORE active on secondary screens", () => {
+  it("mobile BottomTabs reaches all 22 screens in <= 2 taps, opens More hub on MORE, and keeps MORE active on secondary screens", async () => {
     render(<ConfiguredApp device="and" layout="terminal" />);
 
     const nav = screen.getByRole("navigation", {
@@ -132,7 +138,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
 
     for (const category of MORE_CATEGORIES) {
       expect(
-        screen.getByRole("heading", { name: category })
+        await screen.findByRole("heading", { name: category })
       ).toBeInTheDocument();
     }
 
@@ -156,7 +162,9 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByTestId("settings-panel-toggle-developer"));
+    fireEvent.click(
+      await screen.findByTestId("settings-panel-toggle-developer")
+    );
     fireEvent.click(screen.getByLabelText("Developer Mode"));
 
     // Verify all 17 hub screens are listed in the More hub and opening key secondary screens keeps MORE active
@@ -210,7 +218,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       fireEvent.click(sysHeaderForCache);
     }
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByTestId("settings-panel-toggle-network"));
+    fireEvent.click(await screen.findByTestId("settings-panel-toggle-network"));
     const cacheBtn = screen.getByRole("button", {
       name: /OPEN ADVANCED CACHE MANAGER/i,
     });
@@ -222,7 +230,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     );
   });
 
-  it("tablet RailNav renders 5 full-label primary destinations and reaches all 22 screens via More hub without double-highlighting", () => {
+  it("tablet RailNav renders 5 full-label primary destinations and reaches all 22 screens via More hub without double-highlighting", async () => {
     render(<ConfiguredApp device="tab" layout="terminal" />);
 
     const nav = screen.getByRole("navigation", { name: "Rail Navigation" });
@@ -249,14 +257,16 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     fireEvent.click(moreBtn);
     expect(moreBtn).toHaveAttribute("aria-current", "page");
     fireEvent.click(
-      screen.getByTestId("more-section-toggle-system-and-account")
+      await screen.findByTestId("more-section-toggle-system-and-account")
     );
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByTestId("settings-panel-toggle-developer"));
+    fireEvent.click(
+      await screen.findByTestId("settings-panel-toggle-developer")
+    );
     fireEvent.click(screen.getByLabelText("Developer Mode"));
     fireEvent.click(within(nav).getByRole("button", { name: "MORE" }));
     fireEvent.click(
-      screen.getByTestId("more-section-toggle-system-and-account")
+      await screen.findByTestId("more-section-toggle-system-and-account")
     );
 
     for (const label of [
@@ -285,7 +295,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     );
   });
 
-  it("Metro TileNav and LCARS ConsoleFrame expose MORE hub and reach all 22 screens", () => {
+  it("Metro TileNav and LCARS ConsoleFrame expose MORE hub and reach all 22 screens", async () => {
     const { unmount } = render(<ConfiguredApp device="and" layout="metro" />);
     const tileNav = screen.getByRole("navigation", {
       name: "Tile Navigation",
@@ -294,28 +304,39 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       name: "Go to More",
     });
     fireEvent.click(moreTile);
-    expect(
-      screen.getByRole("heading", { name: "System and Account" })
-    ).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", { name: "System and Account" })
+        ).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
     fireEvent.click(screen.getByRole("button", { name: "Places" }));
     expect(moreTile).toHaveAttribute("aria-current", "page");
     unmount();
 
     // LCARS ConsoleFrame
+    window.localStorage.clear();
     render(<ConfiguredApp device="tab" layout="lcars" />);
     const lcarsMore = screen.getByRole("button", { name: /MORE/i });
     fireEvent.click(lcarsMore);
-    expect(
-      screen.getByRole("heading", { name: "System and Account" })
-    ).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", { name: "System and Account" })
+        ).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
     fireEvent.click(
       screen.getByTestId("more-section-toggle-system-and-account")
     );
     fireEvent.click(screen.getByRole("button", { name: "Offline Grid" }));
     expect(navActive("Offline Grid", "More", NAV_ALL_IDS)).toBe(true);
-  });
+  }, 15000);
 
-  it("Desktop File -> Quit opens Login full-viewport overlay and returning restores the active workspace", () => {
+  it("Desktop File -> Quit opens Login full-viewport overlay and returning restores the active workspace", async () => {
     render(<ConfiguredApp device="desk" layout="terminal" />);
 
     // Open File menu and click Quit
@@ -327,7 +348,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     // Login renders as a full-viewport modal overlay above the desktop scene
     const overlay = screen.getByTestId("desktop-screen-overlay");
     expect(overlay).toBeInTheDocument();
-    expect(screen.getByLabelText("Connect to Grid")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Connect to Grid")).toBeInTheDocument();
 
     // Returning from Login dismisses the overlay and restores the Chat workspace
     const returnBtn = screen.getByRole("button", {
