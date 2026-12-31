@@ -44,6 +44,8 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v2.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "wear-companion-tokens.v1.json",
+    "wear-companion-tokens-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -78,6 +80,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.chamferModes, 3);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.wear.counts.resolvedPaletteProperties, 27);
+    assert.equal(result.wear.counts.spacingTokens, 8);
+    assert.equal(result.wear.counts.auditedPalettes, 64);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
