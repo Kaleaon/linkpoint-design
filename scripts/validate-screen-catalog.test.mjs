@@ -33,6 +33,7 @@ function createTempRepoCopy() {
     "docs/screen-catalog.schema.json",
     "docs/navigation-taxonomy.v1.json",
     "docs/shared/navigationTaxonomy.js",
+    "docs/shared/constants.js",
     "docs/shared/layouts.js",
     "docs/shared/palettes.js",
     "docs/shared/themeRegistry.js",
