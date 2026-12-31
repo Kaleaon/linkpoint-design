@@ -22,6 +22,7 @@ import StateBlock, { GlobalErrorBoundary } from "../components/StateBlock.jsx";
 import ElevationBadge from "../components/ElevationBadge.jsx";
 import BlockKeypad from "../components/BlockKeypad.jsx";
 import TileNav from "../components/TileNav.jsx";
+import XmbNav from "../components/XmbNav.jsx";
 import PivotHeader from "../components/PivotHeader.jsx";
 
 const STRICT_ZERO_LAYOUTS = [
@@ -558,24 +559,33 @@ describe("Shared primitives radius layout matrix", () => {
     }
   });
 
-  it("TileNav renders 8px tiles/badges in psp_xmb and 0px in metro", () => {
+  it("TileNav renders 0px in metro and XmbNav renders 8px tiles/badges in psp_xmb", () => {
     const cases = [
       {
         layout: "metro",
+        Component: TileNav,
         tileRadius: "0px",
         badgeRadius: "0px",
         dotRadius: "0px",
+        findDot: (container) =>
+          Array.from(container.querySelectorAll("span")).find(
+            (el) => el.style.width === "6px" && el.style.height === "6px"
+          ),
       },
       {
         layout: "psp_xmb",
+        Component: XmbNav,
         tileRadius: "8px",
         badgeRadius: "8px",
         dotRadius: "4px",
+        findDot: (container) =>
+          container.querySelector('[data-testid="psp-xmb-dot-axis"] span'),
       },
     ];
 
     for (const c of cases) {
-      const { container, unmount } = renderWithAppTheme(<TileNav />, {
+      const NavComponent = c.Component;
+      const { container, unmount } = renderWithAppTheme(<NavComponent />, {
         layout: c.layout,
         screen: "3D View",
         device: "and",
@@ -583,7 +593,7 @@ describe("Shared primitives radius layout matrix", () => {
       const buttons = container.querySelectorAll("nav button");
       expect(buttons.length).toBeGreaterThan(0);
       for (const btn of buttons) {
-        expect(btn.style.borderRadius, `${c.layout} TileNav button`).toBe(
+        expect(btn.style.borderRadius, `${c.layout} nav button`).toBe(
           c.tileRadius
         );
       }
@@ -591,15 +601,13 @@ describe("Shared primitives radius layout matrix", () => {
         (el) => el.style.minWidth === "16px" && el.style.height === "16px"
       );
       expect(badge).toBeTruthy();
-      expect(badge.style.borderRadius, `${c.layout} TileNav badge`).toBe(
+      expect(badge.style.borderRadius, `${c.layout} nav badge`).toBe(
         c.badgeRadius
       );
 
-      const activeDot = Array.from(container.querySelectorAll("span")).find(
-        (el) => el.style.width === "6px" && el.style.height === "6px"
-      );
+      const activeDot = c.findDot(container);
       expect(activeDot).toBeTruthy();
-      expect(activeDot.style.borderRadius, `${c.layout} TileNav dot`).toBe(
+      expect(activeDot.style.borderRadius, `${c.layout} nav dot`).toBe(
         c.dotRadius
       );
       unmount();
