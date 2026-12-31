@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import {
@@ -28,7 +28,8 @@ const TABS = [
 // just a bare text box. Reached from Friends' header icons (opens straight
 // to SEARCH) and Chat's "ALL (n)" chip (opens on FRIENDS, see searchFrom).
 export default function Search() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,

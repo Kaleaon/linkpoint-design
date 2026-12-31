@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
 import FormField from "../components/FormField.jsx";
@@ -11,7 +11,8 @@ import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 
 export default function OfflineGrid() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
 
   const isRunning = state.offlineRunning !== false;

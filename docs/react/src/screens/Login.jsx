@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import Icon from "../components/Icon.jsx";
@@ -28,7 +28,8 @@ export const PRE_LOGIN_HEADER_CONTRACT = Object.freeze({
 
 // Refined Login / Splash Page component using LinkpointCanvasLogo
 export default function Login() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,

@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { FMENU, FLOATERS } from "../theme/constants.js";
@@ -9,7 +9,8 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // Ported from `fmBar`/`fmMenus` — the desktop-only File/Edit/View/World/
 // Build/Help bar with Firestorm-style interactive menu commands.
 export default function MenuBar() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, ink, isFloat, isSweepDesk } = useTheme();
   const { openThemeStudio } = useShell();
 

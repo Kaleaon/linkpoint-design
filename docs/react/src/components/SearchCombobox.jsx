@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import FormInput from "./FormInput.jsx";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions } from "../context/AppContext.jsx";
 
 /**
  * Reusable SearchCombobox component implementing ARIA combobox pattern.
@@ -19,7 +19,7 @@ export default function SearchCombobox({
   style,
   ...props
 }) {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const initialRef = useRef(true);
 
   useEffect(() => {

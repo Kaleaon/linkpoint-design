@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { DETAIL, RADAR_AVATARS } from "../data/content.js";
 import Icon from "./Icon.jsx";
 import RadarScope from "./RadarScope.jsx";
@@ -23,7 +23,8 @@ export default function SplitDetail({
   onToggleSidePane,
 } = {}) {
   const { V, t, d, isFloat, scr } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
 
   const isSplit = d.split && !isFloat && scr !== "Login";
   const isLoading = state?.cond === "loading";

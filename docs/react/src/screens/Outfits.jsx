@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
@@ -169,7 +169,8 @@ const SAVED_OUTFITS = [
 ];
 
 export default function Outfits() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, bleed, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Outfits") || "WORN";
   const [worn, setWorn] = useState(DEFAULT_WORN);

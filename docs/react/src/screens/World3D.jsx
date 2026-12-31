@@ -1,5 +1,9 @@
 import { useState, useRef } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import {
+  useAppActions,
+  useAppStateContext,
+  useInteraction,
+} from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
@@ -94,7 +98,9 @@ const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 // that one). Includes worn-HUD overlay + picker sheet and the crosshair
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
+  const { hudPos } = useInteraction();
   const {
     V,
     t,
@@ -1103,7 +1109,7 @@ export default function World3D() {
       ) : null}
 
       {hudPanels.map((h) => {
-        const p = state.hudPos[h.id] || { x: h.x, y: h.y };
+        const p = hudPos[h.id] || { x: h.x, y: h.y };
         const n = HUD_CELLS[h.kind] || 4;
         return (
           <div
@@ -1634,7 +1640,8 @@ export default function World3D() {
 }
 
 export function VirtualJoystick() {
-  const { actions, state = {} } = useApp();
+  const { state = {} } = useAppStateContext();
+  const actions = useAppActions();
   const { V } = useTheme();
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -2016,7 +2023,7 @@ export function VirtualJoystick() {
 
 // Ported from the `actionBar` footer strip shown below the 3D view.
 export function World3DActionBar() {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [voiceOn, setVoiceOn] = useState(false);
 

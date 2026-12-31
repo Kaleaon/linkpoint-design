@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import {
@@ -52,7 +52,8 @@ const TELEPORT_HISTORY = [
 ];
 
 export default function Teleport() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Teleport") || "LANDMARK";
 

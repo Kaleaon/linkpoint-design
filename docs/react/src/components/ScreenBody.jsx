@@ -1,4 +1,5 @@
-import { useApp } from "../context/AppContext.jsx";
+import { memo } from "react";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
 import {
   CSUB,
@@ -57,8 +58,9 @@ import DeveloperSettings from "../screens/DeveloperSettings.jsx";
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
 // pane that sits beside it on tablet/foldable devices.
-export default function ScreenBody() {
-  const { state, actions } = useApp();
+function ScreenBody() {
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V } = useTheme();
   const { norm, scr } = useThemeRuntime();
 
@@ -225,3 +227,5 @@ export default function ScreenBody() {
     </div>
   );
 }
+
+export default memo(ScreenBody);

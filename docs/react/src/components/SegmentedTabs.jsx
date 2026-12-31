@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { segLooks, retroBevelRaised, retroBevelInset } from "../theme/look.js";
 import { CSUB, subView, setSub } from "../theme/constants.js";
@@ -13,7 +13,8 @@ export default function SegmentedTabs({
   style: containerStyle,
   trailingSlot = null,
 }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK, nav, isFloat, norm, scr } = useTheme();
   const parentTabContext = useTabContext();
 

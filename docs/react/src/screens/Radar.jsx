@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { RADAR_AVATARS, RADAR_OBJECTS, COMPASS } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
@@ -17,7 +17,8 @@ const bandTone = (V, dm) =>
 // Ported from the `isRadar` <sc-if> block: mode switch, scope (rings + blips),
 // and the sorted list with tap-to-open actions / long-press moderator menu.
 export default function Radar() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
   const [overflowTarget, setOverflowTarget] = useState(null);
 

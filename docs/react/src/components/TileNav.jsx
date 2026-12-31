@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
@@ -10,7 +10,8 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 
 // Ported from the `isTiles` <sc-if> block — Metro's bottom tile strip.
 export default function TileNav() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, nav } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const buttonRefs = useRef([]);

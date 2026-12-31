@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { RADAR_AVATARS, RADAR_OBJECTS } from "../data/content.js";
 import ElevationBadge from "./ElevationBadge.jsx";
@@ -29,7 +29,8 @@ const bandName = (dm) =>
 // the Radar screen and the persistent radar/map pane share one scope — the
 // rings, blips and range note cannot drift between their two homes.
 export default function RadarScope() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK, bleed } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
 

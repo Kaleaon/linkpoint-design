@@ -1,5 +1,5 @@
 import { Component } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "./Icon.jsx";
 import CrystalLoader from "./CrystalLoader.jsx";
@@ -138,7 +138,8 @@ export class GlobalErrorBoundary extends Component {
 // Ported from the `stateBlock` computation + its <sc-if> template block —
 // the shared loading/empty/error UI shown in place of a screen's normal body.
 export default function StateBlock() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, condPack, stateBlockActive } = useTheme();
   if (!stateBlockActive || !condPack) return null;
   const isError = state.cond === "error" || state.recoveryState === "failed";

@@ -1,5 +1,8 @@
-import { useContext, useId, useRef, useState } from "react";
-import { AppContext } from "../context/AppContext.jsx";
+import { useId, useRef, useState } from "react";
+import {
+  useOptionalAppActions,
+  useOptionalAppState,
+} from "../context/AppContext.jsx";
 import {
   EDITABLE_THEME_TOKENS,
   auditCustomThemeContrast,
@@ -33,14 +36,14 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
     if (!value) onClose?.();
   };
   const theme = state?.customTheme;
-  const basePaletteColors = PALETTES[state.palette]?.c;
-  const resolvedCustomColors = theme?.colors
-    ? resolveCustomThemeColors(theme.colors, basePaletteColors)
-    : null;
-  const contrastWarnings = auditCustomThemeContrast(
-    resolvedCustomColors,
-    basePaletteColors
-  );
+  const basePaletteColors = open ? PALETTES[state.palette]?.c : null;
+  const resolvedCustomColors =
+    open && theme?.colors
+      ? resolveCustomThemeColors(theme.colors, basePaletteColors)
+      : null;
+  const contrastWarnings = open
+    ? auditCustomThemeContrast(resolvedCustomColors, basePaletteColors)
+    : [];
 
   const handleTabKeyDown = (event, index) => {
     let nextIndex = null;
@@ -383,7 +386,13 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
 }
 
 export default function ThemeStudio(props) {
-  const app = useContext(AppContext);
-  if (!app) return null;
-  return <AppThemeStudio app={app} {...props} />;
+  const stateCtx = useOptionalAppState();
+  const actions = useOptionalAppActions();
+  if (!stateCtx) return null;
+  return (
+    <AppThemeStudio
+      app={{ state: stateCtx.state, actions: actions || {} }}
+      {...props}
+    />
+  );
 }

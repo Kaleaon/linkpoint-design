@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { IM_CHIPS, GROUP_CHIPS, FRIEND_ROWS } from "../data/content.js";
 import { TabGroup, TabList, Tab } from "./TabGroup.jsx";
@@ -10,7 +10,8 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // starting a thread with someone not already a chip (the chip row only ever
 // shows existing threads) — it lands on the Friends tab, not a bare search box.
 export default function ChipRow({ style }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK, scr, norm } = useTheme();
   if (!norm || scr !== "Chat" || LK.chips === false) return null;
 

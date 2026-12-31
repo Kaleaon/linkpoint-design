@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useContext } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import { REGIONS, REGION_META, checkRegionHealth } from "../data/content.js";
@@ -13,7 +13,8 @@ import ActionButton from "../components/ActionButton.jsx";
 import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
 
 export default function Map() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
