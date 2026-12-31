@@ -11,10 +11,13 @@ export default function SearchCombobox({
   id,
   value = "",
   onChange,
+  onKeyDown,
   placeholder,
   ariaLabel,
   controlsId,
   popupRole = "listbox",
+  activeDescendantId,
+  expanded,
   resultCount = 0,
   itemLabel = "results",
   style,
@@ -29,7 +32,7 @@ export default function SearchCombobox({
       return;
     }
     const timer = setTimeout(() => {
-      if (value && value.trim().length > 0) {
+      if (value && value.trim().length > 0 && actions?.announce) {
         const msg =
           resultCount === 0
             ? `No matching ${itemLabel} found`
@@ -42,6 +45,14 @@ export default function SearchCombobox({
 
   const targetControlsId = controlsId || props["aria-controls"];
   const targetAriaLabel = ariaLabel || props["aria-label"];
+  const targetActiveDescendant =
+    activeDescendantId !== undefined
+      ? activeDescendantId
+      : props["aria-activedescendant"];
+  const isExpanded =
+    expanded !== undefined
+      ? Boolean(expanded)
+      : Boolean(value && resultCount > 0);
 
   return (
     <FormInput
@@ -50,11 +61,13 @@ export default function SearchCombobox({
       role="combobox"
       aria-autocomplete="list"
       aria-haspopup={popupRole}
-      aria-expanded={Boolean(value && resultCount > 0)}
+      aria-expanded={isExpanded}
       aria-controls={targetControlsId}
+      aria-activedescendant={targetActiveDescendant || undefined}
       aria-label={targetAriaLabel}
       value={value}
       onChange={onChange}
+      onKeyDown={onKeyDown}
       placeholder={placeholder}
       style={style}
       {...props}
