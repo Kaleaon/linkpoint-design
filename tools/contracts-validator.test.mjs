@@ -63,7 +63,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       true,
       `Unexpected errors:\n${result.errors.join("\n")}`
     );
-    assert.ok(result.icons.counts.totalIcons >= 84);
+    assert.ok(result.icons.counts.totalIcons >= 320);
     assert.ok(result.icons.counts.directReactIcons >= 84);
     assert.equal(result.icons.counts.androidDrawables, 10);
     assert.equal(result.skins.counts.shaders, 2);
@@ -72,6 +72,33 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+  });
+
+  it("fails when an icon entry omits appleSfSymbol or conflicts with mirrorInRtl=false", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      delete reg.icons[0].appleSfSymbol;
+      const nonMirrored = reg.icons.find(
+        (i) => i.strokeGuidance?.mirrorInRtl === false
+      );
+      nonMirrored.appleSfSymbol.requiresExplicitRtlFlip = true;
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("appleSfSymbol")),
+        `Expected appleSfSymbol error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("requiresExplicitRtlFlip=true")),
+        `Expected RTL conflict error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {

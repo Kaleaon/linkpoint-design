@@ -250,6 +250,23 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
         `docs/icon-registry.v1.json: icon "${entry.key}" references unknown androidDrawable "${entry.androidDrawable}"`
       );
     }
+
+    if (
+      !entry.appleSfSymbol ||
+      typeof entry.appleSfSymbol.name !== "string" ||
+      entry.appleSfSymbol.name.length === 0
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: icon "${entry.key}" is missing required appleSfSymbol.name`
+      );
+    } else if (
+      entry.strokeGuidance?.mirrorInRtl === false &&
+      entry.appleSfSymbol.requiresExplicitRtlFlip === true
+    ) {
+      errors.push(
+        `docs/icon-registry.v1.json: icon "${entry.key}" sets appleSfSymbol.requiresExplicitRtlFlip=true while strokeGuidance.mirrorInRtl=false`
+      );
+    }
   }
 
   // Verify all 10 Android system drawables are registered
