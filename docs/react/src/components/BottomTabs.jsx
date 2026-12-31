@@ -38,6 +38,7 @@ export default function BottomTabs({ children, style }) {
       activeIndex={activeIndex}
       orientation="horizontal"
       style={{
+        minHeight: "64px",
         ...barStyle,
         ...style,
       }}
