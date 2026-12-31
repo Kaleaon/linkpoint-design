@@ -5,12 +5,12 @@ import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 
 const FALLBACK_V = {
-  pri: "#6CFF9A",
-  priC: "#1F6640",
-  onpriC: "#E7FFF2",
-  ink2: "#A7C8BC",
-  outv: "#2B463B",
-  rs: "4px",
+  pri: "var(--ktheme-pri, #6CFF9A)",
+  priC: "var(--ktheme-priC, #1F6640)",
+  onpriC: "var(--ktheme-onpriC, #E7FFF2)",
+  ink2: "var(--ktheme-ink2, #A7C8BC)",
+  outv: "var(--ktheme-outv, #2B463B)",
+  rs: "var(--ktheme-rs, 4px)",
 };
 
 /**

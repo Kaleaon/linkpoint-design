@@ -166,7 +166,8 @@ export function FormField({
 
         <div
           id={liveErrorId}
-          role="alert"
+          role={formattedError ? "alert" : undefined}
+          aria-live="assertive"
           aria-atomic="true"
           data-form-field-error="true"
           style={

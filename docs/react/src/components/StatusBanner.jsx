@@ -5,13 +5,13 @@ import Icon from "./Icon.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
 
 const FALLBACK_V = {
-  err: "#CF6679",
-  pri: "#6CFF9A",
-  ink: "#E7FFF2",
-  ink2: "#A7C8BC",
-  surf2: "#16241F",
-  outv: "#2B463B",
-  rs: "4px",
+  err: "var(--ktheme-err, #CF6679)",
+  pri: "var(--ktheme-pri, #6CFF9A)",
+  ink: "var(--ktheme-ink, #E7FFF2)",
+  ink2: "var(--ktheme-ink2, #A7C8BC)",
+  surf2: "var(--ktheme-surf2, #16241F)",
+  outv: "var(--ktheme-outv, #2B463B)",
+  rs: "var(--ktheme-rs, 4px)",
 };
 
 /**
@@ -50,7 +50,7 @@ export function StatusBanner({
   const V = ctx?.V || FALLBACK_V;
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
-    dfont: "var(--ktheme-dfont, system-ui, sans-serif)",
+    dfont: "var(--ktheme-display-font, system-ui, sans-serif)",
   };
   const LK = ctx?.LK || {};
   const pad = ctx?.pad || "var(--ktheme-pad, 12px)";

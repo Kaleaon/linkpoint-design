@@ -52,16 +52,18 @@ describe("Linkpoint React FormField & Controls", () => {
     expect(input.getAttribute("aria-describedby")).toContain(errorMsg.id);
   });
 
-  it("keeps a persistent empty role='alert' live-region mounted before an error appears", () => {
+  it("keeps a persistent empty assertive live-region mounted before an error appears and exposes role='alert' on error", () => {
     const { rerender } = render(
       <FormField id="avatar-field" label="AVATAR NAME">
         <FormInput placeholder="Avatar Name" />
       </FormField>
     );
 
-    const liveRegion = screen.getByRole("alert");
-    expect(liveRegion.id).toBe("avatar-field-error");
+    const liveRegion = document.getElementById("avatar-field-error");
+    expect(liveRegion).not.toBeNull();
+    expect(liveRegion.getAttribute("aria-live")).toBe("assertive");
     expect(liveRegion.getAttribute("aria-atomic")).toBe("true");
+    expect(liveRegion.getAttribute("role")).toBeNull();
     expect(liveRegion.textContent).toBe("");
 
     rerender(
@@ -74,6 +76,8 @@ describe("Linkpoint React FormField & Controls", () => {
       </FormField>
     );
 
+    expect(liveRegion.getAttribute("role")).toBe("alert");
+    expect(screen.getByRole("alert")).toBe(liveRegion);
     expect(liveRegion.textContent).toBe("Error: Avatar name is required.");
     const input = screen.getByPlaceholderText("Avatar Name");
     expect(input.getAttribute("aria-invalid")).toBe("true");
