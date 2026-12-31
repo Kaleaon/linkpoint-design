@@ -566,6 +566,8 @@ async function runTestSuite() {
       "guardrail-contracts-schema.v1.json",
       "form-factor-tokens.v1.json",
       "form-factor-tokens-schema.v1.json",
+      "wear-companion-tokens.v1.json",
+      "wear-companion-tokens-schema.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)

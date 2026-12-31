@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateJsonAgainstSchema } from "./v2-schema-validator.mjs";
+import { validateWearCompanionTokens } from "./wear-companion-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -903,25 +904,29 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const declutter = validateDeclutterContracts(repoRoot);
   const guardrails = validateGuardrailContracts(repoRoot);
   const formFactors = validateFormFactorTokens(repoRoot);
+  const wear = validateWearCompanionTokens(repoRoot);
   return {
     valid:
       icons.valid &&
       skins.valid &&
       declutter.valid &&
       guardrails.valid &&
-      formFactors.valid,
+      formFactors.valid &&
+      wear.valid,
     errors: [
       ...icons.errors,
       ...skins.errors,
       ...declutter.errors,
       ...guardrails.errors,
       ...formFactors.errors,
+      ...wear.errors,
     ],
     icons,
     skins,
     declutter,
     guardrails,
     formFactors,
+    wear,
   };
 }
 
@@ -937,6 +942,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.guardrails.counts.ruleCategories} guardrail rule categories, ${result.formFactors.counts.wearPaletteTokens} Wear OS tokens (${result.formFactors.counts.wearContrastPairsChecked} WCAG AA contrast pairs), ${result.formFactors.counts.macOsDetachableWindows} macOS detachable windows.`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} chrome enum values, ${result.declutter.counts.contracts} declutter contracts, ${result.guardrails.counts.ruleCategories} guardrail rule categories, ${result.formFactors.counts.wearPaletteTokens} Wear OS tokens (${result.formFactors.counts.wearContrastPairsChecked} WCAG AA contrast pairs), ${result.formFactors.counts.macOsDetachableWindows} macOS detachable windows, ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }

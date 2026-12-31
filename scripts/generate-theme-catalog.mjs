@@ -16,7 +16,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { validateStatusHueHygiene } from "../tools/layout-validator/rules.mjs";
+import {
+  validateStatusHueHygiene,
+  validateSurfaceHierarchy,
+} from "../tools/layout-validator/rules.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +47,8 @@ const NON_PALETTE_JSONS = new Set([
   "guardrail-contracts-schema.v1.json",
   "form-factor-tokens.v1.json",
   "form-factor-tokens-schema.v1.json",
+  "wear-companion-tokens.v1.json",
+  "wear-companion-tokens-schema.v1.json",
 ]);
 
 const REQUIRED_COLOR_ROLES = [
@@ -209,6 +214,20 @@ function buildPaletteEntries(themesById, overlay) {
       `docs/${id}.json`
     );
     for (const check of statusChecks) {
+      if (check.status === "FAIL") {
+        errors.push(
+          `Palette "${key}" (docs/${id}.json) [${check.id}]: ${check.message}`
+        );
+      }
+    }
+
+    const surfaceChecks = validateSurfaceHierarchy(
+      cs,
+      surfaceContainers,
+      Boolean(canonical.data.darkMode),
+      `docs/${id}.json`
+    );
+    for (const check of surfaceChecks) {
       if (check.status === "FAIL") {
         errors.push(
           `Palette "${key}" (docs/${id}.json) [${check.id}]: ${check.message}`

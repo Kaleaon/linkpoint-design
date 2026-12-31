@@ -20,6 +20,7 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "declutter-contracts.v1.json",
   "guardrail-contracts.v1.json",
   "form-factor-tokens.v1.json",
+  "wear-companion-tokens.v1.json",
 ]);
 
 const __filename = fileURLToPath(import.meta.url);
@@ -605,37 +606,6 @@ async function taskUnitTests() {
   if (hasReactVitest) {
     log("Executing React Linkpoint Vitest Suite...", "info");
     const reactDir = path.join(cwd, "docs/react");
-
-    const candidateKthemeDirs = [
-      path.resolve(cwd, "../Ktheme"),
-      path.resolve(cwd, "../../Ktheme"),
-      "/app/Ktheme",
-    ];
-    const kthemeFound = candidateKthemeDirs.some((d) =>
-      fs.existsSync(path.join(d, "packages/react"))
-    );
-    if (!kthemeFound) {
-      log(
-        "Ktheme dependency repository not found locally. Cloning shallow Ktheme copy for unit test suite...",
-        "info"
-      );
-      try {
-        const cloneTarget = path.resolve(cwd, "../Ktheme");
-        spawnSync(
-          "git",
-          [
-            "clone",
-            "--depth",
-            "1",
-            "https://github.com/Kaleaon/Ktheme.git",
-            cloneTarget,
-          ],
-          { stdio: "inherit" }
-        );
-      } catch (err) {
-        log(`Failed to clone Ktheme repository: ${err.message}`, "warn");
-      }
-    }
 
     ensureDeps(reactDir);
     const res = spawnSync("npm", ["test"], {

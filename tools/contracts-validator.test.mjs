@@ -47,6 +47,8 @@ function makeTempContractsRepo() {
     "guardrail-contracts-schema.v1.json",
     "form-factor-tokens.v1.json",
     "form-factor-tokens-schema.v1.json",
+    "wear-companion-tokens.v1.json",
+    "wear-companion-tokens-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -84,6 +86,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.formFactors.counts.wearPaletteTokens, 15);
     assert.ok(result.formFactors.counts.wearContrastPairsChecked >= 14);
     assert.equal(result.formFactors.counts.macOsDetachableWindows, 4);
+    assert.equal(result.wear.counts.resolvedPaletteProperties, 27);
+    assert.equal(result.wear.counts.spacingTokens, 8);
+    assert.equal(result.wear.counts.auditedPalettes, 64);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
