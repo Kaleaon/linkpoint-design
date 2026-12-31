@@ -424,9 +424,8 @@ describe("Split Theme Context Architecture", () => {
     );
     expect(tokens.typography.displayFontFamily).toContain(tokens.t.dfont);
     expect(tokens.typography.monoFontFamily).toContain("--ktheme-mono-font");
-    expect(tokens.typography.monoFontFamily).toContain(
-      '"JetBrains Mono", monospace'
-    );
+    expect(tokens.t.mfont).toBe('"JetBrains Mono","IBM Plex Mono",monospace');
+    expect(tokens.typography.monoFontFamily).toContain(tokens.t.mfont);
     expect(tokens.typography.fontSizeSmall).toContain(
       "--ktheme-font-size-small"
     );
@@ -435,6 +434,25 @@ describe("Split Theme Context Architecture", () => {
     expect(tokens.typography.fontSizeH1).toContain("--ktheme-font-size-h1");
     expect(tokens.typography.fontWeightBold).toContain(
       "--ktheme-font-weight-bold"
+    );
+
+    // Custom monospace layouts propagate their layout-specific mfont token
+    const pipboyTokens = computeThemeTokens({
+      ...mockState,
+      layout: "pipboy",
+    });
+    expect(pipboyTokens.t.mfont).toContain("Share Tech Mono");
+    expect(pipboyTokens.typography.monoFontFamily).toBe(
+      `var(--ktheme-mono-font, ${pipboyTokens.t.mfont})`
+    );
+
+    const brutalistTokens = computeThemeTokens({
+      ...mockState,
+      layout: "brutalist",
+    });
+    expect(brutalistTokens.t.mfont).toBe('"Courier New",monospace');
+    expect(brutalistTokens.typography.monoFontFamily).toBe(
+      'var(--ktheme-mono-font, "Courier New",monospace)'
     );
 
     // Display-paired layout keeps distinct body, display, and mono font tokens
