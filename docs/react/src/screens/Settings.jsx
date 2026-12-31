@@ -14,6 +14,14 @@ import FormInput from "../components/FormInput.jsx";
 import FormSelect from "../components/FormSelect.jsx";
 import FormSwitch from "../components/FormSwitch.jsx";
 import { isSettingsPanelExpanded } from "../theme/declutterContracts.js";
+import { DEFAULT_PREFS, DEFAULT_TOGGLES } from "../hooks/useAppState.js";
+import {
+  BACKUP_CATEGORIES,
+  applyBackupV2ToState,
+  computeResetState,
+  exportSettingsBackupV2,
+  validateAndDecodeBackupV2,
+} from "../utils/settingsBackupV2.js";
 
 const SETTINGS_PANELS = [
   {
@@ -27,7 +35,7 @@ const SETTINGS_PANELS = [
     category: "GRAPHICS",
     title: "RENDER QUALITY & DRAW DISTANCE",
     keywords:
-      "graphics draw distance quality preset framerate fps complexity shadows battery",
+      "graphics draw distance quality preset framerate fps complexity shadows battery telemetry pause live",
   },
   {
     id: "audio",
@@ -58,6 +66,13 @@ const SETTINGS_PANELS = [
     category: "UI & DENSITY",
     title: "LAYOUT PACK & THEME DENSITY",
     keywords: "ui density compact large type high contrast accessibility",
+  },
+  {
+    id: "backup_restore",
+    category: "BACKUP & RESTORE",
+    title: "BACKUP, RESTORE & RESET",
+    keywords:
+      "backup restore reset export import json v2 undo rollback schema defaults",
   },
 ];
 
@@ -185,12 +200,24 @@ export default function Settings() {
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
 
-  const { prefs, toggles, dense } = state;
+  const { prefs, toggles, dense, customGrids = [] } = state;
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [manualOverrides, setManualOverrides] = useState({});
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [exportedJson, setExportedJson] = useState("");
+  const [importJsonInput, setImportJsonInput] = useState("");
+  const [importPreview, setImportPreview] = useState(null);
+  const [importSelectedCategories, setImportSelectedCategories] = useState(() =>
+    BACKUP_CATEGORIES.map((c) => c.id)
+  );
+  const [resetSelectedCategories, setResetSelectedCategories] = useState(() =>
+    BACKUP_CATEGORIES.map((c) => c.id)
+  );
+  const [pendingResetCategories, setPendingResetCategories] = useState(null);
+  const [lastResetSnapshot, setLastResetSnapshot] = useState(null);
+  const [backupBanner, setBackupBanner] = useState(null);
 
   const selectedCategory = activeCategory === "ALL" ? null : activeCategory;
 
@@ -257,7 +284,151 @@ export default function Settings() {
     "NETWORK",
     "GENERAL",
     "UI & DENSITY",
+    "BACKUP & RESTORE",
   ];
+
+  const handleExportV2 = () => {
+    const envelope = exportSettingsBackupV2({
+      prefs,
+      toggles,
+      dense,
+      customGrids,
+    });
+    const serialized = JSON.stringify(envelope, null, 2);
+    setExportedJson(serialized);
+    setBackupBanner({
+      isError: false,
+      text: "Exported canonical Settings Backup v2 JSON (credentials & RLVa excluded).",
+      canUndo: false,
+    });
+  };
+
+  const handleCopyExportedJson = async () => {
+    if (!exportedJson) return;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(exportedJson);
+      }
+      setBackupBanner({
+        isError: false,
+        text: "Copied Settings Backup v2 JSON to clipboard.",
+        canUndo: false,
+      });
+    } catch {
+      setBackupBanner({
+        isError: true,
+        text: "Clipboard access unavailable — copy the JSON from the preview.",
+        canUndo: false,
+      });
+    }
+  };
+
+  const handleValidateImport = () => {
+    const result = validateAndDecodeBackupV2(importJsonInput);
+    if (!result.ok) {
+      setImportPreview(null);
+      setBackupBanner({
+        isError: true,
+        text: `Import rejected: ${result.error}`,
+        canUndo: false,
+      });
+      return;
+    }
+    setImportPreview(result);
+    setImportSelectedCategories(
+      result.summary.availableCategories.length > 0
+        ? result.summary.availableCategories
+        : BACKUP_CATEGORIES.map((c) => c.id)
+    );
+    setBackupBanner({
+      isError: false,
+      text: `Validated v${result.summary.schemaVersion} backup from ${result.summary.sourcePlatform} (${result.summary.totalEntries} entries).`,
+      canUndo: false,
+    });
+  };
+
+  const toggleImportCategory = (categoryId) => {
+    setImportSelectedCategories((prev) =>
+      prev.includes(categoryId)
+        ? prev.filter((id) => id !== categoryId)
+        : [...prev, categoryId]
+    );
+  };
+
+  const handleApplyRestore = () => {
+    if (!importPreview || importSelectedCategories.length === 0) return;
+    const nextState = applyBackupV2ToState({
+      envelope: importPreview.envelope,
+      selectedCategories: importSelectedCategories,
+      currentPrefs: prefs,
+      currentToggles: toggles,
+      currentDense: dense,
+      currentCustomGrids: customGrids,
+    });
+    actions.applySettingsSnapshot(
+      nextState,
+      `Restored ${importSelectedCategories.length} settings category(ies) from v2 backup`
+    );
+    setImportPreview(null);
+    setImportJsonInput("");
+    setBackupBanner({
+      isError: false,
+      text: `Restored ${importSelectedCategories.length} category(ies) from Settings Backup v2.`,
+      canUndo: false,
+    });
+  };
+
+  const toggleResetCategory = (categoryId) => {
+    setResetSelectedCategories((prev) =>
+      prev.includes(categoryId)
+        ? prev.filter((id) => id !== categoryId)
+        : [...prev, categoryId]
+    );
+  };
+
+  const handleConfirmReset = () => {
+    if (!pendingResetCategories || pendingResetCategories.length === 0) return;
+    const rollbackSnapshot = {
+      prefs: { ...prefs },
+      toggles: { ...toggles },
+      dense,
+      customGrids: Array.isArray(customGrids) ? [...customGrids] : [],
+    };
+    const nextState = computeResetState({
+      selectedCategories: pendingResetCategories,
+      currentPrefs: prefs,
+      currentToggles: toggles,
+      currentDense: dense,
+      currentCustomGrids: customGrids,
+      defaultPrefs: DEFAULT_PREFS,
+      defaultToggles: DEFAULT_TOGGLES,
+    });
+    setLastResetSnapshot(rollbackSnapshot);
+    actions.applySettingsSnapshot(
+      nextState,
+      `Reset ${pendingResetCategories.length} settings category(ies) to defaults`
+    );
+    setBackupBanner({
+      isError: false,
+      text: `Reset ${pendingResetCategories.length} settings category(ies) to defaults. Security controls remain untouched.`,
+      canUndo: true,
+    });
+    setPendingResetCategories(null);
+  };
+
+  const handleUndoReset = () => {
+    if (!lastResetSnapshot) return;
+    actions.applySettingsSnapshot(
+      lastResetSnapshot,
+      "Restored settings from undo snapshot"
+    );
+    setLastResetSnapshot(null);
+    setBackupBanner({
+      isError: false,
+      text: "Restored settings from pre-reset undo snapshot.",
+      canUndo: false,
+    });
+  };
 
   return (
     <ScreenContainer>
@@ -664,7 +835,37 @@ export default function Settings() {
                 onChange={() => actions.toggleSetting("battery")}
                 aria-label="Battery & Thermal Throttle Protection"
               />
-              <span>Battery & Thermal Throttle Protection</span>
+              <span>Battery &amp; Thermal Throttle Protection</span>
+            </label>
+
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                minHeight: "44px",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "500",
+                  size: "var(--ktheme-font-size-small, 12px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              <FormSwitch
+                checked={Boolean(
+                  state.telemetryPaused ?? toggles.telemetryPaused
+                )}
+                onChange={() =>
+                  actions.toggleTelemetryPaused
+                    ? actions.toggleTelemetryPaused()
+                    : actions.toggleSetting("telemetryPaused")
+                }
+                aria-label="Pause live telemetry"
+              />
+              <span>Pause live telemetry</span>
             </label>
           </div>
         </SettingsAccordionPanel>
@@ -1182,6 +1383,506 @@ export default function Settings() {
                 </label>
               </div>
             </div>
+          </div>
+        </SettingsAccordionPanel>
+      )}
+
+      {isPanelVisible("backup_restore") && (
+        <SettingsAccordionPanel
+          id="backup_restore"
+          title="BACKUP, RESTORE & RESET"
+          subtitle="Unified Schema v2 JSON export, selective import, and scoped/global reset with undo"
+          expanded={panelExpanded("backup_restore")}
+          onToggle={() => togglePanel("backup_restore")}
+          V={V}
+          t={t}
+          LK={LK}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            }}
+          >
+            {backupBanner && (
+              <SurfacePanel
+                data-testid="backup-status-banner"
+                role={backupBanner.isError ? "alert" : "status"}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  border: "1px solid " + (backupBanner.isError ? V.err : V.ok),
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    color: backupBanner.isError ? V.err : V.ink,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.35",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  <Icon
+                    name={
+                      backupBanner.isError ? "alert-triangle" : "circle-check"
+                    }
+                    size={16}
+                    style={{
+                      color: backupBanner.isError ? V.err : V.ok,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span>{backupBanner.text}</span>
+                </div>
+                {backupBanner.canUndo && lastResetSnapshot && (
+                  <div>
+                    <ActionButton
+                      variant="secondary"
+                      data-testid="backup-undo-reset-btn"
+                      onClick={handleUndoReset}
+                    >
+                      <Icon name="undo-2" size={14} />
+                      <span>UNDO RESET</span>
+                    </ActionButton>
+                  </div>
+                )}
+              </SurfacePanel>
+            )}
+
+            <SurfacePanel
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  color: V.ink,
+                }}
+              >
+                <Icon name="download" size={15} style={{ color: V.pri }} />
+                <span>EXPORT BACKUP (SCHEMA V2)</span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  color: V.ink2,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1.4",
+                    family: t.font,
+                  }),
+                }}
+              >
+                <Icon name="shield" size={14} style={{ flexShrink: 0 }} />
+                <span>
+                  Exports portable viewer preferences and custom grids in
+                  canonical v2 JSON. Credentials, tokens, and security toggles
+                  (such as RLVa) are never included.
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <ActionButton
+                  variant="primary"
+                  data-testid="backup-export-v2-btn"
+                  onClick={handleExportV2}
+                >
+                  <Icon name="download" size={14} />
+                  <span>EXPORT V2 JSON</span>
+                </ActionButton>
+                {exportedJson && (
+                  <ActionButton
+                    variant="secondary"
+                    data-testid="backup-copy-v2-btn"
+                    onClick={handleCopyExportedJson}
+                  >
+                    <Icon name="copy" size={14} />
+                    <span>COPY JSON</span>
+                  </ActionButton>
+                )}
+              </div>
+              {exportedJson && (
+                <pre
+                  data-testid="backup-export-preview"
+                  style={{
+                    margin: 0,
+                    padding: pad,
+                    borderRadius: V.rs,
+                    background: V.surf2,
+                    border: "1px solid " + V.outv,
+                    color: V.ink,
+                    maxHeight: "180px",
+                    overflow: "auto",
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 11px)",
+                      lineHeight: "1.35",
+                      family: t.mono,
+                    }),
+                  }}
+                >
+                  {exportedJson}
+                </pre>
+              )}
+            </SurfacePanel>
+
+            <SurfacePanel
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  color: V.ink,
+                }}
+              >
+                <Icon name="upload" size={15} style={{ color: V.pri }} />
+                <span>IMPORT &amp; SELECTIVE RESTORE</span>
+              </div>
+              <FormField
+                label="Backup v2 JSON payload"
+                htmlFor="backup-import-json"
+              >
+                <FormInput
+                  id="backup-import-json"
+                  data-testid="backup-import-input"
+                  type="text"
+                  value={importJsonInput}
+                  onChange={(e) => setImportJsonInput(e.target.value)}
+                  placeholder='{"formatIdentifier":"app.linkpoint.settings-backup","schemaVersion":2,...}'
+                />
+              </FormField>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <ActionButton
+                  variant="secondary"
+                  data-testid="backup-validate-import-btn"
+                  onClick={handleValidateImport}
+                >
+                  <Icon name="upload" size={14} />
+                  <span>VALIDATE &amp; PREVIEW</span>
+                </ActionButton>
+                {exportedJson && (
+                  <ActionButton
+                    variant="secondary"
+                    data-testid="backup-load-exported-btn"
+                    onClick={() => setImportJsonInput(exportedJson)}
+                  >
+                    <span>LOAD EXPORTED JSON</span>
+                  </ActionButton>
+                )}
+              </div>
+              {importPreview && (
+                <div
+                  data-testid="backup-import-preview"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    padding: pad,
+                    borderRadius: V.rs,
+                    background: V.surf2,
+                    border: "1px solid " + V.outv,
+                  }}
+                >
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.3",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                    }}
+                  >
+                    Preview: v{importPreview.summary.schemaVersion} ·{" "}
+                    {importPreview.summary.sourcePlatform} · App{" "}
+                    {importPreview.summary.appVersion}
+                  </div>
+                  {BACKUP_CATEGORIES.map((cat) => {
+                    const count =
+                      importPreview.summary.categoryCounts[cat.id] ?? 0;
+                    const checked = importSelectedCategories.includes(cat.id);
+                    return (
+                      <div
+                        key={`import-${cat.id}`}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                          minHeight: "44px",
+                        }}
+                      >
+                        <label
+                          htmlFor={`import-cat-${cat.id}`}
+                          style={{
+                            ...createTypographyStyle({
+                              weight: "500",
+                              size: "var(--ktheme-font-size-small, 12px)",
+                              lineHeight: "1.2",
+                              family: t.font,
+                            }),
+                            color: V.ink,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {cat.label} ({count})
+                        </label>
+                        <FormSwitch
+                          id={`import-cat-${cat.id}`}
+                          checked={checked}
+                          onChange={() => toggleImportCategory(cat.id)}
+                          aria-label={`Restore ${cat.label}`}
+                        />
+                      </div>
+                    );
+                  })}
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
+                  >
+                    <ActionButton
+                      variant="primary"
+                      data-testid="backup-apply-restore-btn"
+                      disabled={importSelectedCategories.length === 0}
+                      onClick={handleApplyRestore}
+                    >
+                      <span>APPLY RESTORE</span>
+                    </ActionButton>
+                    <ActionButton
+                      variant="secondary"
+                      data-testid="backup-cancel-preview-btn"
+                      onClick={() => setImportPreview(null)}
+                    >
+                      <span>CANCEL</span>
+                    </ActionButton>
+                  </div>
+                </div>
+              )}
+            </SurfacePanel>
+
+            <SurfacePanel
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.2",
+                    family: t.font,
+                  }),
+                  color: V.ink,
+                }}
+              >
+                <Icon name="rotate-ccw" size={15} style={{ color: V.err }} />
+                <span>RESET SETTINGS TO DEFAULTS</span>
+              </div>
+              <div
+                style={{
+                  color: V.ink2,
+                  ...createTypographyStyle({
+                    weight: "500",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1.4",
+                    family: t.font,
+                  }),
+                }}
+              >
+                Reset selected categories or all settings back to defaults.
+                Credentials and security controls are never modified, and you
+                can immediately undo the last reset.
+              </div>
+              {BACKUP_CATEGORIES.map((cat) => {
+                const checked = resetSelectedCategories.includes(cat.id);
+                return (
+                  <div
+                    key={`reset-${cat.id}`}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      minHeight: "44px",
+                    }}
+                  >
+                    <label
+                      htmlFor={`reset-cat-${cat.id}`}
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "500",
+                          size: "var(--ktheme-font-size-small, 12px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
+                        color: V.ink,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {cat.label}
+                    </label>
+                    <FormSwitch
+                      id={`reset-cat-${cat.id}`}
+                      checked={checked}
+                      onChange={() => toggleResetCategory(cat.id)}
+                      aria-label={`Include ${cat.label} in reset`}
+                    />
+                  </div>
+                );
+              })}
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <ActionButton
+                  variant="secondary"
+                  data-testid="backup-reset-selected-btn"
+                  disabled={resetSelectedCategories.length === 0}
+                  onClick={() =>
+                    setPendingResetCategories([...resetSelectedCategories])
+                  }
+                >
+                  <Icon name="rotate-ccw" size={14} />
+                  <span>RESET SELECTED</span>
+                </ActionButton>
+                <ActionButton
+                  variant="secondary"
+                  data-testid="backup-reset-all-btn"
+                  onClick={() =>
+                    setPendingResetCategories(
+                      BACKUP_CATEGORIES.map((c) => c.id)
+                    )
+                  }
+                >
+                  <Icon name="trash" size={14} />
+                  <span>RESET ALL</span>
+                </ActionButton>
+              </div>
+              {pendingResetCategories && (
+                <SurfacePanel
+                  data-testid="backup-reset-confirm-dialog"
+                  role="alertdialog"
+                  aria-label="Confirm settings reset"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    border: "1px solid " + V.err,
+                  }}
+                >
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.3",
+                        family: t.font,
+                      }),
+                      color: V.err,
+                    }}
+                  >
+                    Confirm reset of {pendingResetCategories.length}{" "}
+                    category(ies)?
+                  </div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-micro, 11px)",
+                        lineHeight: "1.35",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    Selected settings will revert to defaults. Credentials and
+                    security toggles remain untouched. You can undo immediately.
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
+                  >
+                    <ActionButton
+                      variant="primary"
+                      data-testid="backup-confirm-reset-btn"
+                      onClick={handleConfirmReset}
+                    >
+                      <span>CONFIRM RESET</span>
+                    </ActionButton>
+                    <ActionButton
+                      variant="secondary"
+                      data-testid="backup-cancel-reset-btn"
+                      onClick={() => setPendingResetCategories(null)}
+                    >
+                      <span>CANCEL</span>
+                    </ActionButton>
+                  </div>
+                </SurfacePanel>
+              )}
+            </SurfacePanel>
           </div>
         </SettingsAccordionPanel>
       )}

@@ -9,6 +9,10 @@ import WorldHudDrawer, { WORLD_HUD_DRAWERS } from "../WorldHudDrawer.jsx";
 import CreativeStudioSheet, {
   CREATIVE_STUDIOS,
 } from "../CreativeStudioSheet.jsx";
+import {
+  getBuildStudioContract,
+  getBuildStudioTabContract,
+} from "../../theme/declutterContracts.js";
 import CommerceConfirmationModal, {
   COMMERCE_MODALS,
 } from "../CommerceConfirmationModal.jsx";
@@ -54,6 +58,24 @@ describe("Overlay Archetype Reference Views", () => {
     expect(WORLD_HUD_DRAWERS).toHaveLength(5);
     expect(screen.getByText(/PhototoolsDrawer\.kt/i)).toBeInTheDocument();
 
+    const dofSwitch = screen.getByRole("switch", { name: "Depth of Field" });
+    expect(dofSwitch).toHaveClass("form-switch");
+    expect(dofSwitch).toHaveAttribute("aria-checked", "true");
+    expect(dofSwitch).toHaveAttribute("aria-labelledby");
+    expect(dofSwitch.style.position).toBe("relative");
+
+    fireEvent.click(dofSwitch);
+    expect(dofSwitch).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.keyDown(dofSwitch, { key: " " });
+    expect(dofSwitch).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.keyDown(dofSwitch, { key: "Enter" });
+    expect(dofSwitch).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.click(screen.getByRole("button", { name: "RESET PRESET" }));
+    expect(dofSwitch).toHaveAttribute("aria-checked", "true");
+
     fireEvent.click(screen.getByRole("tab", { name: "Poser" }));
     expect(screen.getByText(/PoserDrawer\.kt/i)).toBeInTheDocument();
 
@@ -83,6 +105,108 @@ describe("Overlay Archetype Reference Views", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "APPLY CHANGES" }));
     expect(onSave).toHaveBeenCalledWith("lsl-script-editor");
+  });
+
+  it("models all 8 Build Studio tabs and collapsible accordions per declutter-contracts.v1.json", () => {
+    const contract = getBuildStudioContract();
+    expect(contract.maxDefaultExpandedSectionsPerTab).toBe(1);
+    expect(contract.showActiveBadgeWhenCollapsed).toBe(true);
+    expect(contract.preserveExpandedStateAcrossTabSwitches).toBe(true);
+    expect(contract.resetExpandedStateOnSheetClose).toBe(true);
+
+    const expectedTabs = [
+      "Create",
+      "Object",
+      "Permissions",
+      "Shape",
+      "Texture",
+      "Contents",
+      "Features",
+      "Align",
+    ];
+    expect(contract.tabs.map((tab) => tab.label)).toEqual(expectedTabs);
+    for (const tab of contract.tabs) {
+      const defaultExpandedCount = tab.sections.filter(
+        (section) => section.defaultExpanded
+      ).length;
+      expect(defaultExpandedCount).toBeLessThanOrEqual(1);
+    }
+
+    const buildStudio = CREATIVE_STUDIOS.find(
+      (s) => s.id === "build-studio-sheet"
+    );
+    expect(buildStudio.tabs).toEqual(expectedTabs);
+
+    const onClose = vi.fn();
+    render(
+      <ThemeHarness layout="terminal" palette="ink">
+        <CreativeStudioSheet
+          inline={true}
+          formFactor="phone"
+          onClose={onClose}
+        />
+      </ThemeHarness>
+    );
+
+    for (const tabLabel of expectedTabs) {
+      expect(
+        screen.getByRole("button", { name: tabLabel })
+      ).toBeInTheDocument();
+    }
+
+    // Switch to Shape tab: Core Shape expanded, secondary groups collapsed with active badges
+    fireEvent.click(screen.getByRole("button", { name: "Shape" }));
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_core")
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId("build-studio-accordion-body-shape_core")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByTestId("build-studio-accordion-badge-shape_path_cut")
+    ).toHaveTextContent("1 active");
+
+    // Expand Path Cut and verify state persists across tab switch to Features and back
+    fireEvent.click(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    );
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId("build-studio-accordion-body-shape_path_cut")
+    ).toBeInTheDocument();
+
+    // Switch to Features tab: all 7 feature sections collapsed by default, active features badged
+    fireEvent.click(screen.getByRole("button", { name: "Features" }));
+    const featuresContract = getBuildStudioTabContract("features");
+    expect(featuresContract.sections).toHaveLength(7);
+    for (const section of featuresContract.sections) {
+      expect(
+        screen.getByTestId(`build-studio-accordion-toggle-${section.id}`)
+      ).toHaveAttribute("aria-expanded", "false");
+    }
+    expect(
+      screen.getByTestId("build-studio-accordion-badge-features_point_light")
+    ).toHaveTextContent("1 active");
+
+    // Switch back to Shape: Path Cut remains expanded within the same session
+    fireEvent.click(screen.getByRole("button", { name: "Shape" }));
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "true");
+
+    // Closing resets expanded state back to contract defaults
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close Creative Studio Sheet" })
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByTestId("build-studio-accordion-toggle-shape_path_cut")
+    ).toHaveAttribute("aria-expanded", "false");
   });
 
   it("renders CommerceConfirmationModal across all 4 mapped Android commerce modals", () => {
@@ -133,6 +257,87 @@ describe("Overlay Archetype Reference Views", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "TELEPORT HERE" }));
     expect(onAction).toHaveBeenCalledWith("landmark-detail-sheet");
+  });
+
+  it("supports Notecard Read/Edit mode, draft status, Save/Discard, and interactive Embedded Items shelf", () => {
+    const onAction = vi.fn();
+    render(
+      <ThemeHarness layout="terminal" palette="ink">
+        <ContentReaderSheet
+          inline={true}
+          formFactor="desktop"
+          initialSheetId="notecard-viewer-sheet"
+          onAction={onAction}
+        />
+      </ThemeHarness>
+    );
+
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Read-only"
+    );
+    expect(
+      screen.getByRole("region", { name: "Embedded items" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Embedded Items (3)")).toBeInTheDocument();
+
+    // Opening an embedded item in read mode reports status
+    fireEvent.click(
+      screen.getByRole("button", { name: /Bay City Pier Landmark/i })
+    );
+    expect(
+      screen.getByText(/Opened embedded landmark: Bay City Pier Landmark/i)
+    ).toBeInTheDocument();
+
+    // Switch to Edit mode and modify body
+    fireEvent.click(screen.getByRole("button", { name: "EDIT" }));
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Editing draft"
+    );
+
+    const textarea = screen.getByRole("textbox", {
+      name: "Notecard body editor",
+    });
+    const originalBody = textarea.value;
+    fireEvent.change(textarea, {
+      target: { value: "Updated orientation notecard instructions." },
+    });
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Unsaved changes"
+    );
+
+    // Discard reverts draft and exits Edit mode
+    fireEvent.click(screen.getByRole("button", { name: "DISCARD" }));
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Read-only"
+    );
+    expect(
+      screen.getByText(/Welcome to Bay City Builders/i)
+    ).toBeInTheDocument();
+
+    // Re-enter Edit mode, edit body, attach and remove embedded items, then Save
+    fireEvent.click(screen.getByRole("button", { name: "EDIT" }));
+    const editBox = screen.getByRole("textbox", {
+      name: "Notecard body editor",
+    });
+    expect(editBox).toHaveValue(originalBody);
+    fireEvent.change(editBox, {
+      target: { value: "Saved gallery rules v2." },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "ATTACH ITEM" }));
+    expect(screen.getByText("Embedded Items (4)")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove Bay City Pier Landmark" })
+    );
+    expect(screen.getByText("Embedded Items (3)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "SAVE" }));
+    expect(onAction).toHaveBeenCalledWith("notecard-save");
+    expect(screen.getByTestId("notecard-draft-status")).toHaveTextContent(
+      "Read-only"
+    );
+    expect(screen.getByText("Saved gallery rules v2.")).toBeInTheDocument();
   });
 
   it("renders TopOverlayStack with sticky restart banner, unified capsule badge, and collapsed-first quick reply", () => {
