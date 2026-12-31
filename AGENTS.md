@@ -48,13 +48,15 @@ If an override variable is set and the target directory does not contain a valid
 
 ### 3. Parity, Catalog, Tokens & Layout Validation
 
-Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, schema validator tests, and layout validation suite:
+Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, Android contract sync tests, Python tooling tests, contract tests, schema validator tests, and layout validation suite:
 
 ```bash
 npm run test:parity
 npm run check:catalog
 npm run test:catalog
 npm run test:android-tokens
+npm run test:android-contracts
+npm run test:python
 npm run validate:wear-tokens
 npm run test:wear-tokens
 npm run test:contracts

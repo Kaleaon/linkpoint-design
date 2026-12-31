@@ -106,6 +106,12 @@ jobs:
       - name: Run Android Token Exporter Unit & Schema Tests
         run: npm run test:android-tokens
 
+      - name: Run Android Contract Sync Unit Tests
+        run: npm run test:android-contracts
+
+      - name: Run Python Tooling & Workflow Security Unit Tests
+        run: npm run test:python
+
       - name: Run Wear Companion Token Schema & Contrast Tests
         run: |
           npm run validate:wear-tokens

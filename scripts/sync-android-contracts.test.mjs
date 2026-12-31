@@ -207,6 +207,13 @@ describe("sync-android-contracts", () => {
           autoMirrored: false,
         },
         androidDrawable: null,
+        appleSfSymbol: {
+          name: "dot.radiowaves.left.and.right",
+          requiresExplicitRtlFlip: false,
+          minIosVersion: "13.0",
+          renderingMode: "monochrome",
+          mirrorsInRtl: false,
+        },
       });
       writeJson(aIconsPath, aIcons);
 
