@@ -186,18 +186,27 @@
       "category": "World and Assets",
       "platforms": ["android", "apple", "web", "desktop", "design"],
       "reactComponent": "docs/react/src/screens/Outfits.jsx",
+      "androidSource": "OutfitsTab.kt, AppearanceEditorTab.kt, OutfitsDetailInspector.kt",
       "inScreenRegistry": true,
       "inTabs": false,
       "inRail": false,
       "inMoreHub": true,
       "desktopMode": "floater",
+      "presentationModel": {
+        "mobile": "Single-column Outfits hub with compact header overflow, AccordionSection worn groups (Body & Clothing expanded, Attachments collapsed), and collapsible Appearance slider/tint/texture accordions.",
+        "foldable": "Adaptive single-column or split master-detail with compact overflow actions and progressive-disclosure accordion sections so the active slider group stays above the fold.",
+        "tablet": "Split master-detail Outfits workspace with OutfitsDetailInspector grouping secondary actions into an overflow menu and wrapping multi-item lists in ThemedAccordionSection.",
+        "desktop": "Resizable floater with full WORN, SAVED, and APPEARANCE sub-views following appearanceEditors declutter-contracts.v1.json rules.",
+        "canonicalLayout": "Tab-switched Outfits & Appearance workspace governed by declutter-contracts.v1.json appearanceEditors rules."
+      },
       "subViews": [
         { "label": "WORN", "code": "· 01" },
         { "label": "SAVED", "code": "· 02" },
         { "label": "FAVORITES", "code": "· 03" },
         { "label": "STARTERS", "code": "· 04" },
         { "label": "APPEARANCE", "code": "· 05" }
-      ]
+      ],
+      "notes": "WORN groups and APPEARANCE editor sections adopt AccordionSection / ThemedAccordionSection with count and modified badges, Hover Height collapsed when zero, search auto-expand with manual override, and compact header action overflow."
     },
     {
       "id": "Objects",
@@ -535,13 +544,16 @@
       "reactComponent": "docs/react/src/screens/Gestures.jsx",
       "inIndexHtml": false,
       "presentationModel": {
-        "mobile": "searchable list screen with active toggle switches, quick Play trigger, and trigger-phrase badges",
-        "tablet": "two-column gesture catalog with active filter and soundboard preview",
-        "desktop": "compact Gestures floater with hotkey/trigger bindings",
-        "canonicalLayout": "Searchable gesture list with Active-only filter, trigger-word badge, play preview action, and activation toggle."
+        "mobile": "searchable list screen with New Gesture action, row Edit buttons, active toggle switches, quick Play trigger, and modal v2 Gesture Step Editor sheet",
+        "tablet": "two-column gesture catalog with active filter, New Gesture creation, and v2 Gesture Step Editor sheet",
+        "desktop": "compact Gestures floater with hotkey/trigger bindings, New Gesture creation, and v2 Gesture Step Editor sheet",
+        "canonicalLayout": "Searchable gesture list with Active-only filter, New Gesture button, trigger-word and step-count badges, Play/Edit/Activation controls, and a v2 Gesture Step Editor sheet supporting trigger phrase, shortcut key picker, replace-with text, and ordered Animation, Sound, Chat, and Wait steps."
       },
-      "subViews": [],
-      "summary": "Activate, preview, and bind avatar animation and chat gestures."
+      "subViews": [
+        { "label": "GESTURE LIST", "code": "· 01" },
+        { "label": "STEP EDITOR", "code": "· 02" }
+      ],
+      "summary": "Create, edit v2 steps, activate, preview, and bind avatar animation, sound, wait, and chat gestures."
     },
     {
       "id": "ASSET_UPLOAD",
@@ -862,7 +874,7 @@
       "id": "world-hud-drawer",
       "name": "World HUD Drawer",
       "summary": "Non-blocking floating side or bottom drawer anchored over the live 3D viewport so residents can adjust camera, lighting, pose, AO, or quick preferences while watching changes in real time.",
-      "referenceComponent": "docs/react/src/components/WorldHudDrawer.jsx",
+      "referenceComponent": "docs/react/src/components/WorldHudDrawerShell.jsx",
       "slots": [
         "header-title",
         "live-viewport-peek",
@@ -1249,23 +1261,28 @@
       "id": "body-shape-studio",
       "label": "Body Shape Studio",
       "androidSource": "BodyShapeStudio.kt",
+      "reactComponent": "docs/react/src/screens/Outfits.jsx",
       "archetype": "creative-studio-sheet",
       "parentScreen": "Outfits",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": ["android", "web", "design"],
       "slots": [
         "studio-header",
+        "header-overflow-menu",
+        "history-bar",
         "mode-tabs",
-        "inspector-body",
+        "accordion-inspector-body",
         "preview-canvas",
         "commit-toolbar"
       ],
       "dismissal": "Explicit close/save action or Escape key with unsaved-changes guard",
       "breakpointBehavior": {
-        "phone": "Full-height modal sheet with avatar parameter sliders",
-        "tablet": "Two-column 720px studio sheet",
-        "desktop": "Resizable floater studio window"
-      }
+        "phone": "Full-height modal sheet with compact primary header (Undo/Redo/Compare, Sync, Revert, Overflow menu), Pose Stand collapsed, and active slider category AccordionSection above the fold",
+        "foldable": "Tabletop or book-posture split sheet keeping live 3D avatar preview visible alongside compact header overflow and search auto-expanding slider accordions",
+        "tablet": "Two-column 720px studio sheet with collapsible slider categories, count and modified badges, and overflow secondary utilities",
+        "desktop": "Resizable floater studio window with Outfits APPEARANCE prototype parity and collapsible slider categories"
+      },
+      "progressiveDisclosure": "Governed by declutter-contracts.v1.json appearanceEditors: active category expanded by default, secondary categories and Hover Height (when 0.00m) collapsed, search auto-expands matching categories with manual toggle override, secondary utilities in overflow menu."
     },
     {
       "id": "bom-layer-manager",

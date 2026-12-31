@@ -9,7 +9,7 @@ import {
 } from "../theme/constants.js";
 import Header from "./Header.jsx";
 import ParcelAudioBar from "./ParcelAudioBar.jsx";
-import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
+import { shouldShowParcelAudioBarForScreen } from "../theme/declutterContracts.js";
 import SegmentedTabs from "./SegmentedTabs.jsx";
 import ChatTabUtilityActions from "./ChatTabUtilityActions.jsx";
 import ChipRow from "./ChipRow.jsx";
@@ -57,7 +57,7 @@ import DeveloperSettings from "../screens/DeveloperSettings.jsx";
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
 // pane that sits beside it on tablet/foldable devices.
-export default function ScreenBody() {
+export default function ScreenBody({ as = "main" } = {}) {
   const { state, actions } = useApp();
   const { V } = useTheme();
   const { norm, scr } = useThemeRuntime();
@@ -92,6 +92,9 @@ export default function ScreenBody() {
       }
     : null;
 
+  const isMainLandmark = as === "main";
+  const ContainerTag = as || "main";
+
   const contentLayoutStyle = {
     flex: 1,
     minHeight: 0,
@@ -120,7 +123,12 @@ export default function ScreenBody() {
       <ChipRow />
       {norm &&
         scr !== "Login" &&
-        shouldShowParcelAudioBar(state?.parcelAudio) && (
+        shouldShowParcelAudioBarForScreen({
+          screen: scr,
+          parcelAudio: state?.parcelAudio,
+          voice: state?.voice,
+          voiceSessionState: state?.voiceSessionState,
+        }) && (
           <div
             style={{
               flex: "none",
@@ -200,10 +208,10 @@ export default function ScreenBody() {
         position: "relative",
       }}
     >
-      <main
-        id="main-content"
-        tabIndex={-1}
-        aria-label="Main Content"
+      <ContainerTag
+        id={isMainLandmark ? "main-content" : undefined}
+        tabIndex={isMainLandmark ? -1 : undefined}
+        aria-label={isMainLandmark ? "Main Content" : undefined}
         style={{
           flex: 1,
           minWidth: 0,
@@ -233,7 +241,7 @@ export default function ScreenBody() {
             <div style={panelBodyStyle}>{screenContent}</div>
           </div>
         )}
-      </main>
+      </ContainerTag>
       <SplitDetail
         sidePaneVisible={Boolean(state?.sidePaneVisible)}
         onToggleSidePane={actions?.toggleSidePaneVisible}
