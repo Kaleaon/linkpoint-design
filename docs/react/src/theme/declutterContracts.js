@@ -4,12 +4,11 @@ export const DECLUTTER_CONTRACTS = declutterContracts;
 
 /**
  * Parcel audio bar visibility predicate matching declutter-contracts.v1.json.
- * Stays hidden when idle (no configured URL, not active/loading, not metered-held, no error).
+ * Stays hidden when idle (not active/loading, not metered-held, no error).
  */
 export function shouldShowParcelAudioBar(input) {
   if (!input) return false;
   const {
-    url = "",
     status = "stopped",
     meteredPaused = false,
     error = null,
@@ -18,8 +17,6 @@ export function shouldShowParcelAudioBar(input) {
   } = input;
   const cfg = DECLUTTER_CONTRACTS.parcelAudioBar;
   const triggers = new Set(cfg.showWhen || []);
-  const hasUrl =
-    triggers.has("configuredUrl") && String(url ?? "").trim().length > 0;
   const isActive =
     triggers.has("activeStream") &&
     (status === "playing" || status === "loading");
@@ -27,7 +24,7 @@ export function shouldShowParcelAudioBar(input) {
   const isError =
     triggers.has("error") && (status === "error" || Boolean(error));
 
-  const hasContent = hasUrl || isActive || isMeteredHeld || isError;
+  const hasContent = isActive || isMeteredHeld || isError;
   if (!hasContent) return Boolean(cfg.defaultVisibleWhenIdle);
   if (
     cfg.hideOnConstrainedIme &&
@@ -35,6 +32,31 @@ export function shouldShowParcelAudioBar(input) {
     availableHeightDp < cfg.imeVisibleMinHeightDp
   ) {
     return false;
+  }
+  return true;
+}
+
+/**
+ * Active audio bar arbitration matching declutter-contracts.v1.json.
+ * On Chat, an active voice bar suppresses ParcelAudioBar so at most one active
+ * audio bar renders above the transcript. Other non-World screens continue to
+ * display ParcelAudioBar when active.
+ */
+export function shouldShowParcelAudioBarForScreen({
+  screen = "",
+  parcelAudio,
+  voice,
+  voiceSessionState,
+} = {}) {
+  if (!shouldShowParcelAudioBar(parcelAudio)) return false;
+  const arb = DECLUTTER_CONTRACTS.activeAudioBarArbitration;
+  if (arb?.voiceBarSuppressesParcelAudioBarOnChat && screen === "Chat") {
+    const voiceVisible = shouldShowVoiceChatBar({
+      sessionState: voiceSessionState ?? voice?.status,
+      status: voice?.status,
+      pttActive: Boolean(voice?.pttActive),
+    });
+    if (voiceVisible) return false;
   }
   return true;
 }
@@ -124,6 +146,32 @@ export function getDefaultWorldHudTopEssentials(isTabletViewport = false) {
 }
 
 /**
+ * Always-visible primary section IDs for the World 3D Poser drawer.
+ */
+export function getPoserDrawerAlwaysVisibleSections() {
+  const cfg = DECLUTTER_CONTRACTS.worldHud?.poserDrawer;
+  return [...(cfg?.alwaysVisibleSections || [])];
+}
+
+/**
+ * Default-collapsed secondary section IDs for the World 3D Poser drawer.
+ */
+export function getPoserDrawerDefaultCollapsedSections() {
+  const cfg = DECLUTTER_CONTRACTS.worldHud?.poserDrawer;
+  return [...(cfg?.defaultCollapsedSections || [])];
+}
+
+/**
+ * Default expanded state predicate for a World 3D Poser drawer section.
+ */
+export function isPoserSectionDefaultExpanded(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.worldHud?.poserDrawer;
+  if ((cfg?.alwaysVisibleSections || []).includes(sectionId)) return true;
+  if ((cfg?.defaultCollapsedSections || []).includes(sectionId)) return false;
+  return false;
+}
+
+/**
  * Canonical Build Studio progressive-disclosure contract from declutter-contracts.v1.json.
  */
 export function getBuildStudioContract() {
@@ -158,4 +206,74 @@ export function getBuildStudioDefaultExpandedSectionIds() {
     }
   }
   return expanded;
+}
+
+/**
+ * Resolves whether an Appearance Editor / Body Shape / Outfits accordion section
+ * is expanded given active category, hover height, search query, and manual overrides.
+ */
+export function isAppearanceSectionExpanded({
+  sectionId,
+  isActiveCategory = false,
+  hasMatchingSearchResults = false,
+  searchQuery = "",
+  hoverHeightMeters = 0,
+  manualOverrides = {},
+} = {}) {
+  const cfg = DECLUTTER_CONTRACTS.appearanceEditors;
+  if (
+    cfg.manualToggleOverridesSearchAutoExpand &&
+    Object.prototype.hasOwnProperty.call(manualOverrides, sectionId)
+  ) {
+    return Boolean(manualOverrides[sectionId]);
+  }
+  const hasQuery = String(searchQuery || "").trim().length > 0;
+  if (hasQuery && cfg.autoExpandOnSearchQuery) {
+    return Boolean(hasMatchingSearchResults);
+  }
+  if (sectionId === "hoverHeight") {
+    if (Math.abs(Number(hoverHeightMeters) || 0) > 0.004) return true;
+    return Boolean(cfg.hoverHeightExpandedByDefaultWhenZero);
+  }
+  if (isActiveCategory) {
+    return (cfg.defaultExpandedSections || []).includes("activeCategory");
+  }
+  if ((cfg.defaultExpandedSections || []).includes(sectionId)) return true;
+  if ((cfg.defaultCollapsedSections || []).includes(sectionId)) return false;
+  return false;
+}
+
+/**
+ * Default expanded state for Outfits WORN accordion groups.
+ */
+export function isOutfitsWornGroupDefaultExpanded(groupKey) {
+  const keyToSection = {
+    body: "wornBody",
+    clothing: "wornClothing",
+    attachments: "wornAttachments",
+  };
+  const sectionId = keyToSection[groupKey] || groupKey;
+  return isAppearanceSectionExpanded({ sectionId });
+}
+
+/**
+ * Primary vs overflow header action lists for Body Shape Studio.
+ */
+export function getBodyShapeHeaderActions() {
+  const cfg = DECLUTTER_CONTRACTS.appearanceEditors;
+  return {
+    primary: [...(cfg.bodyShapePrimaryHeaderActions || [])],
+    overflow: [...(cfg.bodyShapeOverflowActions || [])],
+  };
+}
+
+/**
+ * Primary vs overflow action lists for Outfits Detail Inspector.
+ */
+export function getOutfitsInspectorActions() {
+  const cfg = DECLUTTER_CONTRACTS.appearanceEditors;
+  return {
+    primary: [...(cfg.outfitsInspectorPrimaryActions || [])],
+    overflow: [...(cfg.outfitsInspectorOverflowActions || [])],
+  };
 }

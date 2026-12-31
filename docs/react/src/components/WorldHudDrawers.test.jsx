@@ -342,4 +342,37 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
       screen.getByTestId("phototools-accordion-active-atmosphere")
     ).toBeTruthy();
   });
+
+  it("PoserDrawer keeps Quick Presets and Reset visible and collapses secondary sections with active-override badges", () => {
+    const onAction = vi.fn();
+    renderWithTheme(<PoserDrawer onAction={onAction} />);
+
+    expect(screen.getByLabelText("Pose Stand")).toBeTruthy();
+    expect(screen.getByLabelText("Reset Avatar Pose")).toBeTruthy();
+
+    for (const id of [
+      "publish_capture",
+      "timeline",
+      "spatial_alignment",
+      "group_presets",
+    ]) {
+      const toggle = screen.getByTestId(`poser-accordion-toggle-${id}`);
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.style.minHeight).toBe("44px");
+      expect(screen.queryByTestId(`poser-accordion-active-${id}`)).toBeNull();
+    }
+
+    const spatialToggle = screen.getByTestId(
+      "poser-accordion-toggle-spatial_alignment"
+    );
+    fireEvent.click(spatialToggle);
+    fireEvent.click(screen.getByTestId("poser-spatial-nudge-right"));
+    expect(onAction).toHaveBeenCalledWith("Spatial X offset: 0.1m");
+
+    fireEvent.click(spatialToggle);
+    expect(spatialToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen.getByTestId("poser-accordion-active-spatial_alignment")
+    ).toBeTruthy();
+  });
 });
