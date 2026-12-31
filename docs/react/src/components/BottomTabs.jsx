@@ -6,6 +6,7 @@ import {
   navActive,
   bottomTabBarStyle,
   bottomTabItemStyle,
+  resolveChromeProfile,
 } from "../theme/look.js";
 import { resolveLayout } from "../theme/layouts.js";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
@@ -31,13 +32,16 @@ export default function BottomTabs({ children, style }) {
 
   const resolvedLK = LK || resolveLayout(state.layout).look;
   const barStyle = bottomTabBarStyle(V, resolvedLK, state.layout);
+  const chromeProfile = resolveChromeProfile(state.layout, resolvedLK, V);
   const isCrt = resolvedLK?.card === "crt";
   const isTitlebarBevel =
-    resolvedLK?.card === "bevel" && resolvedLK?.head === "titlebar";
+    chromeProfile === "WIN95_CLASSIC" ||
+    (resolvedLK?.card === "bevel" && resolvedLK?.head === "titlebar");
 
   return (
     <nav
       aria-label="Bottom Tabs Navigation"
+      data-chrome-profile={chromeProfile}
       style={{
         ...barStyle,
         ...style,

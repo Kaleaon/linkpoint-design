@@ -3,6 +3,8 @@ import { MORE_HUB_ID, MORE_HUB_SCREEN_IDS } from "./constants.js";
 // Re-export canonical shared look helpers so React and docs/index.html
 // stay in 1:1 visual parity without duplication.
 export {
+  CHROME_PROFILES,
+  resolveChromeProfile,
   sideBorder,
   fullBorder,
   RETRO_BEVEL_LIGHT,

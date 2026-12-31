@@ -9,7 +9,11 @@ import { ThemeProvider } from "../context/ThemeContext.jsx";
 import { LAYOUTS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
-import { panelLook } from "../theme/look.js";
+import { panelLook, resolveChromeProfile } from "../theme/look.js";
+import DeviceFrame from "../components/DeviceFrame.jsx";
+import Header from "../components/Header.jsx";
+import RailNav from "../components/RailNav.jsx";
+import { ShellContext } from "../context/ShellContext.jsx";
 
 import Cache from "../screens/Cache.jsx";
 import Chat from "../screens/Chat.jsx";
@@ -173,6 +177,247 @@ describe("Shared layout surface primitives contract", () => {
       expect(s.borderBottomStyle).toBe("solid");
       expect(s.borderTopStyle).toBe("none");
       expect(s.borderRadius).toBe("0px");
+    });
+
+    it("produces distinct panelLook chrome for all 7 promoted layouts without falling back to modern_glass, retro_os, cyberpunk, or generic box", () => {
+      const glassTokens = getTokens("modern_glass");
+      const glassPanel = panelLook(
+        glassTokens.V,
+        glassTokens.LK,
+        glassTokens.pad,
+        undefined,
+        "modern_glass"
+      );
+      const retroTokens = getTokens("retro_os");
+      const retroPanel = panelLook(
+        retroTokens.V,
+        retroTokens.LK,
+        retroTokens.pad,
+        undefined,
+        "retro_os"
+      );
+      const terminalTokens = getTokens("terminal");
+      const terminalPanel = panelLook(
+        terminalTokens.V,
+        terminalTokens.LK,
+        terminalTokens.pad,
+        undefined,
+        "terminal"
+      );
+      const cyberTokens = getTokens("cyberpunk");
+      const cyberPanel = panelLook(
+        cyberTokens.V,
+        cyberTokens.LK,
+        cyberTokens.pad,
+        undefined,
+        "cyberpunk"
+      );
+
+      const polished = getTokens("polished");
+      const polishedPanel = panelLook(
+        polished.V,
+        polished.LK,
+        polished.pad,
+        undefined,
+        "polished"
+      );
+      expect(resolveChromeProfile("polished", polished.LK, polished.V)).toBe(
+        "BOTTOM_DOCK"
+      );
+      expect(polishedPanel).not.toEqual(glassPanel);
+      expect(polishedPanel.backdropFilter).toContain("blur(10px)");
+
+      const orbital = getTokens("orbital");
+      const orbitalPanel = panelLook(
+        orbital.V,
+        orbital.LK,
+        orbital.pad,
+        undefined,
+        "orbital"
+      );
+      expect(resolveChromeProfile("orbital", orbital.LK, orbital.V)).toBe(
+        "ORBITAL_HUD"
+      );
+      expect(orbitalPanel).not.toEqual(glassPanel);
+      expect(orbitalPanel).not.toEqual(polishedPanel);
+      expect(orbitalPanel.backdropFilter).toContain("blur(14px)");
+
+      const macAqua = getTokens("mac_aqua");
+      const macAquaPanel = panelLook(
+        macAqua.V,
+        macAqua.LK,
+        macAqua.pad,
+        undefined,
+        "mac_aqua"
+      );
+      expect(resolveChromeProfile("mac_aqua", macAqua.LK, macAqua.V)).toBe(
+        "MAC_AQUA"
+      );
+      expect(macAquaPanel.backgroundImage).toContain(
+        "repeating-linear-gradient"
+      );
+      expect(macAquaPanel.backdropFilter).toBeUndefined();
+
+      const pspXmb = getTokens("psp_xmb");
+      const pspXmbPanel = panelLook(
+        pspXmb.V,
+        pspXmb.LK,
+        pspXmb.pad,
+        undefined,
+        "psp_xmb"
+      );
+      expect(resolveChromeProfile("psp_xmb", pspXmb.LK, pspXmb.V)).toBe(
+        "PSP_XMB"
+      );
+      expect(pspXmbPanel.backdropFilter).toContain("blur(12px)");
+      expect(pspXmbPanel.backgroundImage).toContain("135deg");
+
+      const winamp = getTokens("winamp");
+      const winampPanel = panelLook(
+        winamp.V,
+        winamp.LK,
+        winamp.pad,
+        undefined,
+        "winamp"
+      );
+      expect(resolveChromeProfile("winamp", winamp.LK, winamp.V)).toBe(
+        "WINAMP_CLASSIC"
+      );
+      expect(winampPanel.borderRadius).toBe("2px");
+      expect(winampPanel).not.toEqual(retroPanel);
+      expect(winampPanel.boxShadow).toContain("inset 0 2px 4px");
+
+      const compact = getTokens("compact");
+      const compactPanel = panelLook(
+        compact.V,
+        compact.LK,
+        compact.pad,
+        undefined,
+        "compact"
+      );
+      expect(resolveChromeProfile("compact", compact.LK, compact.V)).toBe(
+        "COMPACT_DOCK"
+      );
+      expect(compactPanel).not.toEqual(terminalPanel);
+      expect(compactPanel.boxShadow).toContain("inset 2px 0 0");
+
+      const stargate = getTokens("stargate");
+      const stargatePanel = panelLook(
+        stargate.V,
+        stargate.LK,
+        stargate.pad,
+        undefined,
+        "stargate"
+      );
+      expect(resolveChromeProfile("stargate", stargate.LK, stargate.V)).toBe(
+        "STARGATE_COMMAND"
+      );
+      expect(stargatePanel.clipPath).toContain("polygon(10px 0");
+      expect(stargatePanel).not.toEqual(cyberPanel);
+    });
+  });
+
+  describe("Dedicated React branches for all 7 promoted layouts", () => {
+    function DeviceAndLayoutSetter({ layoutId, device = "and", children }) {
+      const { actions } = useApp();
+      useEffect(() => {
+        actions.setDevice(device);
+        actions.setLayout(layoutId);
+        actions.setScreen("Chat");
+      }, [layoutId, device, actions]);
+      return children;
+    }
+
+    function renderShellForLayout(layoutId, ui, device = "and") {
+      return render(
+        <AppProvider>
+          <DeviceAndLayoutSetter layoutId={layoutId} device={device}>
+            <ThemeProvider>
+              <ShellContext.Provider value={{ openThemeStudio: () => {} }}>
+                {ui}
+              </ShellContext.Provider>
+            </ThemeProvider>
+          </DeviceAndLayoutSetter>
+        </AppProvider>
+      );
+    }
+
+    it("routes stargate into dedicated StargateFrame and chevron header instead of LCARS ConsoleFrame", () => {
+      const { container } = renderShellForLayout("stargate", <DeviceFrame />);
+      expect(
+        container.querySelector('[data-testid="stargate-console-frame"]')
+      ).toBeTruthy();
+      expect(
+        container.querySelector('[data-testid="stargate-chevron-strip"]')
+      ).toBeTruthy();
+      expect(
+        container.querySelector('[data-testid="stargate-chevron-header"]')
+      ).toBeTruthy();
+      expect(
+        container.querySelector('[aria-label="Console Navigation"]')
+      ).toBeNull();
+      expect(container.textContent).not.toContain("4471-00");
+    });
+
+    it("routes psp_xmb into dedicated XmbNav and XmbHeader without Metro TileNav or Segoe UI", () => {
+      const { container } = renderShellForLayout("psp_xmb", <DeviceFrame />);
+      const xmbNav = container.querySelector('[data-testid="psp-xmb-nav"]');
+      const xmbHeader = container.querySelector(
+        '[data-testid="psp-xmb-header"]'
+      );
+      expect(xmbNav).toBeTruthy();
+      expect(xmbHeader).toBeTruthy();
+      expect(
+        container.querySelector('[aria-label="Tile Navigation"]')
+      ).toBeNull();
+      expect(xmbHeader.style.fontFamily).not.toContain("Segoe UI");
+      expect(xmbNav.style.fontFamily).not.toContain("Segoe UI");
+    });
+
+    it("renders ultra-slim 68px compact rail for compact vs 104px standard rail for art_deco", () => {
+      const compactRes = renderShellForLayout("compact", <RailNav />, "tab");
+      const compactNav = compactRes.container.querySelector(
+        '[aria-label="Rail Navigation"]'
+      );
+      expect(compactNav).toBeTruthy();
+      expect(compactNav.getAttribute("data-rail-mode")).toBe("compact");
+      expect(compactNav.style.width).toBe("68px");
+      compactRes.unmount();
+
+      const artDecoRes = renderShellForLayout("art_deco", <RailNav />, "tab");
+      const artDecoNav = artDecoRes.container.querySelector(
+        '[aria-label="Rail Navigation"]'
+      );
+      expect(artDecoNav).toBeTruthy();
+      expect(artDecoNav.getAttribute("data-rail-mode")).toBe("standard");
+      expect(artDecoNav.style.width).toBe("104px");
+      artDecoRes.unmount();
+    });
+
+    it("renders distinct layout-aware Header profiles for all 7 promoted layouts", () => {
+      const expected = [
+        ["polished", "BOTTOM_DOCK"],
+        ["orbital", "ORBITAL_HUD"],
+        ["compact", "COMPACT_DOCK"],
+        ["stargate", "STARGATE_COMMAND"],
+        ["winamp", "WINAMP_CLASSIC"],
+        ["psp_xmb", "PSP_XMB"],
+        ["mac_aqua", "MAC_AQUA"],
+      ];
+      for (const [layoutId, profile] of expected) {
+        const { container, unmount } = renderShellForLayout(
+          layoutId,
+          <Header />
+        );
+        const headerEl = container.querySelector(
+          `[data-header-profile="${profile}"]`
+        );
+        expect(
+          headerEl,
+          `${layoutId} should render header with data-header-profile=${profile}`
+        ).toBeTruthy();
+        unmount();
+      }
     });
   });
 
