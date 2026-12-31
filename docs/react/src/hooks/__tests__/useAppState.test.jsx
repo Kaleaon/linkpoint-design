@@ -106,12 +106,18 @@ describe("useAppState hook - Centralized Recovery State Machine & Auto-Reconnect
     );
   });
 
-  it("handles reconnection failure and transitions to failed state after max retries when offline", () => {
+  it("handles reconnection failure and transitions to failed state after max retries when offline without per-attempt toasts", () => {
     const { result } = renderHook(() => useAppState());
 
     act(() => {
       result.current.actions.toggleOfflineGrid(); // Set offlineRunning = false
     });
+
+    // Let the initial stop toast expire so we can observe intermediate retry attempts
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(result.current.state.toast).toBe("");
 
     act(() => {
       result.current.actions.attemptReconnection(1);
@@ -119,37 +125,157 @@ describe("useAppState hook - Centralized Recovery State Machine & Auto-Reconnect
 
     expect(result.current.state.recoveryState).toBe("reconnecting");
     expect(result.current.state.reconnectAttempts).toBe(1);
+    expect(result.current.state.toast).toBe("");
 
-    // Advance timers for backoff retries 1->2->3->4->5
-    for (let i = 1; i <= 5; i++) {
+    // Advance timers for backoff retries 1->2->3->4 (no per-attempt global toasts)
+    const backoffDelays = [1000, 2000, 4000];
+    backoffDelays.forEach((delay, idx) => {
       act(() => {
-        vi.advanceTimersByTime(20000);
+        vi.advanceTimersByTime(delay);
       });
-    }
+      expect(result.current.state.recoveryState).toBe("reconnecting");
+      expect(result.current.state.reconnectAttempts).toBe(idx + 2);
+      expect(result.current.state.toast).toBe("");
+    });
+
+    // Attempt 4 -> Attempt 5 (final failure emits a plain-language milestone toast)
+    act(() => {
+      vi.advanceTimersByTime(8000);
+    });
 
     expect(result.current.state.recoveryState).toBe("failed");
     expect(result.current.state.reconnectAttempts).toBe(5);
+    expect(result.current.state.toast).toContain("5 attempts");
+    expect(result.current.state.toast).not.toContain("[Recovery");
     expect(
       result.current.state.consoleLogs.some((l) =>
         l.msg.includes("Max reconnection attempts")
       )
     ).toBe(true);
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      expect(
+        result.current.state.consoleLogs.some((l) =>
+          l.msg.includes(`Auto-reconnect attempt #${attempt}`)
+        )
+      ).toBe(true);
+    }
   });
 
-  it("cancels recovery sequence when cancelRecovery is called", () => {
+  it("records user shutdown intent in toggleOfflineGrid and keeps health checks paused past 3000ms", () => {
     const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleOfflineGrid();
+    });
+
+    expect(result.current.state.offlineRunning).toBe(false);
+    expect(result.current.state.recoveryState).toBe("stopped");
+    expect(result.current.state.toast).toContain("stopped");
+    expect(result.current.state.toast).not.toContain("[Recovery");
+
+    // Advance past toast clear (2200ms) and multiple 3000ms health check intervals
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    expect(result.current.state.offlineRunning).toBe(false);
+    expect(result.current.state.recoveryState).toBe("stopped");
+    expect(result.current.state.reconnectAttempts).toBe(0);
+    expect(result.current.state.toast).toBe("");
+  });
+
+  it("cancels recovery sequence to cancelled state and keeps polling paused past multiple 3000ms intervals", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleOfflineGrid();
+    });
 
     act(() => {
       result.current.actions.triggerRecovery("Testing cancellation");
     });
+    expect(result.current.state.toast).toContain("Testing cancellation");
+    expect(result.current.state.toast).not.toContain("[Recovery");
 
     act(() => {
       result.current.actions.cancelRecovery();
     });
 
-    expect(result.current.state.recoveryState).toBe("idle");
+    expect(result.current.state.recoveryState).toBe("cancelled");
     expect(result.current.state.reconnectAttempts).toBe(0);
     expect(result.current.state.toast).toContain("Auto-reconnection cancelled");
+    expect(result.current.state.toast).not.toContain("[Recovery");
+
+    // Advance past toast clear and multiple 3000ms polling intervals
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    expect(result.current.state.recoveryState).toBe("cancelled");
+    expect(result.current.state.reconnectAttempts).toBe(0);
+    expect(result.current.state.toast).toBe("");
+  });
+
+  it("supports atomic manual retry from stopped state and succeeds on attempt 1 without false failures", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleOfflineGrid();
+    });
+    expect(result.current.state.offlineRunning).toBe(false);
+    expect(result.current.state.recoveryState).toBe("stopped");
+
+    const logCountBeforeRetry = result.current.state.consoleLogs.length;
+
+    act(() => {
+      result.current.actions.retryReconnection();
+    });
+
+    expect(result.current.state.offlineRunning).toBe(true);
+    expect(result.current.state.recoveryState).toBe("recovered");
+    expect(result.current.state.reconnectAttempts).toBe(0);
+    expect(result.current.state.toast).toContain(
+      "Reconnected to OpenSim local grid"
+    );
+    expect(result.current.state.toast).not.toContain("[Recovery");
+
+    const retryLogs =
+      result.current.state.consoleLogs.slice(logCountBeforeRetry);
+    expect(retryLogs.some((l) => l.msg.includes("failed"))).toBe(false);
+    expect(
+      retryLogs.some((l) =>
+        l.msg.includes("Reconnection successful on attempt #1")
+      )
+    ).toBe(true);
+
+    // Post-recovery reset timer transitions back to idle after 2000ms
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(result.current.state.recoveryState).toBe("idle");
+  });
+
+  it("cancels the post-recovery reset timeout safely when stopped or cancelled within 2000ms", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.attemptReconnection(1);
+    });
+    expect(result.current.state.recoveryState).toBe("recovered");
+
+    // Stop server before the 2000ms post-recovery reset timer fires
+    act(() => {
+      vi.advanceTimersByTime(1000);
+      result.current.actions.toggleOfflineGrid();
+    });
+    expect(result.current.state.recoveryState).toBe("stopped");
+
+    // Advance past the original 2000ms timer and 3000ms poller interval
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(result.current.state.recoveryState).toBe("stopped");
+    expect(result.current.state.offlineRunning).toBe(false);
   });
 
   it("emits events to subscribers through event bus when recovery events occur", () => {
