@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Run Pre-commit & Tests
+  pre-commit:
+    name: Pre-commit Hooks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,9 +31,7 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: |
-            package-lock.json
-            docs/react/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install Root Dependencies
         run: npm ci
@@ -44,6 +42,19 @@ jobs:
       - name: Run Pre-commit Hooks
         run: pre-commit run --all-files
 
+  react:
+    name: React Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: docs/react/package-lock.json
+
       - name: Install React Dependencies
         run: |
           if [ -d "docs/react" ]; then
@@ -52,6 +63,28 @@ jobs:
 
       - name: Run React Unit Tests
         run: cd docs/react && npm test
+
+      - name: Build React Application
+        run: npm run build
+
+  parity-and-layouts:
+    name: Parity & Layout Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install JSON Schema Validator
+        run: pip install check-jsonschema
 
       - name: Run Theme & Layout Parity Check
         run: node tools/ci-runner.mjs --parity
@@ -76,9 +109,6 @@ jobs:
           node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
           check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v6.json /tmp/canonical-tokens.json
 
-      - name: Build React Application
-        run: npm run build
-
       - name: Run Layout Validator Unit Tests
         run: npm run test:layouts
 
@@ -95,3 +125,25 @@ jobs:
           name: layout-audit-report
           path: layout-audit-report.json
           if-no-files-found: ignore
+
+  validate:
+    name: Run Pre-commit & Tests
+    runs-on: ubuntu-latest
+    needs: [pre-commit, react, parity-and-layouts]
+    if: always()
+    steps:
+      - name: Verify All Validation Jobs Succeeded
+        env:
+          PRE_COMMIT_RESULT: ${{ needs.pre-commit.result }}
+          REACT_RESULT: ${{ needs.react.result }}
+          PARITY_AND_LAYOUTS_RESULT: ${{ needs.parity-and-layouts.result }}
+        run: |
+          echo "pre-commit: ${PRE_COMMIT_RESULT}"
+          echo "react: ${REACT_RESULT}"
+          echo "parity-and-layouts: ${PARITY_AND_LAYOUTS_RESULT}"
+          if [ "${PRE_COMMIT_RESULT}" != "success" ] || \
+             [ "${REACT_RESULT}" != "success" ] || \
+             [ "${PARITY_AND_LAYOUTS_RESULT}" != "success" ]; then
+            echo "::error::One or more CI validation jobs did not succeed."
+            exit 1
+          fi
