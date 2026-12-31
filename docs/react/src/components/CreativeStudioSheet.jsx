@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const CREATIVE_STUDIOS = [
@@ -94,8 +95,11 @@ export default function CreativeStudioSheet({
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [dirty, setDirty] = useState(false);
 
-  const studio =
-    CREATIVE_STUDIOS.find((s) => s.id === studioId) || CREATIVE_STUDIOS[0];
+  const activeIndex = Math.max(
+    0,
+    CREATIVE_STUDIOS.findIndex((s) => s.id === studioId)
+  );
+  const studio = CREATIVE_STUDIOS[activeIndex];
   const activeTab = studio.tabs[activeTabIndex] || studio.tabs[0];
 
   const isPhone = formFactor === "phone";
@@ -193,233 +197,252 @@ export default function CreativeStudioSheet({
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Creative Studio variants"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.surf2,
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const item = CREATIVE_STUDIOS[idx];
+          if (item) {
+            setStudioId(item.id);
+            setActiveTabIndex(0);
+          }
         }}
       >
-        {CREATIVE_STUDIOS.map((item) => {
-          const active = item.id === studio.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setStudioId(item.id);
-                setActiveTabIndex(0);
-              }}
-              style={{
-                minHeight: "44px",
-                padding: "0 10px",
-                border: "1px solid " + (active ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf,
-                color: active ? V.onpri : V.ink,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 11px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          gap: "6px",
-          padding: "10px 16px 0",
-        }}
-      >
-        {studio.tabs.map((tab, idx) => {
-          const selected = idx === activeTabIndex;
-          return (
-            <button
-              key={tab}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setActiveTabIndex(idx)}
-              style={{
-                minHeight: "44px",
-                padding: "0 12px",
-                border: "1px solid " + (selected ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: selected ? V.priC : V.bg,
-                color: selected ? V.onpriC : V.ink2,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {tab}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "14px 16px",
-          display: "grid",
-          gridTemplateColumns: isPhone ? "1fr" : "1fr 1fr",
-          gap: "12px",
-        }}
-      >
-        <div
+        <TabList
+          aria-label="Creative Studio variants"
           style={{
             display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            padding: "8px 16px",
+            borderBottom: "1px solid " + V.outv,
+            background: V.surf2,
+          }}
+        >
+          {CREATIVE_STUDIOS.map((item, idx) => {
+            const active = item.id === studio.id;
+            return (
+              <Tab
+                key={item.id}
+                as="button"
+                type="button"
+                index={idx}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 10px",
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf,
+                  color: active ? V.onpri : V.ink,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {item.label}
+              </Tab>
+            );
+          })}
+        </TabList>
+
+        <TabPanel
+          index={activeIndex}
+          style={{
+            flex: 1,
+            display: "flex",
             flexDirection: "column",
-            gap: "8px",
-            padding: "12px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rp,
-            background: V.bg,
+            minHeight: 0,
+            overflow: "hidden",
           }}
         >
           <div
             style={{
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.2",
-                family: t.dfont,
-              }),
-              letterSpacing: ".14em",
-              textTransform: "uppercase",
-              color: V.pri,
+              display: "flex",
+              gap: "6px",
+              padding: "10px 16px 0",
             }}
           >
-            {activeTab} Inspector
+            {studio.tabs.map((tab, idx) => {
+              const selected = idx === activeTabIndex;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setActiveTabIndex(idx)}
+                  style={{
+                    minHeight: "44px",
+                    padding: "0 12px",
+                    border: "1px solid " + (selected ? V.pri : V.outv),
+                    borderRadius: V.rs,
+                    background: selected ? V.priC : V.bg,
+                    color: selected ? V.onpriC : V.ink2,
+                    cursor: "pointer",
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  {tab}
+                </button>
+              );
+            })}
           </div>
-          {studio.fields.map((field) => (
+
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              padding: "14px 16px",
+              display: "grid",
+              gridTemplateColumns: isPhone ? "1fr" : "1fr 1fr",
+              gap: "12px",
+            }}
+          >
             <div
-              key={field.key}
               style={{
                 display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "8px 10px",
+                flexDirection: "column",
+                gap: "8px",
+                padding: "12px",
                 border: "1px solid " + V.outv,
-                borderRadius: V.rs,
-                background: V.surf2,
+                borderRadius: V.rp,
+                background: V.bg,
               }}
             >
-              <span
+              <div
                 style={{
                   ...createTypographyStyle({
-                    weight: "500",
-                    size: "var(--ktheme-font-size-small, 12px)",
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
                     lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".14em",
+                  textTransform: "uppercase",
+                  color: V.pri,
+                }}
+              >
+                {activeTab} Inspector
+              </div>
+              {studio.fields.map((field) => (
+                <div
+                  key={field.key}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "8px 10px",
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: V.surf2,
+                  }}
+                >
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "500",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    {field.label}
+                  </span>
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.2",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                    }}
+                  >
+                    {field.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                padding: "12px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rp,
+                background: V.surf2,
+                minHeight: "140px",
+              }}
+            >
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".14em",
+                  textTransform: "uppercase",
+                  color: V.pri,
+                }}
+              >
+                Live Preview Canvas
+              </div>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.45",
                     family: t.font,
                   }),
                   color: V.ink2,
                 }}
               >
-                {field.label}
-              </span>
-              <span
+                Active workspace: {studio.label} ({activeTab}). Backdrop
+                dismissal is disabled to prevent accidental loss of authoring
+                state.
+              </div>
+              <button
+                type="button"
+                onClick={() => setDirty(true)}
                 style={{
+                  alignSelf: "flex-start",
+                  minHeight: "44px",
+                  padding: "0 12px",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.surf,
+                  color: V.ink,
+                  cursor: "pointer",
                   ...createTypographyStyle({
                     weight: "600",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.2",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
                     family: t.font,
                   }),
-                  color: V.ink,
                 }}
               >
-                {field.value}
-              </span>
+                STAGE EDIT
+              </button>
             </div>
-          ))}
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            padding: "12px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rp,
-            background: V.surf2,
-            minHeight: "140px",
-          }}
-        >
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.2",
-                family: t.dfont,
-              }),
-              letterSpacing: ".14em",
-              textTransform: "uppercase",
-              color: V.pri,
-            }}
-          >
-            Live Preview Canvas
           </div>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-small, 12px)",
-                lineHeight: "1.45",
-                family: t.font,
-              }),
-              color: V.ink2,
-            }}
-          >
-            Active workspace: {studio.label} ({activeTab}). Backdrop dismissal
-            is disabled to prevent accidental loss of authoring state.
-          </div>
-          <button
-            type="button"
-            onClick={() => setDirty(true)}
-            style={{
-              alignSelf: "flex-start",
-              minHeight: "44px",
-              padding: "0 12px",
-              border: "1px solid " + V.outv,
-              borderRadius: V.rs,
-              background: V.surf,
-              color: V.ink,
-              cursor: "pointer",
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-micro, 11px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-            }}
-          >
-            STAGE EDIT
-          </button>
-        </div>
-      </div>
+        </TabPanel>
+      </TabGroup>
 
       <div
         style={{

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const WORLD_HUD_DRAWERS = [
@@ -158,8 +159,11 @@ export default function WorldHudDrawer({
   const [sliderValues, setSliderValues] = useState({});
   const [toggleValues, setToggleValues] = useState({});
 
-  const drawer =
-    WORLD_HUD_DRAWERS.find((d) => d.id === activeId) || WORLD_HUD_DRAWERS[0];
+  const activeIndex = Math.max(
+    0,
+    WORLD_HUD_DRAWERS.findIndex((d) => d.id === activeId)
+  );
+  const drawer = WORLD_HUD_DRAWERS[activeIndex];
 
   const getSliderVal = (s) =>
     sliderValues[`${drawer.id}:${s.key}`] ?? s.defaultVal;
@@ -277,165 +281,173 @@ export default function WorldHudDrawer({
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label="World HUD Drawer variants"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "8px 14px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.surf2,
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const item = WORLD_HUD_DRAWERS[idx];
+          if (item) setActiveId(item.id);
         }}
       >
-        {WORLD_HUD_DRAWERS.map((item) => {
-          const active = item.id === drawer.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveId(item.id)}
-              style={{
-                minHeight: "44px",
-                padding: "0 10px",
-                border: "1px solid " + (active ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf,
-                color: active ? V.onpri : V.ink,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 11px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "12px 14px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-        }}
-      >
-        <p
+        <TabList
+          aria-label="World HUD Drawer variants"
           style={{
-            margin: 0,
-            ...createTypographyStyle({
-              weight: "400",
-              size: "var(--ktheme-font-size-small, 12px)",
-              lineHeight: "1.4",
-              family: t.font,
-            }),
-            color: V.ink2,
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            padding: "8px 14px",
+            borderBottom: "1px solid " + V.outv,
+            background: V.surf2,
           }}
         >
-          {drawer.summary}
-        </p>
-
-        {drawer.sliders.map((s) => {
-          const val = getSliderVal(s);
-          return (
-            <label
-              key={s.key}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "4px",
-              }}
-            >
-              <span
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.2",
-                    family: t.font,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                <span>{s.label}</span>
-                <span style={{ color: V.pri }}>
-                  {val}
-                  {s.unit}
-                </span>
-              </span>
-              <input
-                type="range"
-                min={s.min}
-                max={s.max}
-                value={val}
-                aria-label={s.label}
-                onChange={(e) =>
-                  setSliderValues((prev) => ({
-                    ...prev,
-                    [`${drawer.id}:${s.key}`]: Number(e.target.value),
-                  }))
-                }
-                style={{ width: "100%", accentColor: V.pri }}
-              />
-            </label>
-          );
-        })}
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {drawer.toggles.map((tg) => {
-            const on = getToggleVal(tg);
+          {WORLD_HUD_DRAWERS.map((item, idx) => {
+            const active = item.id === drawer.id;
             return (
-              <button
-                key={tg.key}
+              <Tab
+                key={item.id}
+                as="button"
                 type="button"
-                role="switch"
-                aria-checked={on}
-                onClick={() =>
-                  setToggleValues((prev) => ({
-                    ...prev,
-                    [`${drawer.id}:${tg.key}`]: !on,
-                  }))
-                }
+                index={idx}
                 style={{
                   minHeight: "44px",
-                  padding: "0 12px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  border: "1px solid " + (on ? V.pri : V.outv),
+                  padding: "0 10px",
+                  border: "1px solid " + (active ? V.pri : V.outv),
                   borderRadius: V.rs,
-                  background: V.surf2,
-                  color: V.ink,
+                  background: active ? V.pri : V.surf,
+                  color: active ? V.onpri : V.ink,
                   cursor: "pointer",
                   ...createTypographyStyle({
-                    weight: "500",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.2",
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
                     family: t.font,
                   }),
                 }}
               >
-                <span>{tg.label}</span>
-                <span style={{ color: on ? V.pri : V.ink2, fontWeight: 700 }}>
-                  {on ? "ON" : "OFF"}
-                </span>
-              </button>
+                {item.label}
+              </Tab>
             );
           })}
-        </div>
-      </div>
+        </TabList>
+
+        <TabPanel
+          index={activeIndex}
+          style={{
+            flex: 1,
+            overflowY: "auto",
+            padding: "12px 14px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+          }}
+        >
+          <p
+            style={{
+              margin: 0,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
+              color: V.ink2,
+            }}
+          >
+            {drawer.summary}
+          </p>
+
+          {drawer.sliders.map((s) => {
+            const val = getSliderVal(s);
+            return (
+              <label
+                key={s.key}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px",
+                }}
+              >
+                <span
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                >
+                  <span>{s.label}</span>
+                  <span style={{ color: V.pri }}>
+                    {val}
+                    {s.unit}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  min={s.min}
+                  max={s.max}
+                  value={val}
+                  aria-label={s.label}
+                  onChange={(e) =>
+                    setSliderValues((prev) => ({
+                      ...prev,
+                      [`${drawer.id}:${s.key}`]: Number(e.target.value),
+                    }))
+                  }
+                  style={{ width: "100%", accentColor: V.pri }}
+                />
+              </label>
+            );
+          })}
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {drawer.toggles.map((tg) => {
+              const on = getToggleVal(tg);
+              return (
+                <button
+                  key={tg.key}
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  onClick={() =>
+                    setToggleValues((prev) => ({
+                      ...prev,
+                      [`${drawer.id}:${tg.key}`]: !on,
+                    }))
+                  }
+                  style={{
+                    minHeight: "44px",
+                    padding: "0 12px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    border: "1px solid " + (on ? V.pri : V.outv),
+                    borderRadius: V.rs,
+                    background: V.surf2,
+                    color: V.ink,
+                    cursor: "pointer",
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  <span>{tg.label}</span>
+                  <span style={{ color: on ? V.pri : V.ink2, fontWeight: 700 }}>
+                    {on ? "ON" : "OFF"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </TabPanel>
+      </TabGroup>
 
       <div
         style={{

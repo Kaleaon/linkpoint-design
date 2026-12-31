@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const CONTENT_READER_SHEETS = [
@@ -85,9 +86,11 @@ export default function ContentReaderSheet({
   const [largeText, setLargeText] = useState(false);
   const [feedback, setFeedback] = useState("");
 
-  const sheet =
-    CONTENT_READER_SHEETS.find((s) => s.id === sheetId) ||
-    CONTENT_READER_SHEETS[0];
+  const activeIndex = Math.max(
+    0,
+    CONTENT_READER_SHEETS.findIndex((s) => s.id === sheetId)
+  );
+  const sheet = CONTENT_READER_SHEETS[activeIndex];
 
   const isPhone = formFactor === "phone";
   const isTablet = formFactor === "tablet";
@@ -202,89 +205,107 @@ export default function ContentReaderSheet({
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Content Reader Sheet variants"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.surf2,
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const item = CONTENT_READER_SHEETS[idx];
+          if (item) {
+            setSheetId(item.id);
+            setFeedback("");
+          }
         }}
       >
-        {CONTENT_READER_SHEETS.map((item) => {
-          const active = item.id === sheet.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setSheetId(item.id);
-                setFeedback("");
-              }}
-              style={{
-                minHeight: "44px",
-                padding: "0 10px",
-                border: "1px solid " + (active ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf,
-                color: active ? V.onpri : V.ink,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 11px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+        <TabList
+          aria-label="Content Reader Sheet variants"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            padding: "8px 16px",
+            borderBottom: "1px solid " + V.outv,
+            background: V.surf2,
+          }}
+        >
+          {CONTENT_READER_SHEETS.map((item, idx) => {
+            const active = item.id === sheet.id;
+            return (
+              <Tab
+                key={item.id}
+                as="button"
+                type="button"
+                index={idx}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 10px",
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf,
+                  color: active ? V.onpri : V.ink,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {item.label}
+              </Tab>
+            );
+          })}
+        </TabList>
 
-      <div
-        style={{
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.bg,
-          color: V.ink2,
-          ...createTypographyStyle({
-            weight: "500",
-            size: "var(--ktheme-font-size-micro, 11px)",
-            lineHeight: "1.3",
-            family: t.font,
-          }),
-        }}
-      >
-        {sheet.meta}
-      </div>
+        <TabPanel
+          index={activeIndex}
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            minHeight: 0,
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              padding: "8px 16px",
+              borderBottom: "1px solid " + V.outv,
+              background: V.bg,
+              color: V.ink2,
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 11px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
+            }}
+          >
+            {sheet.meta}
+          </div>
 
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "16px",
-          background: V.bg,
-          color: V.ink,
-          whiteSpace: "pre-wrap",
-          ...createTypographyStyle({
-            weight: "400",
-            size: largeText
-              ? "var(--ktheme-font-size-large, 16px)"
-              : "var(--ktheme-font-size-body, 13px)",
-            lineHeight: "1.6",
-            family: t.font,
-          }),
-        }}
-      >
-        {sheet.body}
-      </div>
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              padding: "16px",
+              background: V.bg,
+              color: V.ink,
+              whiteSpace: "pre-wrap",
+              ...createTypographyStyle({
+                weight: "400",
+                size: largeText
+                  ? "var(--ktheme-font-size-large, 16px)"
+                  : "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.6",
+                family: t.font,
+              }),
+            }}
+          >
+            {sheet.body}
+          </div>
+        </TabPanel>
+      </TabGroup>
 
       <div
         style={{
