@@ -314,6 +314,11 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --ktheme-motion-duration: 0ms;
+    --ktheme-motion-duration-fast: 0ms;
+    --ktheme-motion-duration-slow: 0ms;
+  }
   *,
   *::before,
   *::after {

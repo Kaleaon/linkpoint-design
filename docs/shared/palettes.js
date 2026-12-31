@@ -1,5 +1,24 @@
-const mkPal = (name, c, note, light) => {
+const DEFAULT_ICONS = {
+  style: "line",
+  strokeWidth: 2,
+  sizeScale: 1,
+  cornerStyle: "rounded",
+};
+
+const mkPal = (name, c, note, light, icons) => {
   const isLight = !!light;
+  const resolvedIcons = {
+    style: icons?.style || DEFAULT_ICONS.style,
+    strokeWidth:
+      typeof icons?.strokeWidth === "number"
+        ? icons.strokeWidth
+        : DEFAULT_ICONS.strokeWidth,
+    sizeScale:
+      typeof icons?.sizeScale === "number"
+        ? icons.sizeScale
+        : DEFAULT_ICONS.sizeScale,
+    cornerStyle: icons?.cornerStyle || DEFAULT_ICONS.cornerStyle,
+  };
   c.surfaceDim = c.surfaceDim || (isLight ? c.surf2 || c.surf : c.bg);
   c.surfaceBright = c.surfaceBright || (isLight ? c.surf : c.surf2 || c.surf);
   c.surfaceContainerLowest =
@@ -73,7 +92,7 @@ const mkPal = (name, c, note, light) => {
     ...sceneProps,
   });
 
-  return { name, note, light: isLight, c };
+  return { name, note, light: isLight, c, icons: resolvedIcons };
 };
 
 export const PALETTES = {
@@ -479,7 +498,14 @@ export const PALETTES = {
       gnd: "#1C132A",
       gnd2: "#120C1C",
     },
-    "lcars, amber + mauve + lilac on pure black"
+    "lcars, amber + mauve + lilac on pure black",
+    false,
+    {
+      style: "filled",
+      strokeWidth: 0,
+      sizeScale: 0.95,
+      cornerStyle: "rounded",
+    }
   ),
   lcars_blue: mkPal(
     "LCARS Okuda Blue",
@@ -519,7 +545,14 @@ export const PALETTES = {
       gnd: "#181228",
       gnd2: "#000000",
     },
-    "lcars-blue, Okuda ice blue + pale purple + gold on pure black"
+    "lcars-blue, Okuda ice blue + pale purple + gold on pure black",
+    false,
+    {
+      style: "filled",
+      strokeWidth: 0,
+      sizeScale: 0.95,
+      cornerStyle: "rounded",
+    }
   ),
   metro: mkPal(
     "Windows Phone Metro",
@@ -559,7 +592,14 @@ export const PALETTES = {
       gnd: "#062033",
       gnd2: "#001a33",
     },
-    "windows-phone-metro, flat single-accent cyan on pure black"
+    "windows-phone-metro, flat single-accent cyan on pure black",
+    false,
+    {
+      style: "line",
+      strokeWidth: 1.6,
+      sizeScale: 1,
+      cornerStyle: "sharp",
+    }
   ),
   metro_zune: mkPal(
     "Metro Zune Orange",
@@ -599,7 +639,14 @@ export const PALETTES = {
       gnd: "#201510",
       gnd2: "#181818",
     },
-    "metro-zune, published WP7 Metro orange on pure black with neutral greys"
+    "metro-zune, published WP7 Metro orange on pure black with neutral greys",
+    false,
+    {
+      style: "line",
+      strokeWidth: 1.6,
+      sizeScale: 1,
+      cornerStyle: "sharp",
+    }
   ),
   metro_magenta: mkPal(
     "Metro Magenta",
@@ -639,7 +686,14 @@ export const PALETTES = {
       gnd: "#1a050d",
       gnd2: "#000000",
     },
-    "metro-magenta, Windows Phone magenta on pitch black"
+    "metro-magenta, Windows Phone magenta on pitch black",
+    false,
+    {
+      style: "line",
+      strokeWidth: 1.6,
+      sizeScale: 1,
+      cornerStyle: "sharp",
+    }
   ),
   aero: mkPal(
     "Frutiger Aero",
@@ -680,7 +734,13 @@ export const PALETTES = {
       gnd2: "#3f8f57",
     },
     "frutiger-aero, sky and nature, light-first",
-    true
+    true,
+    {
+      style: "duotone",
+      strokeWidth: 1.4,
+      sizeScale: 1.1,
+      cornerStyle: "rounded",
+    }
   ),
   navy: mkPal(
     "Navy Gold",
@@ -801,7 +861,14 @@ export const PALETTES = {
       gnd: "#191712",
       gnd2: "#0b0a0a",
     },
-    "art-deco, gold hairlines on ivory-black"
+    "art-deco, gold hairlines on ivory-black",
+    false,
+    {
+      style: "line",
+      strokeWidth: 1.9,
+      sizeScale: 0.98,
+      cornerStyle: "sharp",
+    }
   ),
   noir: mkPal(
     "Neo-Noir Neon",
@@ -1002,7 +1069,13 @@ export const PALETTES = {
       gnd2: "#F6F0E6",
     },
     "art-nouveau, organic curves, botanical accents, and decorative linework with a warm natural palette",
-    true
+    true,
+    {
+      style: "duotone",
+      strokeWidth: 1.3,
+      sizeScale: 1.05,
+      cornerStyle: "rounded",
+    }
   ),
   aurora: mkPal(
     "Aurora Glass Night",
@@ -1604,7 +1677,14 @@ export const PALETTES = {
       gnd: "#1a1a33",
       gnd2: "#000000",
     },
-    "lcars-tng, canonical TNG Okuda palette on pure black"
+    "lcars-tng, canonical TNG Okuda palette on pure black",
+    false,
+    {
+      style: "filled",
+      strokeWidth: 0,
+      sizeScale: 0.95,
+      cornerStyle: "rounded",
+    }
   ),
   metro_cyan: mkPal(
     "Metro Cyan",
@@ -1644,7 +1724,14 @@ export const PALETTES = {
       gnd: "#0d1a26",
       gnd2: "#000000",
     },
-    "metro-cyan, vivid single-accent cyan tiles on pure black"
+    "metro-cyan, vivid single-accent cyan tiles on pure black",
+    false,
+    {
+      style: "line",
+      strokeWidth: 1.6,
+      sizeScale: 1,
+      cornerStyle: "sharp",
+    }
   ),
   stargate_atlantis: mkPal(
     "Stargate Atlantis",
@@ -2328,7 +2415,14 @@ export const PALETTES = {
       gnd: "#171024",
       gnd2: "#000000",
     },
-    "lcars-picard, warm Starfleet coral-gold and periwinkle on pure black"
+    "lcars-picard, warm Starfleet coral-gold and periwinkle on pure black",
+    false,
+    {
+      style: "filled",
+      strokeWidth: 0,
+      sizeScale: 0.95,
+      cornerStyle: "rounded",
+    }
   ),
   stargate_destiny: mkPal(
     "Stargate Destiny",

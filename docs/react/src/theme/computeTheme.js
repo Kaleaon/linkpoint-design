@@ -10,6 +10,69 @@ import {
 
 export { TYPOGRAPHY_SCALES };
 
+export const MOTION_PROFILES = {
+  STANDARD: {
+    profile: "STANDARD",
+    duration: "300ms",
+    durationFast: "150ms",
+    durationSlow: "500ms",
+    durationReduced: "0ms",
+    easing: "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
+    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
+  },
+  EXPRESSIVE: {
+    profile: "EXPRESSIVE",
+    duration: "380ms",
+    durationFast: "200ms",
+    durationSlow: "620ms",
+    durationReduced: "0ms",
+    easing: "cubic-bezier(0.22, 1.0, 0.36, 1.0)",
+    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
+  },
+};
+
+export const DEFAULT_ICON_STYLE = {
+  style: "line",
+  strokeWidth: 2,
+  sizeScale: 1,
+  cornerStyle: "rounded",
+};
+
+export function resolveMotionTokens(motionProfile) {
+  const key = motionProfile === "EXPRESSIVE" ? "EXPRESSIVE" : "STANDARD";
+  return { ...MOTION_PROFILES[key] };
+}
+
+export function resolveIconTokens(rawIcons) {
+  if (!rawIcons || typeof rawIcons !== "object") {
+    return { ...DEFAULT_ICON_STYLE };
+  }
+  const style =
+    rawIcons.style === "filled" || rawIcons.style === "duotone"
+      ? rawIcons.style
+      : "line";
+  const strokeWidth =
+    typeof rawIcons.strokeWidth === "number" &&
+    Number.isFinite(rawIcons.strokeWidth) &&
+    rawIcons.strokeWidth >= 0
+      ? rawIcons.strokeWidth
+      : DEFAULT_ICON_STYLE.strokeWidth;
+  const sizeScale =
+    typeof rawIcons.sizeScale === "number" &&
+    Number.isFinite(rawIcons.sizeScale) &&
+    rawIcons.sizeScale > 0
+      ? rawIcons.sizeScale
+      : DEFAULT_ICON_STYLE.sizeScale;
+  const cornerStyle =
+    rawIcons.cornerStyle === "sharp" ? "sharp" : DEFAULT_ICON_STYLE.cornerStyle;
+  return {
+    style,
+    strokeWidth,
+    sizeScale,
+    cornerStyle,
+  };
+}
+
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   const rawRatio = ratio(colorA, colorB);
@@ -230,14 +293,8 @@ export function computeThemeTokens(state) {
   const pad = state.dense ? "8px" : V.pad;
   const LK = L.look;
   const ink = (bg, candidates) => pickInk(bg, candidates);
-  const motion = {
-    duration: "300ms",
-    durationFast: "150ms",
-    durationSlow: "500ms",
-    durationReduced: "0ms",
-    easing: "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
-    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
-  };
+  const motion = resolveMotionTokens(L.motionProfile);
+  const icons = resolveIconTokens(P.icons);
 
   // Requirement 3 & 5: Audit critical theme pairs (primary vs background, surface vs text, outline vs surface)
   const priColor = V.pri || V.primary || "#D4AF37";
@@ -363,6 +420,7 @@ export function computeThemeTokens(state) {
     layoutId: L.id,
     ink,
     motion,
+    icons,
     typography,
     contrastAudit,
     largeType: isLargeType,
