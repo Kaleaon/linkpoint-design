@@ -31,7 +31,7 @@ import ScreenBody from "./ScreenBody.jsx";
 // read-only preview list built from the same data (`FBODY` in the source).
 export default function FloatersDesktop() {
   const { state, actions } = useApp();
-  const { V, t, LK, ink, isSweepDesk } = useTheme();
+  const { V, t, LK, ink, isSweepDesk, isStargateDesk } = useTheme();
   const isTitlebarChrome = LK?.head === "titlebar";
   const retroTitleBarH = isTitlebarChrome ? 32 : FBAR;
   const reducedMotion = usePrefersReducedMotion();
@@ -297,8 +297,18 @@ export default function FloatersDesktop() {
               background: V.surf,
               border:
                 (isSweepDesk ? "2px solid " : "1px solid ") +
-                (isSweepDesk ? V.pri : V.outv),
-              borderRadius: isSweepDesk ? "18px" : V.rp,
+                (isSweepDesk || isStargateDesk ? V.pri : V.outv),
+              borderRadius: isSweepDesk
+                ? "18px"
+                : isStargateDesk
+                  ? "0px"
+                  : V.rp,
+              ...(isStargateDesk
+                ? {
+                    clipPath:
+                      "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+                  }
+                : null),
               boxShadow:
                 isSweepDesk || t.nav === "TILES"
                   ? "none"
@@ -520,6 +530,7 @@ export default function FloatersDesktop() {
             titleBarHeight={retroTitleBarH}
             isTitlebarChrome={isTitlebarChrome}
             isSweepDesk={isSweepDesk}
+            isStargateDesk={isStargateDesk}
             V={V}
             t={t}
             LK={LK}
@@ -562,7 +573,17 @@ export default function FloatersDesktop() {
                 background: V.bg,
                 color: V.ink,
                 border: "1px solid " + V.pri,
-                borderRadius: isSweepDesk ? "16px" : V.rp,
+                borderRadius: isSweepDesk
+                  ? "16px"
+                  : isStargateDesk
+                    ? "0px"
+                    : V.rp,
+                ...(isStargateDesk
+                  ? {
+                      clipPath:
+                        "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
+                    }
+                  : null),
                 boxShadow: "0 18px 48px rgba(0, 0, 0, 0.55)",
               }}
             >
@@ -650,8 +671,8 @@ export default function FloatersDesktop() {
           padding: "0 8px",
           background: V.surf,
           borderTop:
-            (isSweepDesk ? "2px solid " : "1px solid ") +
-            (isSweepDesk ? V.pri : V.outv),
+            (isSweepDesk || isStargateDesk ? "2px solid " : "1px solid ") +
+            (isSweepDesk || isStargateDesk ? V.pri : V.outv),
           zIndex: V.z?.taskbar ?? "var(--ktheme-z-taskbar, 50)",
         }}
       >
@@ -755,12 +776,13 @@ export default function FloatersDesktop() {
                 border: "1px solid " + (min ? V.outv : "transparent"),
                 borderRadius: isSweepDesk ? "999px" : V.rs,
                 ...createTypographyStyle({
-                  weight: isSweepDesk ? "700" : "500",
+                  weight: isSweepDesk || isStargateDesk ? "700" : "500",
                   size: "var(--ktheme-font-size-micro, 10px)",
                   lineHeight: "1",
-                  family: isSweepDesk ? t.dfont : t.font,
+                  family: isSweepDesk || isStargateDesk ? t.dfont : t.font,
                 }),
-                letterSpacing: isSweepDesk ? ".12em" : ".08em",
+                letterSpacing:
+                  isSweepDesk || isStargateDesk ? ".12em" : ".08em",
                 whiteSpace: "nowrap",
               }}
             >
