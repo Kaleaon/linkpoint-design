@@ -205,6 +205,13 @@ describe("Android schema v6 token exporter", () => {
 
     // Verify exact canonical M3 light & dark colorScheme overrides from docs/*.json
     const materialLight = exportedByKey.get("material_design");
+    assert.equal(materialLight.colors.ok, "#196B37");
+    assert.equal(materialLight.colors.onok, "#FFFFFF");
+    assert.notEqual(
+      materialLight.colors.ok.toUpperCase(),
+      materialLight.colors.pri.toUpperCase(),
+      "material_design ok token must be a distinct green hue rather than primary purple"
+    );
     assert.deepEqual(materialLight.colorScheme, {
       secondaryContainer: "#CAC7D2",
       onSecondaryContainer: "#21005D",
@@ -217,6 +224,13 @@ describe("Android schema v6 token exporter", () => {
     });
 
     const materialDark = exportedByKey.get("material_design_dark");
+    assert.equal(materialDark.colors.ok, "#6CE094");
+    assert.equal(materialDark.colors.onok, "#1F1F1F");
+    assert.notEqual(
+      materialDark.colors.ok.toUpperCase(),
+      materialDark.colors.pri.toUpperCase(),
+      "material_design_dark ok token must be a distinct green hue rather than primary purple"
+    );
     assert.deepEqual(materialDark.colorScheme, {
       secondaryContainer: "#4C3B68",
       onSecondaryContainer: "#FFFFFF",

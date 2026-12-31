@@ -25,6 +25,113 @@ export function fullBorder(width, color) {
   return out;
 }
 
+export function noBorder() {
+  const out = {};
+  for (const s of SIDES) {
+    out["border" + s + "Style"] = "none";
+    out["border" + s + "Width"] = 0;
+    out["border" + s + "Color"] = "transparent";
+  }
+  return out;
+}
+
+// High Contrast 2px (2dp) stroke floor across Cyberpunk overlays and themed chrome.
+export const HIGH_CONTRAST_STROKE_FLOOR_PX = 2;
+
+export function resolveHighContrastHairlineWidth(
+  highContrast,
+  baseWidthPx = 1
+) {
+  const safeBase = Number.isFinite(baseWidthPx) ? Math.max(0, baseWidthPx) : 1;
+  if (!highContrast || safeBase <= 0) return safeBase;
+  return Math.max(safeBase, HIGH_CONTRAST_STROKE_FLOOR_PX);
+}
+
+// Centralized tonal border suppression rule (Android PR #7880):
+// When tonal cards (Material 3) are active in normal contrast, flat solid
+// default borders are suppressed unless explicitly opted in via allowOnTonal.
+export function shouldSuppressTonalSurfaceBorder({
+  cardKind,
+  layoutId,
+  highContrast = false,
+  allowOnTonal = false,
+  isSolidBorder = true,
+} = {}) {
+  const isTonal =
+    cardKind === "tonal" || (!cardKind && layoutId === "material3");
+  return isTonal && !highContrast && !allowOnTonal && isSolidBorder;
+}
+
+// Brutalist borderless opt-out rule (Android PR #7850):
+// In Brutalist layout, disabling the default border requires either an
+// explicit border or explicit allowBorderlessInBrutalist: true intent.
+export function resolveBrutalistBorderPolicy({
+  layoutId,
+  useDefaultBorder = true,
+  allowBorderlessInBrutalist = false,
+  hasExplicitBorder = false,
+} = {}) {
+  const isBrutalist = layoutId === "brutalist";
+  if (!isBrutalist) {
+    return {
+      renderBorder: Boolean(useDefaultBorder || hasExplicitBorder),
+      requiresExplicitOptOut: false,
+    };
+  }
+  if (useDefaultBorder || hasExplicitBorder) {
+    return { renderBorder: true, requiresExplicitOptOut: false };
+  }
+  if (allowBorderlessInBrutalist) {
+    return { renderBorder: false, requiresExplicitOptOut: false };
+  }
+  // Unannounced borderless Brutalist surface: force hard border and flag violation.
+  return { renderBorder: true, requiresExplicitOptOut: true };
+}
+
+// Centralized themed border resolver aligning Android Modifier.themedBorder:
+// suppresses flat solid borders on retro bevel chrome (unless allowOnRetroBevel)
+// and on tonal surfaces in normal contrast (unless allowOnTonal), and enforces
+// the High Contrast stroke floor on active borders.
+export function resolveThemedBorderSpec({
+  V = {},
+  LK = {},
+  layoutId,
+  color,
+  widthPx = 1,
+  allowOnRetroBevel = false,
+  allowOnTonal = false,
+  highContrast = false,
+  isSolidBorder = true,
+} = {}) {
+  const cardKind = LK?.card || "box";
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isRetroBevel =
+    cardKind === "bevel" &&
+    (V?.rp === "0px" || V?.rs === "0px" || LK?.head === "titlebar");
+  const suppressForRetroBevel =
+    !allowOnRetroBevel && isRetroBevel && isSolidBorder;
+  const suppressForTonal = shouldSuppressTonalSurfaceBorder({
+    cardKind,
+    layoutId: resolvedLayoutId,
+    highContrast,
+    allowOnTonal,
+    isSolidBorder,
+  });
+  const resolvedColor = color || V.outv || "transparent";
+  const resolvedWidthPx =
+    suppressForRetroBevel || suppressForTonal || resolvedColor === "transparent"
+      ? 0
+      : resolveHighContrastHairlineWidth(highContrast, widthPx);
+  return {
+    widthPx: resolvedWidthPx,
+    width: `${resolvedWidthPx}px`,
+    color: resolvedWidthPx > 0 ? resolvedColor : "transparent",
+    suppressed: resolvedWidthPx === 0,
+    suppressedForRetroBevel: suppressForRetroBevel,
+    suppressedForTonal: suppressForTonal,
+  };
+}
+
 // Authentic Windows 98 / Retro OS directional 3D bevels:
 // light top/left, dark bottom/right when raised; inverted inset when active/pressed.
 // Uses translucent specular highlight/shadow so bevels stay decoupled from palette hues.
@@ -69,10 +176,24 @@ export function retroBevelInset() {
   };
 }
 
-export function cardLooks(V, pad) {
+export function cardLooks(V, pad, options = {}) {
+  const { highContrast = false, allowOnTonal = false } = options;
   const surfC = V.surfaceContainer || V.surf;
   const surfLow = V.surfaceContainerLow || V.surf;
   const isSharpBevel = V.rp === "0px" || V.rs === "0px";
+  const chamferBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
+  const suppressTonalBorder = shouldSuppressTonalSurfaceBorder({
+    cardKind: "tonal",
+    highContrast,
+    allowOnTonal,
+  });
+  const tonalBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
   const frosted = {
     ...fullBorder("1px", V.outv || "rgba(255,255,255,0.18)"),
     borderRadius: V.rp,
@@ -152,14 +273,16 @@ export function cardLooks(V, pad) {
       padding: pad,
     },
     tonal: {
-      border: "none",
+      ...(suppressTonalBorder
+        ? { border: "none" }
+        : fullBorder(tonalBorderWidth, V.outv)),
       borderRadius: V.rp || "16px",
       background: V.surf2 || V.surf,
       padding: pad,
       boxShadow: "0 2px 8px rgba(0,0,0,.18)",
     },
     chamfer: {
-      ...fullBorder("1px", V.pri || V.outv),
+      ...fullBorder(chamferBorderWidth, V.pri || V.outv),
       borderRadius: "0px",
       background: surfC,
       padding: pad,
@@ -208,12 +331,36 @@ export function cardAccentStyle(cardKind, V, accent) {
   };
 }
 
-export function panelLook(V, LK, pad, accent) {
+export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
+  const opts =
+    typeof layoutIdOrOptions === "string"
+      ? { layoutId: layoutIdOrOptions }
+      : layoutIdOrOptions || {};
+  const {
+    layoutId = LK?.layoutId || V?.layoutId,
+    highContrast = false,
+    useDefaultBorder = true,
+    allowBorderlessInBrutalist = false,
+    allowOnTonal = false,
+    hasExplicitBorder = false,
+  } = opts;
   const cardKind = LK?.card || "box";
-  const looks = cardLooks(V, pad);
+  const looks = cardLooks(V, pad, { highContrast, allowOnTonal });
   const base = looks[cardKind] || looks.box;
   const acc = cardAccentStyle(cardKind, V, accent);
-  return { ...base, ...acc };
+  const resolved = { ...base, ...acc };
+  if (!useDefaultBorder) {
+    const brutalistPolicy = resolveBrutalistBorderPolicy({
+      layoutId,
+      useDefaultBorder,
+      allowBorderlessInBrutalist,
+      hasExplicitBorder,
+    });
+    if (!brutalistPolicy.renderBorder) {
+      return { ...resolved, ...noBorder() };
+    }
+  }
+  return resolved;
 }
 
 export function actionButtonStyle(V, font, a, cardKind) {
@@ -579,9 +726,12 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isActive = false,
     isShaded = false,
     isSweepDesk = false,
+    isStargateDesk = false,
     layoutId,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const isStargate =
+    !isSweepDesk && (isStargateDesk || resolvedLayoutId === "stargate");
   const shadowPolicy =
     LK?.shadowPolicy ||
     (LK?.head === "titlebar"
@@ -609,6 +759,16 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
       : isActive
         ? "0 18px 48px rgba(0,0,0,.65)"
         : "0 6px 18px rgba(0,0,0,.34)";
+
+  if (isStargate) {
+    const cut = isShaded ? "6px" : "10px";
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: "0px",
+      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
+      boxShadow,
+    };
+  }
 
   return {
     border:
@@ -1447,6 +1607,12 @@ if (typeof globalThis !== "undefined") {
   const api = {
     sideBorder,
     fullBorder,
+    noBorder,
+    HIGH_CONTRAST_STROKE_FLOOR_PX,
+    resolveHighContrastHairlineWidth,
+    shouldSuppressTonalSurfaceBorder,
+    resolveBrutalistBorderPolicy,
+    resolveThemedBorderSpec,
     RETRO_BEVEL_LIGHT,
     RETRO_BEVEL_DARK,
     retroBevelRaised,
