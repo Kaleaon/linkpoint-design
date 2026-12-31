@@ -5,6 +5,8 @@ import {
   INVENTORY_SOURCE,
   INVENTORY_FOLDERS,
   INVENTORY_RECENTS,
+  INVENTORY_ASSET_FILTERS,
+  INVENTORY_RECENT_WINDOWS,
 } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
@@ -37,6 +39,10 @@ export default function Inventory() {
   const [viewMode, setViewMode] = useState("list");
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderError, setNewFolderError] = useState("");
+  const [actionSheetItemName, setActionSheetItemName] = useState(null);
+  const [actionSheetMode, setActionSheetMode] = useState("menu");
+  const [renameValue, setRenameValue] = useState("");
+  const [renameError, setRenameError] = useState("");
   const isGrid = viewMode === "grid";
 
   const isLoading = state?.cond === "loading";
@@ -65,18 +71,22 @@ export default function Inventory() {
   const invOpen = state.invOpen || {};
   const rawItems =
     state.invItems ||
-    INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({
+    INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags, meta]) => ({
       name,
       icon,
       depth,
       parent,
       ver,
       tags: tags || [],
+      assetType: meta?.assetType || null,
+      createdHoursAgo:
+        typeof meta?.createdHoursAgo === "number" ? meta.createdHoursAgo : null,
       isFolder: INVENTORY_FOLDERS.includes(name),
     }));
 
   const all = rawItems.map((item) => {
-    const { name, icon, depth, parent, ver, tags } = item;
+    const { name, icon, depth, parent, ver, tags, assetType, createdHoursAgo } =
+      item;
     const isFolder = Boolean(item.isFolder) || INVENTORY_FOLDERS.includes(name);
     const open = invOpen[name] !== false;
     const isSelected = (state.invSelected || []).includes(name);
@@ -90,6 +100,9 @@ export default function Inventory() {
       open,
       isSelected,
       tags: tags || [],
+      assetType: assetType || null,
+      createdHoursAgo:
+        typeof createdHoursAgo === "number" ? createdHoursAgo : null,
       chev: isFolder ? (open ? "chevron-down" : "chevron-right") : "dot",
     };
   });
@@ -108,18 +121,75 @@ export default function Inventory() {
   };
 
   const q = (state.invFilterQuery || "").trim().toLowerCase();
+  const activeAssetTypes = state.invAssetTypes || [];
+  const activeRecentWindow = state.invRecentWindow || "since_login";
+  const recentWindowConfig =
+    INVENTORY_RECENT_WINDOWS.find((w) => w.id === activeRecentWindow) ||
+    INVENTORY_RECENT_WINDOWS[0];
+
   const baseNodes =
     curSub === "ALL"
-      ? q
+      ? q || activeAssetTypes.length > 0
         ? all
         : all.filter(isNodeVisible)
-      : all
-          .filter((n) => n.tags.includes(curSub.toLowerCase()))
-          .map((n) => ({ ...n, depth: 0, isFolder: false, chev: "dot" }));
+      : curSub === "RECENT"
+        ? all
+            .filter(
+              (n) =>
+                !n.isFolder &&
+                (typeof n.createdHoursAgo === "number"
+                  ? n.createdHoursAgo <= recentWindowConfig.maxHours
+                  : n.tags.includes("recent"))
+            )
+            .map((n) => ({ ...n, depth: 0, isFolder: false, chev: "dot" }))
+        : all
+            .filter((n) => n.tags.includes(curSub.toLowerCase()))
+            .map((n) => ({ ...n, depth: 0, isFolder: false, chev: "dot" }));
+
+  const assetFilteredNodes =
+    activeAssetTypes.length > 0
+      ? baseNodes
+          .filter(
+            (n) =>
+              !n.isFolder &&
+              n.assetType &&
+              activeAssetTypes.includes(n.assetType)
+          )
+          .map((n) => (curSub === "ALL" ? { ...n, depth: 0, chev: "dot" } : n))
+      : baseNodes;
 
   const nodes = q
-    ? baseNodes.filter((n) => n.name.toLowerCase().includes(q))
-    : baseNodes;
+    ? assetFilteredNodes.filter((n) => n.name.toLowerCase().includes(q))
+    : assetFilteredNodes;
+
+  const activeActionItem = actionSheetItemName
+    ? all.find((n) => n.name === actionSheetItemName && !n.isFolder) || null
+    : null;
+
+  const handleOpenActionSheet = (itemName) => {
+    setActionSheetItemName(itemName);
+    setActionSheetMode("menu");
+    setRenameValue(itemName);
+    setRenameError("");
+  };
+
+  const handleCloseActionSheet = () => {
+    setActionSheetItemName(null);
+    setActionSheetMode("menu");
+    setRenameValue("");
+    setRenameError("");
+  };
+
+  const handleRenameSubmit = (e) => {
+    if (e) e.preventDefault();
+    if (!activeActionItem) return;
+    const result = actions.invRenameItem(activeActionItem.name, renameValue);
+    if (result && !result.ok) {
+      setRenameError(result.error);
+    } else {
+      handleCloseActionSheet();
+    }
+  };
 
   const handlePointerDown = (n) => {
     if (n.isFolder) return;
@@ -145,7 +215,7 @@ export default function Inventory() {
     } else if (state.invSelectMode) {
       actions.toggleInvSelectedItem(n.name);
     } else {
-      actions.notify(n.name + " — OPEN");
+      handleOpenActionSheet(n.name);
     }
   };
 
@@ -346,6 +416,154 @@ export default function Inventory() {
         </div>
       </div>
 
+      <div
+        role="group"
+        aria-label="Filter by asset type"
+        style={{
+          flex: "none",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          padding: bleed
+            ? `0 ${pad} calc(${pad} * 0.65) ${pad}`
+            : `0 calc(${pad} * 1.35) calc(${pad} * 0.75)`,
+        }}
+      >
+        {INVENTORY_ASSET_FILTERS.map((chip) => {
+          const isActive = activeAssetTypes.includes(chip.id);
+          return (
+            <KInteractive
+              key={chip.id}
+              as="button"
+              type="button"
+              aria-pressed={isActive}
+              label={`Filter ${chip.label}`}
+              onClick={() => actions.toggleInvAssetType(chip.id)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.6)`,
+                minHeight: "32px",
+                padding: `0 calc(${pad} * 0.75)`,
+                borderRadius: V.rs,
+                border: "1px solid " + (isActive ? V.pri : V.outv),
+                background: isActive ? V.pri : V.surf,
+                color: isActive ? V.onpri : V.ink2,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: isActive ? "700" : "500",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                letterSpacing: ".06em",
+              }}
+            >
+              <Icon name={chip.icon} size={13} />
+              <span>{chip.label}</span>
+            </KInteractive>
+          );
+        })}
+        {activeAssetTypes.length > 0 && (
+          <KInteractive
+            as="button"
+            type="button"
+            label="Clear asset type filters"
+            onClick={actions.clearInvAssetTypes}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+              minHeight: "32px",
+              padding: `0 calc(${pad} * 0.65)`,
+              borderRadius: V.rs,
+              border: "1px solid " + V.outv,
+              background: "transparent",
+              color: V.ink2,
+              cursor: "pointer",
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".06em",
+            }}
+          >
+            <Icon name="x" size={12} />
+            <span>CLEAR</span>
+          </KInteractive>
+        )}
+      </div>
+
+      {curSub === "RECENT" && (
+        <div
+          role="radiogroup"
+          aria-label="Recent time window"
+          style={{
+            flex: "none",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            padding: bleed
+              ? `0 ${pad} calc(${pad} * 0.65) ${pad}`
+              : `0 calc(${pad} * 1.35) calc(${pad} * 0.75)`,
+          }}
+        >
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              color: V.ink2,
+              letterSpacing: ".08em",
+              marginRight: "4px",
+            }}
+          >
+            WINDOW
+          </span>
+          {INVENTORY_RECENT_WINDOWS.map((win) => {
+            const checked = activeRecentWindow === win.id;
+            return (
+              <KInteractive
+                key={win.id}
+                as="button"
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                label={`Recent window ${win.label}`}
+                onClick={() => actions.setInvRecentWindow(win.id)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  minHeight: "30px",
+                  padding: `0 calc(${pad} * 0.75)`,
+                  borderRadius: V.rs,
+                  border: "1px solid " + (checked ? V.sec2 || V.pri : V.outv),
+                  background: checked ? V.priC : V.surf,
+                  color: checked ? V.onpriC : V.ink2,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: checked ? "700" : "500",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                  letterSpacing: ".05em",
+                }}
+              >
+                {win.label}
+              </KInteractive>
+            );
+          })}
+        </div>
+      )}
+
       <div style={invRecentStyle}>
         {INVENTORY_RECENTS.map((ir) => (
           <KInteractive
@@ -489,7 +707,8 @@ export default function Inventory() {
               RETRY INVENTORY FETCH
             </ActionButton>
           </SurfacePanel>
-        ) : nodes.length === 0 && q ? (
+        ) : nodes.length === 0 &&
+          (q || activeAssetTypes.length > 0 || curSub === "RECENT") ? (
           <div
             style={{
               padding: `calc(${pad} * 2) calc(${pad} * 1.35)`,
@@ -503,8 +722,9 @@ export default function Inventory() {
               color: V.ink2,
             }}
           >
-            No inventory items match &apos;{(state.invFilterQuery || "").trim()}
-            &apos;
+            {q
+              ? `No inventory items match '${(state.invFilterQuery || "").trim()}'`
+              : "No inventory items match the active filters"}
           </div>
         ) : isGrid ? (
           <div
@@ -861,6 +1081,7 @@ export default function Inventory() {
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
@@ -875,6 +1096,17 @@ export default function Inventory() {
               }}
             >
               <Icon name="shirt" size={16} /> WEAR
+            </ActionButton>
+            <ActionButton
+              flex={1}
+              label="Add selected items"
+              onClick={actions.invAddSelected}
+              style={{
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                letterSpacing: ".1em",
+              }}
+            >
+              <Icon name="plus" size={16} /> ADD
             </ActionButton>
             <ActionButton
               flex={1}
@@ -998,6 +1230,339 @@ export default function Inventory() {
           </div>
         </SurfacePanel>
       )}
+
+      <AccessibleDialogPortal
+        isOpen={Boolean(activeActionItem)}
+        onClose={handleCloseActionSheet}
+        role="dialog"
+        ariaLabelledby="inv-item-sheet-title"
+        ariaDescribedby="inv-item-sheet-desc"
+      >
+        {activeActionItem && (
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 1000,
+              background: "rgba(0,0,0,0.62)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: pad,
+            }}
+          >
+            <SurfacePanel
+              accent={V.pri}
+              pad="18px 16px"
+              style={{
+                width: "100%",
+                maxWidth: "360px",
+                background: V.surf,
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    minWidth: 0,
+                  }}
+                >
+                  <Icon
+                    name={activeActionItem.icon}
+                    size={18}
+                    style={{ color: V.pri, flexShrink: 0 }}
+                  />
+                  <span
+                    id="inv-item-sheet-title"
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.2",
+                        family: t.dfont,
+                      }),
+                      color: V.ink,
+                      overflow: "hidden",
+                      whiteSpace: "nowrap",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {activeActionItem.name}
+                  </span>
+                </div>
+                <ActionButton
+                  label="Close item actions"
+                  onClick={handleCloseActionSheet}
+                  style={{ minWidth: "36px", padding: "0 8px" }}
+                >
+                  <Icon name="x" size={15} />
+                </ActionButton>
+              </div>
+              <p
+                id="inv-item-sheet-desc"
+                style={{
+                  margin: 0,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.4",
+                    family: t.font,
+                  }),
+                  color: V.ink2,
+                  letterSpacing: ".06em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {(
+                  INVENTORY_ASSET_FILTERS.find(
+                    (f) => f.id === activeActionItem.assetType
+                  )?.label || "Item"
+                ).toUpperCase()}
+                {activeActionItem.tags.includes("worn") ? " · WORN" : ""}
+              </p>
+
+              {actionSheetMode === "rename" ? (
+                <form
+                  onSubmit={handleRenameSubmit}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  <FormInput
+                    aria-label="New item name"
+                    placeholder="Enter new item name…"
+                    value={renameValue}
+                    data-primary="true"
+                    aria-invalid={renameError ? "true" : undefined}
+                    onChange={(e) => {
+                      setRenameValue(e.target.value);
+                      if (renameError) setRenameError("");
+                    }}
+                    style={{
+                      width: "100%",
+                      boxSizing: "border-box",
+                      height: "44px",
+                      padding: `0 ${pad}`,
+                      border:
+                        "1px solid " +
+                        (renameError ? V.err || "#FF6C6C" : V.outv),
+                      borderRadius: V.rs,
+                      background: V.surf2,
+                      color: V.ink,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                    }}
+                  />
+                  {renameError && (
+                    <div
+                      role="alert"
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "500",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
+                        color: V.err || "#FF6C6C",
+                      }}
+                    >
+                      {renameError}
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
+                  >
+                    <ActionButton
+                      flex={1}
+                      label="Cancel rename"
+                      onClick={() => {
+                        setActionSheetMode("menu");
+                        setRenameError("");
+                      }}
+                    >
+                      BACK
+                    </ActionButton>
+                    <ActionButton
+                      as="button"
+                      type="submit"
+                      variant="primary"
+                      flex={1}
+                      label="Save item name"
+                    >
+                      SAVE NAME
+                    </ActionButton>
+                  </div>
+                </form>
+              ) : actionSheetMode === "move" ? (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  {targetFolders.map((folder) => (
+                    <ActionButton
+                      key={folder}
+                      fullWidth
+                      label={`Move item to ${folder}`}
+                      onClick={() => {
+                        actions.invMoveItem(activeActionItem.name, folder);
+                        handleCloseActionSheet();
+                      }}
+                      style={{
+                        justifyContent: "flex-start",
+                        padding: `0 ${pad}`,
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      <Icon name="folder" size={16} style={{ color: V.sec2 }} />
+                      <span>{folder}</span>
+                    </ActionButton>
+                  ))}
+                  <ActionButton
+                    fullWidth
+                    label="Cancel move"
+                    onClick={() => setActionSheetMode("menu")}
+                  >
+                    BACK
+                  </ActionButton>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
+                  >
+                    <ActionButton
+                      variant="primary"
+                      flex={1}
+                      data-primary="true"
+                      label={`Wear ${activeActionItem.name}`}
+                      onClick={() => {
+                        actions.invWearItem(activeActionItem.name);
+                        handleCloseActionSheet();
+                      }}
+                      style={{
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        letterSpacing: ".1em",
+                      }}
+                    >
+                      <Icon name="shirt" size={15} /> WEAR
+                    </ActionButton>
+                    <ActionButton
+                      flex={1}
+                      label={`Add ${activeActionItem.name}`}
+                      onClick={() => {
+                        actions.invAddItem(activeActionItem.name);
+                        handleCloseActionSheet();
+                      }}
+                      style={{
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        letterSpacing: ".1em",
+                      }}
+                    >
+                      <Icon name="plus" size={15} /> ADD
+                    </ActionButton>
+                  </div>
+                  <ActionButton
+                    fullWidth
+                    label={`Rename ${activeActionItem.name}`}
+                    onClick={() => {
+                      setRenameValue(activeActionItem.name);
+                      setRenameError("");
+                      setActionSheetMode("rename");
+                    }}
+                    style={{
+                      justifyContent: "flex-start",
+                      padding: `0 ${pad}`,
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      letterSpacing: ".08em",
+                    }}
+                  >
+                    <Icon name="pencil" size={15} /> RENAME
+                  </ActionButton>
+                  <ActionButton
+                    fullWidth
+                    label={`Move ${activeActionItem.name}`}
+                    onClick={() => setActionSheetMode("move")}
+                    style={{
+                      justifyContent: "flex-start",
+                      padding: `0 ${pad}`,
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      letterSpacing: ".08em",
+                    }}
+                  >
+                    <Icon name="folder-input" size={15} /> MOVE
+                  </ActionButton>
+                  <ActionButton
+                    fullWidth
+                    label={`Share ${activeActionItem.name}`}
+                    onClick={() => {
+                      actions.invShareItem(activeActionItem.name);
+                      handleCloseActionSheet();
+                    }}
+                    style={{
+                      justifyContent: "flex-start",
+                      padding: `0 ${pad}`,
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      letterSpacing: ".08em",
+                    }}
+                  >
+                    <Icon name="share-2" size={15} /> SHARE
+                  </ActionButton>
+                  <ActionButton
+                    variant="danger"
+                    fullWidth
+                    label={`Delete ${activeActionItem.name}`}
+                    onClick={() => {
+                      actions.invDeleteItem(activeActionItem.name);
+                      handleCloseActionSheet();
+                    }}
+                    style={{
+                      justifyContent: "flex-start",
+                      padding: `0 ${pad}`,
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      letterSpacing: ".08em",
+                    }}
+                  >
+                    <Icon name="trash-2" size={15} /> DELETE
+                  </ActionButton>
+                </div>
+              )}
+            </SurfacePanel>
+          </div>
+        )}
+      </AccessibleDialogPortal>
 
       <AccessibleDialogPortal
         isOpen={Boolean(state.invPurgeModal)}

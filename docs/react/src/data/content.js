@@ -862,26 +862,125 @@ export const REGIONS = [
   ["Sansara Ridge", "0 avatars · general"],
 ];
 
-// [name, icon, depth, parent, version]
+// [name, icon, depth, parent, version, tags, meta]
 // The tree gained leaves under Clothing and Body Parts so the WORN sub-view has
-// something to list: the 6th field tags an item `worn`, `recent` or both.
+// something to list: the 6th field tags an item `worn`, `recent` or both, and
+// the 7th field provides `assetType` and `createdHoursAgo` for asset-type and
+// Recent time-window filtering.
+export const INVENTORY_ASSET_FILTERS = [
+  { id: "objects", label: "OBJECTS", icon: "box" },
+  { id: "clothing", label: "CLOTHING", icon: "shirt" },
+  { id: "body_parts", label: "BODY PARTS", icon: "user" },
+  { id: "landmarks", label: "LANDMARKS", icon: "map-pin" },
+  { id: "textures", label: "TEXTURES", icon: "image" },
+  { id: "scripts", label: "SCRIPTS", icon: "file-code" },
+];
+
+export const INVENTORY_RECENT_WINDOWS = [
+  { id: "since_login", label: "Since login", maxHours: 6 },
+  { id: "24h", label: "24h", maxHours: 24 },
+  { id: "7d", label: "7d", maxHours: 24 * 7 },
+  { id: "30d", label: "30d", maxHours: 24 * 30 },
+];
+
 export const INVENTORY_SOURCE = [
   ["Inventory", "folder-root", 0, null, "v42"],
   ["Objects", "box", 1, "Inventory", "v18"],
-  ["Sunset Lamp v3", "box", 2, "Objects", "", ["recent"]],
-  ["Roof Kit (unpacked)", "box", 2, "Objects", "", ["recent"]],
+  [
+    "Sunset Lamp v3",
+    "box",
+    2,
+    "Objects",
+    "",
+    ["recent"],
+    { assetType: "objects", createdHoursAgo: 2 },
+  ],
+  [
+    "Roof Kit (unpacked)",
+    "box",
+    2,
+    "Objects",
+    "",
+    ["recent"],
+    { assetType: "objects", createdHoursAgo: 18 },
+  ],
   ["Clothing", "shirt", 1, "Inventory", "v9"],
-  ["Urban Jacket", "shirt", 2, "Clothing", "", ["worn"]],
-  ["Dark Jeans", "shirt", 2, "Clothing", "", ["worn"]],
-  ["Work Boots", "shirt", 2, "Clothing", "", ["worn", "recent"]],
+  [
+    "Urban Jacket",
+    "shirt",
+    2,
+    "Clothing",
+    "",
+    ["worn"],
+    { assetType: "clothing", createdHoursAgo: 900 },
+  ],
+  [
+    "Dark Jeans",
+    "shirt",
+    2,
+    "Clothing",
+    "",
+    ["worn"],
+    { assetType: "clothing", createdHoursAgo: 960 },
+  ],
+  [
+    "Work Boots",
+    "shirt",
+    2,
+    "Clothing",
+    "",
+    ["worn", "recent"],
+    { assetType: "clothing", createdHoursAgo: 4 },
+  ],
   ["Body Parts", "user", 1, "Inventory", "v4"],
-  ["Ruth Classic Mesh", "user", 2, "Body Parts", "", ["worn"]],
-  ["Shape — Nyx v4", "user", 2, "Body Parts", "", ["worn"]],
+  [
+    "Ruth Classic Mesh",
+    "user",
+    2,
+    "Body Parts",
+    "",
+    ["worn"],
+    { assetType: "body_parts", createdHoursAgo: 1440 },
+  ],
+  [
+    "Shape — Nyx v4",
+    "user",
+    2,
+    "Body Parts",
+    "",
+    ["worn"],
+    { assetType: "body_parts", createdHoursAgo: 1200 },
+  ],
   ["Landmarks", "map-pin", 1, "Inventory", "v12"],
-  ["Bay City — Hollywood", "map-pin", 2, "Landmarks", "", ["recent"]],
+  [
+    "Bay City — Hollywood",
+    "map-pin",
+    2,
+    "Landmarks",
+    "",
+    ["recent"],
+    { assetType: "landmarks", createdHoursAgo: 72 },
+  ],
   ["Textures", "image", 1, "Inventory", "v31"],
-  ["Brass Panel 512", "image", 2, "Textures", "", ["recent"]],
+  [
+    "Brass Panel 512",
+    "image",
+    2,
+    "Textures",
+    "",
+    ["recent"],
+    { assetType: "textures", createdHoursAgo: 240 },
+  ],
   ["Scripts", "file-code", 1, "Inventory", "v7"],
+  [
+    "Door Controller v2",
+    "file-code",
+    2,
+    "Scripts",
+    "",
+    ["recent"],
+    { assetType: "scripts", createdHoursAgo: 12 },
+  ],
   ["Trash", "trash-2", 1, "Inventory", "v2"],
 ];
 export const INVENTORY_FOLDERS = [
