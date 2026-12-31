@@ -54,6 +54,24 @@ describe("Overlay Archetype Reference Views", () => {
     expect(WORLD_HUD_DRAWERS).toHaveLength(5);
     expect(screen.getByText(/PhototoolsDrawer\.kt/i)).toBeInTheDocument();
 
+    const dofSwitch = screen.getByRole("switch", { name: "Depth of Field" });
+    expect(dofSwitch).toHaveClass("form-switch");
+    expect(dofSwitch).toHaveAttribute("aria-checked", "true");
+    expect(dofSwitch).toHaveAttribute("aria-labelledby");
+    expect(dofSwitch.style.position).toBe("relative");
+
+    fireEvent.click(dofSwitch);
+    expect(dofSwitch).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.keyDown(dofSwitch, { key: " " });
+    expect(dofSwitch).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.keyDown(dofSwitch, { key: "Enter" });
+    expect(dofSwitch).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.click(screen.getByRole("button", { name: "RESET PRESET" }));
+    expect(dofSwitch).toHaveAttribute("aria-checked", "true");
+
     fireEvent.click(screen.getByRole("tab", { name: "Poser" }));
     expect(screen.getByText(/PoserDrawer\.kt/i)).toBeInTheDocument();
 

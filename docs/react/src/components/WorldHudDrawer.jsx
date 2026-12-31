@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
+import FormSwitch from "./FormSwitch.jsx";
 import Icon from "./Icon.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
@@ -387,7 +388,7 @@ export default function WorldHudDrawer({
                     [`${drawer.id}:${s.key}`]: Number(e.target.value),
                   }))
                 }
-                style={{ width: "100%", accentColor: V.pri }}
+                style={{ width: "100%", minHeight: "24px", accentColor: V.pri }}
               />
             </label>
           );
@@ -396,24 +397,26 @@ export default function WorldHudDrawer({
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
           {drawer.toggles.map((tg) => {
             const on = getToggleVal(tg);
+            const labelId = `world-hud-toggle-${drawer.id}-${tg.key}-label`;
+            const setToggle = (next) =>
+              setToggleValues((prev) => ({
+                ...prev,
+                [`${drawer.id}:${tg.key}`]: next,
+              }));
             return (
-              <button
+              <div
                 key={tg.key}
-                type="button"
-                role="switch"
-                aria-checked={on}
-                onClick={() =>
-                  setToggleValues((prev) => ({
-                    ...prev,
-                    [`${drawer.id}:${tg.key}`]: !on,
-                  }))
-                }
+                onClick={(e) => {
+                  if (e.target.closest(".form-switch")) return;
+                  setToggle(!on);
+                }}
                 style={{
                   minHeight: "44px",
                   padding: "0 12px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
+                  gap: "12px",
                   border: "1px solid " + (on ? V.pri : V.outv),
                   borderRadius: V.rs,
                   background: V.surf2,
@@ -427,11 +430,13 @@ export default function WorldHudDrawer({
                   }),
                 }}
               >
-                <span>{tg.label}</span>
-                <span style={{ color: on ? V.pri : V.ink2, fontWeight: 700 }}>
-                  {on ? "ON" : "OFF"}
-                </span>
-              </button>
+                <span id={labelId}>{tg.label}</span>
+                <FormSwitch
+                  checked={on}
+                  onChange={setToggle}
+                  aria-labelledby={labelId}
+                />
+              </div>
             );
           })}
         </div>

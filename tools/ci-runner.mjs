@@ -259,9 +259,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -2009,6 +2012,244 @@ async function taskA11yAudit() {
             autocompleteCandidates,
           };
         });
+
+        // 3. Interactive Overlay Hit-Target Audit (WCAG 2.2 SC 2.5.8 / D36)
+        // Opens WorldHudDrawer and WornHudPanel in Playwright and verifies via
+        // document.elementFromPoint that no sibling pseudo-element occludes
+        // interactive buttons, tabs, sliders, or switches.
+        if (targetUrl.endsWith("/docs/index.html")) {
+          const checkOverlayHitTargets = async (rootSelector, overlayName) => {
+            return page.evaluate(
+              ({ selector, name }) => {
+                const root = document.querySelector(selector);
+                if (!root) {
+                  return {
+                    checkedCount: 0,
+                    issues: [
+                      {
+                        type: "hit-target-missing-overlay",
+                        element: selector,
+                        snippet: selector,
+                        message: `[${name}] Expected overlay container "${selector}" was not found`,
+                      },
+                    ],
+                  };
+                }
+
+                const controls = Array.from(
+                  root.querySelectorAll(
+                    'button, [role="button"], [role="tab"], [role="switch"], input, select, textarea, a[href]'
+                  )
+                ).filter((el) => {
+                  if (el.offsetParent === null) return false;
+                  const st = window.getComputedStyle(el);
+                  return (
+                    st.visibility !== "hidden" &&
+                    st.display !== "none" &&
+                    st.pointerEvents !== "none"
+                  );
+                });
+
+                const overlayIssues = [];
+                let checkedCount = 0;
+
+                for (const el of controls) {
+                  el.scrollIntoView({ block: "center", inline: "center" });
+                  const rect = el.getBoundingClientRect();
+                  if (rect.width <= 0 || rect.height <= 0) continue;
+                  checkedCount++;
+
+                  const label =
+                    el.getAttribute("aria-label") ||
+                    el.getAttribute("data-testid") ||
+                    (el.innerText || el.textContent || "").trim() ||
+                    el.tagName.toLowerCase();
+
+                  if (rect.width < 24 || rect.height < 24) {
+                    overlayIssues.push({
+                      type: "hit-target-too-small",
+                      element: el.tagName.toLowerCase(),
+                      snippet: el.outerHTML.slice(0, 100),
+                      message: `[${name}] Target "${label}" is ${Math.round(
+                        rect.width
+                      )}x${Math.round(
+                        rect.height
+                      )}px (< 24x24px WCAG 2.2 SC 2.5.8 minimum)`,
+                    });
+                  }
+
+                  const cx = rect.left + rect.width / 2;
+                  const cy = rect.top + rect.height / 2;
+                  const hit = document.elementFromPoint(cx, cy);
+                  if (!hit || (hit !== el && !el.contains(hit))) {
+                    const hitDesc = hit
+                      ? `${hit.tagName.toLowerCase()}${
+                          hit.getAttribute("role")
+                            ? `[role="${hit.getAttribute("role")}"]`
+                            : ""
+                        }${
+                          hit.getAttribute("aria-label")
+                            ? `[aria-label="${hit.getAttribute("aria-label")}"]`
+                            : ""
+                        }`
+                      : "null";
+                    overlayIssues.push({
+                      type: "hit-target-occluded",
+                      element: el.tagName.toLowerCase(),
+                      snippet: el.outerHTML.slice(0, 100),
+                      message: `[${name}] Interactive target "${label}" center (${Math.round(
+                        cx
+                      )}, ${Math.round(
+                        cy
+                      )}) is occluded by ${hitDesc} (WCAG 2.2 SC 2.5.8)`,
+                    });
+                  }
+                }
+
+                return { checkedCount, issues: overlayIssues };
+              },
+              { selector: rootSelector, name: overlayName }
+            );
+          };
+
+          // 3a. WorldHudDrawer overlay hit-target & interaction check
+          const worldHudBtn = page.getByRole("button", {
+            name: "World HUD Drawer",
+          });
+          await worldHudBtn.click();
+          await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+            state: "visible",
+            timeout: 5000,
+          });
+
+          const drawerAudit = await checkOverlayHitTargets(
+            '[data-archetype="world-hud-drawer"]',
+            "WorldHudDrawer"
+          );
+          auditResults.auditedNodes += drawerAudit.checkedCount;
+          auditResults.issues.push(...drawerAudit.issues);
+
+          // Verify real pointer clicks reach tabs, switches, RESET PRESET, and CLOSE
+          if (drawerAudit.issues.length === 0) {
+            const drawerScope = page.locator(
+              '[data-archetype="world-hud-drawer"]'
+            );
+            const firstSwitch = drawerScope.locator('[role="switch"]').first();
+            const beforeChecked =
+              await firstSwitch.getAttribute("aria-checked");
+            await firstSwitch.click({ timeout: 5000 });
+            const afterChecked = await firstSwitch.getAttribute("aria-checked");
+            if (beforeChecked === afterChecked) {
+              auditResults.issues.push({
+                type: "hit-target-click-failed",
+                element: "span[role='switch']",
+                snippet: "WorldHudDrawer switch",
+                message:
+                  "[WorldHudDrawer] Clicking switch did not toggle aria-checked state",
+              });
+            }
+
+            await drawerScope
+              .getByRole("tab", { name: "Poser" })
+              .click({ timeout: 5000 });
+            await drawerScope
+              .getByRole("button", { name: "RESET PRESET" })
+              .click({ timeout: 5000 });
+            await drawerScope
+              .getByRole("button", { name: "Close World HUD Drawer" })
+              .click({ timeout: 5000 });
+            await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+              state: "detached",
+              timeout: 5000,
+            });
+          } else {
+            await page.keyboard.press("Escape");
+            await page
+              .waitForSelector('[data-archetype="world-hud-drawer"]', {
+                state: "detached",
+                timeout: 5000,
+              })
+              .catch(() => {});
+          }
+
+          // 3b. WornHudPanel overlay hit-target & interaction check
+          await page
+            .getByRole("button", { name: "iPhone 15 Pro", exact: true })
+            .click({ timeout: 5000 });
+          await page
+            .getByRole("button", { name: "3D View", exact: true })
+            .click({ timeout: 5000 });
+          const hudPickerTrigger = page.locator(
+            '[aria-label="Open HUD picker"]'
+          );
+          await hudPickerTrigger.waitFor({ state: "visible", timeout: 5000 });
+          await hudPickerTrigger.click({ timeout: 5000 });
+          await page.waitForSelector('[data-testid="worn-hud-panel"]', {
+            state: "visible",
+            timeout: 5000,
+          });
+
+          const wornHudAudit = await checkOverlayHitTargets(
+            '[data-testid="worn-hud-panel"]',
+            "WornHudPanel"
+          );
+          auditResults.auditedNodes += wornHudAudit.checkedCount;
+          auditResults.issues.push(...wornHudAudit.issues);
+
+          // Verify real pointer clicks reach visibility switch, Detach, Re-attach, and DONE
+          if (wornHudAudit.issues.length === 0) {
+            const wornPanel = page.locator('[data-testid="worn-hud-panel"]');
+            const wornSwitch = wornPanel.locator('[role="switch"]').first();
+            const wornBefore = await wornSwitch.getAttribute("aria-checked");
+            await wornSwitch.click({ timeout: 5000 });
+            const wornAfter = await wornSwitch.getAttribute("aria-checked");
+            if (wornBefore === wornAfter) {
+              auditResults.issues.push({
+                type: "hit-target-click-failed",
+                element: "span[role='switch']",
+                snippet: "WornHudPanel switch",
+                message:
+                  "[WornHudPanel] Clicking visibility switch did not toggle aria-checked state",
+              });
+            }
+
+            await wornPanel
+              .locator('[data-testid^="worn-hud-detach-"]')
+              .first()
+              .click({ timeout: 5000 });
+            const reattachBtn = wornPanel
+              .locator('[data-testid^="worn-hud-reattach-"]')
+              .first();
+            await reattachBtn.waitFor({ state: "visible", timeout: 5000 });
+            const wornReattachAudit = await checkOverlayHitTargets(
+              '[data-testid="worn-hud-panel"]',
+              "WornHudPanel (with detached HUD)"
+            );
+            auditResults.auditedNodes += wornReattachAudit.checkedCount;
+            auditResults.issues.push(...wornReattachAudit.issues);
+
+            if (wornReattachAudit.issues.length === 0) {
+              await reattachBtn.click({ timeout: 5000 });
+              await wornPanel
+                .locator('[data-testid="worn-hud-panel-done"]')
+                .click({ timeout: 5000 });
+              await page.waitForSelector('[data-testid="worn-hud-panel"]', {
+                state: "detached",
+                timeout: 5000,
+              });
+            }
+          }
+
+          const overlayHitErrors = auditResults.issues.filter((i) =>
+            i.type.startsWith("hit-target-")
+          );
+          if (overlayHitErrors.length === 0) {
+            log(
+              `Overlay hit-target audit passed for WorldHudDrawer (${drawerAudit.checkedCount} controls) and WornHudPanel (${wornHudAudit.checkedCount} controls).`,
+              "success"
+            );
+          }
+        }
 
         await browser.close();
         break;
