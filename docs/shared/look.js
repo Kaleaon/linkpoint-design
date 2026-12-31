@@ -208,14 +208,7 @@ export function cardAccentStyle(cardKind, V, accent) {
   };
 }
 
-export function panelLook(
-  V,
-  LK,
-  pad,
-  accent,
-  layoutIdOrOptions,
-  maybeOptions
-) {
+export function panelLook(V, LK, pad, accent, layoutIdOrOptions, maybeOptions) {
   let layoutId;
   let options = {};
   if (layoutIdOrOptions && typeof layoutIdOrOptions === "object") {
@@ -274,9 +267,7 @@ export function panelLook(
       cardKind === "bevel" && (V?.rp === "0px" || V?.rs === "0px");
     const shadowPolicy =
       LK?.shadowPolicy ||
-      (layoutId === "brutalist" ||
-      layoutId === "metro" ||
-      layoutId === "lcars"
+      (layoutId === "brutalist" || layoutId === "metro" || layoutId === "lcars"
         ? "none"
         : isSharpBevel
           ? "bevel"

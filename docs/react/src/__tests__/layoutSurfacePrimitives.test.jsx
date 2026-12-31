@@ -193,9 +193,18 @@ describe("Shared layout surface primitives contract", () => {
           s.background,
           `${layoutId} should emit backgroundColor longhand instead of background shorthand`
         ).toBeUndefined();
-        expect(s.backgroundColor, `${layoutId} should define backgroundColor`).toBeTruthy();
+        expect(
+          s.backgroundColor,
+          `${layoutId} should define backgroundColor`
+        ).toBeTruthy();
 
-        for (const tone of ["default", "recessed", "elevated", "primary", "ghost"]) {
+        for (const tone of [
+          "default",
+          "recessed",
+          "elevated",
+          "primary",
+          "ghost",
+        ]) {
           const toned = panelLook(
             tokens.V,
             tokens.LK,
@@ -394,7 +403,9 @@ describe("Shared layout surface primitives contract", () => {
       );
       expect(retroDashed.borderTopStyle).toBe("dashed");
       expect(retroDashed.borderBottomStyle).toBe("dashed");
-      expect(retroDashed.borderTopColor).not.toBe(retroDashed.borderBottomColor);
+      expect(retroDashed.borderTopColor).not.toBe(
+        retroDashed.borderBottomColor
+      );
 
       const m3Tokens = getTokens("material3");
       const m3Dashed = panelLook(
@@ -709,7 +720,9 @@ describe("Shared layout surface primitives contract", () => {
         while ((match = openRe.exec(source)) !== null) {
           const start = match.index;
           const tagLineNo = source.slice(0, start).split("\n").length;
-          if (/ktheme-ignore|ktheme-style-lint-disable/.test(lines[tagLineNo - 1])) {
+          if (
+            /ktheme-ignore|ktheme-style-lint-disable/.test(lines[tagLineNo - 1])
+          ) {
             continue;
           }
           // Walk to matching '>' outside braces/strings
@@ -741,7 +754,9 @@ describe("Shared layout surface primitives contract", () => {
           const styleBody = tag.slice(styleMatch.index);
           let propMatch;
           FORBIDDEN_SURFACE_PROPS_RE.lastIndex = 0;
-          while ((propMatch = FORBIDDEN_SURFACE_PROPS_RE.exec(styleBody)) !== null) {
+          while (
+            (propMatch = FORBIDDEN_SURFACE_PROPS_RE.exec(styleBody)) !== null
+          ) {
             const absOffset = start + styleMatch.index + propMatch.index;
             const propLineNo = source.slice(0, absOffset).split("\n").length;
             if (
@@ -789,7 +804,7 @@ describe("Shared layout surface primitives contract", () => {
 
       // Verify regression fixture triggers both the unit audit and scripts/ktheme-style-lint.py
       const badFixture =
-        'export function Demo({ V }) { return <SurfacePanel style={{ background: V.surf2 }} />; }\n';
+        "export function Demo({ V }) { return <SurfacePanel style={{ background: V.surf2 }} />; }\n";
       expect(findSurfacePanelOverrides(badFixture)).toEqual([
         { line: 1, prop: "background" },
       ]);
@@ -818,7 +833,7 @@ describe("Shared layout surface primitives contract", () => {
 
         // Escape hatch with ktheme-ignore passes both checks
         const ignoredFixture =
-          'export function Demo({ V }) { return <SurfacePanel style={{ background: V.surf2 }} />; } // ktheme-ignore\n';
+          "export function Demo({ V }) { return <SurfacePanel style={{ background: V.surf2 }} />; } // ktheme-ignore\n";
         expect(findSurfacePanelOverrides(ignoredFixture)).toEqual([]);
         const ignoredFile = path.join(tmpDir, "IgnoredSurfacePanel.jsx");
         fs.writeFileSync(ignoredFile, ignoredFixture);
