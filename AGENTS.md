@@ -23,8 +23,24 @@ This runs formatting (`prettier`, whitespace/EOF checks), YAML/JSON syntax check
 
 ### 2. React Unit Tests
 
+Both local runs and CI resolve `@ktheme/react` and `@ktheme/tokens` from the vendored tarballs locked in `docs/react/package-lock.json` (`vendor/ktheme-react-*.tgz` and `vendor/ktheme-tokens-*.tgz`) by default—no sibling `../Ktheme` checkout is required or automatically used.
+
 Install dependencies in `docs/react` if needed (`cd docs/react && npm ci`), then run the Vitest suite:
 
 ```bash
 cd docs/react && npm test
 ```
+
+#### Opt-in Local Ktheme Override
+
+When co-developing uncommitted changes in a sibling `Ktheme` checkout, opt in explicitly via an environment variable so Vite/Vitest alias `@ktheme/react` (and its `/studio` and `/support` subpaths) to your local checkout:
+
+```bash
+# Point to either the Ktheme repository root or its packages/react directory
+KTHEME_LOCAL_PATH=/path/to/Ktheme npm test
+
+# Or use the default sibling checkout at ../Ktheme (relative to the repo root)
+USE_LOCAL_KTHEME=1 npm test
+```
+
+If an override variable is set and the target directory does not contain a valid `@ktheme/react` checkout, Vite fails immediately with a descriptive error.
