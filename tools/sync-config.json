@@ -7,10 +7,28 @@
   },
 
   "output": "docs/react-linkpoint-todo.md",
+  "state_file": "tools/sync-state.json",
   "cache_dir": ".cache/react-linkpoint.git",
 
   "first_run_max_commits": 40,
   "include_merges": false,
+
+  "_note_include_paths": [
+    "Allowlist of upstream design and UI paths. A commit whose non-ignored files",
+    "touch zero paths matching include_paths is skipped so viewer protocol, CI,",
+    "and platform-only churn never enters docs/react-linkpoint-todo.md."
+  ],
+  "include_paths": [
+    "packages/design-system/**",
+    "src/screens/**",
+    "src/views/**",
+    "src/components/**",
+    "src/ui/**",
+    "src/theme/**",
+    "src/index.css",
+    "**/*.css",
+    "public/manifest.webmanifest"
+  ],
 
   "_note_skip_subjects": [
     "Upstream runs its own sync in the opposite direction (scripts/sync-design.ts",
@@ -35,12 +53,22 @@
   ],
 
   "_note_areas": [
-    "First match wins, so order these most-specific first. A commit is filed under",
-    "the area holding most of its changed files; every other area it touches is",
-    "listed on the item. 'tests' sits late on purpose: a commit that changes one",
-    "screen and one test should read as screen work, not test work."
+    "First match wins, so order these most-specific first. An area with",
+    "'priority': true takes primary ownership whenever any changed file matches",
+    "it (so packages/design-system/** always routes to Design system). Otherwise",
+    "a commit is filed under the area holding most of its changed files; every",
+    "other area it touches is listed on the item. 'tests' sits late on purpose: a",
+    "commit that changes one screen and one test should read as screen work, not",
+    "test work."
   ],
   "areas": [
+    {
+      "id": "design_system",
+      "title": "Design system",
+      "priority": true,
+      "match": ["packages/design-system/**"],
+      "targets": ["`docs/react/src/components/`", "`docs/react/src/theme/`"]
+    },
     {
       "id": "screens",
       "title": "Screens",

@@ -38,9 +38,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Check out linkpoint-design
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Build the todo list from upstream commits
         id: sync
@@ -49,16 +52,26 @@ jobs:
         env:
           SINCE: ${{ inputs.since }}
 
-      - name: Commit the list if it moved
+      - name: Open or update sync pull request
         if: steps.sync.outputs.changed == 'true'
-        env:
-          NEW_ITEMS: ${{ steps.sync.outputs.new_items }}
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/react-linkpoint-todo.md
-          git commit -m "chore(todo): schedule $NEW_ITEMS upstream change(s) from React-Linkpoint"
-          git push
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/sync-react-linkpoint-todos
+          delete-branch: true
+          commit-message: "chore(todo): sync ${{ steps.sync.outputs.new_items }} upstream change(s) from React-Linkpoint"
+          author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          committer: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          title: "chore(todo): sync upstream React-Linkpoint design backlog"
+          body: |
+            Automated sync of upstream design and UI commits from `Kaleaon/React-Linkpoint`.
+
+            - **New items scheduled:** ${{ steps.sync.outputs.new_items }}
+            - **Open items in total:** ${{ steps.sync.outputs.open_items }}
+
+            Include `Upstream-SHA: <sha>` or `Closes-Upstream: <sha>` in porting commit messages to close items automatically on the next sync.
+          add-paths: |
+            docs/react-linkpoint-todo.md
+            tools/sync-state.json
 
       - name: Summary
         env:
