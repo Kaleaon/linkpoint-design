@@ -19,6 +19,7 @@ function FloaterWindow({
   titleBarHeight,
   isTitlebarChrome: isTitlebarChromeProp,
   isSweepDesk,
+  isStargateDesk = false,
   V,
   t,
   LK,
@@ -82,7 +83,12 @@ function FloaterWindow({
           isActive,
           isShaded,
           isSweepDesk,
-          layoutId: t?.nav === "TILES" ? "metro" : undefined,
+          isStargateDesk,
+          layoutId: isStargateDesk
+            ? "stargate"
+            : t?.nav === "TILES"
+              ? "metro"
+              : undefined,
         }),
         overflow: "hidden",
       }}
@@ -98,11 +104,12 @@ function FloaterWindow({
           display: "flex",
           alignItems: "center",
           gap: isTitlebarChrome ? "4px" : "7px",
-          padding: isSweepDesk
-            ? "0 5px 0 0"
-            : isTitlebarChrome
-              ? "0 3px 0 8px"
-              : "0 5px 0 9px",
+          padding:
+            isSweepDesk || isStargateDesk
+              ? "0 5px 0 0"
+              : isTitlebarChrome
+                ? "0 3px 0 8px"
+                : "0 5px 0 9px",
           background: isActive ? V.pri : isTitlebarChrome ? V.sec : V.surf2,
           color: isActive
             ? ink(V.pri, [V.onpri, V.bg, V.ink])
@@ -143,6 +150,34 @@ function FloaterWindow({
             }}
           >
             {isActive ? "LCARS" : "SYS"}
+          </span>
+        )}
+        {!isSweepDesk && isStargateDesk && (
+          <span
+            data-testid="stargate-floater-badge"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              height: "100%",
+              padding: "0 10px 0 8px",
+              background: isActive ? V.sec : V.sec2,
+              color: isActive
+                ? ink(V.sec, [V.onsec, V.bg, V.ink])
+                : ink(V.sec2, [V.bg, V.onsec, V.ink]),
+              borderRadius: "0px",
+              clipPath: "polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%)",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              letterSpacing: ".12em",
+              flex: "none",
+              marginRight: "4px",
+            }}
+          >
+            {isActive ? "SGC" : "CHEV"}
           </span>
         )}
         <Icon name={floater.icon} size={13} />
@@ -430,6 +465,7 @@ function areFloaterPropsEqual(prev, next) {
     prev.titleBarHeight === next.titleBarHeight &&
     prev.isTitlebarChrome === next.isTitlebarChrome &&
     prev.isSweepDesk === next.isSweepDesk &&
+    prev.isStargateDesk === next.isStargateDesk &&
     prev.V === next.V &&
     prev.t === next.t &&
     prev.LK === next.LK &&

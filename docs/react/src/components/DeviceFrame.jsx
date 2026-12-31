@@ -4,6 +4,7 @@ import SkipLink from "./SkipLink.jsx";
 import MenuBar from "./MenuBar.jsx";
 import Shell from "./Shell.jsx";
 import ConsoleFrame from "./ConsoleFrame.jsx";
+import StargateCommandFrame from "./StargateCommandFrame.jsx";
 import FloatersDesktop from "./FloatersDesktop.jsx";
 import SystemDialog from "./SystemDialog.jsx";
 import Toast from "./Toast.jsx";
@@ -18,7 +19,7 @@ import { ShellContext } from "../context/ShellContext.jsx";
 // in docs/index.html; this root deliberately fills its host viewport.
 export default function DeviceFrame() {
   const { state } = useAppStateContext();
-  const { V, t, LK, isFloat, isConsole } = useTheme();
+  const { V, t, LK, isFloat, isConsole, isStargateConsole } = useTheme();
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
   const shellValue = useMemo(() => ({ openThemeStudio }), [openThemeStudio]);
@@ -68,6 +69,8 @@ export default function DeviceFrame() {
           <div style={cfWrap} data-cf-wrap="true">
             {isConsole ? (
               <ConsoleFrame />
+            ) : isStargateConsole ? (
+              <StargateCommandFrame />
             ) : isFloat ? (
               <FloatersDesktop />
             ) : (

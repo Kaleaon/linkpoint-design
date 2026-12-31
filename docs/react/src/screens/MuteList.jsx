@@ -8,6 +8,38 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
+import { resolveTintedSurfaceColors } from "../theme/look.js";
+
+function BlockedTypeBadge({ icon, tintColor, V, layoutId }) {
+  const isBrutalist = layoutId === "brutalist";
+  const badgeColors = resolveTintedSurfaceColors({
+    parentSurface: V.surfaceContainer || V.surf,
+    tintColor: tintColor || V.warn,
+    blendFraction: 0.16,
+    brutalist: isBrutalist,
+  });
+  return (
+    <SurfacePanel
+      pad="0"
+      data-blocked-type-badge="true"
+      data-brutalist-opaque={isBrutalist ? "true" : "false"}
+      style={{
+        width: "36px",
+        height: "36px",
+        borderRadius: V.rs,
+        background: badgeColors.containerColor,
+        borderColor: badgeColors.borderColor,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        color: badgeColors.iconColor,
+      }}
+    >
+      <Icon name={icon} size={18} />
+    </SurfacePanel>
+  );
+}
 
 const INITIAL_MUTED_AVATARS = [
   {
@@ -78,7 +110,13 @@ const INITIAL_MUTED_SOUNDS = [
 export default function MuteList() {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
+  const {
+    V,
+    t,
+    LK = {},
+    pad = "var(--ktheme-pad, 12px)",
+    layoutId = V?.layoutId,
+  } = useTheme();
   const curSub = subView(state, "Mute List") || "AVATARS";
 
   const [avatars, setAvatars] = useState(INITIAL_MUTED_AVATARS);
@@ -337,22 +375,12 @@ export default function MuteList() {
                         gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       }}
                     >
-                      <div
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: V.rs,
-                          background: V.surf2,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexShrink: 0,
-                          color: V.warn || "#f59e0b",
-                          border: "1px solid " + V.outv,
-                        }}
-                      >
-                        <Icon name="user-x" size={18} />
-                      </div>
+                      <BlockedTypeBadge
+                        icon="user-x"
+                        tintColor={V.warn || "#f59e0b"}
+                        V={V}
+                        layoutId={layoutId}
+                      />
                       <div>
                         <div
                           style={{
@@ -514,22 +542,12 @@ export default function MuteList() {
                         gap: LK?.gap || "var(--ktheme-gap, 8px)",
                       }}
                     >
-                      <div
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: V.rs,
-                          background: V.surf2,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexShrink: 0,
-                          color: V.ink2,
-                          border: "1px solid " + V.outv,
-                        }}
-                      >
-                        <Icon name="box" size={18} />
-                      </div>
+                      <BlockedTypeBadge
+                        icon="box"
+                        tintColor={V.ink2}
+                        V={V}
+                        layoutId={layoutId}
+                      />
                       <div>
                         <div
                           style={{
@@ -639,22 +657,12 @@ export default function MuteList() {
                       gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
-                    <div
-                      style={{
-                        width: "36px",
-                        height: "36px",
-                        borderRadius: V.rs,
-                        background: V.surf2,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                        color: V.ink2,
-                        border: "1px solid " + V.outv,
-                      }}
-                    >
-                      <Icon name="volume-x" size={18} />
-                    </div>
+                    <BlockedTypeBadge
+                      icon="volume-x"
+                      tintColor={V.ink2}
+                      V={V}
+                      layoutId={layoutId}
+                    />
                     <div>
                       <div
                         style={{

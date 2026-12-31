@@ -107,11 +107,13 @@ export default function World3D() {
     headLook,
     isFloat,
     isConsole,
+    isStargateConsole,
     LK = {},
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
-  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const showBareThemeTrigger =
+    headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const [pieMenu, setPieMenu] = useState(null);
   const [actionSheetTarget, setActionSheetTarget] = useState(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(

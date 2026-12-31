@@ -36,11 +36,13 @@ export default function Login() {
     headLook,
     isFloat,
     isConsole,
+    isStargateConsole,
     LK = {},
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
-  const showBareThemeTrigger = headLook === "none" && !isFloat && !isConsole;
+  const showBareThemeTrigger =
+    headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const [animatedLogo, setAnimatedLogo] = useState(true);
 
