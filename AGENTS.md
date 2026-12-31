@@ -28,3 +28,12 @@ Install dependencies in `docs/react` if needed (`cd docs/react && npm ci`), then
 ```bash
 cd docs/react && npm test
 ```
+
+### 3. Node Tooling Tests
+
+Run the standalone Node.js tooling test suites executed by CI:
+
+```bash
+npm run test:layouts
+npm run test:schema-validator
+```
