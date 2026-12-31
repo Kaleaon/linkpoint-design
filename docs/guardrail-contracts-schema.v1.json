@@ -1,0 +1,389 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/guardrail-contracts-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical static UI guardrail contracts schema (v1)",
+  "description": "Schema for docs/guardrail-contracts.v1.json: declares shared static UI guardrail rules across linkpoint-design, Linkpoint-Android, and Linkpoint-Apple while preserving platform-native lexers and ratcheted allowlists.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "id",
+    "description",
+    "rawColors",
+    "fixedFontSizes",
+    "accessibleControlWrappers",
+    "focusRingPairing",
+    "plainButtonRatchet",
+    "rtlDirectionalSymbols",
+    "exemptionCommentPrefixes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/guardrail-contracts-schema.v1.json"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "const": "linkpoint-guardrail-contracts-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rawColors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["android", "apple", "web"],
+      "properties": {
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bannedLiterals",
+            "bannedHexConstructor",
+            "replacementGuidance"
+          ],
+          "properties": {
+            "bannedLiterals": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "bannedHexConstructor": { "type": "string", "minLength": 1 },
+            "replacementGuidance": { "type": "string", "minLength": 1 }
+          }
+        },
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bannedColorLiterals",
+            "bannedShorthandStatusColors",
+            "bannedSystemBackgrounds",
+            "exemptFiles",
+            "themeAdoptionMarkers"
+          ],
+          "properties": {
+            "bannedColorLiterals": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "bannedShorthandStatusColors": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "bannedSystemBackgrounds": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "exemptFiles": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "themeAdoptionMarkers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "web": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["banRawHexColors", "linterScript"],
+          "properties": {
+            "banRawHexColors": { "type": "boolean", "const": true },
+            "linterScript": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "fixedFontSizes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["android", "apple"],
+      "properties": {
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["banLiteralSpInUi", "replacementGuidance"],
+          "properties": {
+            "banLiteralSpInUi": { "type": "boolean", "const": true },
+            "replacementGuidance": { "type": "string", "minLength": 1 }
+          }
+        },
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "banFixedSystemFontSize",
+            "bannedSemanticFonts",
+            "exemptFiles",
+            "replacementGuidance"
+          ],
+          "properties": {
+            "banFixedSystemFontSize": { "type": "boolean", "const": true },
+            "bannedSemanticFonts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "exemptFiles": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "replacementGuidance": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "accessibleControlWrappers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["android", "apple"],
+      "properties": {
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bannedRawPrimitives", "preferredWrappers"],
+          "properties": {
+            "bannedRawPrimitives": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "preferredWrappers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bannedRawControls",
+            "requiredWrappers",
+            "allowedWrapperDefinitionFile",
+            "themedFormListMarkers",
+            "sheetChromeDefinitionFile",
+            "sheetChromeRequiredMarkers"
+          ],
+          "properties": {
+            "bannedRawControls": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "requiredWrappers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "allowedWrapperDefinitionFile": { "type": "string", "minLength": 1 },
+            "themedFormListMarkers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "sheetChromeDefinitionFile": { "type": "string", "minLength": 1 },
+            "sheetChromeRequiredMarkers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "focusRingPairing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wcagCriteria", "apple"],
+      "properties": {
+        "wcagCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowedPolicyFile",
+            "windowRadiusLines",
+            "pairedCompanionHelpers",
+            "adoptionHelpers"
+          ],
+          "properties": {
+            "allowedPolicyFile": { "type": "string", "minLength": 1 },
+            "windowRadiusLines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "pairedCompanionHelpers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "adoptionHelpers": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "plainButtonRatchet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apple", "android"],
+      "properties": {
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ceilingsFile",
+            "downwardOnly",
+            "zeroSlack",
+            "allowedPolicyFile",
+            "replacementStyle"
+          ],
+          "properties": {
+            "ceilingsFile": { "type": "string", "minLength": 1 },
+            "downwardOnly": { "type": "boolean", "const": true },
+            "zeroSlack": { "type": "boolean", "const": true },
+            "allowedPolicyFile": { "type": "string", "minLength": 1 },
+            "replacementStyle": { "type": "string", "minLength": 1 }
+          }
+        },
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowlistsFile",
+            "exemptionManifestFile",
+            "downwardOnly"
+          ],
+          "properties": {
+            "allowlistsFile": { "type": "string", "minLength": 1 },
+            "exemptionManifestFile": { "type": "string", "minLength": 1 },
+            "downwardOnly": { "type": "boolean", "const": true }
+          }
+        }
+      }
+    },
+    "rtlDirectionalSymbols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apple", "android"],
+      "properties": {
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bannedUnmirroredSymbols",
+            "allowlistedFiles",
+            "banLiteralPromptText",
+            "requiredLocales"
+          ],
+          "properties": {
+            "bannedUnmirroredSymbols": {
+              "type": "array",
+              "minItems": 5,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "allowlistedFiles": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "banLiteralPromptText": { "type": "boolean", "const": true },
+            "requiredLocales": {
+              "type": "array",
+              "minItems": 11,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preferAutoMirroredIcons"],
+          "properties": {
+            "preferAutoMirroredIcons": { "type": "boolean", "const": true }
+          }
+        }
+      }
+    },
+    "exemptionCommentPrefixes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["android", "apple", "web"],
+      "properties": {
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prefix", "inlineMarkers"],
+          "properties": {
+            "prefix": { "type": "string", "const": "guardrail-allow-" },
+            "inlineMarkers": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "apple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prefix"],
+          "properties": {
+            "prefix": { "type": "string", "const": "linkpoint-theme-opt-out:" }
+          }
+        },
+        "web": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prefix"],
+          "properties": {
+            "prefix": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

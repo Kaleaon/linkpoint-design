@@ -562,6 +562,10 @@ async function runTestSuite() {
       "navigation-taxonomy.v1.json",
       "declutter-contracts.v1.json",
       "declutter-contracts-schema.v1.json",
+      "guardrail-contracts.v1.json",
+      "guardrail-contracts-schema.v1.json",
+      "form-factor-tokens.v1.json",
+      "form-factor-tokens-schema.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)

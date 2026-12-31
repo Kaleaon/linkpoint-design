@@ -1,0 +1,260 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/form-factor-tokens-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint secondary form-factor token contracts schema (v1)",
+  "description": "Schema for docs/form-factor-tokens.v1.json: declares canonical Wear OS dark-OLED palette, OLED resolver, and spacing tokens alongside macOS and visionOS chrome geometry contracts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "id",
+    "description",
+    "wearOs",
+    "desktopAndSpatial"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/form-factor-tokens-schema.v1.json"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "const": "linkpoint-form-factor-tokens-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wearOs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minForegroundContrastRatio",
+        "surfaces",
+        "palette",
+        "oledResolver",
+        "spacingDp"
+      ],
+      "properties": {
+        "minForegroundContrastRatio": {
+          "type": "number",
+          "minimum": 4.5,
+          "maximum": 21
+        },
+        "surfaces": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cardSurface", "tileBackground"],
+          "properties": {
+            "cardSurface": {
+              "type": "string",
+              "pattern": "^#[0-9A-F]{6}$"
+            },
+            "tileBackground": {
+              "type": "string",
+              "pattern": "^#[0-9A-F]{6}$"
+            }
+          }
+        },
+        "palette": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "androidConst",
+              "argb",
+              "hex",
+              "role",
+              "contrastTargets"
+            ],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "androidConst": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+_ARGB$"
+              },
+              "argb": {
+                "type": "string",
+                "pattern": "^0xFF[0-9A-F]{6}$"
+              },
+              "hex": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "role": {
+                "type": "string",
+                "enum": ["foreground", "surface", "container", "onContainer"]
+              },
+              "contrastTargets": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "oledResolver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "defaultPaletteKey",
+            "minAaContrast",
+            "maxCardLuminance",
+            "maxChipLuminance",
+            "maxMutedLuminance",
+            "oledBackgroundHex",
+            "onLightHex",
+            "onDarkHex"
+          ],
+          "properties": {
+            "defaultPaletteKey": { "type": "string", "minLength": 1 },
+            "minAaContrast": { "type": "number", "minimum": 4.5, "maximum": 21 },
+            "maxCardLuminance": { "type": "number", "minimum": 0, "maximum": 0.2 },
+            "maxChipLuminance": { "type": "number", "minimum": 0, "maximum": 0.2 },
+            "maxMutedLuminance": { "type": "number", "minimum": 0, "maximum": 0.3 },
+            "oledBackgroundHex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+            "onLightHex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+            "onDarkHex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" }
+          }
+        },
+        "spacingDp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "screenHorizontalPadding",
+            "screenVerticalPadding",
+            "listItemSpacing",
+            "actionRowSpacing",
+            "tilePillCornerRadius",
+            "tilePillHorizontalPadding",
+            "tilePillVerticalPadding",
+            "tileSpacer"
+          ],
+          "properties": {
+            "screenHorizontalPadding": { "type": "number", "minimum": 0 },
+            "screenVerticalPadding": { "type": "number", "minimum": 0 },
+            "listItemSpacing": { "type": "number", "minimum": 0 },
+            "actionRowSpacing": { "type": "number", "minimum": 0 },
+            "tilePillCornerRadius": { "type": "number", "minimum": 0 },
+            "tilePillHorizontalPadding": { "type": "number", "minimum": 0 },
+            "tilePillVerticalPadding": { "type": "number", "minimum": 0 },
+            "tileSpacer": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "desktopAndSpatial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adaptiveSplitCockpit", "macOs", "visionOs"],
+      "properties": {
+        "adaptiveSplitCockpit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wideLayoutMinWidthPt",
+            "minPaneWidthPt",
+            "maxPaneWidthPt",
+            "minTouchTargetPt",
+            "toggleRailWidthPt",
+            "defaultVisible",
+            "paneTestTag",
+            "collapseTestTag",
+            "toggleIdentifier",
+            "panes"
+          ],
+          "properties": {
+            "wideLayoutMinWidthPt": { "type": "integer", "minimum": 600 },
+            "minPaneWidthPt": { "type": "integer", "minimum": 240 },
+            "maxPaneWidthPt": { "type": "integer", "minimum": 320 },
+            "minTouchTargetPt": { "type": "integer", "minimum": 44 },
+            "toggleRailWidthPt": { "type": "integer", "minimum": 44 },
+            "defaultVisible": { "type": "boolean", "const": false },
+            "paneTestTag": { "type": "string", "minLength": 1 },
+            "collapseTestTag": { "type": "string", "minLength": 1 },
+            "toggleIdentifier": { "type": "string", "minLength": 1 },
+            "panes": {
+              "type": "array",
+              "minItems": 5,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "macOs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "defaultViewportPx",
+            "compactFallbackViewportPx",
+            "detachableWindowIds",
+            "secondaryDragThresholdPt",
+            "middleDragThresholdPt"
+          ],
+          "properties": {
+            "defaultViewportPx": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["width", "height"],
+              "properties": {
+                "width": { "type": "integer", "minimum": 640 },
+                "height": { "type": "integer", "minimum": 480 }
+              }
+            },
+            "compactFallbackViewportPx": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["width", "height"],
+              "properties": {
+                "width": { "type": "integer", "minimum": 320 },
+                "height": { "type": "integer", "minimum": 480 }
+              }
+            },
+            "detachableWindowIds": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^linkpoint\\.window\\.[a-z0-9-]+$"
+              }
+            },
+            "secondaryDragThresholdPt": { "type": "number", "minimum": 1 },
+            "middleDragThresholdPt": { "type": "number", "minimum": 1 }
+          }
+        },
+        "visionOs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minAngularGazeTargetPt",
+            "immersiveSpaceId",
+            "presentationModel",
+            "requiresPointerAndGazeEquivalentForLongPress"
+          ],
+          "properties": {
+            "minAngularGazeTargetPt": { "type": "integer", "minimum": 44 },
+            "immersiveSpaceId": { "type": "string", "minLength": 1 },
+            "presentationModel": {
+              "type": "string",
+              "enum": ["windows_and_volumes"]
+            },
+            "requiresPointerAndGazeEquivalentForLongPress": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

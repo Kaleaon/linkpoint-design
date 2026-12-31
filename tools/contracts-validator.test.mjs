@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import {
   validateBrandSkinContracts,
   validateDeclutterContracts,
+  validateFormFactorTokens,
+  validateGuardrailContracts,
   validateIconRegistry,
   validateSkinContracts,
 } from "./contracts-validator.mjs";
@@ -41,6 +43,10 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v1.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "guardrail-contracts.v1.json",
+    "guardrail-contracts-schema.v1.json",
+    "form-factor-tokens.v1.json",
+    "form-factor-tokens-schema.v1.json",
     "layout-variations.json",
   ]) {
     fs.copyFileSync(
@@ -72,6 +78,12 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.declutter.counts.contracts, 6);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.guardrails.counts.ruleCategories, 7);
+    assert.equal(result.guardrails.counts.appleDirectionalSymbols, 5);
+    assert.equal(result.guardrails.counts.appleRequiredLocales, 11);
+    assert.equal(result.formFactors.counts.wearPaletteTokens, 15);
+    assert.ok(result.formFactors.counts.wearContrastPairsChecked >= 14);
+    assert.equal(result.formFactors.counts.macOsDetachableWindows, 4);
   });
 
   it("fails when a Lucide icon used in docs/react/src is missing from icon-registry.v1.json", () => {
@@ -256,6 +268,90 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
         `Expected MAC_AQUA layout-variations cardLook mismatch error, got: ${result.errors.join(
           "; "
         )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a Wear OS foreground token drops below 4.5:1 WCAG AA contrast against #171A21 or #000000", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const ffPath = path.join(tmpRoot, "docs", "form-factor-tokens.v1.json");
+      const ff = JSON.parse(fs.readFileSync(ffPath, "utf8"));
+      const online = ff.wearOs.palette.find((t) => t.name === "online");
+      // #445566 has ~2.1:1 contrast against #171A21 and ~2.6:1 against #000000
+      online.hex = "#445566";
+      online.argb = "0xFF445566";
+      fs.writeFileSync(ffPath, JSON.stringify(ff, null, 2));
+
+      const result = validateFormFactorTokens(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('Wear OS foreground token "online"') &&
+            e.includes("cardSurface") &&
+            e.includes("#171A21")
+        ),
+        `Expected #171A21 contrast error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('Wear OS foreground token "online"') &&
+            e.includes("tileBackground") &&
+            e.includes("#000000")
+        ),
+        `Expected #000000 contrast error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a Wear OS foreground token passes #000000 but drops below 4.5:1 against #171A21", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const ffPath = path.join(tmpRoot, "docs", "form-factor-tokens.v1.json");
+      const ff = JSON.parse(fs.readFileSync(ffPath, "utf8"));
+      const offline = ff.wearOs.palette.find((t) => t.name === "offline");
+      // #767676 has 4.54:1 against #000000 but only ~3.77:1 against #171A21
+      offline.hex = "#767676";
+      offline.argb = "0xFF767676";
+      fs.writeFileSync(ffPath, JSON.stringify(ff, null, 2));
+
+      const result = validateFormFactorTokens(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('Wear OS foreground token "offline"') &&
+            e.includes("cardSurface")
+        ),
+        `Expected #171A21 cardSurface contrast error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when guardrail-contracts.v1.json has an inline marker missing the canonical Android prefix", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const grPath = path.join(tmpRoot, "docs", "guardrail-contracts.v1.json");
+      const gr = JSON.parse(fs.readFileSync(grPath, "utf8"));
+      gr.exemptionCommentPrefixes.android.inlineMarkers.hardcoded_color =
+        "bad-prefix-hardcoded-color";
+      fs.writeFileSync(grPath, JSON.stringify(gr, null, 2));
+
+      const result = validateGuardrailContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("guardrail-allow-")),
+        `Expected prefix mismatch error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
