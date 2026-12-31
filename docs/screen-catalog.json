@@ -1180,7 +1180,7 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": ["android", "design"],
       "slots": [
         "studio-header",
         "mode-tabs",

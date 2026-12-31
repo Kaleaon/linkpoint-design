@@ -10,6 +10,7 @@ import MoreHub from "../screens/MoreHub.jsx";
 import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
+import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import {
   DECLUTTER_CONTRACTS,
   shouldShowParcelAudioBar,
@@ -18,6 +19,7 @@ import {
   isSettingsPanelExpanded,
   shouldShowChatAssistStrip,
   getDefaultWorldHudTopEssentials,
+  isEepSectionDefaultExpanded,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -313,6 +315,105 @@ describe("Declutter Contracts v1 React Parity", () => {
       fireEvent.click(camToggle);
       expect(camToggle).toHaveAttribute("aria-expanded", "true");
       expect(screen.getByText("GFX")).toBeInTheDocument();
+    });
+  });
+
+  describe("7. EEP Environment Editor accordion disclosure & compact footer", () => {
+    it("resolves default EEP group expansion from contract and renders accordions with override badges and overflow footer", () => {
+      expect(isEepSectionDefaultExpanded("sun_moon_geometry")).toBe(true);
+      expect(isEepSectionDefaultExpanded("water_absorption_fog")).toBe(true);
+      expect(isEepSectionDefaultExpanded("day_cycle_scrubber")).toBe(true);
+      expect(isEepSectionDefaultExpanded("sunlight_horizon")).toBe(false);
+      expect(isEepSectionDefaultExpanded("atmosphere_clouds_ibl")).toBe(false);
+      expect(isEepSectionDefaultExpanded("surface_reflections")).toBe(false);
+
+      render(
+        withProviders(
+          <CreativeStudioSheet
+            inline={true}
+            formFactor="phone"
+            initialStudioId="eep-editor-dialog"
+          />
+        )
+      );
+
+      // Sky tab defaults: Sun & Moon Geometry expanded (4), Sunlight & Horizon (7) and Atmosphere (6) collapsed
+      expect(
+        screen.getByTestId("eep-section-toggle-sun_moon_geometry")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("eep-section-count-sun_moon_geometry")
+      ).toHaveTextContent("4");
+      expect(
+        screen.getByTestId("eep-section-toggle-sunlight_horizon")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-count-sunlight_horizon")
+      ).toHaveTextContent("7");
+      expect(
+        screen.getByTestId("eep-section-toggle-atmosphere_clouds_ibl")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-count-atmosphere_clouds_ibl")
+      ).toHaveTextContent("6");
+
+      // Expand Sunlight & Horizon, modify a slider, collapse -> active override badge appears
+      const sunlightToggle = screen.getByTestId(
+        "eep-section-toggle-sunlight_horizon"
+      );
+      fireEvent.click(sunlightToggle);
+      expect(sunlightToggle).toHaveAttribute("aria-expanded", "true");
+      fireEvent.change(screen.getByTestId("eep-slider-sunlightR"), {
+        target: { value: "1.4" },
+      });
+      fireEvent.click(sunlightToggle);
+      expect(sunlightToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-active-sunlight_horizon")
+      ).toBeInTheDocument();
+
+      // Switch to Water tab: Water Absorption & Fog expanded (5), Surface Reflections collapsed (4)
+      fireEvent.click(screen.getByRole("button", { name: "Water" }));
+      expect(
+        screen.getByTestId("eep-section-toggle-water_absorption_fog")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("eep-section-count-water_absorption_fog")
+      ).toHaveTextContent("5");
+      expect(
+        screen.getByTestId("eep-section-toggle-surface_reflections")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-count-surface_reflections")
+      ).toHaveTextContent("4");
+
+      // Compact footer renders primary Apply/Save + overflow menu with secondary actions
+      expect(screen.getByTestId("eep-compact-footer")).toBeInTheDocument();
+      expect(screen.getByTestId("eep-footer-apply")).toBeInTheDocument();
+      expect(screen.getByTestId("eep-footer-save")).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("eep-footer-overflow-menu")
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("eep-footer-overflow-toggle"));
+      expect(
+        screen.getByTestId("eep-footer-overflow-menu")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("eep-overflow-apply-parcel")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("eep-overflow-apply-region")
+      ).toBeInTheDocument();
+      expect(screen.getByTestId("eep-overflow-load")).toBeInTheDocument();
+      expect(screen.getByTestId("eep-overflow-revert")).toBeInTheDocument();
+
+      // Revert clears active override badge
+      fireEvent.click(screen.getByTestId("eep-overflow-revert"));
+      fireEvent.click(screen.getByRole("button", { name: "Sky" }));
+      expect(
+        screen.queryByTestId("eep-section-active-sunlight_horizon")
+      ).not.toBeInTheDocument();
     });
   });
 });

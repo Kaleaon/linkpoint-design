@@ -16,7 +16,8 @@
     "moreHub",
     "settingsPanels",
     "chatChrome",
-    "worldHud"
+    "worldHud",
+    "eepEditor"
   ],
   "properties": {
     "$schema": {
@@ -351,6 +352,109 @@
             "chatMiniFeedExpanded": {
               "type": "boolean",
               "const": false
+            }
+          }
+        }
+      }
+    },
+    "eepEditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedGroups",
+        "defaultCollapsedGroups",
+        "nonCollapsibleGroups",
+        "showActiveOverrideBadgeWhenModified",
+        "compactFooter"
+      ],
+      "properties": {
+        "defaultExpandedGroups": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "sun_moon_geometry",
+              "sunlight_horizon",
+              "atmosphere_clouds_ibl",
+              "water_absorption_fog",
+              "surface_reflections",
+              "day_cycle_scrubber"
+            ]
+          }
+        },
+        "defaultCollapsedGroups": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "sun_moon_geometry",
+              "sunlight_horizon",
+              "atmosphere_clouds_ibl",
+              "water_absorption_fog",
+              "surface_reflections",
+              "day_cycle_scrubber"
+            ]
+          }
+        },
+        "nonCollapsibleGroups": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "sun_moon_geometry",
+              "sunlight_horizon",
+              "atmosphere_clouds_ibl",
+              "water_absorption_fog",
+              "surface_reflections",
+              "day_cycle_scrubber"
+            ]
+          }
+        },
+        "showActiveOverrideBadgeWhenModified": {
+          "type": "boolean",
+          "const": true
+        },
+        "compactFooter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "singlePrimaryRow",
+            "primaryActions",
+            "overflowActions"
+          ],
+          "properties": {
+            "singlePrimaryRow": {
+              "type": "boolean",
+              "const": true
+            },
+            "primaryActions": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["apply", "save"]
+              }
+            },
+            "overflowActions": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "applyToParcel",
+                  "applyToRegion",
+                  "loadFromInventory",
+                  "revert"
+                ]
+              }
             }
           }
         }
