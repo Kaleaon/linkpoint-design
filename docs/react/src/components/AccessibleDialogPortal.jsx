@@ -2,31 +2,22 @@ import { useContext, useEffect, useRef, useState, useId } from "react";
 import { createPortal } from "react-dom";
 import { useFocusStack } from "../context/FocusStackContext.jsx";
 import { ThemeTokensContext, ThemeContext } from "../context/ThemeContext.jsx";
-
-const FOCUSABLE_SELECTOR = [
-  "a[href]",
-  "button:not([disabled])",
-  "textarea:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  '[tabindex]:not([tabindex="-1"])',
-  '[role="button"]:not([tabindex="-1"])',
-].join(", ");
+import { DIALOG_FOCUSABLE_SELECTOR } from "../../../shared/constants.js";
 
 function getFocusableElements(container) {
   if (!container) return [];
-  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-    (el) => {
-      if (el.getAttribute("data-sentinel")) return false;
-      if (el.getAttribute("aria-hidden") === "true") return false;
-      if (el.getAttribute("tabindex") === "-1") return false;
-      const style =
-        typeof window !== "undefined" ? window.getComputedStyle(el) : null;
-      if (style && (style.display === "none" || style.visibility === "hidden"))
-        return false;
-      return true;
-    }
-  );
+  return Array.from(
+    container.querySelectorAll(DIALOG_FOCUSABLE_SELECTOR)
+  ).filter((el) => {
+    if (el.getAttribute("data-sentinel")) return false;
+    if (el.getAttribute("aria-hidden") === "true") return false;
+    if (el.getAttribute("tabindex") === "-1") return false;
+    const style =
+      typeof window !== "undefined" ? window.getComputedStyle(el) : null;
+    if (style && (style.display === "none" || style.visibility === "hidden"))
+      return false;
+    return true;
+  });
 }
 
 function getModalRootNode() {
@@ -217,7 +208,7 @@ export default function AccessibleDialogPortal({
       {/* Main Dialog Overlay Container */}
       <div
         ref={contentRef}
-        role={role}
+        role={role || undefined}
         aria-modal={isModal ? "true" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
