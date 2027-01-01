@@ -37,9 +37,11 @@ import {
   VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -73,9 +75,11 @@ export {
   VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -354,6 +358,7 @@ export async function exportAndroidTokens({
       surfaceTokens: rest.surfaceTokens,
       effects: rest.effects,
       desktopAdaptation: rest.desktopAdaptation,
+      wearableAdaptation: rest.wearableAdaptation,
     };
     if (rest.colorScheme) {
       adapted.colorScheme = rest.colorScheme;

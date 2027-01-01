@@ -690,13 +690,16 @@
     },
     "paletteColorScheme": {
       "type": "object",
-      "description": "Optional canonical Material 3 colorScheme container, surfaceVariant, and outline role overrides.",
+      "description": "Optional canonical Material 3 colorScheme container, onTertiary, surfaceVariant, outline, and inverse role overrides.",
       "additionalProperties": false,
       "properties": {
         "secondaryContainer": {
           "$ref": "#/$defs/hexColor"
         },
         "onSecondaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onTertiary": {
           "$ref": "#/$defs/hexColor"
         },
         "tertiaryContainer": {
@@ -716,6 +719,15 @@
         },
         "outline": {
           "$ref": "#/$defs/hexColor"
+        },
+        "inverseSurface": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inverseOnSurface": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inversePrimary": {
+          "$ref": "#/$defs/hexColor"
         }
       }
     },
@@ -731,7 +743,8 @@
         "colors",
         "surfaceTokens",
         "effects",
-        "desktopAdaptation"
+        "desktopAdaptation",
+        "wearableAdaptation"
       ],
       "additionalProperties": false,
       "properties": {
@@ -779,6 +792,133 @@
         },
         "desktopAdaptation": {
           "$ref": "#/$defs/desktopAdaptation"
+        },
+        "wearableAdaptation": {
+          "$ref": "#/$defs/wearableAdaptation"
+        }
+      }
+    },
+    "wearableAdaptation": {
+      "type": "object",
+      "description": "Canonical wearable and companion glance-surface adaptation contract for Wear OS and Apple widgets/Live Activities: pure-black #000000 OLED canvas, bounded surface elevation, explicit dark counterpart or derived dark-OLED tokens for light palettes, and low-bit Always-On Display (AOD) luminance/contrast guardrails.",
+      "required": [
+        "oledCanvas",
+        "surfaceElevationBounds",
+        "darkCounterpartId",
+        "derivedDarkTokens",
+        "ambientAod"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "oledCanvas": {
+          "type": "string",
+          "const": "#000000",
+          "description": "Pure-black OLED canvas required on wearable and glanceable OLED surfaces."
+        },
+        "surfaceElevationBounds": {
+          "type": "object",
+          "description": "OLED surface elevation luminance bounds preventing high-power gray/light backgrounds on wearable surfaces.",
+          "required": [
+            "minLuminance",
+            "maxLuminance",
+            "maxSurfaceHex",
+            "maxElevationDp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minLuminance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.05
+            },
+            "maxLuminance": {
+              "type": "number",
+              "minimum": 0.005,
+              "maximum": 0.12
+            },
+            "maxSurfaceHex": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "maxElevationDp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8
+            }
+          }
+        },
+        "darkCounterpartId": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Canonical dark palette slug paired with a light palette (e.g. liquid-glass-dark), or null when derivedDarkTokens are used or the palette is already dark."
+        },
+        "derivedDarkTokens": {
+          "type": ["object", "null"],
+          "description": "Derived dark-OLED token set on pure #000000 canvas preserving palette identity without collapsing to cobalt. Required for unpaired light palettes and dark palettes with non-black backgrounds.",
+          "required": [
+            "background",
+            "surface",
+            "onSurface",
+            "primary",
+            "onPrimary",
+            "secondary",
+            "onSecondary",
+            "outline"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "const": "#000000"
+            },
+            "surface": { "$ref": "#/$defs/hexColor" },
+            "onSurface": { "$ref": "#/$defs/hexColor" },
+            "primary": { "$ref": "#/$defs/hexColor" },
+            "onPrimary": { "$ref": "#/$defs/hexColor" },
+            "secondary": { "$ref": "#/$defs/hexColor" },
+            "onSecondary": { "$ref": "#/$defs/hexColor" },
+            "outline": { "$ref": "#/$defs/hexColor" }
+          }
+        },
+        "ambientAod": {
+          "type": "object",
+          "description": "Always-On Display (AOD) ambient mode color budget, pixel-ratio cap, luminance cap, and WCAG AA text contrast floor.",
+          "required": [
+            "lowBitColorBudget",
+            "maxOnPixelRatio",
+            "maxLuminance",
+            "textHex",
+            "accentHex",
+            "minTextContrastRatio"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lowBitColorBudget": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8,
+              "description": "Maximum distinct low-bit colors permitted in ambient AOD mode."
+            },
+            "maxOnPixelRatio": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.15,
+              "description": "Maximum fraction of illuminated OLED pixels permitted in ambient AOD mode (burn-in and battery guardrail)."
+            },
+            "maxLuminance": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.6,
+              "description": "Maximum relative sRGB luminance permitted for ambient AOD foreground tokens."
+            },
+            "textHex": { "$ref": "#/$defs/hexColor" },
+            "accentHex": { "$ref": "#/$defs/hexColor" },
+            "minTextContrastRatio": {
+              "type": "number",
+              "minimum": 4.5,
+              "maximum": 21,
+              "description": "Minimum WCAG text contrast ratio required in ambient AOD mode against #000000."
+            }
+          }
         }
       }
     },

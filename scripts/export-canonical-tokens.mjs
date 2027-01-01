@@ -32,6 +32,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { formatJsonDeterministic } from "./sync-community-themes.mjs";
+import { lum, ratio } from "../docs/shared/color.js";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -238,6 +239,18 @@ export const VALID_PREVIEW_CARD_CHROMES = Object.freeze([
 ]);
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
+const SLUG_RE = /^[a-z0-9-]+$/;
+
+export const WEARABLE_DERIVED_DARK_TOKEN_KEYS = Object.freeze([
+  "background",
+  "surface",
+  "onSurface",
+  "primary",
+  "onPrimary",
+  "secondary",
+  "onSecondary",
+  "outline",
+]);
 
 export const FAMILY_NAME_TO_ENUM = Object.freeze({
   "TERMINAL & NEON": "TERMINAL_NEON",
@@ -1142,6 +1155,303 @@ export function convertDesktopAdaptation(
   };
 }
 
+function requireHex6(rawValue, label) {
+  if (typeof rawValue !== "string" || !HEX6_RE.test(rawValue)) {
+    throw new Error(
+      `Invalid 6-digit hex color for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  return rawValue;
+}
+
+function requireNumberInRange(
+  rawValue,
+  min,
+  max,
+  label,
+  { integer = false } = {}
+) {
+  const num = requireFiniteNumber(rawValue, label);
+  if (integer && !Number.isInteger(num)) {
+    throw new Error(
+      `Expected integer for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  if (num < min || num > max) {
+    throw new Error(
+      `Out-of-range value for ${label}: ${num} (expected [${min}, ${max}])`
+    );
+  }
+  return num;
+}
+
+/**
+ * Extract and validate a canonical `adaptation.wearableAdaptation` block
+ * matching docs/palette-schema.v3.json, enforcing OLED #000000 canvas,
+ * surface elevation luminance bounds, WCAG 2.2 AA contrast, and Ambient AOD
+ * burn-in guardrails.
+ */
+export function convertWearableAdaptation(
+  rawAdaptation,
+  label = "wearableAdaptation"
+) {
+  if (
+    !rawAdaptation ||
+    typeof rawAdaptation !== "object" ||
+    Array.isArray(rawAdaptation)
+  ) {
+    throw new Error(`Missing ${label} block in canonical design sources`);
+  }
+
+  if (rawAdaptation.oledCanvas !== "#000000") {
+    throw new Error(
+      `Invalid ${label}.oledCanvas: expected "#000000", got ${JSON.stringify(
+        rawAdaptation.oledCanvas
+      )}`
+    );
+  }
+
+  const rawBounds = rawAdaptation.surfaceElevationBounds;
+  if (!rawBounds || typeof rawBounds !== "object" || Array.isArray(rawBounds)) {
+    throw new Error(`Missing ${label}.surfaceElevationBounds block`);
+  }
+  const minLuminance = requireNumberInRange(
+    rawBounds.minLuminance,
+    0,
+    0.05,
+    `${label}.surfaceElevationBounds.minLuminance`
+  );
+  const maxLuminance = requireNumberInRange(
+    rawBounds.maxLuminance,
+    0.005,
+    0.12,
+    `${label}.surfaceElevationBounds.maxLuminance`
+  );
+  if (minLuminance > maxLuminance) {
+    throw new Error(
+      `Invalid ${label}.surfaceElevationBounds: minLuminance (${minLuminance}) > maxLuminance (${maxLuminance})`
+    );
+  }
+  const maxSurfaceHex = requireHex6(
+    rawBounds.maxSurfaceHex,
+    `${label}.surfaceElevationBounds.maxSurfaceHex`
+  );
+  const maxSurfaceLum = lum(maxSurfaceHex);
+  if (maxSurfaceLum > maxLuminance) {
+    throw new Error(
+      `Invalid ${label}.surfaceElevationBounds.maxSurfaceHex (${maxSurfaceHex}): luminance ${maxSurfaceLum.toFixed(
+        4
+      )} exceeds maxLuminance ${maxLuminance}`
+    );
+  }
+  const maxElevationDp = requireNumberInRange(
+    rawBounds.maxElevationDp,
+    0,
+    8,
+    `${label}.surfaceElevationBounds.maxElevationDp`
+  );
+
+  const rawCounterpart = rawAdaptation.darkCounterpartId;
+  let darkCounterpartId;
+  if (rawCounterpart === null) {
+    darkCounterpartId = null;
+  } else if (
+    typeof rawCounterpart === "string" &&
+    SLUG_RE.test(rawCounterpart)
+  ) {
+    darkCounterpartId = rawCounterpart;
+  } else {
+    throw new Error(
+      `Invalid ${label}.darkCounterpartId: expected null or kebab-case slug, got ${JSON.stringify(
+        rawCounterpart
+      )}`
+    );
+  }
+
+  const rawDerived = rawAdaptation.derivedDarkTokens;
+  let derivedDarkTokens;
+  if (rawDerived === null) {
+    derivedDarkTokens = null;
+  } else if (
+    rawDerived &&
+    typeof rawDerived === "object" &&
+    !Array.isArray(rawDerived)
+  ) {
+    derivedDarkTokens = {};
+    for (const tokenKey of WEARABLE_DERIVED_DARK_TOKEN_KEYS) {
+      derivedDarkTokens[tokenKey] = requireHex6(
+        rawDerived[tokenKey],
+        `${label}.derivedDarkTokens.${tokenKey}`
+      );
+    }
+    if (derivedDarkTokens.background !== "#000000") {
+      throw new Error(
+        `Invalid ${label}.derivedDarkTokens.background: expected "#000000", got ${JSON.stringify(
+          derivedDarkTokens.background
+        )}`
+      );
+    }
+    const surfLum = lum(derivedDarkTokens.surface);
+    if (surfLum > maxLuminance) {
+      throw new Error(
+        `Invalid ${label}.derivedDarkTokens.surface (${
+          derivedDarkTokens.surface
+        }): luminance ${surfLum.toFixed(
+          4
+        )} exceeds surfaceElevationBounds.maxLuminance (${maxLuminance})`
+      );
+    }
+    const contrastChecks = [
+      [
+        "onSurface vs background",
+        derivedDarkTokens.onSurface,
+        derivedDarkTokens.background,
+        4.5,
+      ],
+      [
+        "onSurface vs surface",
+        derivedDarkTokens.onSurface,
+        derivedDarkTokens.surface,
+        4.5,
+      ],
+      [
+        "primary vs background",
+        derivedDarkTokens.primary,
+        derivedDarkTokens.background,
+        4.5,
+      ],
+      [
+        "onPrimary vs primary",
+        derivedDarkTokens.onPrimary,
+        derivedDarkTokens.primary,
+        4.5,
+      ],
+      [
+        "secondary vs background",
+        derivedDarkTokens.secondary,
+        derivedDarkTokens.background,
+        4.5,
+      ],
+      [
+        "onSecondary vs secondary",
+        derivedDarkTokens.onSecondary,
+        derivedDarkTokens.secondary,
+        4.5,
+      ],
+      [
+        "outline vs surface",
+        derivedDarkTokens.outline,
+        derivedDarkTokens.surface,
+        3.0,
+      ],
+    ];
+    for (const [pairLabel, fg, bg, minRatio] of contrastChecks) {
+      const actual = ratio(fg, bg);
+      if (actual < minRatio) {
+        throw new Error(
+          `Invalid ${label}.derivedDarkTokens (${pairLabel}): ${fg} on ${bg} contrast ${actual.toFixed(
+            2
+          )}:1 < ${minRatio}:1`
+        );
+      }
+    }
+  } else {
+    throw new Error(
+      `Invalid ${label}.derivedDarkTokens: expected object or null, got ${JSON.stringify(
+        rawDerived
+      )}`
+    );
+  }
+
+  const rawAod = rawAdaptation.ambientAod;
+  if (!rawAod || typeof rawAod !== "object" || Array.isArray(rawAod)) {
+    throw new Error(`Missing ${label}.ambientAod block`);
+  }
+  const lowBitColorBudget = requireNumberInRange(
+    rawAod.lowBitColorBudget,
+    2,
+    8,
+    `${label}.ambientAod.lowBitColorBudget`,
+    { integer: true }
+  );
+  const maxOnPixelRatio = requireNumberInRange(
+    rawAod.maxOnPixelRatio,
+    0.05,
+    0.15,
+    `${label}.ambientAod.maxOnPixelRatio`
+  );
+  const aodMaxLuminance = requireNumberInRange(
+    rawAod.maxLuminance,
+    0.05,
+    0.6,
+    `${label}.ambientAod.maxLuminance`
+  );
+  const textHex = requireHex6(rawAod.textHex, `${label}.ambientAod.textHex`);
+  const accentHex = requireHex6(
+    rawAod.accentHex,
+    `${label}.ambientAod.accentHex`
+  );
+  const minTextContrastRatio = requireNumberInRange(
+    rawAod.minTextContrastRatio,
+    4.5,
+    21,
+    `${label}.ambientAod.minTextContrastRatio`
+  );
+  const textLum = lum(textHex);
+  if (textLum > aodMaxLuminance) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.textHex (${textHex}): luminance ${textLum.toFixed(
+        4
+      )} exceeds maxLuminance ${aodMaxLuminance}`
+    );
+  }
+  const accentLum = lum(accentHex);
+  if (accentLum > aodMaxLuminance) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.accentHex (${accentHex}): luminance ${accentLum.toFixed(
+        4
+      )} exceeds maxLuminance ${aodMaxLuminance}`
+    );
+  }
+  const textFloor = Math.max(4.5, minTextContrastRatio);
+  const textContrast = ratio(textHex, "#000000");
+  if (textContrast < textFloor) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.textHex (${textHex}): contrast vs #000000 is ${textContrast.toFixed(
+        2
+      )}:1 < ${textFloor}:1`
+    );
+  }
+  const accentContrast = ratio(accentHex, "#000000");
+  if (accentContrast < 4.5) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.accentHex (${accentHex}): contrast vs #000000 is ${accentContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
+    );
+  }
+
+  return {
+    oledCanvas: "#000000",
+    surfaceElevationBounds: {
+      minLuminance,
+      maxLuminance,
+      maxSurfaceHex,
+      maxElevationDp,
+    },
+    darkCounterpartId,
+    derivedDarkTokens,
+    ambientAod: {
+      lowBitColorBudget,
+      maxOnPixelRatio,
+      maxLuminance: aodMaxLuminance,
+      textHex,
+      accentHex,
+      minTextContrastRatio,
+    },
+  };
+}
+
 export function validateLayoutDesktopAdaptation(
   canonicalId,
   layoutDesktopAdaptation,
@@ -1410,15 +1720,44 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    if (profileDef.desktopAdaptation) {
-      customDesktopAdaptationLayoutIds.add(canonicalId);
+    if (
+      !profileDef.desktopAdaptation ||
+      typeof profileDef.desktopAdaptation !== "object"
+    ) {
+      throw new Error(
+        `Layout "${canonicalId}" missing required desktopAdaptation block in docs/layout-variations.json`
+      );
     }
-    const layoutDesktopAdaptation = profileDef.desktopAdaptation
-      ? convertDesktopAdaptation(
-          profileDef.desktopAdaptation,
-          `layouts.${canonicalId}.desktopAdaptation`
-        )
-      : structuredClone(desktopAdaptation);
+    customDesktopAdaptationLayoutIds.add(canonicalId);
+    const layoutDesktopAdaptation = convertDesktopAdaptation(
+      profileDef.desktopAdaptation,
+      `layouts.${canonicalId}.desktopAdaptation`
+    );
+    const cornerSmallDp = parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`);
+    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
+    const cornerLargeDp = parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`);
+    const normalizedShadowPolicy = normalizeShadowPolicy(
+      profileDef.shadowPolicy,
+      `${canonicalId}.shadowPolicy`
+    );
+    const desktopAdaptationErrors = validateLayoutDesktopAdaptation(
+      canonicalId,
+      layoutDesktopAdaptation,
+      {
+        cornerProfile: profileDef.cornerProfile,
+        cornerMediumDp,
+        shadowPolicy: normalizedShadowPolicy,
+        borderWidthDp: meta.borderWidthDp,
+        headLook: look.head,
+      }
+    );
+    if (desktopAdaptationErrors.length > 0) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation contradicts canonical tokens:\n  - ${desktopAdaptationErrors.join(
+          "\n  - "
+        )}`
+      );
+    }
 
     const stargateTelemetry = profileDef.stargateTelemetry
       ? convertStargateTelemetry(
@@ -1547,6 +1886,10 @@ export async function readCanonicalTokenSources({
       canonicalJson.adaptation?.desktopAdaptation,
       `palettes.${canonicalId}.desktopAdaptation`
     );
+    const paletteWearableAdaptation = convertWearableAdaptation(
+      canonicalJson.adaptation?.wearableAdaptation,
+      `palettes.${canonicalId}.wearableAdaptation`
+    );
 
     const entry = {
       canonicalId,
@@ -1559,6 +1902,7 @@ export async function readCanonicalTokenSources({
       surfaceTokens,
       effects,
       desktopAdaptation: paletteDesktopAdaptation,
+      wearableAdaptation: paletteWearableAdaptation,
     };
     if (colorScheme) {
       entry.colorScheme = colorScheme;

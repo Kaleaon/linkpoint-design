@@ -1210,6 +1210,142 @@ describe("Android schema v6 token exporter", () => {
     }
   });
 
+  it("exports wearableAdaptation for all 64 palettes with Art Deco OLED bounds, outline contrast, and Ambient AOD guardrails", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.palettes.length, 64);
+
+    for (const palette of bundle.palettes) {
+      const wa = palette.wearableAdaptation;
+      assert.ok(
+        wa,
+        `Palette "${palette.canonicalId}" missing wearableAdaptation`
+      );
+      assert.equal(wa.oledCanvas, "#000000");
+      assert.ok(
+        wa.surfaceElevationBounds.minLuminance <=
+          wa.surfaceElevationBounds.maxLuminance,
+        `Palette "${palette.canonicalId}" has inverted surfaceElevationBounds`
+      );
+      assert.ok(
+        wa.ambientAod.maxOnPixelRatio <= 0.15,
+        `Palette "${palette.canonicalId}" exceeds 0.15 AOD maxOnPixelRatio`
+      );
+      assert.ok(
+        wa.ambientAod.minTextContrastRatio >= 4.5,
+        `Palette "${palette.canonicalId}" has AOD minTextContrastRatio < 4.5`
+      );
+    }
+
+    // Verify Art Deco ("deco") exact wearableAdaptation tokens against docs/art-deco.json
+    const deco = bundle.palettes.find((p) => p.canonicalId === "deco");
+    assert.ok(deco, 'Missing "deco" palette in Android token bundle');
+    assert.equal(deco.wearableAdaptation.oledCanvas, "#000000");
+    assert.deepEqual(deco.wearableAdaptation.surfaceElevationBounds, {
+      minLuminance: 0,
+      maxLuminance: 0.06,
+      maxSurfaceHex: "#1B150D",
+      maxElevationDp: 4,
+    });
+    assert.equal(deco.wearableAdaptation.darkCounterpartId, null);
+    assert.deepEqual(deco.wearableAdaptation.derivedDarkTokens, {
+      background: "#000000",
+      surface: "#1B150D",
+      onSurface: "#FBF0D9",
+      primary: "#E8BD38",
+      onPrimary: "#171204",
+      secondary: "#F7E4B5",
+      onSecondary: "#1E1608",
+      outline: "#A89572",
+    });
+    assert.deepEqual(deco.wearableAdaptation.ambientAod, {
+      lowBitColorBudget: 4,
+      maxOnPixelRatio: 0.15,
+      maxLuminance: 0.45,
+      textHex: "#B1A999",
+      accentHex: "#CBA531",
+      minTextContrastRatio: 4.5,
+    });
+
+    // Verify Art Deco wearable outline and Ambient AOD WCAG 2.2 AA contrast
+    const hexToRelLum = (hex) => {
+      const rgb = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const contrastRatio = (a, b) => {
+      const l1 = hexToRelLum(a);
+      const l2 = hexToRelLum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+
+    const decoSurfaceLum = hexToRelLum(
+      deco.wearableAdaptation.derivedDarkTokens.surface
+    );
+    assert.ok(
+      decoSurfaceLum <=
+        deco.wearableAdaptation.surfaceElevationBounds.maxLuminance,
+      `Art Deco wearable surface luminance ${decoSurfaceLum.toFixed(
+        4
+      )} exceeds 0.06`
+    );
+    const decoOutlineContrast = contrastRatio(
+      deco.wearableAdaptation.derivedDarkTokens.outline,
+      deco.wearableAdaptation.derivedDarkTokens.surface
+    );
+    assert.ok(
+      decoOutlineContrast >= 3.0,
+      `Art Deco wearable outline contrast ${decoOutlineContrast.toFixed(
+        2
+      )}:1 < 3.0:1`
+    );
+    const decoAodTextContrast = contrastRatio(
+      deco.wearableAdaptation.ambientAod.textHex,
+      "#000000"
+    );
+    assert.ok(
+      decoAodTextContrast >= 4.5,
+      `Art Deco AOD textHex contrast ${decoAodTextContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
+    );
+    const decoAodAccentContrast = contrastRatio(
+      deco.wearableAdaptation.ambientAod.accentHex,
+      "#000000"
+    );
+    assert.ok(
+      decoAodAccentContrast >= 4.5,
+      `Art Deco AOD accentHex contrast ${decoAodAccentContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
+    );
+
+    // Verify paired light palette preserves darkCounterpartId and null derivedDarkTokens
+    const liquidGlass = bundle.palettes.find(
+      (p) => p.canonicalId === "liquid_glass"
+    );
+    assert.ok(liquidGlass, 'Missing "liquid_glass" palette');
+    assert.equal(
+      liquidGlass.wearableAdaptation.darkCounterpartId,
+      "liquid-glass-dark"
+    );
+    assert.equal(liquidGlass.wearableAdaptation.derivedDarkTokens, null);
+
+    // Schema v7 validation rejects missing wearableAdaptation or burn-in guardrail violations
+    const missingWearable = structuredClone(bundle);
+    delete missingWearable.palettes[0].wearableAdaptation;
+    assert.equal(validateAndroidTokenBundle(missingWearable).valid, false);
+
+    const badAodRatio = structuredClone(bundle);
+    badAodRatio.palettes[0].wearableAdaptation.ambientAod.maxOnPixelRatio = 0.25;
+    assert.equal(validateAndroidTokenBundle(badAodRatio).valid, false);
+
+    const nonBlackCanvas = structuredClone(bundle);
+    nonBlackCanvas.palettes[0].wearableAdaptation.oledCanvas = "#111111";
+    assert.equal(validateAndroidTokenBundle(nonBlackCanvas).valid, false);
+  });
+
   it("exports schema v7 stargate.desktopAdaptation (5 keys) and stargate.stargateTelemetry (38 keys) and rejects schema drift", async () => {
     const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
     const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
