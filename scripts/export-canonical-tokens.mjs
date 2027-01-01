@@ -139,6 +139,59 @@ export const VALID_NAV_CHROMES = Object.freeze([
   "WINAMP_CLASSIC",
 ]);
 
+export const VALID_SLIDER_TRACK_STYLES = Object.freeze([
+  "ROUNDED",
+  "SHARP",
+  "HAIRLINE",
+  "TACTILE_GROOVE",
+  "CHAMFERED",
+  "SEGMENTED_BLOCKS",
+  "SEGMENTED_PILLS",
+]);
+
+export const VALID_LOGIN_HEADER_STYLES = Object.freeze([
+  "NONE",
+  "LCARS_ELBOW",
+  "EDITORIAL_RULES",
+  "TERMINAL_BANNER",
+  "ORBITAL_BEACON",
+  "PIP_BOY_CONSOLE",
+  "STARGATE_CHEVRONS",
+  "LIQUID_GLASS_PILL",
+  "M3_EXPRESSIVE_PILL",
+  "WINAMP_DECK",
+  "WIN95_TITLEBAR",
+  "FRUTIGER_AERO_GLOSS",
+  "PSP_XMB_DOT",
+  "MAC_AQUA_TITLEBAR",
+  "SWISS_GRID_RULE",
+  "BRUTALIST_BLOCK",
+  "SKEUOMORPH_BEZEL",
+  "CYBERPUNK_HUD",
+  "DOCK_PILL",
+  "COMPACT_STRIP",
+  "ART_DECO_RULE",
+  "METRO_PIVOT",
+]);
+
+export const VALID_PREVIEW_CARD_CHROMES = Object.freeze([
+  "STANDARD",
+  "LIQUID_GLASS",
+  "BEVEL_3D",
+  "FRUTIGER_AERO_GLOSS",
+  "SWISS_HAIRLINE",
+  "ART_DECO_STEPPED",
+  "BRUTALIST_FRAME",
+  "SKEUOMORPH_TACTILE",
+  "CYBERPUNK_CHAMFER",
+  "STARGATE_COMMAND",
+  "LCARS_CAP",
+  "MAC_AQUA_PINSTRIPE",
+  "CRT_TERMINAL",
+  "METRO_FLAT",
+  "PSP_XMB_FROSTED",
+]);
+
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
 
 export const FAMILY_NAME_TO_ENUM = Object.freeze({
@@ -1125,6 +1178,35 @@ export async function readCanonicalTokenSources({
         )
       : structuredClone(desktopAdaptation);
 
+    const sliderTrackStyle =
+      profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
+    const loginHeaderStyle =
+      profileDef.loginHeaderStyle || layoutDef.look?.loginHeaderStyle;
+    const previewCardChrome =
+      profileDef.previewCardChrome || layoutDef.look?.previewCardChrome;
+
+    if (!VALID_SLIDER_TRACK_STYLES.includes(sliderTrackStyle)) {
+      throw new Error(
+        `Layout "${canonicalId}" has invalid sliderTrackStyle: ${JSON.stringify(
+          sliderTrackStyle
+        )}`
+      );
+    }
+    if (!VALID_LOGIN_HEADER_STYLES.includes(loginHeaderStyle)) {
+      throw new Error(
+        `Layout "${canonicalId}" has invalid loginHeaderStyle: ${JSON.stringify(
+          loginHeaderStyle
+        )}`
+      );
+    }
+    if (!VALID_PREVIEW_CARD_CHROMES.includes(previewCardChrome)) {
+      throw new Error(
+        `Layout "${canonicalId}" has invalid previewCardChrome: ${JSON.stringify(
+          previewCardChrome
+        )}`
+      );
+    }
+
     return {
       canonicalId,
       key: meta.key,
@@ -1133,6 +1215,9 @@ export async function readCanonicalTokenSources({
       canonicalName: layoutDef.name,
       subtitle: meta.subtitle,
       navChrome: meta.navChrome,
+      sliderTrackStyle,
+      loginHeaderStyle,
+      previewCardChrome,
       cornerSmallDp: parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`),
       cornerMediumDp: parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`),
       cornerLargeDp: parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`),

@@ -839,10 +839,131 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+function extractStyleMapKeys(source, exportName) {
+  const startPattern = new RegExp(
+    `export\\s+const\\s+${exportName}\\s*=\\s*Object\\.freeze\\(\\{`
+  );
+  const match = startPattern.exec(source);
+  if (!match) return null;
+  const keys = new Set();
+  let depth = 1;
+  let i = match.index + match[0].length;
+  const len = source.length;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  let tokenBuf = "";
+
+  while (i < len && depth > 0) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (inLineComment) {
+      if (ch === "\n") inLineComment = false;
+      i += 1;
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i += 2;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    if (inSingle) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i += 1;
+      continue;
+    }
+    if (inDouble) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i += 1;
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === "`") inTemplate = false;
+      i += 1;
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+      tokenBuf = "";
+      i += 1;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      tokenBuf = "";
+      i += 1;
+      continue;
+    }
+    if (ch === "`") {
+      inTemplate = true;
+      tokenBuf = "";
+      i += 1;
+      continue;
+    }
+
+    if (ch === "{") {
+      depth += 1;
+      tokenBuf = "";
+    } else if (ch === "}") {
+      depth -= 1;
+      tokenBuf = "";
+    } else if (depth === 1) {
+      if (ch === ":") {
+        const key = tokenBuf.trim();
+        if (/^[A-Z][A-Z0-9_]*$/.test(key)) {
+          keys.add(key);
+        }
+        tokenBuf = "";
+      } else if (/[A-Za-z0-9_]/.test(ch)) {
+        tokenBuf += ch;
+      } else if (/\s/.test(ch)) {
+        // keep tokenBuf until colon or punctuation
+      } else {
+        tokenBuf = "";
+      }
+    }
+    i += 1;
+  }
+
+  return keys;
+}
+
 /**
  * Validates docs/skin-contracts.v1.json against docs/skin-contracts-schema.v1.json
- * and checks uniform parameter ranges, 21 NavChrome values, 44 chrome enum values,
- * 5 surface treatments, and cardLook parity against docs/layout-variations.json.
+ * and checks uniform parameter ranges, palette colorRole validity, 21 NavChrome
+ * bindings, 44 chrome enum values, 5 surface treatments, cardLook/chrome parity
+ * against docs/layout-variations.json, and React style map coverage in
+ * docs/shared/look.js.
  */
 export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const docsDir = path.join(repoRoot, "docs");
@@ -852,6 +973,19 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const dataPath = path.join(docsDir, "skin-contracts.v1.json");
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
   const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  // Load canonical 28 M3 colorScheme keys from docs/palette-schema.v2.json
+  const paletteSchemaPath = path.join(docsDir, "palette-schema.v2.json");
+  let validColorRoles = null;
+  if (fs.existsSync(paletteSchemaPath)) {
+    const paletteSchema = JSON.parse(
+      fs.readFileSync(paletteSchemaPath, "utf8")
+    );
+    const colorSchemeProps = paletteSchema?.properties?.colorScheme?.properties;
+    if (colorSchemeProps && typeof colorSchemeProps === "object") {
+      validColorRoles = new Set(Object.keys(colorSchemeProps));
+    }
+  }
 
   if (data.$schema !== schema.$id) {
     errors.push(
@@ -908,6 +1042,11 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
         }
       } else if (u.glslType === "float4") {
         if (typeof u.colorRole === "string") {
+          if (validColorRoles && !validColorRoles.has(u.colorRole)) {
+            errors.push(
+              `docs/skin-contracts.v1.json: shader "${shaderId}" uniform "${u.name}" references undefined colorRole "${u.colorRole}" (not in docs/palette-schema.v2.json colorScheme)`
+            );
+          }
           if (
             typeof u.alphaMin !== "number" ||
             typeof u.alphaMax !== "number" ||
@@ -1083,6 +1222,7 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
 
   // Validate all 44 chrome enum values (7 + 22 + 15)
   let chromeEnumTotal = 0;
+  const declaredChromeEnums = new Map();
   for (const [enumName, requiredValues] of Object.entries(
     REQUIRED_CHROME_ENUMS
   )) {
@@ -1103,17 +1243,40 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
         );
       }
     }
+    declaredChromeEnums.set(enumName, seen);
     chromeEnumTotal += seen.size;
   }
 
-  // Verify every cardLook in docs/layout-variations.json is mapped in surfaceTreatments
-  // and matches the corresponding navChrome[].webCardLook entry
+  // Validate every navChrome entry binds valid SliderTrackStyle, LoginHeaderStyle, and PreviewCardChrome
+  const CHROME_BINDING_FIELDS = [
+    ["sliderTrackStyle", "SliderTrackStyle"],
+    ["loginHeaderStyle", "LoginHeaderStyle"],
+    ["previewCardChrome", "PreviewCardChrome"],
+  ];
+  for (const entry of data.navChrome || []) {
+    for (const [field, enumName] of CHROME_BINDING_FIELDS) {
+      const boundValue = entry[field];
+      const allowedValues = declaredChromeEnums.get(enumName);
+      if (typeof boundValue !== "string" || boundValue.trim() === "") {
+        errors.push(
+          `docs/skin-contracts.v1.json: NavChrome "${entry.name}" is missing required chrome enum binding "${field}"`
+        );
+      } else if (allowedValues && !allowedValues.has(boundValue)) {
+        errors.push(
+          `docs/skin-contracts.v1.json: NavChrome "${entry.name}" ${field} "${boundValue}" is not declared in chromeEnums.${enumName}`
+        );
+      }
+    }
+  }
+
+  // Verify every cardLook and chrome enum binding in docs/layout-variations.json
+  // matches the corresponding navChrome entry
   const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
   if (fs.existsSync(layoutVariationsPath)) {
     const lv = JSON.parse(fs.readFileSync(layoutVariationsPath, "utf8"));
-    const layoutCardLookById = new Map();
+    const layoutById = new Map();
     for (const layout of lv.layouts || []) {
-      layoutCardLookById.set(layout.id, layout.cardLook);
+      layoutById.set(layout.id, layout);
       if (!mappedCardLooks.has(layout.cardLook)) {
         errors.push(
           `docs/skin-contracts.v1.json: layout "${layout.id}" cardLook "${layout.cardLook}" is not mapped in surfaceTreatments`
@@ -1123,17 +1286,55 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     for (const [navName, layoutId] of Object.entries(NAV_CHROME_TO_LAYOUT_ID)) {
       const navEntry = navEntriesByName.get(navName);
       if (!navEntry) continue;
-      if (!layoutCardLookById.has(layoutId)) {
+      if (!layoutById.has(layoutId)) {
         errors.push(
           `docs/skin-contracts.v1.json: NavChrome "${navName}" maps to missing layout "${layoutId}" in docs/layout-variations.json`
         );
         continue;
       }
-      const expectedCardLook = layoutCardLookById.get(layoutId);
-      if (navEntry.webCardLook !== expectedCardLook) {
+      const layoutEntry = layoutById.get(layoutId);
+      if (navEntry.webCardLook !== layoutEntry.cardLook) {
         errors.push(
-          `docs/skin-contracts.v1.json: NavChrome "${navName}" webCardLook "${navEntry.webCardLook}" does not match docs/layout-variations.json layout "${layoutId}" cardLook "${expectedCardLook}"`
+          `docs/skin-contracts.v1.json: NavChrome "${navName}" webCardLook "${navEntry.webCardLook}" does not match docs/layout-variations.json layout "${layoutId}" cardLook "${layoutEntry.cardLook}"`
         );
+      }
+      for (const [field] of CHROME_BINDING_FIELDS) {
+        if (
+          typeof layoutEntry[field] !== "string" ||
+          layoutEntry[field] !== navEntry[field]
+        ) {
+          errors.push(
+            `docs/skin-contracts.v1.json: NavChrome "${navName}" ${field} "${navEntry[field]}" does not match docs/layout-variations.json layout "${layoutId}" ${field} "${layoutEntry[field]}"`
+          );
+        }
+      }
+    }
+  }
+
+  // Verify React / shared style maps in docs/shared/look.js cover all 44 chrome enum values
+  const sharedLookPath = path.join(docsDir, "shared", "look.js");
+  if (fs.existsSync(sharedLookPath)) {
+    const lookSource = fs.readFileSync(sharedLookPath, "utf8");
+    const STYLE_MAP_EXPORTS = [
+      ["SliderTrackStyle", "SLIDER_TRACK_STYLE_BUILDERS"],
+      ["LoginHeaderStyle", "LOGIN_HEADER_STYLE_BUILDERS"],
+      ["PreviewCardChrome", "PREVIEW_CARD_CHROME_BUILDERS"],
+    ];
+    for (const [enumName, exportName] of STYLE_MAP_EXPORTS) {
+      const mapKeys = extractStyleMapKeys(lookSource, exportName);
+      if (!mapKeys) {
+        errors.push(
+          `docs/shared/look.js: missing exported React style map "${exportName}" for ${enumName}`
+        );
+        continue;
+      }
+      const expectedValues = declaredChromeEnums.get(enumName) || new Set();
+      for (const enumVal of expectedValues) {
+        if (!mapKeys.has(enumVal)) {
+          errors.push(
+            `docs/shared/look.js: "${exportName}" is missing React style map entry for ${enumName}.${enumVal}`
+          );
+        }
       }
     }
   }
@@ -1214,6 +1415,39 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     if (!expandedPanels.has(panelId)) {
       errors.push(
         `docs/declutter-contracts.v1.json: settingsPanels non-collapsible panel "${panelId}" must be in defaultExpandedPanelIds`
+      );
+    }
+  }
+
+  // EEP Editor expanded + collapsed groups must partition all 6 canonical groups
+  const expandedEep = new Set(data.eepEditor?.defaultExpandedGroups || []);
+  const collapsedEep = new Set(data.eepEditor?.defaultCollapsedGroups || []);
+  for (const groupId of collapsedEep) {
+    if (expandedEep.has(groupId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eepEditor group "${groupId}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allEep = new Set([...expandedEep, ...collapsedEep]);
+  for (const canonical of [
+    "sun_moon_geometry",
+    "sunlight_horizon",
+    "atmosphere_clouds_ibl",
+    "water_absorption_fog",
+    "surface_reflections",
+    "day_cycle_scrubber",
+  ]) {
+    if (!allEep.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eepEditor missing canonical group "${canonical}"`
+      );
+    }
+  }
+  for (const groupId of data.eepEditor?.nonCollapsibleGroups || []) {
+    if (!expandedEep.has(groupId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eepEditor non-collapsible group "${groupId}" must be in defaultExpandedGroups`
       );
     }
   }
@@ -1356,7 +1590,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 13,
+      contracts: 14,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -1365,6 +1599,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
       ).length,
+      eepEditorGroups: allEep.size,
       wearableHudActiveElements: (wearHud?.activeMode?.visibleElements || [])
         .length,
       wearableHudAmbientElements: (
