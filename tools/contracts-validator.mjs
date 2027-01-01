@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import {
   validateJsonAgainstSchema,
   validateWearablePaletteContracts,
@@ -324,8 +325,281 @@ export function pascalCase(name) {
   );
 }
 
+const LUCIDE_ICON_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function getScriptKindForFile(filePath) {
+  if (filePath.endsWith(".tsx")) return ts.ScriptKind.TSX;
+  if (filePath.endsWith(".ts")) return ts.ScriptKind.TS;
+  return ts.ScriptKind.JSX;
+}
+
+function getPropertyNameText(nameNode) {
+  if (!nameNode) return null;
+  if (
+    ts.isIdentifier(nameNode) ||
+    ts.isStringLiteral(nameNode) ||
+    ts.isNoSubstitutionTemplateLiteral(nameNode)
+  ) {
+    return nameNode.text;
+  }
+  return null;
+}
+
+function addMapEntry(map, key, value) {
+  if (!key || !value) return;
+  let list = map.get(key);
+  if (!list) {
+    list = [];
+    map.set(key, list);
+  }
+  list.push(value);
+}
+
+function collectFunctionReturnExprs(fnNode, targetName, fnReturnExprs) {
+  if (!fnNode.body) return;
+  if (!ts.isBlock(fnNode.body)) {
+    addMapEntry(fnReturnExprs, targetName, fnNode.body);
+    return;
+  }
+  function walkBody(node) {
+    if (ts.isFunctionLike(node) && node !== fnNode) return;
+    if (ts.isReturnStatement(node) && node.expression) {
+      addMapEntry(fnReturnExprs, targetName, node.expression);
+    }
+    ts.forEachChild(node, walkBody);
+  }
+  walkBody(fnNode.body);
+}
+
+function extractReactIconsFromSourceFile(filePath, text, direct, dynamic) {
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    getScriptKindForFile(filePath)
+  );
+
+  const varExprs = new Map();
+  const propExprs = new Map();
+  const fnReturnExprs = new Map();
+  const iconNameExprs = [];
+  const dataIconExprs = [];
+
+  function indexNode(node) {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer
+    ) {
+      addMapEntry(varExprs, node.name.text, node.initializer);
+      if (
+        ts.isArrowFunction(node.initializer) ||
+        ts.isFunctionExpression(node.initializer)
+      ) {
+        collectFunctionReturnExprs(
+          node.initializer,
+          node.name.text,
+          fnReturnExprs
+        );
+      }
+    } else if (ts.isFunctionDeclaration(node) && node.name) {
+      collectFunctionReturnExprs(node, node.name.text, fnReturnExprs);
+    } else if (
+      ts.isBindingElement(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer
+    ) {
+      addMapEntry(varExprs, node.name.text, node.initializer);
+    } else if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+    ) {
+      if (ts.isIdentifier(node.left)) {
+        addMapEntry(varExprs, node.left.text, node.right);
+      } else if (ts.isPropertyAccessExpression(node.left)) {
+        addMapEntry(propExprs, node.left.name.text, node.right);
+      }
+    } else if (ts.isPropertyAssignment(node)) {
+      const propName = getPropertyNameText(node.name);
+      if (propName) {
+        addMapEntry(propExprs, propName, node.initializer);
+        if (propName === "icon" || propName === "iconName") {
+          dataIconExprs.push(node.initializer);
+        }
+      }
+    } else if (ts.isShorthandPropertyAssignment(node)) {
+      const propName = node.name.text;
+      addMapEntry(propExprs, propName, node.name);
+      if (propName === "icon" || propName === "iconName") {
+        dataIconExprs.push(node.name);
+      }
+    } else if (
+      ts.isJsxOpeningElement(node) ||
+      ts.isJsxSelfClosingElement(node)
+    ) {
+      const tagName = ts.isIdentifier(node.tagName) ? node.tagName.text : null;
+      for (const prop of node.attributes.properties) {
+        if (!ts.isJsxAttribute(prop) || !prop.initializer) continue;
+        const attrName = prop.name.text;
+        if (tagName === "Icon" && attrName === "name") {
+          if (ts.isStringLiteral(prop.initializer)) {
+            if (LUCIDE_ICON_NAME_RE.test(prop.initializer.text)) {
+              direct.add(prop.initializer.text);
+            }
+          } else if (
+            ts.isJsxExpression(prop.initializer) &&
+            prop.initializer.expression
+          ) {
+            iconNameExprs.push(prop.initializer.expression);
+          }
+        } else if (attrName === "icon" || attrName === "iconName") {
+          if (ts.isStringLiteral(prop.initializer)) {
+            if (LUCIDE_ICON_NAME_RE.test(prop.initializer.text)) {
+              dynamic.add(prop.initializer.text);
+            }
+          } else if (
+            ts.isJsxExpression(prop.initializer) &&
+            prop.initializer.expression
+          ) {
+            dataIconExprs.push(prop.initializer.expression);
+          }
+        }
+      }
+    }
+
+    ts.forEachChild(node, indexNode);
+  }
+
+  function extractContainerValues(expr, targetSet, visited) {
+    if (!expr) return;
+    if (
+      ts.isParenthesizedExpression(expr) ||
+      ts.isAsExpression(expr) ||
+      ts.isSatisfiesExpression(expr) ||
+      ts.isNonNullExpression(expr) ||
+      ts.isTypeAssertionExpression(expr)
+    ) {
+      extractContainerValues(expr.expression, targetSet, visited);
+      return;
+    }
+    if (
+      ts.isCallExpression(expr) &&
+      ts.isPropertyAccessExpression(expr.expression) &&
+      ts.isIdentifier(expr.expression.expression) &&
+      expr.expression.expression.text === "Object" &&
+      expr.expression.name.text === "freeze" &&
+      expr.arguments.length > 0
+    ) {
+      extractContainerValues(expr.arguments[0], targetSet, visited);
+      return;
+    }
+    if (ts.isObjectLiteralExpression(expr)) {
+      for (const prop of expr.properties) {
+        if (ts.isPropertyAssignment(prop)) {
+          extractExpr(prop.initializer, targetSet, visited);
+        } else if (ts.isShorthandPropertyAssignment(prop)) {
+          extractExpr(prop.name, targetSet, visited);
+        }
+      }
+    } else if (ts.isArrayLiteralExpression(expr)) {
+      for (const element of expr.elements) {
+        extractExpr(element, targetSet, visited);
+      }
+    }
+  }
+
+  function extractExpr(expr, targetSet, visited) {
+    if (!expr || visited.has(expr)) return;
+    visited.add(expr);
+
+    if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+      if (LUCIDE_ICON_NAME_RE.test(expr.text)) {
+        targetSet.add(expr.text);
+      }
+      return;
+    }
+    if (
+      ts.isParenthesizedExpression(expr) ||
+      ts.isAsExpression(expr) ||
+      ts.isSatisfiesExpression(expr) ||
+      ts.isNonNullExpression(expr) ||
+      ts.isTypeAssertionExpression(expr)
+    ) {
+      extractExpr(expr.expression, targetSet, visited);
+      return;
+    }
+    if (ts.isConditionalExpression(expr)) {
+      extractExpr(expr.whenTrue, targetSet, visited);
+      extractExpr(expr.whenFalse, targetSet, visited);
+      return;
+    }
+    if (ts.isBinaryExpression(expr)) {
+      const op = expr.operatorToken.kind;
+      if (
+        op === ts.SyntaxKind.BarBarToken ||
+        op === ts.SyntaxKind.QuestionQuestionToken
+      ) {
+        extractExpr(expr.left, targetSet, visited);
+        extractExpr(expr.right, targetSet, visited);
+      } else if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+        extractExpr(expr.right, targetSet, visited);
+      }
+      return;
+    }
+    if (ts.isIdentifier(expr)) {
+      const key = `var:${expr.text}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      for (const init of varExprs.get(expr.text) || []) {
+        extractExpr(init, targetSet, visited);
+      }
+      return;
+    }
+    if (ts.isPropertyAccessExpression(expr)) {
+      const propName = expr.name.text;
+      const key = `prop:${propName}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      for (const init of propExprs.get(propName) || []) {
+        extractExpr(init, targetSet, visited);
+      }
+      return;
+    }
+    if (ts.isElementAccessExpression(expr)) {
+      if (ts.isIdentifier(expr.expression)) {
+        const key = `elem:${expr.expression.text}`;
+        if (visited.has(key)) return;
+        visited.add(key);
+        for (const init of varExprs.get(expr.expression.text) || []) {
+          extractContainerValues(init, targetSet, visited);
+        }
+      }
+      return;
+    }
+    if (ts.isCallExpression(expr) && ts.isIdentifier(expr.expression)) {
+      const key = `call:${expr.expression.text}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      for (const ret of fnReturnExprs.get(expr.expression.text) || []) {
+        extractExpr(ret, targetSet, visited);
+      }
+    }
+  }
+
+  indexNode(sourceFile);
+
+  for (const expr of iconNameExprs) {
+    extractExpr(expr, dynamic, new Set());
+  }
+  for (const expr of dataIconExprs) {
+    extractExpr(expr, dynamic, new Set());
+  }
+}
+
 /**
- * Extracts all Lucide icon names referenced in docs/react/src (excluding tests).
+ * Extracts all Lucide icon names referenced in docs/react/src (excluding tests)
+ * by parsing JS/JSX/TS/TSX source files with the TypeScript compiler API.
  */
 export function collectReactIconNames(reactSrcDir) {
   const direct = new Set();
@@ -349,17 +623,7 @@ export function collectReactIconNames(reactSrcDir) {
         !/\.test\./.test(entry.name)
       ) {
         const text = fs.readFileSync(full, "utf8");
-        for (const m of text.matchAll(
-          /<Icon\b[^>]*\bname=["']([a-z0-9-]+)["']/g
-        )) {
-          direct.add(m[1]);
-        }
-        for (const m of text.matchAll(/\bicon:\s*["']([a-z0-9-]+)["']/g)) {
-          dynamic.add(m[1]);
-        }
-        for (const m of text.matchAll(/\biconName:\s*["']([a-z0-9-]+)["']/g)) {
-          dynamic.add(m[1]);
-        }
+        extractReactIconsFromSourceFile(full, text, direct, dynamic);
       }
     }
   }
@@ -575,10 +839,131 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+function extractStyleMapKeys(source, exportName) {
+  const startPattern = new RegExp(
+    `export\\s+const\\s+${exportName}\\s*=\\s*Object\\.freeze\\(\\{`
+  );
+  const match = startPattern.exec(source);
+  if (!match) return null;
+  const keys = new Set();
+  let depth = 1;
+  let i = match.index + match[0].length;
+  const len = source.length;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  let tokenBuf = "";
+
+  while (i < len && depth > 0) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (inLineComment) {
+      if (ch === "\n") inLineComment = false;
+      i += 1;
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i += 2;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    if (inSingle) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i += 1;
+      continue;
+    }
+    if (inDouble) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i += 1;
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === "`") inTemplate = false;
+      i += 1;
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+      tokenBuf = "";
+      i += 1;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      tokenBuf = "";
+      i += 1;
+      continue;
+    }
+    if (ch === "`") {
+      inTemplate = true;
+      tokenBuf = "";
+      i += 1;
+      continue;
+    }
+
+    if (ch === "{") {
+      depth += 1;
+      tokenBuf = "";
+    } else if (ch === "}") {
+      depth -= 1;
+      tokenBuf = "";
+    } else if (depth === 1) {
+      if (ch === ":") {
+        const key = tokenBuf.trim();
+        if (/^[A-Z][A-Z0-9_]*$/.test(key)) {
+          keys.add(key);
+        }
+        tokenBuf = "";
+      } else if (/[A-Za-z0-9_]/.test(ch)) {
+        tokenBuf += ch;
+      } else if (/\s/.test(ch)) {
+        // keep tokenBuf until colon or punctuation
+      } else {
+        tokenBuf = "";
+      }
+    }
+    i += 1;
+  }
+
+  return keys;
+}
+
 /**
  * Validates docs/skin-contracts.v1.json against docs/skin-contracts-schema.v1.json
- * and checks uniform parameter ranges, 21 NavChrome values, 44 chrome enum values,
- * 5 surface treatments, and cardLook parity against docs/layout-variations.json.
+ * and checks uniform parameter ranges, palette colorRole validity, 21 NavChrome
+ * bindings, 44 chrome enum values, 5 surface treatments, cardLook/chrome parity
+ * against docs/layout-variations.json, and React style map coverage in
+ * docs/shared/look.js.
  */
 export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const docsDir = path.join(repoRoot, "docs");
@@ -588,6 +973,19 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const dataPath = path.join(docsDir, "skin-contracts.v1.json");
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
   const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  // Load canonical 28 M3 colorScheme keys from docs/palette-schema.v2.json
+  const paletteSchemaPath = path.join(docsDir, "palette-schema.v2.json");
+  let validColorRoles = null;
+  if (fs.existsSync(paletteSchemaPath)) {
+    const paletteSchema = JSON.parse(
+      fs.readFileSync(paletteSchemaPath, "utf8")
+    );
+    const colorSchemeProps = paletteSchema?.properties?.colorScheme?.properties;
+    if (colorSchemeProps && typeof colorSchemeProps === "object") {
+      validColorRoles = new Set(Object.keys(colorSchemeProps));
+    }
+  }
 
   if (data.$schema !== schema.$id) {
     errors.push(
@@ -644,6 +1042,11 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
         }
       } else if (u.glslType === "float4") {
         if (typeof u.colorRole === "string") {
+          if (validColorRoles && !validColorRoles.has(u.colorRole)) {
+            errors.push(
+              `docs/skin-contracts.v1.json: shader "${shaderId}" uniform "${u.name}" references undefined colorRole "${u.colorRole}" (not in docs/palette-schema.v2.json colorScheme)`
+            );
+          }
           if (
             typeof u.alphaMin !== "number" ||
             typeof u.alphaMax !== "number" ||
@@ -819,6 +1222,7 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
 
   // Validate all 44 chrome enum values (7 + 22 + 15)
   let chromeEnumTotal = 0;
+  const declaredChromeEnums = new Map();
   for (const [enumName, requiredValues] of Object.entries(
     REQUIRED_CHROME_ENUMS
   )) {
@@ -839,17 +1243,40 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
         );
       }
     }
+    declaredChromeEnums.set(enumName, seen);
     chromeEnumTotal += seen.size;
   }
 
-  // Verify every cardLook in docs/layout-variations.json is mapped in surfaceTreatments
-  // and matches the corresponding navChrome[].webCardLook entry
+  // Validate every navChrome entry binds valid SliderTrackStyle, LoginHeaderStyle, and PreviewCardChrome
+  const CHROME_BINDING_FIELDS = [
+    ["sliderTrackStyle", "SliderTrackStyle"],
+    ["loginHeaderStyle", "LoginHeaderStyle"],
+    ["previewCardChrome", "PreviewCardChrome"],
+  ];
+  for (const entry of data.navChrome || []) {
+    for (const [field, enumName] of CHROME_BINDING_FIELDS) {
+      const boundValue = entry[field];
+      const allowedValues = declaredChromeEnums.get(enumName);
+      if (typeof boundValue !== "string" || boundValue.trim() === "") {
+        errors.push(
+          `docs/skin-contracts.v1.json: NavChrome "${entry.name}" is missing required chrome enum binding "${field}"`
+        );
+      } else if (allowedValues && !allowedValues.has(boundValue)) {
+        errors.push(
+          `docs/skin-contracts.v1.json: NavChrome "${entry.name}" ${field} "${boundValue}" is not declared in chromeEnums.${enumName}`
+        );
+      }
+    }
+  }
+
+  // Verify every cardLook and chrome enum binding in docs/layout-variations.json
+  // matches the corresponding navChrome entry
   const layoutVariationsPath = path.join(docsDir, "layout-variations.json");
   if (fs.existsSync(layoutVariationsPath)) {
     const lv = JSON.parse(fs.readFileSync(layoutVariationsPath, "utf8"));
-    const layoutCardLookById = new Map();
+    const layoutById = new Map();
     for (const layout of lv.layouts || []) {
-      layoutCardLookById.set(layout.id, layout.cardLook);
+      layoutById.set(layout.id, layout);
       if (!mappedCardLooks.has(layout.cardLook)) {
         errors.push(
           `docs/skin-contracts.v1.json: layout "${layout.id}" cardLook "${layout.cardLook}" is not mapped in surfaceTreatments`
@@ -859,17 +1286,55 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     for (const [navName, layoutId] of Object.entries(NAV_CHROME_TO_LAYOUT_ID)) {
       const navEntry = navEntriesByName.get(navName);
       if (!navEntry) continue;
-      if (!layoutCardLookById.has(layoutId)) {
+      if (!layoutById.has(layoutId)) {
         errors.push(
           `docs/skin-contracts.v1.json: NavChrome "${navName}" maps to missing layout "${layoutId}" in docs/layout-variations.json`
         );
         continue;
       }
-      const expectedCardLook = layoutCardLookById.get(layoutId);
-      if (navEntry.webCardLook !== expectedCardLook) {
+      const layoutEntry = layoutById.get(layoutId);
+      if (navEntry.webCardLook !== layoutEntry.cardLook) {
         errors.push(
-          `docs/skin-contracts.v1.json: NavChrome "${navName}" webCardLook "${navEntry.webCardLook}" does not match docs/layout-variations.json layout "${layoutId}" cardLook "${expectedCardLook}"`
+          `docs/skin-contracts.v1.json: NavChrome "${navName}" webCardLook "${navEntry.webCardLook}" does not match docs/layout-variations.json layout "${layoutId}" cardLook "${layoutEntry.cardLook}"`
         );
+      }
+      for (const [field] of CHROME_BINDING_FIELDS) {
+        if (
+          typeof layoutEntry[field] !== "string" ||
+          layoutEntry[field] !== navEntry[field]
+        ) {
+          errors.push(
+            `docs/skin-contracts.v1.json: NavChrome "${navName}" ${field} "${navEntry[field]}" does not match docs/layout-variations.json layout "${layoutId}" ${field} "${layoutEntry[field]}"`
+          );
+        }
+      }
+    }
+  }
+
+  // Verify React / shared style maps in docs/shared/look.js cover all 44 chrome enum values
+  const sharedLookPath = path.join(docsDir, "shared", "look.js");
+  if (fs.existsSync(sharedLookPath)) {
+    const lookSource = fs.readFileSync(sharedLookPath, "utf8");
+    const STYLE_MAP_EXPORTS = [
+      ["SliderTrackStyle", "SLIDER_TRACK_STYLE_BUILDERS"],
+      ["LoginHeaderStyle", "LOGIN_HEADER_STYLE_BUILDERS"],
+      ["PreviewCardChrome", "PREVIEW_CARD_CHROME_BUILDERS"],
+    ];
+    for (const [enumName, exportName] of STYLE_MAP_EXPORTS) {
+      const mapKeys = extractStyleMapKeys(lookSource, exportName);
+      if (!mapKeys) {
+        errors.push(
+          `docs/shared/look.js: missing exported React style map "${exportName}" for ${enumName}`
+        );
+        continue;
+      }
+      const expectedValues = declaredChromeEnums.get(enumName) || new Set();
+      for (const enumVal of expectedValues) {
+        if (!mapKeys.has(enumVal)) {
+          errors.push(
+            `docs/shared/look.js: "${exportName}" is missing React style map entry for ${enumName}.${enumVal}`
+          );
+        }
       }
     }
   }

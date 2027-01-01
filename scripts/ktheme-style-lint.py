@@ -141,6 +141,15 @@ ESTABLISHED_NON_COLOR_KTHEME_TOKENS = {
     "--ktheme-z-window",
     # Local component-scoped CSS custom property set inline by World3D.jsx for index.css
     "--pick-inset",
+    # Local component-scoped CSS custom properties set inline by docs/shared/look.js (sliderTrackStyle) for index.css
+    "--lp-slider-track-height",
+    "--lp-slider-track-radius",
+    "--lp-slider-track-bg",
+    "--lp-slider-track-border",
+    "--lp-slider-thumb-size",
+    "--lp-slider-thumb-radius",
+    "--lp-slider-thumb-bg",
+    "--lp-slider-thumb-border",
 }
 
 CANONICAL_PREFIXES = ("--ktheme-", "--md-sys-color-", "--k-focus-")
