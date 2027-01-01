@@ -216,11 +216,7 @@ export default function FloaterWindow({
       family: t.dfont,
     }),
     letterSpacing:
-      isTitlebarChrome || isCompact
-        ? ".04em"
-        : isCyberpunk
-          ? ".18em"
-          : ".14em",
+      isTitlebarChrome || isCompact ? ".04em" : isCyberpunk ? ".18em" : ".14em",
     ...(isCyberpunk ? { textTransform: "uppercase" } : null),
     cursor: "move",
     userSelect: "none",
