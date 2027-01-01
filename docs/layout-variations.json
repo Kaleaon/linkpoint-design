@@ -881,7 +881,7 @@
       "headLook": "stack",
       "segLook": "fill",
       "shadowPolicy": "elevated",
-      "sliderTrackStyle": "SHARP",
+      "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "COMPACT_STRIP",
       "previewCardChrome": "STANDARD",
       "description": "Ultra-slim spatial dock and rail with tight chrome and compact spacing to maximize world area.",

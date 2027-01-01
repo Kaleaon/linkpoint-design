@@ -10,6 +10,7 @@ import { PALETTES } from "../docs/shared/palettes.js";
 import { PRIMARY_LAYOUT_KEYS } from "../docs/react/src/theme/layouts.js";
 import {
   CANONICAL_SCHEMA_ID,
+  COLOR_SCHEME_OVERRIDE_KEYS,
   PALETTE_COLOR_KEYS,
   SCHEMA_VERSION,
   SOURCE_URL,
@@ -91,6 +92,19 @@ describe("Platform-neutral schema v6 canonical token exporter", () => {
         );
       }
       assert.equal(typeof exported.effects, "object");
+      assert.equal(COLOR_SCHEME_OVERRIDE_KEYS.length, 12);
+      assert.deepEqual(
+        Object.keys(exported.colorScheme),
+        COLOR_SCHEME_OVERRIDE_KEYS,
+        `Palette "${paletteKey}" must export all 12 canonical colorScheme override keys`
+      );
+      for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
+        assert.match(
+          exported.colorScheme[roleKey],
+          /^#[0-9A-Fa-f]{6}$/,
+          `Palette "${paletteKey}" invalid colorScheme.${roleKey}`
+        );
+      }
       assert.ok(exported.desktopAdaptation?.windowChrome);
     }
   });

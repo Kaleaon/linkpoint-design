@@ -11,6 +11,7 @@ import ScreenBody from "../ScreenBody.jsx";
 import { AppContext, AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
 import { HEAD, LANDMARKS_DATA } from "../../data/content.js";
+import { CHAMFER_MODES, chamferClipPath } from "../../theme/look.js";
 
 const BASE_STATE = {
   layout: "terminal",
@@ -824,5 +825,157 @@ describe("SweepHead corner tokens and RuleHead title centering", () => {
 
     const subtitleEl = row.nextElementSibling;
     expect(subtitleEl.style.textAlign).toBe("center");
+  });
+
+  it("renders StargateHead and 8-vertex chamfered FavoritesBar chips on non-console Stargate devices (flip)", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "flip",
+      screen: "Friends",
+    };
+
+    const stargateTheme = {
+      ...BASE_THEME_CONTEXT,
+      headLook: "stargate",
+      scr: "Friends",
+      isConsole: false,
+      isStargateConsole: false,
+      layoutId: "stargate",
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={stargateTheme}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const stargateHeader = screen.getByTestId("stargate-chevron-header");
+    expect(stargateHeader).toBeTruthy();
+
+    // Directional 4-vertex chevron icon glyph inside StargateHead remains untouched
+    const chevronGlyph = stargateHeader.querySelector(
+      'span[aria-hidden="true"]'
+    );
+    expect(chevronGlyph.style.clipPath).toBe(
+      "polygon(0 0, 100% 50%, 0 100%, 28% 50%)"
+    );
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    expect(favBar.style.padding).toBe("6px 10px");
+    const chips = Array.from(favBar.querySelectorAll("button"));
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      expect(chip.style.borderRadius).toBe("0px");
+      expect(chip.style.clipPath).toBe(
+        chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+      );
+      expect(chip.style.border).toBe("1px solid rgb(0, 240, 255)");
+      expect(chip.style.background).toBe("rgb(26, 42, 47)");
+      expect(chip.style.minWidth).toBe("44px");
+      expect(chip.style.minHeight).toBe("44px");
+    }
+  });
+
+  it("suppresses StargateHead when isStargateConsole is true while preserving FavoritesBar when showFavorites is true", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "and",
+      screen: "Friends",
+    };
+
+    const consoleTheme = {
+      ...BASE_THEME_CONTEXT,
+      headLook: "stargate",
+      scr: "Friends",
+      isConsole: false,
+      isStargateConsole: true,
+      layoutId: "stargate",
+    };
+
+    const { rerender } = render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={consoleTheme}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    expect(screen.queryByTestId("stargate-chevron-header")).toBeNull();
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const chips = Array.from(favBar.querySelectorAll("button"));
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      expect(chip.style.borderRadius).toBe("0px");
+      expect(chip.style.clipPath).toBe(
+        chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+      );
+    }
+
+    // On Chat without showFavoritesOnChat, Header renders nothing inside StargateCommandFrame
+    rerender(
+      <AppContext.Provider
+        value={{
+          state: { ...mockState, screen: "Chat" },
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={{ ...consoleTheme, scr: "Chat" }}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    expect(screen.queryByTestId("stargate-chevron-header")).toBeNull();
+    expect(screen.queryByTestId("header-favorites-bar")).toBeNull();
+  });
+
+  it("renders FavoritesBar in stargate mode with 24px touch targets on desktop and 8-vertex chamfer styling", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "desk",
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={BASE_THEME_CONTEXT}>
+          <FavoritesBar headLook="stargate" />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const chips = Array.from(favBar.querySelectorAll("button"));
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      expect(chip.style.borderRadius).toBe("0px");
+      expect(chip.style.clipPath).toBe(
+        chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+      );
+      expect(chip.style.minWidth).toBe("24px");
+      expect(chip.style.minHeight).toBe("24px");
+    }
   });
 });
