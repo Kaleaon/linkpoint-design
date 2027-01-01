@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v2.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical skin-control, chamfer, contrast, adaptive layout, and AGSL shader contracts schema (v2)",
-  "description": "Schema for docs/skin-contracts.v2.json: extends v1 with all 6 SkinControlProfile axes (96 variants), per-pack NavChrome controlProfile mappings (including LIQUID_GLASS high-contrast frosted downgrade), ChamferMode geometry and cut/tick stroke bounds, controlBorderFloorPolicy, searchInputPreset, inlineStatusBanner, tactileBevelSurfaces, themeContrastPolicies, controlSemantics, and adaptiveLayouts.",
+  "description": "Schema for docs/skin-contracts.v2.json: extends v1 with all 6 SkinControlProfile axes (97 variants), per-pack NavChrome controlProfile mappings (including LIQUID_GLASS high-contrast frosted downgrade), ChamferMode geometry and cut/tick stroke bounds, controlBorderFloorPolicy, searchInputPreset, inlineStatusBanner, tactileBevelSurfaces, themeContrastPolicies, controlSemantics, and adaptiveLayouts.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -673,7 +673,7 @@
         },
         "SkinProgressStyle": {
           "type": "array",
-          "minItems": 10,
+          "minItems": 11,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/chromeEnumEntry"
