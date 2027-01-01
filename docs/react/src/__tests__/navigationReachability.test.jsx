@@ -440,8 +440,8 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       { id: "System and Account", defaultExpanded: false },
     ]);
 
-    // All 31 combined More hub destinations with platform visibility & developer-mode flags
-    expect(taxonomyJson.moreHubDestinations).toHaveLength(31);
+    // All 32 combined More hub destinations with platform visibility & developer-mode flags
+    expect(taxonomyJson.moreHubDestinations).toHaveLength(32);
     expect(taxonomyJson.androidWideRailIds).toHaveLength(12);
     expect(taxonomyJson.androidCompactTabIds).toHaveLength(6);
     for (const dest of taxonomyJson.moreHubDestinations) {
@@ -490,6 +490,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       "PERFORMANCE_DECK",
       "AVATAR_RENDER_SETTINGS",
       "MY_LAND",
+      "EVIDENCE_LOCKER",
     ]);
     expect(mobileClientOnly.map((d) => d.id)).toEqual(["EXPERIENCES"]);
 
@@ -504,7 +505,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       taxonomyJson.moreHubDestinations
     );
 
-    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) + 13 extended cross-platform routes + 10 Android-only unmodeled screens
+    // Canonical 23 routes (22 SCREEN_REGISTRY screens + MoreHub) + 13 extended cross-platform routes + 11 Android-only unmodeled screens
     expect(CANONICAL_ROUTES).toHaveLength(23);
     expect(CANONICAL_ROUTES).toContain(MORE_HUB_ID);
     expect(catalogJson.screens.map((s) => s.id)).toEqual(CANONICAL_ROUTES);
@@ -515,6 +516,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       "PERFORMANCE_DECK",
       "AVATAR_RENDER_SETTINGS",
       "EXPERIENCES",
+      "EVIDENCE_LOCKER",
       "DEBUG_SETTINGS",
       "AutoReplaceSettingsScreen",
       "OfflineBuildStudioScreen",
