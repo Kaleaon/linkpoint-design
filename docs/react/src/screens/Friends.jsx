@@ -332,12 +332,13 @@ export default function Friends() {
       >
         <Icon name="search" size={16} style={{ color: V.ink2 }} />
         <SearchCombobox
-          controlsId="friends-results-list"
           resultCount={displayFriends.length}
           itemLabel="friends"
           placeholder="Filter friends by name..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onClear={() => setQuery("")}
+          clearLabel="Clear filter"
           style={{
             flex: 1,
             background: "transparent",
@@ -351,28 +352,15 @@ export default function Friends() {
             }),
           }}
           ariaLabel="Search friends"
+          landmarkLabel="Filter friends"
         />
-        {query && (
-          <ActionButton
-            compact
-            onClick={() => setQuery("")}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: V.ink2,
-              cursor: "pointer",
-              padding: `calc(${pad} * 0.35)`,
-            }}
-            aria-label="Clear filter"
-          >
-            <Icon name="x" size={14} />
-          </ActionButton>
-        )}
       </SurfacePanel>
 
       {/* Friends List */}
       <div
         id="friends-results-list"
+        role="region"
+        aria-label="Friends list"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -396,32 +384,36 @@ export default function Friends() {
             No friends found matching your criteria.
           </div>
         ) : (
-          displayFriends.map((f) => {
-            const cardExpanded = Object.prototype.hasOwnProperty.call(
-              expandedCards,
-              f.id
-            )
-              ? Boolean(expandedCards[f.id])
-              : isFriendCardDisclosureDefaultExpanded();
-            const grantedRightsCount =
-              (f.rights.seeOnline ? 1 : 0) +
-              (f.rights.seeOnMap ? 1 : 0) +
-              (f.rights.modifyObjects ? 1 : 0);
-            return (
-              <SurfacePanel
-                key={f.id}
-                accent={f.online ? V.ok : undefined}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                }}
-              >
-                <div
+          <ul
+            aria-label="Friends"
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: LK.gap ?? "8px",
+            }}
+          >
+            {displayFriends.map((f) => {
+              const cardExpanded = Object.prototype.hasOwnProperty.call(
+                expandedCards,
+                f.id
+              )
+                ? Boolean(expandedCards[f.id])
+                : isFriendCardDisclosureDefaultExpanded();
+              const grantedRightsCount =
+                (f.rights.seeOnline ? 1 : 0) +
+                (f.rights.seeOnMap ? 1 : 0) +
+                (f.rights.modifyObjects ? 1 : 0);
+              return (
+                <SurfacePanel
+                  as="li"
+                  key={f.id}
+                  accent={f.online ? V.ok : undefined}
                   style={{
                     display: "flex",
-                    alignItems: "flex-start",
-                    justifyContent: "space-between",
+                    flexDirection: "column",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
@@ -429,364 +421,376 @@ export default function Friends() {
                     style={{
                       display: "flex",
                       alignItems: "flex-start",
+                      justifyContent: "space-between",
                       gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      minWidth: 0,
-                      flex: 1,
                     }}
                   >
                     <div
                       style={{
-                        width: "36px",
-                        height: "36px",
-                        borderRadius: V.rs,
-                        background: V.surf2,
                         display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                        color: f.online ? V.ok || "#22c55e" : V.ink2,
-                        border: "1px solid " + V.outv,
-                        position: "relative",
+                        alignItems: "flex-start",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        minWidth: 0,
+                        flex: 1,
                       }}
                     >
-                      <Icon name="user" size={18} />
-                      {f.online && (
-                        <span
-                          style={{
-                            position: "absolute",
-                            bottom: "2px",
-                            right: "2px",
-                            width: "8px",
-                            height: "8px",
-                            borderRadius: "50%",
-                            background: V.ok || "#22c55e",
-                          }}
-                        />
-                      )}
-                    </div>
+                      <div
+                        style={{
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: V.rs,
+                          background: V.surf2,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                          color: f.online ? V.ok || "#22c55e" : V.ink2,
+                          border: "1px solid " + V.outv,
+                          position: "relative",
+                        }}
+                      >
+                        <Icon name="user" size={18} />
+                        {f.online && (
+                          <span
+                            style={{
+                              position: "absolute",
+                              bottom: "2px",
+                              right: "2px",
+                              width: "8px",
+                              height: "8px",
+                              borderRadius: "50%",
+                              background: V.ok || "#22c55e",
+                            }}
+                          />
+                        )}
+                      </div>
 
-                    <div style={{ minWidth: 0 }}>
-                      <div
-                        style={{
-                          ...createTypographyStyle({
-                            weight: "700",
-                            size: "var(--ktheme-font-size-micro, 10px)",
-                            lineHeight: "1",
-                            family: t.dfont,
-                          }),
-                          letterSpacing: ".14em",
-                          color: V.sec2 || V.pri,
-                        }}
-                      >
-                        [FRN-{f.id.replace("fr-", "").padStart(3, "0")}]
-                      </div>
-                      <div
-                        style={{
-                          ...createTypographyStyle({
-                            weight: "700",
-                            size: "var(--ktheme-font-size-medium, 14px)",
-                            lineHeight: "1.2",
-                            family: t.dfont,
-                          }),
-                          color: V.ink,
-                          marginTop: "1px",
-                        }}
-                      >
-                        {f.name}
-                      </div>
-                      <div
-                        style={{
-                          ...createTypographyStyle({
-                            weight: "400",
-                            size: "var(--ktheme-font-size-small, 12px)",
-                            lineHeight: "1.3",
-                            family: t.font,
-                          }),
-                          color: V.ink2,
-                          marginTop: "2px",
-                        }}
-                      >
-                        {f.status}
-                      </div>
-                      {f.online && (
+                      <div style={{ minWidth: 0 }}>
                         <div
                           style={{
+                            ...createTypographyStyle({
+                              weight: "700",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.dfont,
+                            }),
+                            letterSpacing: ".14em",
+                            color: V.sec2 || V.pri,
+                          }}
+                        >
+                          [FRN-{f.id.replace("fr-", "").padStart(3, "0")}]
+                        </div>
+                        <div
+                          style={{
+                            ...createTypographyStyle({
+                              weight: "700",
+                              size: "var(--ktheme-font-size-medium, 14px)",
+                              lineHeight: "1.2",
+                              family: t.dfont,
+                            }),
+                            color: V.ink,
+                            marginTop: "1px",
+                          }}
+                        >
+                          {f.name}
+                        </div>
+                        <div
+                          style={{
+                            ...createTypographyStyle({
+                              weight: "400",
+                              size: "var(--ktheme-font-size-small, 12px)",
+                              lineHeight: "1.3",
+                              family: t.font,
+                            }),
+                            color: V.ink2,
+                            marginTop: "2px",
+                          }}
+                        >
+                          {f.status}
+                        </div>
+                        {f.online && (
+                          <div
+                            style={{
+                              ...createTypographyStyle({
+                                weight: "600",
+                                size: "var(--ktheme-font-size-micro, 10px)",
+                                lineHeight: "1",
+                                family: t.mfont,
+                              }),
+                              color: V.pri,
+                              marginTop: "3px",
+                            }}
+                          >
+                            📍 {f.location}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <ActionButton
+                      primary={f.online}
+                      data-testid={`friend-card-im-${f.id}`}
+                      onClick={() => startIM(f)}
+                      aria-label={`Instant Message ${f.name}`}
+                      style={{ minHeight: "44px", flexShrink: 0 }}
+                    >
+                      <Icon name="message-square" size={13} />
+                      <span>IM</span>
+                    </ActionButton>
+                  </div>
+
+                  <AccordionSection
+                    id={f.id}
+                    testIdPrefix="friend-card"
+                    title="PERMISSIONS & ACTIONS"
+                    expanded={cardExpanded}
+                    onToggle={() =>
+                      setExpandedCards((prev) => ({
+                        ...prev,
+                        [f.id]: !cardExpanded,
+                      }))
+                    }
+                    count={
+                      grantedRightsCount > 0 ? grantedRightsCount : undefined
+                    }
+                    hasActiveOverride={grantedRightsCount > 0}
+                    activeBadgeText={`${grantedRightsCount}/3 RIGHTS`}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
+                    >
+                      {/* Second Life Permissions Matrix Badges */}
+                      <div
+                        data-testid={`friend-card-permissions-${f.id}`}
+                        style={{
+                          display: "flex",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <ActionButton
+                          compact
+                          onClick={() => toggleRight(f.id, "seeOnline")}
+                          title={
+                            f.rights.seeOnline
+                              ? "Can see when you are online"
+                              : "Cannot see when you are online"
+                          }
+                          style={{
+                            minHeight: "44px",
+                            padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                            borderRadius: V.rs,
+                            background: f.rights.seeOnline
+                              ? V.surf2
+                              : "transparent",
+                            border:
+                              "1px solid " +
+                              (f.rights.seeOnline ? V.pri : V.outv),
+                            color: f.rights.seeOnline ? V.pri : V.ink2,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
                             ...createTypographyStyle({
                               weight: "600",
                               size: "var(--ktheme-font-size-micro, 10px)",
                               lineHeight: "1",
                               family: t.mfont,
                             }),
-                            color: V.pri,
-                            marginTop: "3px",
                           }}
+                          aria-label="Toggle see online right"
                         >
-                          📍 {f.location}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                          <Icon name="eye" size={12} />
+                          <span>ONLINE</span>
+                        </ActionButton>
 
-                  <ActionButton
-                    primary={f.online}
-                    data-testid={`friend-card-im-${f.id}`}
-                    onClick={() => startIM(f)}
-                    aria-label={`Instant Message ${f.name}`}
-                    style={{ minHeight: "44px", flexShrink: 0 }}
-                  >
-                    <Icon name="message-square" size={13} />
-                    <span>IM</span>
-                  </ActionButton>
-                </div>
+                        <ActionButton
+                          compact
+                          onClick={() => toggleRight(f.id, "seeOnMap")}
+                          title={
+                            f.rights.seeOnMap
+                              ? "Can find you on the map"
+                              : "Cannot find you on the map"
+                          }
+                          style={{
+                            minHeight: "44px",
+                            padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                            borderRadius: V.rs,
+                            background: f.rights.seeOnMap
+                              ? V.surf2
+                              : "transparent",
+                            border:
+                              "1px solid " +
+                              (f.rights.seeOnMap ? V.pri : V.outv),
+                            color: f.rights.seeOnMap ? V.pri : V.ink2,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont,
+                            }),
+                          }}
+                          aria-label="Toggle see on map right"
+                        >
+                          <Icon name="map-pin" size={12} />
+                          <span>MAP</span>
+                        </ActionButton>
 
-                <AccordionSection
-                  id={f.id}
-                  testIdPrefix="friend-card"
-                  title="PERMISSIONS & ACTIONS"
-                  expanded={cardExpanded}
-                  onToggle={() =>
-                    setExpandedCards((prev) => ({
-                      ...prev,
-                      [f.id]: !cardExpanded,
-                    }))
-                  }
-                  count={
-                    grantedRightsCount > 0 ? grantedRightsCount : undefined
-                  }
-                  hasActiveOverride={grantedRightsCount > 0}
-                  activeBadgeText={`${grantedRightsCount}/3 RIGHTS`}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    }}
-                  >
-                    {/* Second Life Permissions Matrix Badges */}
-                    <div
-                      data-testid={`friend-card-permissions-${f.id}`}
-                      style={{
-                        display: "flex",
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <ActionButton
-                        compact
-                        onClick={() => toggleRight(f.id, "seeOnline")}
-                        title={
-                          f.rights.seeOnline
-                            ? "Can see when you are online"
-                            : "Cannot see when you are online"
-                        }
-                        style={{
-                          minHeight: "44px",
-                          padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
-                          borderRadius: V.rs,
-                          background: f.rights.seeOnline
-                            ? V.surf2
-                            : "transparent",
-                          border:
-                            "1px solid " +
-                            (f.rights.seeOnline ? V.pri : V.outv),
-                          color: f.rights.seeOnline ? V.pri : V.ink2,
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: `calc(${
-                            LK?.gap || "var(--ktheme-gap, 8px)"
-                          } * 0.5)`,
-                          ...createTypographyStyle({
-                            weight: "600",
-                            size: "var(--ktheme-font-size-micro, 10px)",
-                            lineHeight: "1",
-                            family: t.mfont,
-                          }),
-                        }}
-                        aria-label="Toggle see online right"
-                      >
-                        <Icon name="eye" size={12} />
-                        <span>ONLINE</span>
-                      </ActionButton>
-
-                      <ActionButton
-                        compact
-                        onClick={() => toggleRight(f.id, "seeOnMap")}
-                        title={
-                          f.rights.seeOnMap
-                            ? "Can find you on the map"
-                            : "Cannot find you on the map"
-                        }
-                        style={{
-                          minHeight: "44px",
-                          padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
-                          borderRadius: V.rs,
-                          background: f.rights.seeOnMap
-                            ? V.surf2
-                            : "transparent",
-                          border:
-                            "1px solid " + (f.rights.seeOnMap ? V.pri : V.outv),
-                          color: f.rights.seeOnMap ? V.pri : V.ink2,
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: `calc(${
-                            LK?.gap || "var(--ktheme-gap, 8px)"
-                          } * 0.5)`,
-                          ...createTypographyStyle({
-                            weight: "600",
-                            size: "var(--ktheme-font-size-micro, 10px)",
-                            lineHeight: "1",
-                            family: t.mfont,
-                          }),
-                        }}
-                        aria-label="Toggle see on map right"
-                      >
-                        <Icon name="map-pin" size={12} />
-                        <span>MAP</span>
-                      </ActionButton>
-
-                      <ActionButton
-                        compact
-                        onClick={() => toggleRight(f.id, "modifyObjects")}
-                        title={
-                          f.rights.modifyObjects
-                            ? "Can modify your objects"
-                            : "Cannot modify your objects"
-                        }
-                        style={{
-                          minHeight: "44px",
-                          padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
-                          borderRadius: V.rs,
-                          background: f.rights.modifyObjects
-                            ? V.surf2
-                            : "transparent",
-                          border:
-                            "1px solid " +
-                            (f.rights.modifyObjects
+                        <ActionButton
+                          compact
+                          onClick={() => toggleRight(f.id, "modifyObjects")}
+                          title={
+                            f.rights.modifyObjects
+                              ? "Can modify your objects"
+                              : "Cannot modify your objects"
+                          }
+                          style={{
+                            minHeight: "44px",
+                            padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                            borderRadius: V.rs,
+                            background: f.rights.modifyObjects
+                              ? V.surf2
+                              : "transparent",
+                            border:
+                              "1px solid " +
+                              (f.rights.modifyObjects
+                                ? V.ok || "#22c55e"
+                                : V.outv),
+                            color: f.rights.modifyObjects
                               ? V.ok || "#22c55e"
-                              : V.outv),
-                          color: f.rights.modifyObjects
-                            ? V.ok || "#22c55e"
-                            : V.ink2,
-                          cursor: "pointer",
+                              : V.ink2,
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-micro, 10px)",
+                              lineHeight: "1",
+                              family: t.mfont,
+                            }),
+                          }}
+                          aria-label="Toggle edit objects right"
+                        >
+                          <Icon name="edit" size={12} />
+                          <span>EDIT</span>
+                        </ActionButton>
+                      </div>
+
+                      {/* Secondary Actions Row */}
+                      <div
+                        data-testid={`friend-card-actions-${f.id}`}
+                        style={{
                           display: "flex",
-                          alignItems: "center",
-                          gap: `calc(${
-                            LK?.gap || "var(--ktheme-gap, 8px)"
-                          } * 0.5)`,
-                          ...createTypographyStyle({
-                            weight: "600",
-                            size: "var(--ktheme-font-size-micro, 10px)",
-                            lineHeight: "1",
-                            family: t.mfont,
-                          }),
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                          borderTop: "1px solid " + V.outv,
+                          paddingTop: "8px",
+                          flexWrap: "wrap",
+                          justifyContent: "flex-end",
                         }}
-                        aria-label="Toggle edit objects right"
                       >
-                        <Icon name="edit" size={12} />
-                        <span>EDIT</span>
-                      </ActionButton>
-                    </div>
+                        {f.online && (
+                          <ActionButton
+                            onClick={() => offerTeleport(f)}
+                            aria-label={`Offer teleport to ${f.name}`}
+                            style={{ minHeight: "44px" }}
+                          >
+                            <Icon name="send" size={13} />
+                            <span>OFFER TELEPORT</span>
+                          </ActionButton>
+                        )}
 
-                    {/* Secondary Actions Row */}
-                    <div
-                      data-testid={`friend-card-actions-${f.id}`}
-                      style={{
-                        display: "flex",
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                        borderTop: "1px solid " + V.outv,
-                        paddingTop: "8px",
-                        flexWrap: "wrap",
-                        justifyContent: "flex-end",
-                      }}
-                    >
-                      {f.online && (
+                        {f.online && (
+                          <ActionButton
+                            onClick={() => requestTeleport(f)}
+                            aria-label={`Request teleport from ${f.name}`}
+                            style={{ minHeight: "44px" }}
+                          >
+                            <Icon name="map-pin" size={13} />
+                            <span>REQUEST TELEPORT</span>
+                          </ActionButton>
+                        )}
+
                         <ActionButton
-                          onClick={() => offerTeleport(f)}
-                          aria-label={`Offer teleport to ${f.name}`}
+                          onClick={() => {
+                            actions.setChip(f.name);
+                            actions.setScreen("Profile");
+                          }}
+                          aria-label={`View profile for ${f.name}`}
                           style={{ minHeight: "44px" }}
                         >
-                          <Icon name="send" size={13} />
-                          <span>OFFER TELEPORT</span>
+                          <Icon name="user" size={13} />
+                          <span>PROFILE</span>
                         </ActionButton>
-                      )}
 
-                      {f.online && (
                         <ActionButton
-                          onClick={() => requestTeleport(f)}
-                          aria-label={`Request teleport from ${f.name}`}
+                          onClick={() => {
+                            const currentBalance =
+                              typeof state.lindenBalance === "number"
+                                ? state.lindenBalance
+                                : 4250;
+                            const payFriend = (amount) => {
+                              if (currentBalance >= amount) {
+                                actions.setLindenBalance((b) =>
+                                  Math.max(0, b - amount)
+                                );
+                                actions.notify(
+                                  `Paid L$ ${amount} to ${f.name}`
+                                );
+                              } else {
+                                actions.notify("Insufficient L$ balance");
+                              }
+                            };
+                            actions.setDialog({
+                              icon: "banknote",
+                              kind: "PAY RESIDENT",
+                              title: `Pay ${f.name}`,
+                              body: "Send Linden Dollars directly to this resident:",
+                              meta: `Current Balance: L$ ${currentBalance.toLocaleString(
+                                "en-US"
+                              )}`,
+                              buttons: [
+                                {
+                                  label: "PAY L$ 50",
+                                  pick: () => payFriend(50),
+                                },
+                                {
+                                  label: "PAY L$ 100",
+                                  primary: true,
+                                  pick: () => payFriend(100),
+                                },
+                                { label: "CANCEL", dim: true },
+                              ],
+                            });
+                          }}
+                          aria-label={`Pay ${f.name}`}
                           style={{ minHeight: "44px" }}
                         >
-                          <Icon name="map-pin" size={13} />
-                          <span>REQUEST TELEPORT</span>
+                          <Icon name="banknote" size={13} />
+                          <span>PAY L$...</span>
                         </ActionButton>
-                      )}
-
-                      <ActionButton
-                        onClick={() => {
-                          actions.setChip(f.name);
-                          actions.setScreen("Profile");
-                        }}
-                        aria-label={`View profile for ${f.name}`}
-                        style={{ minHeight: "44px" }}
-                      >
-                        <Icon name="user" size={13} />
-                        <span>PROFILE</span>
-                      </ActionButton>
-
-                      <ActionButton
-                        onClick={() => {
-                          const currentBalance =
-                            typeof state.lindenBalance === "number"
-                              ? state.lindenBalance
-                              : 4250;
-                          const payFriend = (amount) => {
-                            if (currentBalance >= amount) {
-                              actions.setLindenBalance((b) =>
-                                Math.max(0, b - amount)
-                              );
-                              actions.notify(`Paid L$ ${amount} to ${f.name}`);
-                            } else {
-                              actions.notify("Insufficient L$ balance");
-                            }
-                          };
-                          actions.setDialog({
-                            icon: "banknote",
-                            kind: "PAY RESIDENT",
-                            title: `Pay ${f.name}`,
-                            body: "Send Linden Dollars directly to this resident:",
-                            meta: `Current Balance: L$ ${currentBalance.toLocaleString(
-                              "en-US"
-                            )}`,
-                            buttons: [
-                              {
-                                label: "PAY L$ 50",
-                                pick: () => payFriend(50),
-                              },
-                              {
-                                label: "PAY L$ 100",
-                                primary: true,
-                                pick: () => payFriend(100),
-                              },
-                              { label: "CANCEL", dim: true },
-                            ],
-                          });
-                        }}
-                        aria-label={`Pay ${f.name}`}
-                        style={{ minHeight: "44px" }}
-                      >
-                        <Icon name="banknote" size={13} />
-                        <span>PAY L$...</span>
-                      </ActionButton>
+                      </div>
                     </div>
-                  </div>
-                </AccordionSection>
-              </SurfacePanel>
-            );
-          })
+                  </AccordionSection>
+                </SurfacePanel>
+              );
+            })}
+          </ul>
         )}
       </div>
     </ScreenContainer>
