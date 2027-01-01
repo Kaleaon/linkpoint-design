@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
@@ -9,6 +9,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 
 export default function OfflineGrid() {
   const { state, actions } = useApp();
@@ -21,6 +22,31 @@ export default function OfflineGrid() {
     ((state.offlineUser && state.offlineUser.lastName) || "Doe");
   const cacheSize = state.offlineCacheSize || 1024;
   const gaugePercent = Math.min(100, Math.max(5, (cacheSize / 100000) * 100));
+  const [accountErrors, setAccountErrors] = useState({
+    firstName: "",
+    lastName: "",
+    password: "",
+  });
+
+  const handleSaveAccount = () => {
+    const nextErrors = {
+      firstName: !(state.offlineAccountFirstName ?? "").trim()
+        ? "First name is required."
+        : "",
+      lastName: !(state.offlineAccountLastName ?? "").trim()
+        ? "Last name is required."
+        : "",
+      password: !(state.offlineAccountPassword || "").trim()
+        ? "Local password is required."
+        : "",
+    };
+    if (nextErrors.firstName || nextErrors.lastName || nextErrors.password) {
+      setAccountErrors(nextErrors);
+      return;
+    }
+    setAccountErrors({ firstName: "", lastName: "", password: "" });
+    actions.saveOfflineAccount();
+  };
 
   // D77: Escape closes the offline account modal — the AccessibleDialogPortal
   // pattern (capture-phase window keydown, "Escape" || "Esc"), gated on the
@@ -52,10 +78,14 @@ export default function OfflineGrid() {
   useEffect(() => {
     if (state.offlineAccountModal) {
       offlineModalTriggerRef.current = document.activeElement;
-    } else if (offlineModalTriggerRef.current) {
-      const t = offlineModalTriggerRef.current;
-      offlineModalTriggerRef.current = null;
-      if (t && typeof t.focus === "function" && document.contains(t)) t.focus();
+    } else {
+      setAccountErrors({ firstName: "", lastName: "", password: "" });
+      if (offlineModalTriggerRef.current) {
+        const t = offlineModalTriggerRef.current;
+        offlineModalTriggerRef.current = null;
+        if (t && typeof t.focus === "function" && document.contains(t))
+          t.focus();
+      }
     }
   }, [state.offlineAccountModal]);
 
@@ -180,122 +210,58 @@ export default function OfflineGrid() {
         </div>
       </SurfacePanel>
 
-      {(state.recoveryState !== "idle" || !isRunning) && (
-        <SurfacePanel
-          accent={state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri}
-          pad="14px"
-          style={{
-            background: V.surf2,
-            display: "flex",
-            flexDirection: "column",
-            gap: LK?.gap || "var(--ktheme-gap, 8px)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".18em",
-                color: V.pri,
-              }}
-            >
-              AUTOMATED RECOVERY & AUTO-RECONNECTION
-            </div>
-            <div
-              style={{
-                padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
-                borderRadius: V.rs,
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                background:
-                  state.recoveryState === "recovered"
-                    ? V.priC
-                    : state.recoveryState === "failed"
-                      ? V.err || "#FF6C6C"
-                      : V.warn || "#FFC107",
-                color:
-                  state.recoveryState === "recovered"
-                    ? V.onpriC
-                    : state.recoveryState === "failed"
-                      ? V.onerr || "var(--ktheme-onerr, #fff)"
-                      : V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
-              }}
-            >
-              {state.recoveryState === "reconnecting"
-                ? `RECONNECTING · ATTEMPT #${state.reconnectAttempts || 1}`
-                : state.recoveryState === "detecting"
-                  ? "DETECTING DISCONNECT..."
-                  : state.recoveryState === "recovered"
-                    ? "RECONNECTED"
-                    : state.recoveryState === "failed"
-                      ? "RECOVERY FAILED"
-                      : "IDLE"}
-            </div>
-          </div>
-
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.4",
-                family: t.font,
-              }),
-              color: V.ink2,
-            }}
-          >
-            {state.recoveryState === "reconnecting"
-              ? `Background backoff retry active. Pinging 127.0.0.1:9000 (Next retry in ${Math.round(
-                  (state.nextRetryDelay || 1000) / 1000
-                )}s)...`
-              : state.recoveryState === "detecting"
-                ? "Local server dropped. Initiating background exponential backoff recovery pipeline..."
+      <StatusBanner
+        id="offline-recovery-banner"
+        variant="panel"
+        align="left"
+        severity={state.recoveryState === "failed" ? "error" : "status"}
+        active={state.recoveryState !== "idle" || !isRunning}
+        title="AUTOMATED RECOVERY & AUTO-RECONNECTION"
+        badge={
+          state.recoveryState === "reconnecting"
+            ? `RECONNECTING · ATTEMPT #${state.reconnectAttempts || 1}`
+            : state.recoveryState === "detecting"
+              ? "DETECTING DISCONNECT..."
+              : state.recoveryState === "recovered"
+                ? "RECONNECTED"
                 : state.recoveryState === "failed"
-                  ? "Exponential backoff limit reached. Server unreachable. Manual reconnection required."
-                  : "Grid listener active. Auto-recovery system standing by."}
-          </div>
-
-          <div
-            style={{
-              height: "6px",
-              borderRadius: V.rs,
-              background: V.bg,
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                width:
-                  state.recoveryState === "reconnecting"
-                    ? `${Math.min(100, (state.reconnectAttempts / 5) * 100)}%`
-                    : state.recoveryState === "recovered"
-                      ? "100%"
-                      : state.recoveryState === "failed"
-                        ? "100%"
-                        : "20%",
-                height: "100%",
-                background:
-                  state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri,
-                transition: "width 0.3s ease",
-              }}
-            />
-          </div>
-
+                  ? "RECOVERY FAILED"
+                  : "IDLE"
+        }
+        badgeStyle={{
+          padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+          borderRadius: V.rs,
+          ...createTypographyStyle({
+            weight: "700",
+            size: "var(--ktheme-font-size-micro, 10px)",
+            lineHeight: "1",
+            family: t.font,
+          }),
+          background:
+            state.recoveryState === "recovered"
+              ? V.priC
+              : state.recoveryState === "failed"
+                ? V.err || "#FF6C6C"
+                : V.warn || "#FFC107",
+          color:
+            state.recoveryState === "recovered"
+              ? V.onpriC
+              : state.recoveryState === "failed"
+                ? V.onerr || "var(--ktheme-onerr, #fff)"
+                : V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
+        }}
+        message={
+          state.recoveryState === "reconnecting"
+            ? `Background backoff retry active. Pinging 127.0.0.1:9000 (Next retry in ${Math.round(
+                (state.nextRetryDelay || 1000) / 1000
+              )}s)...`
+            : state.recoveryState === "detecting"
+              ? "Local server dropped. Initiating background exponential backoff recovery pipeline..."
+              : state.recoveryState === "failed"
+                ? "Exponential backoff limit reached. Server unreachable. Manual reconnection required."
+                : "Grid listener active. Auto-recovery system standing by."
+        }
+        actions={
           <div
             style={{
               display: "flex",
@@ -329,8 +295,34 @@ export default function OfflineGrid() {
               </ActionButton>
             )}
           </div>
-        </SurfacePanel>
-      )}
+        }
+      >
+        <div
+          style={{
+            height: "6px",
+            borderRadius: V.rs,
+            background: V.bg,
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              width:
+                state.recoveryState === "reconnecting"
+                  ? `${Math.min(100, (state.reconnectAttempts / 5) * 100)}%`
+                  : state.recoveryState === "recovered"
+                    ? "100%"
+                    : state.recoveryState === "failed"
+                      ? "100%"
+                      : "20%",
+              height: "100%",
+              background:
+                state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri,
+              transition: "width 0.3s ease",
+            }}
+          />
+        </div>
+      </StatusBanner>
 
       {state.offlineAccountModal && (
         <SurfacePanel accent={V.pri} pad="14px" style={{ background: V.surf2 }}>
@@ -357,18 +349,28 @@ export default function OfflineGrid() {
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
             }}
           >
-            <FormField label="FIRST NAME" autoComplete="given-name">
+            <FormField
+              label="FIRST NAME"
+              autoComplete="given-name"
+              required
+              error={accountErrors.firstName || undefined}
+            >
               <FormInput
-                value={state.offlineAccountFirstName || "Jane"}
-                onChange={(e) =>
-                  actions.setOfflineAccountFirstName(e.target.value)
-                }
+                aria-label="FIRST NAME"
+                value={state.offlineAccountFirstName ?? ""}
+                onChange={(e) => {
+                  if (accountErrors.firstName) {
+                    setAccountErrors((prev) => ({ ...prev, firstName: "" }));
+                  }
+                  actions.setOfflineAccountFirstName(e.target.value);
+                }}
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
                   padding: `0 calc(${pad} * 0.65)`,
-                  border: "1px solid " + V.outv,
+                  border:
+                    "1px solid " + (accountErrors.firstName ? V.err : V.outv),
                   borderRadius: V.rs,
                   background: V.bg,
                   color: V.ink,
@@ -381,18 +383,28 @@ export default function OfflineGrid() {
                 }}
               />
             </FormField>
-            <FormField label="LAST NAME" autoComplete="family-name">
+            <FormField
+              label="LAST NAME"
+              autoComplete="family-name"
+              required
+              error={accountErrors.lastName || undefined}
+            >
               <FormInput
-                value={state.offlineAccountLastName || "Doe"}
-                onChange={(e) =>
-                  actions.setOfflineAccountLastName(e.target.value)
-                }
+                aria-label="LAST NAME"
+                value={state.offlineAccountLastName ?? ""}
+                onChange={(e) => {
+                  if (accountErrors.lastName) {
+                    setAccountErrors((prev) => ({ ...prev, lastName: "" }));
+                  }
+                  actions.setOfflineAccountLastName(e.target.value);
+                }}
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
                   padding: `0 calc(${pad} * 0.65)`,
-                  border: "1px solid " + V.outv,
+                  border:
+                    "1px solid " + (accountErrors.lastName ? V.err : V.outv),
                   borderRadius: V.rs,
                   background: V.bg,
                   color: V.ink,
@@ -405,19 +417,29 @@ export default function OfflineGrid() {
                 }}
               />
             </FormField>
-            <FormField label="LOCAL PASSWORD" autoComplete="new-password">
+            <FormField
+              label="LOCAL PASSWORD"
+              autoComplete="new-password"
+              required
+              error={accountErrors.password || undefined}
+            >
               <FormInput
                 type="password"
+                aria-label="LOCAL PASSWORD"
                 value={state.offlineAccountPassword || ""}
-                onChange={(e) =>
-                  actions.setOfflineAccountPassword(e.target.value)
-                }
+                onChange={(e) => {
+                  if (accountErrors.password) {
+                    setAccountErrors((prev) => ({ ...prev, password: "" }));
+                  }
+                  actions.setOfflineAccountPassword(e.target.value);
+                }}
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
                   height: "44px",
                   padding: `0 calc(${pad} * 0.65)`,
-                  border: "1px solid " + V.outv,
+                  border:
+                    "1px solid " + (accountErrors.password ? V.err : V.outv),
                   borderRadius: V.rs,
                   background: V.bg,
                   color: V.ink,
@@ -441,7 +463,7 @@ export default function OfflineGrid() {
                 variant="primary"
                 flex={1}
                 label="Save account"
-                onClick={actions.saveOfflineAccount}
+                onClick={handleSaveAccount}
                 style={{ letterSpacing: ".16em" }}
               >
                 SAVE ACCOUNT

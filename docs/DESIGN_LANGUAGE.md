@@ -255,10 +255,20 @@ the drafted type/motion tables here.
 
 The 64 colour packs are the Ktheme JSON files in `docs/*.json` — one
 file per preset (`layout-variations.json`, `layout-schema.v2.json`,
-`layout-schema.v3.json`, and `palette-schema.v2.json` in the same directory
-are layout/schema files, not palettes). They are organised into five aesthetic
-families declared explicitly via `metadata.family` in each palette JSON,
-listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1; that file is the
+`layout-schema.v3.json`, `layout-schema.v4.json`, `palette-schema.v2.json`,
+and `palette-schema.v3.json` in the same directory are layout/schema files, not
+palettes). Every palette conforms to `palette-schema.v3.json` (`schemaVersion: 3`)
+and declares `adaptation.wearableAdaptation` (pure-black `#000000` OLED canvas,
+bounded surface elevation luminance, explicit `darkCounterpartId` or hue-faithful
+`derivedDarkTokens` for all 17 light palettes with zero fallback to `cobalt`, and
+low-bit Always-On Display (AOD) luminance/contrast guardrails). Companion layout
+bounds for Wear OS round/rectangular displays and Apple widgets/Live Activities
+are defined in `docs/layout-variations.json` (`layout-schema.v4.json`,
+`schemaVersion: 4`), AGSL wearable shader-disable policies and AOD burn-in caps
+are defined in `docs/skin-contracts.v1.json`, and active/ambient AOD HUD declutter
+rules are defined in `docs/declutter-contracts.v1.json`. They are organised into
+five aesthetic families declared explicitly via `metadata.family` in each palette
+JSON, listed identically in `DESIGN_SYSTEM_GUIDELINES.md` §1; that file is the
 file-grounded authority and this section mirrors it. Any colour pack can be
 applied over any layout variation (21 × 64 = 1,344 combinations across the
 live palette set, §3.1).

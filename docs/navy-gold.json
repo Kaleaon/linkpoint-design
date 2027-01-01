@@ -1,5 +1,5 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "metadata": {
     "id": "navy-gold",
     "name": "Navy Gold",
@@ -120,7 +120,35 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#1A2645",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#1A2645",
+        "onSurface": "#E8E3D8",
+        "primary": "#F5CE4E",
+        "onPrimary": "#0A1630",
+        "secondary": "#84B9F5",
+        "onSecondary": "#0A182E",
+        "outline": "#B4B2AA"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#ADA9A1",
+        "accentHex": "#C6A73F",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

@@ -102,7 +102,35 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#0E2C3E",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#0E2C3E",
+        "onSurface": "#E8F4FF",
+        "primary": "#FFC15A",
+        "onPrimary": "#1A0E04",
+        "secondary": "#4FE0FF",
+        "onSecondary": "#001E2B",
+        "outline": "#4FA1CC"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#A2ABB2",
+        "accentHex": "#D4A14B",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }
