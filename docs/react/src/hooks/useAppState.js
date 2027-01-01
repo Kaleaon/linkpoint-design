@@ -515,20 +515,37 @@ export function useAppState() {
   const [invActiveFolder, setInvActiveFolder] = useState("Inventory");
   const [invSelectMode, setInvSelectMode] = useState(false);
   const [invSelected, setInvSelected] = useState([]);
+  const [invAssetTypes, setInvAssetTypes] = useState([]);
+  const [invRecentWindow, setInvRecentWindow] = useState("since_login");
   const [invMoveModal, setInvMoveModal] = useState(false);
   const [invPurgeModal, setInvPurgeModal] = useState(false);
   const [invNewFolderModal, setInvNewFolderModal] = useState(false);
-  const [invItems, setInvItems] = useState(() =>
-    INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({
-      name,
-      icon,
-      depth,
-      parent,
-      ver,
-      tags: tags || [],
-      isFolder: INVENTORY_FOLDERS.includes(name),
-    }))
-  );
+  const [invItems, setInvItems] = useState(() => {
+    const now = Date.now();
+    return INVENTORY_SOURCE.map(
+      ([name, icon, depth, parent, ver, tags, meta]) => {
+        const createdHoursAgo =
+          typeof meta?.createdHoursAgo === "number"
+            ? meta.createdHoursAgo
+            : null;
+        return {
+          name,
+          icon,
+          depth,
+          parent,
+          ver,
+          tags: tags || [],
+          assetType: meta?.assetType || null,
+          createdHoursAgo,
+          createdAt:
+            createdHoursAgo != null
+              ? now - createdHoursAgo * 3600 * 1000
+              : null,
+          isFolder: INVENTORY_FOLDERS.includes(name),
+        };
+      }
+    );
+  });
   const invItemsRef = useRef(invItems);
   invItemsRef.current = invItems;
   const [dismissed, setDismissed] = useState({});
@@ -2669,7 +2686,64 @@ export function useAppState() {
     );
   }, []);
 
+  const toggleInvAssetType = useCallback((assetType) => {
+    setInvAssetTypes((prev) =>
+      prev.includes(assetType)
+        ? prev.filter((type) => type !== assetType)
+        : [...prev, assetType]
+    );
+  }, []);
+
+  const clearInvAssetTypes = useCallback(() => {
+    setInvAssetTypes([]);
+  }, []);
+
   const invWearSelected = useCallback(() => {
+    setInvSelected((sel) => {
+      const count = sel.length;
+      if (count > 0) {
+        const selectedNames = new Set(sel);
+        setInvItems((items) => {
+          const replacedTypes = new Set(
+            items
+              .filter(
+                (item) =>
+                  selectedNames.has(item.name) &&
+                  !item.isFolder &&
+                  !isSystemInventoryFolder(item.name) &&
+                  item.assetType
+              )
+              .map((item) => item.assetType)
+          );
+          return items.map((item) => {
+            if (item.isFolder || isSystemInventoryFolder(item.name)) {
+              return item;
+            }
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            if (selectedNames.has(item.name)) {
+              if (tags.includes("worn")) {
+                return item;
+              }
+              return { ...item, tags: [...tags, "worn"] };
+            }
+            if (
+              item.assetType &&
+              replacedTypes.has(item.assetType) &&
+              tags.includes("worn")
+            ) {
+              return { ...item, tags: tags.filter((tag) => tag !== "worn") };
+            }
+            return item;
+          });
+        });
+        notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
+      }
+      return [];
+    });
+    setInvSelectMode(false);
+  }, [notify]);
+
+  const invAddSelected = useCallback(() => {
     setInvSelected((sel) => {
       const count = sel.length;
       if (count > 0) {
@@ -2690,12 +2764,166 @@ export function useAppState() {
             return { ...item, tags: [...tags, "worn"] };
           })
         );
-        notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
+        notify("Added " + count + " selected item" + (count > 1 ? "s" : ""));
       }
       return [];
     });
     setInvSelectMode(false);
   }, [notify]);
+
+  const invWearItem = useCallback(
+    (itemName) => {
+      if (!itemName || isSystemInventoryFolder(itemName)) return;
+      setInvItems((items) => {
+        const target = items.find(
+          (item) => item.name === itemName && !item.isFolder
+        );
+        if (!target) return items;
+        return items.map((item) => {
+          if (item.isFolder || isSystemInventoryFolder(item.name)) return item;
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          if (item.name === itemName) {
+            return tags.includes("worn")
+              ? item
+              : { ...item, tags: [...tags, "worn"] };
+          }
+          if (
+            target.assetType &&
+            item.assetType === target.assetType &&
+            tags.includes("worn")
+          ) {
+            return { ...item, tags: tags.filter((tag) => tag !== "worn") };
+          }
+          return item;
+        });
+      });
+      notify("Wearing " + itemName);
+    },
+    [notify]
+  );
+
+  const invAddItem = useCallback(
+    (itemName) => {
+      if (!itemName || isSystemInventoryFolder(itemName)) return;
+      setInvItems((items) =>
+        items.map((item) => {
+          if (
+            item.name !== itemName ||
+            item.isFolder ||
+            isSystemInventoryFolder(item.name)
+          ) {
+            return item;
+          }
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          return tags.includes("worn")
+            ? item
+            : { ...item, tags: [...tags, "worn"] };
+        })
+      );
+      notify("Added " + itemName);
+    },
+    [notify]
+  );
+
+  const invRenameItem = useCallback(
+    (itemName, nextName) => {
+      const trimmed = String(nextName || "").trim();
+      if (!trimmed) {
+        return { ok: false, error: "Item name cannot be empty." };
+      }
+      if (isSystemInventoryFolder(itemName)) {
+        return { ok: false, error: "System folders cannot be renamed." };
+      }
+      const currentItems = invItemsRef.current || [];
+      const duplicate = currentItems.some(
+        (item) =>
+          item.name !== itemName &&
+          item.name.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (duplicate) {
+        return {
+          ok: false,
+          error: `An item named "${trimmed}" already exists.`,
+        };
+      }
+      setInvItems((items) =>
+        items.map((item) =>
+          item.name === itemName ? { ...item, name: trimmed } : item
+        )
+      );
+      setInvSelected((sel) =>
+        sel.map((name) => (name === itemName ? trimmed : name))
+      );
+      notify("Renamed to " + trimmed);
+      return { ok: true, name: trimmed };
+    },
+    [notify]
+  );
+
+  const invMoveItem = useCallback(
+    (itemName, targetFolder) => {
+      if (!itemName || !targetFolder || isSystemInventoryFolder(itemName)) {
+        return;
+      }
+      setInvItems((items) => {
+        const targetNode = items.find((i) => i.name === targetFolder);
+        const nextDepth = (targetNode?.depth ?? 1) + 1;
+        const moved = [];
+        const remaining = [];
+        for (const item of items) {
+          if (item.name === itemName && !isSystemInventoryFolder(item.name)) {
+            moved.push({
+              ...item,
+              parent: targetFolder,
+              depth: nextDepth,
+            });
+          } else {
+            remaining.push(item);
+          }
+        }
+        return insertIntoFolderSubtree(remaining, targetFolder, moved);
+      });
+      setInvOpen((st) => ({ ...st, [targetFolder]: true }));
+      notify("Moved " + itemName + " to " + targetFolder);
+    },
+    [notify]
+  );
+
+  const invShareItem = useCallback(
+    (itemName) => {
+      if (!itemName) return;
+      notify("Shared " + itemName);
+    },
+    [notify]
+  );
+
+  const invDeleteItem = useCallback(
+    (itemName) => {
+      if (!itemName || isSystemInventoryFolder(itemName)) return;
+      setInvItems((items) => {
+        const trashNode = items.find((i) => i.name === "Trash");
+        const nextDepth = (trashNode?.depth ?? 1) + 1;
+        const trashed = [];
+        const remaining = [];
+        for (const item of items) {
+          if (item.name === itemName && !isSystemInventoryFolder(item.name)) {
+            trashed.push({
+              ...item,
+              parent: "Trash",
+              depth: nextDepth,
+            });
+          } else {
+            remaining.push(item);
+          }
+        }
+        return insertIntoFolderSubtree(remaining, "Trash", trashed);
+      });
+      setInvSelected((sel) => sel.filter((name) => name !== itemName));
+      setInvOpen((st) => ({ ...st, Trash: true }));
+      notify("Moved " + itemName + " to Trash");
+    },
+    [notify]
+  );
 
   const invOpenMoveModal = useCallback(() => {
     setInvMoveModal(true);
@@ -3527,8 +3755,18 @@ export function useAppState() {
       setInvActiveFolder,
       toggleInvSelectMode,
       toggleInvSelectedItem,
+      toggleInvAssetType,
+      clearInvAssetTypes,
+      setInvRecentWindow,
       invLongPressItem,
       invWearSelected,
+      invAddSelected,
+      invWearItem,
+      invAddItem,
+      invRenameItem,
+      invMoveItem,
+      invShareItem,
+      invDeleteItem,
       invOpenMoveModal,
       invCloseMoveModal,
       invMoveSelected,
@@ -3708,8 +3946,17 @@ export function useAppState() {
       toggleInvFolder,
       toggleInvSelectMode,
       toggleInvSelectedItem,
+      toggleInvAssetType,
+      clearInvAssetTypes,
       invLongPressItem,
       invWearSelected,
+      invAddSelected,
+      invWearItem,
+      invAddItem,
+      invRenameItem,
+      invMoveItem,
+      invShareItem,
+      invDeleteItem,
       invOpenMoveModal,
       invCloseMoveModal,
       invMoveSelected,
@@ -3878,6 +4125,8 @@ export function useAppState() {
       invActiveFolder,
       invSelectMode,
       invSelected,
+      invAssetTypes,
+      invRecentWindow,
       invMoveModal,
       invPurgeModal,
       invNewFolderModal,
@@ -4004,6 +4253,8 @@ export function useAppState() {
       invActiveFolder,
       invSelectMode,
       invSelected,
+      invAssetTypes,
+      invRecentWindow,
       invMoveModal,
       invPurgeModal,
       invNewFolderModal,

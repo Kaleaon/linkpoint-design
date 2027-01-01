@@ -573,3 +573,52 @@ describe("useAppState hook - invWearSelected", () => {
     expect(result.current.state.toast || "").not.toContain("Equipped");
   });
 });
+
+describe("useAppState hook - invAddSelected and Wear vs Add semantics", () => {
+  it("invAddSelected stacks worn state without removing other worn items in the same category", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.invWearItem("Sunset Lamp v3");
+    });
+
+    // Sunset Lamp v3 (objects) is now worn; Add Roof Kit (unpacked) (objects) via multi-select
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Roof Kit (unpacked)");
+    });
+    act(() => {
+      result.current.actions.invAddSelected();
+    });
+
+    const lamp = result.current.state.invItems.find(
+      (i) => i.name === "Sunset Lamp v3"
+    );
+    const roofKit = result.current.state.invItems.find(
+      (i) => i.name === "Roof Kit (unpacked)"
+    );
+    expect(lamp.tags).toContain("worn");
+    expect(roofKit.tags).toContain("worn");
+    expect(result.current.state.toast).toBe("Added 1 selected item");
+  });
+
+  it("invWearItem replaces worn items in the same asset category while preserving other categories", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.invWearItem("Work Boots");
+    });
+
+    const boots = result.current.state.invItems.find(
+      (i) => i.name === "Work Boots"
+    );
+    const jacket = result.current.state.invItems.find(
+      (i) => i.name === "Urban Jacket"
+    );
+    const mesh = result.current.state.invItems.find(
+      (i) => i.name === "Ruth Classic Mesh"
+    );
+    expect(boots.tags).toContain("worn");
+    expect(jacket.tags).not.toContain("worn");
+    expect(mesh.tags).toContain("worn");
+  });
+});
