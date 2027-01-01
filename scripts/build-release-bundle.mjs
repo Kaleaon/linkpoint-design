@@ -11,6 +11,7 @@
  *   - screen-catalog.json         (schema v1, stamped with provenance)
  *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
  *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
+ *   - SHA256SUMS.txt              (standard sha256sum file covering all 8 JSON release files)
  *
  * Usage:
  *   node scripts/build-release-bundle.mjs --tag v1.0.0 [--out dist/release] [--source-commit <sha>] [--timestamp <iso>] [--verify]
@@ -44,6 +45,7 @@ const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
 export const MANIFEST_SCHEMA_VERSION = 1;
 export const SOURCE_REPOSITORY = "Kaleaon/linkpoint-design";
+export const CHECKSUMS_FILENAME = "SHA256SUMS.txt";
 export const SEMVER_TAG_RE =
   /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -57,8 +59,23 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "declutter-contracts.v1.json",
 ]);
 
+export const REQUIRED_CHECKSUM_FILES = Object.freeze(
+  [...REQUIRED_BUNDLE_FILES, "manifest.json"].sort()
+);
+
+const SHA256SUM_LINE_RE = /^([0-9a-f]{64}) {2}(.+)$/;
+
 export function sha256Hex(bufferOrString) {
   return crypto.createHash("sha256").update(bufferOrString).digest("hex");
+}
+
+export function buildSha256Sums(outDir, filenames = REQUIRED_CHECKSUM_FILES) {
+  const sortedFiles = [...filenames].sort();
+  const lines = sortedFiles.map((filename) => {
+    const buf = fs.readFileSync(path.join(outDir, filename));
+    return `${sha256Hex(buf)}  ${filename}`;
+  });
+  return `${lines.join("\n")}\n`;
 }
 
 export function validateReleaseTag(tag) {
@@ -282,11 +299,14 @@ export async function buildReleaseBundle({
     "utf8"
   );
 
-  return { outDir, manifestPath, manifest };
+  const checksumsPath = path.join(outDir, CHECKSUMS_FILENAME);
+  fs.writeFileSync(checksumsPath, buildSha256Sums(outDir), "utf8");
+
+  return { outDir, manifestPath, checksumsPath, manifest };
 }
 
 /**
- * Verify every bundle file in `outDir` against `manifest.json`.
+ * Verify every bundle file in `outDir` against `manifest.json` and `SHA256SUMS.txt`.
  */
 export function verifyReleaseBundle(outDir) {
   const errors = [];
@@ -363,6 +383,66 @@ export function verifyReleaseBundle(outDir) {
       JSON.parse(buf.toString("utf8"));
     } catch (err) {
       errors.push(`Invalid JSON in ${filename}: ${err.message}`);
+    }
+  }
+
+  const checksumsPath = path.join(outDir, CHECKSUMS_FILENAME);
+  if (!fs.existsSync(checksumsPath)) {
+    errors.push(`Missing ${CHECKSUMS_FILENAME} at ${checksumsPath}`);
+  } else {
+    const rawChecksums = fs.readFileSync(checksumsPath, "utf8");
+    const lines = rawChecksums.split(/\r?\n/).filter((line) => line !== "");
+    const seenFiles = new Map();
+    const parsedOrder = [];
+
+    for (const line of lines) {
+      const match = SHA256SUM_LINE_RE.exec(line);
+      if (!match) {
+        errors.push(`Invalid ${CHECKSUMS_FILENAME} line format: "${line}"`);
+        continue;
+      }
+      const [, expectedSha, filename] = match;
+      if (seenFiles.has(filename)) {
+        errors.push(`Duplicate entry in ${CHECKSUMS_FILENAME}: ${filename}`);
+        continue;
+      }
+      seenFiles.set(filename, expectedSha);
+      parsedOrder.push(filename);
+    }
+
+    for (const filename of REQUIRED_CHECKSUM_FILES) {
+      if (!seenFiles.has(filename)) {
+        errors.push(`Missing entry in ${CHECKSUMS_FILENAME}: ${filename}`);
+        continue;
+      }
+      const filePath = path.join(outDir, filename);
+      if (!fs.existsSync(filePath)) {
+        errors.push(`Missing checksummed file on disk: ${filePath}`);
+        continue;
+      }
+      const actualSha = sha256Hex(fs.readFileSync(filePath));
+      const expectedSha = seenFiles.get(filename);
+      if (actualSha !== expectedSha) {
+        errors.push(
+          `SHA-256 mismatch in ${CHECKSUMS_FILENAME} for ${filename}: expected=${expectedSha} actual=${actualSha}`
+        );
+      }
+    }
+
+    for (const filename of seenFiles.keys()) {
+      if (!REQUIRED_CHECKSUM_FILES.includes(filename)) {
+        errors.push(`Unexpected entry in ${CHECKSUMS_FILENAME}: ${filename}`);
+      }
+    }
+
+    const sortedOrder = [...parsedOrder].sort();
+    if (
+      parsedOrder.length === REQUIRED_CHECKSUM_FILES.length &&
+      parsedOrder.some((file, idx) => file !== sortedOrder[idx])
+    ) {
+      errors.push(
+        `${CHECKSUMS_FILENAME} entries must be sorted deterministically by filename`
+      );
     }
   }
 
@@ -458,7 +538,7 @@ async function main() {
   }
 
   console.log(
-    `[release-bundle] Built ${REQUIRED_BUNDLE_FILES.length} bundles + manifest.json for ${manifest.releaseTag} (${manifest.sourceCommit}) in ${opts.outDir}.`
+    `[release-bundle] Built ${REQUIRED_BUNDLE_FILES.length} bundles + manifest.json + ${CHECKSUMS_FILENAME} for ${manifest.releaseTag} (${manifest.sourceCommit}) in ${opts.outDir}.`
   );
 }
 
