@@ -140,12 +140,12 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.ok(result.declutter.counts.parcelEstateAdminSections >= 16);
     assert.ok(result.declutter.counts.parcelEstateDangerSections >= 3);
     assert.equal(result.declutter.counts.areaSearchSections, 9);
-    assert.equal(result.wearableStates.counts.screens, 8);
+    assert.equal(result.wearableStates.counts.screens, 10);
     assert.equal(result.wearableStates.counts.semanticRoles, 4);
     assert.equal(result.wearableStates.counts.freshnessTiers, 3);
     assert.equal(result.wearableStates.counts.bidiSlots, 7);
     assert.equal(result.wearable.counts.overviewSections, 3);
-    assert.ok(result.wearable.counts.overviewActions >= 12);
+    assert.ok(result.wearable.counts.overviewActions >= 14);
     assert.equal(result.wearable.counts.complicationStates, 3);
     assert.ok(result.wearable.counts.tileQuickActions >= 4);
     assert.equal(result.wear.counts.resolvedPaletteProperties, 27);
@@ -1345,6 +1345,57 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           e.includes('missing required dynamic-name slot "peerName"')
         ),
         `Expected missing peerName BiDi slot error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when Local Chat or Emotes is omitted or lacks offline gating", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      wearable.connectionStates.screens =
+        wearable.connectionStates.screens.filter(
+          (s) => s.screen !== "Local Chat"
+        );
+      const emotes = wearable.connectionStates.screens.find(
+        (s) => s.screen === "Emotes"
+      );
+      emotes.showDisconnectedHintWhenOffline = false;
+      emotes.disableMutationsWhenOffline = false;
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('missing required companion screen "Local Chat"')
+        ),
+        `Expected missing Local Chat error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('mutating screen "Emotes"') &&
+            e.includes("showDisconnectedHintWhenOffline")
+        ),
+        `Expected Emotes offline hint error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('mutating screen "Emotes"') &&
+            e.includes("disableMutationsWhenOffline")
+        ),
+        `Expected Emotes offline mutation gating error, got: ${result.errors.join(
           "; "
         )}`
       );

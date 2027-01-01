@@ -280,7 +280,16 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["IM", "RADAR", "ROUTINES", "CAMERA", "OFFERS", "OUTFITS"]
+            "enum": [
+              "IM",
+              "RADAR",
+              "ROUTINES",
+              "CAMERA",
+              "OFFERS",
+              "OUTFITS",
+              "LOCAL_CHAT",
+              "EMOTES"
+            ]
           }
         }
       }

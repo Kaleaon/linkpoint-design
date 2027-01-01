@@ -2,7 +2,7 @@
   "$schema": "https://kaleaon.github.io/linkpoint-design/wearable-component-states-schema.v1.json",
   "schemaVersion": 1,
   "id": "linkpoint-wearable-component-states-v1",
-  "description": "Canonical phone-paired wearable companion state contract governing uniform offline banners and mutation gating across all 8 companion screens, Overview and Tile empty-state and updatedAtMs snapshot freshness tiers, mandatory Unicode BiDi isolation for dynamic user/world name slots, and dedicated positive, confirm, and active semantic action tokens separated from voiceLive.",
+  "description": "Canonical phone-paired wearable companion state contract governing uniform offline banners and mutation gating across all 10 companion screens, Overview and Tile empty-state and updatedAtMs snapshot freshness tiers, mandatory Unicode BiDi isolation for dynamic user/world name slots, and dedicated positive, confirm, and active semantic action tokens separated from voiceLive.",
   "semanticActionTokens": {
     "minTextContrastRatio": 4.5,
     "forbiddenNonVoiceTokens": ["voiceLive", "onVoiceLive"],
@@ -159,6 +159,30 @@
         "offlineBannerToken": "warn",
         "offlineBannerOnToken": "onwarn",
         "mutatingControls": ["captureSnapshot", "cycleCameraPreset"]
+      },
+      {
+        "screen": "Local Chat",
+        "receivesIsConnected": true,
+        "supportsMutations": true,
+        "showDisconnectedHintWhenOffline": true,
+        "disableMutationsWhenOffline": true,
+        "offlineBannerToken": "warn",
+        "offlineBannerOnToken": "onwarn",
+        "mutatingControls": [
+          "dictateLocalChat",
+          "switchChatMode",
+          "sendQuickReply"
+        ]
+      },
+      {
+        "screen": "Emotes",
+        "receivesIsConnected": true,
+        "supportsMutations": true,
+        "showDisconnectedHintWhenOffline": true,
+        "disableMutationsWhenOffline": true,
+        "offlineBannerToken": "warn",
+        "offlineBannerOnToken": "onwarn",
+        "mutatingControls": ["triggerGesture", "triggerBuiltInEmote"]
       }
     ]
   },
