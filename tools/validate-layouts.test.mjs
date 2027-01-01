@@ -716,7 +716,14 @@ describe("layout-family structural invariants", () => {
     );
   });
 
-  it("validates Retro OS / Win98 invariants (bevels, navy title bar, contrast)", () => {
+  it("validates Retro OS / Win98 invariants (bevels, navy title bar, contrast, zero-blur shadows, typography)", () => {
+    const validTypography = {
+      fontFamily: '"Tahoma", "Segoe UI", sans-serif',
+      fontSize: { small: 12, medium: 16, large: 20, xlarge: 28 },
+      fontWeight: { light: 300, regular: 400, medium: 500, bold: 700 },
+      lineHeight: 1.55,
+      letterSpacing: 0,
+    };
     const goodTheme = {
       id: "retro-os",
       source: "docs/retro-os.json",
@@ -731,6 +738,15 @@ describe("layout-family structural invariants", () => {
           surfaceVariant: "#D6D3CE",
           onSurfaceVariant: "#3D3D3D",
         }),
+        effects: {
+          shadows: {
+            enabled: true,
+            elevation: 2,
+            blur: 0,
+            color: "#00000073",
+          },
+        },
+        typography: validTypography,
         adaptation: {
           componentOverrides: [
             {
@@ -749,16 +765,49 @@ describe("layout-family structural invariants", () => {
               cornerStyle: "sharp",
               panelRadius: 0,
               controlRadius: 0,
+              shadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
+            },
+            menuBar: {
+              dropdownShadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
+            },
+            cameraHud: {
+              shadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
             },
           },
         },
       },
     };
+    const goodWin95Theme = {
+      ...goodTheme,
+      id: "win95-classic",
+      source: "docs/win95-classic.json",
+      data: {
+        ...goodTheme.data,
+        colorScheme: makeValidColorScheme({
+          primary: "#0B2C8A",
+          onPrimary: "#FFFFFF",
+          background: "#DCE0E4",
+          onBackground: "#0B0E12",
+          surface: "#EAECEF",
+          onSurface: "#0B0E12",
+          surfaceVariant: "#C9CFD6",
+          onSurfaceVariant: "#333942",
+        }),
+      },
+    };
     const passChecks = validateRetroOsInvariants({
-      pairedThemes: [goodTheme],
+      pairedThemes: [goodTheme, goodWin95Theme],
       impl: makePassingImpl(),
     });
     assert.ok(passChecks.every((c) => c.status === "PASS"));
+    assert.deepEqual(LAYOUT_PAIRED_THEMES["retro-os"].themeIds, [
+      "retro-os",
+      "win95-classic",
+    ]);
+    assert.deepEqual(LAYOUT_PAIRED_THEMES["retro-os"].paletteKeys, [
+      "retro_os",
+      "win95_classic",
+    ]);
 
     const badTheme = {
       id: "retro-os",
@@ -770,6 +819,14 @@ describe("layout-family structural invariants", () => {
           surface: "#C3C7CB",
           onSurfaceVariant: "#999999",
         }),
+        effects: {
+          shadows: {
+            enabled: true,
+            elevation: 3,
+            blur: 6,
+            color: "#00000055",
+          },
+        },
         adaptation: {
           desktopAdaptation: {
             windowChrome: {
@@ -777,6 +834,13 @@ describe("layout-family structural invariants", () => {
               cornerStyle: "sharp",
               panelRadius: 4,
               controlRadius: 4,
+              shadow: "0 14px 34px rgba(0, 0, 0, 0.55)",
+            },
+            menuBar: {
+              dropdownShadow: "0 12px 28px rgba(0, 0, 0, 0.4)",
+            },
+            cameraHud: {
+              shadow: "2px 2px 6px rgba(0, 0, 0, 0.45)",
             },
           },
         },
@@ -788,6 +852,20 @@ describe("layout-family structural invariants", () => {
     });
     assert.equal(
       failChecks.find((c) => c.id === "retro-os.classic-navy-titlebar").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.zero-blur-shadows").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find(
+        (c) => c.id === "retro-os.desktop-adaptation-zero-blur-shadows"
+      ).status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.typography-tokens").status,
       "FAIL"
     );
     assert.equal(

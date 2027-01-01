@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import React, { useEffect } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import fs from "fs";
 import path from "path";
@@ -10,11 +10,16 @@ import DeviceFrame from "../components/DeviceFrame.jsx";
 import BottomTabs from "../components/BottomTabs.jsx";
 import Header from "../components/Header.jsx";
 import FloatersDesktop from "../components/FloatersDesktop.jsx";
+import MenuBar from "../components/MenuBar.jsx";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
 import { ratio } from "../theme/color.js";
-import { retroBevelRaised, retroBevelInset } from "../theme/look.js";
+import {
+  retroBevelRaised,
+  retroBevelInset,
+  menuDropdownChromeStyle,
+} from "../theme/look.js";
 
 const DOCS_DIR = path.resolve(__dirname, "../../..");
 
@@ -317,6 +322,78 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       expect(closeBtns[0].style.width).toBe("28px");
       expect(closeBtns[0].style.height).toBe("28px");
       expect(closeBtns[0].style.borderRadius).toBe("0px");
+    });
+
+    it("renders raised 3D bevel borders and zero-blur 2px hard shadow on Retro OS desktop MenuBar dropdowns", () => {
+      render(
+        <AppProvider>
+          <TestSetup
+            layout="retro_os"
+            palette="retro_os"
+            device="desk"
+            screen="Chat"
+          >
+            <ThemeProvider>
+              <MenuBar />
+            </ThemeProvider>
+          </TestSetup>
+        </AppProvider>
+      );
+
+      const fileMenuBtn = screen.getByRole("menuitem", { name: "File" });
+      fireEvent.click(fileMenuBtn);
+
+      const dropdown = screen.getByRole("menu", { name: "File" });
+      expect(dropdown.style.borderRadius).toBe("0px");
+      expect(dropdown.style.borderTopWidth).toBe("2px");
+      expect(dropdown.style.borderLeftWidth).toBe("2px");
+      expect(dropdown.style.borderRightWidth).toBe("2px");
+      expect(dropdown.style.borderBottomWidth).toBe("2px");
+      expect(dropdown.style.borderTopColor).toContain("255, 255, 255");
+      expect(dropdown.style.borderLeftColor).toContain("255, 255, 255");
+      expect(dropdown.style.borderRightColor).toContain("0, 0, 0");
+      expect(dropdown.style.borderBottomColor).toContain("0, 0, 0");
+      expect(dropdown.style.boxShadow).toContain("2px 2px 0");
+      expect(dropdown.style.boxShadow).not.toContain("34px");
+    });
+
+    it("preserves elevated and none dropdown shadows for polished, metro, and lcars layouts", () => {
+      const polishedTokens = computeThemeTokens({
+        layout: "polished",
+        palette: "liquid_sky",
+        dense: false,
+      });
+      const polishedChrome = menuDropdownChromeStyle(
+        polishedTokens.V,
+        polishedTokens.LK,
+        { layoutId: "polished" }
+      );
+      expect(polishedChrome.boxShadow).toBe("0 14px 34px rgba(0,0,0,.55)");
+      expect(polishedChrome.border).toBe("1px solid " + polishedTokens.V.pri);
+
+      const metroTokens = computeThemeTokens({
+        layout: "metro",
+        palette: "metro_cyan",
+        dense: false,
+      });
+      const metroChrome = menuDropdownChromeStyle(
+        metroTokens.V,
+        metroTokens.LK,
+        { layoutId: "metro" }
+      );
+      expect(metroChrome.boxShadow).toBe("none");
+
+      const lcarsTokens = computeThemeTokens({
+        layout: "lcars",
+        palette: "lcars",
+        dense: false,
+      });
+      const lcarsChrome = menuDropdownChromeStyle(
+        lcarsTokens.V,
+        lcarsTokens.LK,
+        { isSweepDesk: true, layoutId: "lcars" }
+      );
+      expect(lcarsChrome.boxShadow).toBe("none");
     });
 
     it("provides crisp dotted focus rings and prefers-reduced-motion rules in index.css", () => {

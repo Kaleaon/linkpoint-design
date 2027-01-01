@@ -6,13 +6,14 @@ import KInteractive from "./KInteractive.jsx";
 import StargateChevronStrip from "./StargateChevronStrip.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { menuDropdownChromeStyle } from "../theme/look.js";
 
 // Ported from `fmBar`/`fmMenus` — the desktop-only File/Edit/View/World/
 // Build/Help bar with Firestorm-style interactive menu commands.
 export default function MenuBar() {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, t, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
+  const { V, LK, t, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
   const { openThemeStudio } = useShell();
 
   const handleMenuClick = (menuLabel, itemLabel) => {
@@ -157,20 +158,13 @@ export default function MenuBar() {
                     top: "32px",
                     minWidth: "216px",
                     background: V.surf,
-                    border: "1px solid " + V.pri,
-                    boxShadow:
-                      isSweepDesk || state.layout === "metro"
-                        ? "none"
-                        : "0 14px 34px rgba(0,0,0,.55)",
+                    ...menuDropdownChromeStyle(V, LK, {
+                      isSweepDesk,
+                      isStargateDesk,
+                      layoutId: state.layout,
+                    }),
                     padding: "3px 0",
                     zIndex: V.z?.dropdown ?? "var(--ktheme-z-dropdown, 90)",
-                    borderRadius: isStargateDesk ? "0px" : V.rp,
-                    ...(isStargateDesk
-                      ? {
-                          clipPath:
-                            "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
-                        }
-                      : null),
                     overflow: "hidden",
                   }}
                 >
