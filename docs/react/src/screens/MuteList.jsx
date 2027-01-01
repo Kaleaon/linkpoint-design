@@ -259,7 +259,9 @@ export default function MuteList() {
             <Icon name="plus" size={14} />
             <span>
               BLOCK{" "}
-              {curSub === "AVATARS" || curSub === "RESIDENTS" || curSub === "ALL"
+              {curSub === "AVATARS" ||
+              curSub === "RESIDENTS" ||
+              curSub === "ALL"
                 ? "RESIDENT..."
                 : curSub === "OBJECTS"
                   ? "OBJECT..."

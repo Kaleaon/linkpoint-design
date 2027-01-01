@@ -10,8 +10,9 @@ import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
+import XmbHeader from "./XmbHeader.jsx";
 import SoundSheet from "./SoundSheet.jsx";
-import { retroBevelRaised } from "../theme/look.js";
+import { retroBevelRaised, resolveChromeProfile } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const HEADER_COLLAPSE_WIDTH_PX = 420;
@@ -768,7 +769,18 @@ export default function Header({
   fontScale,
 } = {}) {
   const { state } = useApp();
-  const { headLook, condPack, scr, isConsole, isStargateConsole } = useTheme();
+  const {
+    headLook,
+    condPack,
+    scr,
+    isConsole,
+    isStargateConsole,
+    layoutId,
+    LK,
+    V,
+  } = useTheme();
+  const resolvedLayoutId = layoutId || state.layout;
+  const chromeProfile = resolveChromeProfile(resolvedLayoutId, LK, V);
 
   const L = resolveLayout(state.layout);
   const P = resolvePalette(state.palette);
@@ -812,6 +824,23 @@ export default function Header({
     state?.toggles?.showFavoritesOnChat
   );
 
+  if (
+    headLook === "stargate" ||
+    (headLook === "sweep" && chromeProfile === "STARGATE_COMMAND")
+  ) {
+    return (
+      <>
+        <StargateHead
+          title={title}
+          subtitle={subtitle}
+          scr={scr}
+          subScreenBack={subScreenBack}
+          collapseSecondary={collapseSecondary}
+        />
+        {showFavorites && <FavoritesBar headLook="stargate" />}
+      </>
+    );
+  }
   if (headLook === "none" || headLook === "sweep") {
     // "sweep" head only renders outside the console frame (isSweepHead requires
     // !isConsole && !isStargateConsole); console shells draw their own header.
@@ -830,6 +859,17 @@ export default function Header({
       );
     }
     return null;
+  }
+  if (
+    headLook === "xmb" ||
+    (headLook === "pivot" && chromeProfile === "PSP_XMB")
+  ) {
+    return (
+      <>
+        <XmbHeader subtitle={subtitle} subScreenBack={subScreenBack} />
+        {showFavorites && <FavoritesBar headLook="xmb" />}
+      </>
+    );
   }
   if (headLook === "pivot") {
     return (
@@ -889,6 +929,7 @@ export default function Header({
         scr={scr}
         subScreenBack={subScreenBack}
         collapseSecondary={collapseSecondary}
+        chromeProfile={chromeProfile}
       />
       {showFavorites && <FavoritesBar headLook="stack" />}
     </>
@@ -1122,27 +1163,114 @@ function TitlebarHead({
   );
 }
 
-function StackHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
-  const { V, t } = useTheme();
+function StackHead({
+  title,
+  subtitle,
+  scr,
+  subScreenBack,
+  collapseSecondary,
+  chromeProfile,
+}) {
+  const { V, t, LK, layoutId } = useTheme();
   const { state, actions } = useApp();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
+  const resolvedProfile =
+    chromeProfile || resolveChromeProfile(layoutId || state?.layout, LK, V);
+  const isPolished = resolvedProfile === "BOTTOM_DOCK";
+  const isOrbital = resolvedProfile === "ORBITAL_HUD";
+  const isCompact = resolvedProfile === "COMPACT_DOCK";
+  const isWinamp = resolvedProfile === "WINAMP_CLASSIC";
+  const isMacAqua = resolvedProfile === "MAC_AQUA";
 
-  return (
-    <div
-      style={{
+  const containerStyle = isOrbital
+    ? {
         flex: "none",
         display: "flex",
         flexDirection: "column",
         gap: "4px",
-        padding: "12px 16px 8px",
-      }}
+        margin: "8px 12px 4px",
+        padding: "10px 14px",
+        borderRadius: "20px",
+        border: "1px solid " + (V.pri || V.outv),
+        backgroundColor: V.surfaceContainerLow || V.surf,
+        backgroundImage:
+          "linear-gradient(165deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.08) 100%)",
+        backdropFilter: "blur(14px) saturate(145%)",
+        WebkitBackdropFilter: "blur(14px) saturate(145%)",
+        boxShadow:
+          "0 6px 20px rgba(0,0,0,.26), inset 0 1px 0 " +
+          (V.pri || "rgba(255,255,255,.35)"),
+      }
+    : isMacAqua
+      ? {
+          flex: "none",
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+          padding: "10px 16px 8px",
+          backgroundColor: V.surfaceContainer || V.surf,
+          backgroundImage:
+            "repeating-linear-gradient(180deg, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.04) 1px 2px)",
+          borderBottom: "1px solid " + V.outv,
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,.55)",
+        }
+      : isWinamp
+        ? {
+            flex: "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: "4px",
+            padding: "8px 12px 6px",
+            backgroundColor: V.surfaceContainerLowest || V.bg || V.surf,
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.24) 100%)",
+            borderBottom: "2px solid " + V.outv,
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.65)",
+          }
+        : isPolished
+          ? {
+              flex: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+              padding: "12px 16px 8px",
+              backgroundColor: V.surfaceContainerLow || V.surf,
+              backgroundImage:
+                "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.03) 100%)",
+              borderBottom: "1px solid " + V.outv,
+              backdropFilter: "blur(10px) saturate(125%)",
+              WebkitBackdropFilter: "blur(10px) saturate(125%)",
+            }
+          : isCompact
+            ? {
+                flex: "none",
+                display: "flex",
+                flexDirection: "column",
+                gap: "2px",
+                padding: "6px 12px 4px",
+                borderBottom: "1px solid " + V.outv,
+              }
+            : {
+                flex: "none",
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                padding: "12px 16px 8px",
+              };
+
+  return (
+    <div
+      data-header-profile={resolvedProfile}
+      data-chrome-profile={resolvedProfile}
+      style={{ position: "relative", zIndex: 30, ...containerStyle }}
     >
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: isCompact ? "6px" : "8px",
           minWidth: 0,
         }}
       >
@@ -1163,11 +1291,16 @@ function StackHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
             whiteSpace: "nowrap",
             ...createTypographyStyle({
               weight: "700",
-              size: "var(--ktheme-font-size-xlarge, 24px)",
+              size: isCompact
+                ? "var(--ktheme-font-size-large, 18px)"
+                : isWinamp
+                  ? "var(--ktheme-font-size-base, 16px)"
+                  : "var(--ktheme-font-size-xlarge, 24px)",
               lineHeight: "1.05",
               family: t.dfont,
             }),
-            letterSpacing: V.tls,
+            letterSpacing: isWinamp ? ".12em" : V.tls,
+            textTransform: isWinamp ? "uppercase" : undefined,
             color: V.pri,
           }}
         >
@@ -1194,6 +1327,124 @@ function StackHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
               lineHeight: "1.4",
               family: t.font,
             }),
+            color: V.ink2,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            ...(isWinamp
+              ? {
+                  padding: "3px 6px",
+                  background: V.bg,
+                  border: "1px solid " + V.outv,
+                  borderRadius: "2px",
+                  boxShadow: "inset 0 1px 3px rgba(0,0,0,.6)",
+                }
+              : null),
+          }}
+        >
+          {subtitle}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function StargateHead({
+  title,
+  subtitle,
+  scr,
+  subScreenBack,
+  collapseSecondary,
+}) {
+  const { V, t } = useTheme();
+  const { state, actions } = useApp();
+  const { openThemeStudio } = useShell();
+  const targetMin = state?.device === "desk" ? "24px" : "44px";
+
+  return (
+    <div
+      data-testid="stargate-chevron-header"
+      data-header-profile="STARGATE_COMMAND"
+      data-chrome-profile="STARGATE_COMMAND"
+      style={{
+        flex: "none",
+        display: "flex",
+        flexDirection: "column",
+        gap: "4px",
+        padding: "8px 12px 6px",
+        backgroundColor: V.surf,
+        borderBottom: "2px solid " + (V.pri || V.outv),
+        boxShadow: "inset 0 2px 0 " + (V.pri || V.outv),
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          minWidth: 0,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            flex: "none",
+            width: "12px",
+            height: "14px",
+            background: V.pri,
+            clipPath: "polygon(0 0, 100% 50%, 0 100%, 28% 50%)",
+          }}
+        />
+        <SubScreenBackLeading
+          subScreenBack={subScreenBack}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          variant="rule"
+        />
+        <Heading
+          level={1}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-large, 18px)",
+              lineHeight: "1.05",
+              family: t.dfont || t.font,
+            }),
+            letterSpacing: ".14em",
+            textTransform: "uppercase",
+            color: V.pri,
+          }}
+        >
+          {title}
+        </Heading>
+        <HeaderActionSlots
+          scr={scr}
+          state={state}
+          actions={actions}
+          V={V}
+          t={t}
+          targetMin={targetMin}
+          openThemeStudio={openThemeStudio}
+          collapseSecondary={collapseSecondary}
+          variant="rule"
+        />
+      </div>
+      {subtitle ? (
+        <div
+          style={{
+            ...createTypographyStyle({
+              weight: "400",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1.35",
+              family: t.font,
+            }),
+            letterSpacing: ".06em",
             color: V.ink2,
             overflow: "hidden",
             textOverflow: "ellipsis",
