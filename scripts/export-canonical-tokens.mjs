@@ -543,6 +543,102 @@ export const LAYOUT_METADATA = Object.freeze({
   },
 });
 
+export const STARGATE_DESKTOP_ADAPTATION = Object.freeze({
+  windowChrome: Object.freeze({
+    titleBarHeightDp: 26,
+    headerStyle: "STARGATE_TACTICAL",
+    cornerStyle: "SHARP",
+    panelRadiusDp: 6,
+    controlRadiusDp: 4,
+    borderWidthDp: 1,
+    shadow: Object.freeze({
+      enabled: true,
+      offsetXDp: 0,
+      offsetYDp: 14,
+      blurRadiusDp: 36,
+      color: "#00000080",
+    }),
+  }),
+  menuBar: Object.freeze({
+    heightDp: 28,
+    fontSizeSp: 11,
+    letterSpacingEm: 0.08,
+    textTransform: "UPPERCASE",
+    dropdownRadiusDp: 6,
+    dropdownShadow: Object.freeze({
+      enabled: true,
+      offsetXDp: 0,
+      offsetYDp: 12,
+      blurRadiusDp: 28,
+      color: "#00000066",
+    }),
+  }),
+  taskbar: Object.freeze({
+    heightDp: 40,
+    buttonRadiusDp: 4,
+    dockAlignment: "LEFT",
+    quickChatBorderRadiusDp: 4,
+  }),
+  cameraHud: Object.freeze({
+    panelRadiusDp: 6,
+    buttonRadiusDp: 4,
+    shadow: Object.freeze({
+      enabled: true,
+      offsetXDp: 0,
+      offsetYDp: 8,
+      blurRadiusDp: 20,
+      color: "#0000004D",
+    }),
+  }),
+  sweep: Object.freeze({
+    elbowWidthDp: 30,
+    titleCapRadiusDp: 4,
+    accentBand: "PRIMARY",
+    showElbowBar: false,
+  }),
+});
+
+export const STARGATE_TELEMETRY = Object.freeze({
+  chevronCount: 7,
+  chevronNarrowWidthThresholdDp: 140,
+  chevronFullPreferredGapDp: 6,
+  chevronNarrowMinGapDp: 2,
+  chevronNarrowMaxGapDp: 3,
+  chevronTipMaxWidthRatio: 0.22,
+  chevronTipMaxHeightRatio: 0.4,
+  chevronMaxTipDp: 4,
+  chevronMinStripHeightDp: 10,
+  chevronAccentPreferredGapDp: 4,
+  chevronAccentMaxTipDp: 2.5,
+  chevronAccentTipMaxWidthRatio: 0.25,
+  notchCount: 3,
+  notchMinSurfaceWidthDp: 64,
+  notchMinSurfaceHeightDp: 20,
+  notchWidthDp: 8,
+  notchHeightDp: 2.5,
+  notchGapDp: 4,
+  notchTipInsetDp: 2,
+  notchCenterAlpha: 1,
+  notchSideAlpha: 0.72,
+  headerCompactInlineMinWidthDp: 480,
+  headerCompactInlineWideWidthDp: 600,
+  headerCompactInlineStripWideWidthDp: 112,
+  headerCompactInlineStripCompactWidthDp: 92,
+  headerCompactInlineStripHeightDp: 10,
+  headerCompactInlineReadoutMaxWidthDp: 56,
+  headerCompactHairlineStripMaxWidthDp: 112,
+  headerCompactHairlineStripHeightDp: 6,
+  headerFullStripMaxWidthDp: 168,
+  headerFullStripHeightDp: 10,
+  desktopMenuStripWideWidthDp: 96,
+  desktopMenuReadoutBreakpointDp: 960,
+  desktopMenuMediumBreakpointDp: 700,
+  desktopMenuStripMinBreakpointDp: 560,
+  desktopMenuStripMediumWidthDp: 76,
+  desktopMenuStripCompactWidthDp: 64,
+  desktopMenuReadoutMaxWidthDp: 224,
+});
+
 function normalizeShadowPolicy(rawPolicy, label = "shadowPolicy") {
   if (typeof rawPolicy !== "string" || rawPolicy.trim() === "") {
     throw new Error(
@@ -1176,7 +1272,9 @@ export async function readCanonicalTokenSources({
           profileDef.desktopAdaptation,
           `layouts.${canonicalId}.desktopAdaptation`
         )
-      : structuredClone(desktopAdaptation);
+      : canonicalId === "stargate"
+        ? structuredClone(STARGATE_DESKTOP_ADAPTATION)
+        : structuredClone(desktopAdaptation);
 
     const sliderTrackStyle =
       profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
@@ -1207,7 +1305,7 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    return {
+    const layoutEntry = {
       canonicalId,
       key: meta.key,
       constName: meta.constName,
@@ -1244,6 +1342,10 @@ export async function readCanonicalTokenSources({
       ),
       desktopAdaptation: layoutDesktopAdaptation,
     };
+    if (canonicalId === "stargate") {
+      layoutEntry.stargateTelemetry = structuredClone(STARGATE_TELEMETRY);
+    }
+    return layoutEntry;
   });
 
   // Export 64 canonical palettes in deterministic PALETTES order
