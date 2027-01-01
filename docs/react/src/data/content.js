@@ -3190,4 +3190,3 @@ export const DIRECTORY_CLASSIFIEDS = [
       "High-resolution profile portraits, couple shoots, and brand lookbooks delivered in 48h.",
   },
 ];
-
