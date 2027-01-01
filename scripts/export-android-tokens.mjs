@@ -330,7 +330,6 @@ export async function exportAndroidTokens({
       densityProfile: rest.densityProfile,
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
-      desktopAdaptation: rest.desktopAdaptation,
     };
     if (
       layoutDesktopAdaptation &&
