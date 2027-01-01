@@ -466,7 +466,7 @@ export default function WorldToolsMenu({
                       <ActionButton
                         key={`quick-${tool.id}`}
                         data-testid={tool.testTag}
-                        variant={isActive ? "primary" : "default"}
+                        pressed={tool.drawerId ? isActive : undefined}
                         label={tool.label}
                         onClick={() => handleToolClick(tool)}
                         style={{
@@ -532,7 +532,7 @@ export default function WorldToolsMenu({
                           <ActionButton
                             key={tool.id}
                             data-testid={tool.testTag}
-                            variant={isActive ? "primary" : "default"}
+                            pressed={tool.drawerId ? isActive : undefined}
                             label={tool.label}
                             onClick={() => handleToolClick(tool)}
                             style={{
