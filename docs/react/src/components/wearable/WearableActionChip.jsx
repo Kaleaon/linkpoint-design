@@ -130,7 +130,7 @@ export default function WearableActionChip({
       >
         <span
           style={{
-            fontSize: "var(--ktheme-font-size-xs, 12px)",
+            fontSize: "var(--ktheme-font-size-small, 12px)",
             fontWeight: 600,
             lineHeight: 1.2,
             color: colors.fg,
@@ -146,7 +146,7 @@ export default function WearableActionChip({
         {secondaryLabel ? (
           <span
             style={{
-              fontSize: "var(--ktheme-font-size-2xs, 10px)",
+              fontSize: "var(--ktheme-font-size-micro, 10px)",
               fontWeight: 400,
               lineHeight: 1.2,
               color: colors.secondaryFg,
