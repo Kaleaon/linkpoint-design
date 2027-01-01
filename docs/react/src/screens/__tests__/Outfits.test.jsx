@@ -88,7 +88,7 @@ describe("Outfits Screen — Rebake, Search, and Delete Confirmation", () => {
   it("filters WORN items via SearchCombobox and shows empty-search message when nothing matches", () => {
     render(<OutfitsHarness initialSub="WORN" />);
 
-    const search = screen.getByRole("combobox", {
+    const search = screen.getByRole("searchbox", {
       name: "Filter outfits and worn items",
     });
     expect(screen.getByText("Ruth Classic Shape v4")).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe("Outfits Screen — Rebake, Search, and Delete Confirmation", () => {
   it("filters SAVED outfits by name and summary via SearchCombobox", () => {
     render(<OutfitsHarness initialSub="SAVED" />);
 
-    const search = screen.getByRole("combobox", {
+    const search = screen.getByRole("searchbox", {
       name: "Filter outfits and worn items",
     });
     expect(screen.getByText("Cyberpunk Tactical")).toBeInTheDocument();
