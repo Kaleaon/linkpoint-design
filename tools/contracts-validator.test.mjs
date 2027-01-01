@@ -276,11 +276,15 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.equal(result.valid, false);
       assert.ok(
         result.errors.some((e) => e.includes("STARGATE_TACTICAL")),
-        `Expected missing STARGATE_TACTICAL error, got: ${result.errors.join("; ")}`
+        `Expected missing STARGATE_TACTICAL error, got: ${result.errors.join(
+          "; "
+        )}`
       );
       assert.ok(
         result.errors.some((e) => e.includes("STARGATE_FRAME")),
-        `Expected missing STARGATE_FRAME error, got: ${result.errors.join("; ")}`
+        `Expected missing STARGATE_FRAME error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
