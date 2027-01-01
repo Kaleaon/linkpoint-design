@@ -33,6 +33,8 @@
     "export:android-tokens": "node scripts/export-android-tokens.mjs",
     "validate:android-tokens": "node scripts/export-android-tokens.mjs --validate",
     "test:android-tokens": "node --test scripts/export-android-tokens.test.mjs scripts/android-overrides.test.mjs",
+    "test:android-contracts": "node --test scripts/sync-android-contracts.test.mjs",
+    "test:python": "python3 -m unittest discover -s tools -p 'test_*.py' -v",
     "release:bundle": "node scripts/build-release-bundle.mjs",
     "test:release-bundle": "node --test scripts/build-release-bundle.test.mjs",
     "lint": "eslint .",
