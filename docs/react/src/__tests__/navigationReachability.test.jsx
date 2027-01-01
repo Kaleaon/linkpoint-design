@@ -469,11 +469,29 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     const designOnly = taxonomyJson.moreHubDestinations.filter(
       (d) => !d.platforms.includes("android") && d.platforms.includes("design")
     );
+    const androidOnly = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") &&
+        !d.platforms.includes("apple") &&
+        !d.platforms.includes("design")
+    );
+    const mobileClientOnly = taxonomyJson.moreHubDestinations.filter(
+      (d) =>
+        d.platforms.includes("android") &&
+        d.platforms.includes("apple") &&
+        !d.platforms.includes("design")
+    );
     // DESTINATIONS is an extended screen (tiered catalog) but no longer a
     // More hub destination after the People/Radar/Places/Map consolidation.
     expect(sharedWithDesign).toHaveLength(26);
     expect(crossPlatformMobile).toHaveLength(26);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
+    expect(androidOnly.map((d) => d.id)).toEqual([
+      "PERFORMANCE_DECK",
+      "AVATAR_RENDER_SETTINGS",
+      "MY_LAND",
+    ]);
+    expect(mobileClientOnly.map((d) => d.id)).toEqual(["EXPERIENCES"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly
     expect(NAV_ALL_IDS).toEqual(taxonomyJson.wideRailIds);
