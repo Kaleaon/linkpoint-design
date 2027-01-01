@@ -659,7 +659,7 @@ export function useAppState() {
   teleportErrorRef.current = teleportError;
 
   // ---- Centralized Recovery State Machine & Async Queries ----------------
-  const [recoveryState, setRecoveryState] = useState("idle"); // "idle" | "detecting" | "reconnecting" | "recovered" | "failed"
+  const [recoveryState, setRecoveryState] = useState("idle"); // "idle" | "stopped" | "cancelled" | "detecting" | "reconnecting" | "recovered" | "failed"
   const [reconnectAttempts, setReconnectAttempts] = useState(0);
   const [nextRetryDelay, setNextRetryDelay] = useState(1000);
   const [asyncQueryState, setAsyncQueryState] = useState({
@@ -671,6 +671,7 @@ export function useAppState() {
   const recoveryTimerRef = useRef(null);
   const healthCheckTimerRef = useRef(null);
   const offlineRunningRef = useRef(offlineRunning);
+  const userStoppedOfflineRef = useRef(false);
 
   useEffect(() => {
     offlineRunningRef.current = offlineRunning;
@@ -781,19 +782,21 @@ export function useAppState() {
 
   const cancelRecovery = useCallback(() => {
     clearTimeout(recoveryTimerRef.current);
-    setRecoveryState("idle");
+    recoveryTimerRef.current = null;
+    setRecoveryState("cancelled");
     setReconnectAttempts(0);
     addDiagnosticLog(
       "INFO",
       "[RECOVERY SERVICE]",
       "Recovery sequence cancelled by resident."
     );
-    notify("[Recovery] Auto-reconnection cancelled.");
+    notify("Auto-reconnection cancelled.");
     emitRecoveryEvent({ type: "RECOVERY_CANCELLED" });
   }, [addDiagnosticLog, notify, emitRecoveryEvent]);
 
   const resetRecovery = useCallback(() => {
     clearTimeout(recoveryTimerRef.current);
+    recoveryTimerRef.current = null;
     setRecoveryState("idle");
     setReconnectAttempts(0);
     setNextRetryDelay(1000);
@@ -802,6 +805,8 @@ export function useAppState() {
 
   const attemptReconnection = useCallback(
     (attemptNum) => {
+      clearTimeout(recoveryTimerRef.current);
+      recoveryTimerRef.current = null;
       setReconnectAttempts(attemptNum);
       setRecoveryState("reconnecting");
       const delay = getBackoffDelay(attemptNum);
@@ -830,10 +835,11 @@ export function useAppState() {
             attemptNum +
             ". Server 127.0.0.1:9000 reachable."
         );
-        notify("[Recovery] Reconnected to OpenSim local grid.");
+        notify("Reconnected to OpenSim local grid.");
         emitRecoveryEvent({ type: "RECOVERY_SUCCESS", attempt: attemptNum });
 
-        setTimeout(() => {
+        recoveryTimerRef.current = setTimeout(() => {
+          recoveryTimerRef.current = null;
           setRecoveryState("idle");
         }, 2000);
       } else {
@@ -846,13 +852,6 @@ export function useAppState() {
               " failed (connection refused). Next retry in " +
               delay / 1000 +
               "s."
-          );
-          notify(
-            "[Recovery] Attempt #" +
-              attemptNum +
-              " failed. Retrying in " +
-              delay / 1000 +
-              "s..."
           );
 
           recoveryTimerRef.current = setTimeout(() => {
@@ -868,7 +867,7 @@ export function useAppState() {
               ") reached. Local server offline."
           );
           notify(
-            "[Recovery Error] Server reconnect failed after " +
+            "Unable to reconnect to the local OpenSim server after " +
               attemptNum +
               " attempts."
           );
@@ -879,16 +878,28 @@ export function useAppState() {
     [getBackoffDelay, addDiagnosticLog, notify, emitRecoveryEvent]
   );
 
+  const retryReconnection = useCallback(() => {
+    clearTimeout(recoveryTimerRef.current);
+    recoveryTimerRef.current = null;
+    userStoppedOfflineRef.current = false;
+    if (!offlineRunningRef.current) {
+      offlineRunningRef.current = true;
+      setOfflineRunning(true);
+    }
+    attemptReconnection(1);
+  }, [attemptReconnection]);
+
   const triggerRecovery = useCallback(
-    (reason = "Server disconnect detected") => {
+    (reason = "Local OpenSim server disconnected") => {
       clearTimeout(recoveryTimerRef.current);
+      recoveryTimerRef.current = null;
       setRecoveryState("detecting");
       addDiagnosticLog(
         "WARN",
         "[RECOVERY SERVICE]",
         reason + " - Initiating exponential backoff recovery."
       );
-      notify("[Recovery] " + reason + ". Reconnecting...");
+      notify(reason + ". Attempting to reconnect...");
       emitRecoveryEvent({ type: "RECOVERY_STARTED", reason });
 
       recoveryTimerRef.current = setTimeout(() => {
@@ -900,14 +911,29 @@ export function useAppState() {
 
   // ---- background health check poller (Requirement 2) -------------------
   useEffect(() => {
+    if (recoveryState === "stopped" || recoveryState === "cancelled") {
+      clearInterval(healthCheckTimerRef.current);
+      healthCheckTimerRef.current = null;
+      return undefined;
+    }
+
     const healthPoller = setInterval(() => {
       const isOnline = offlineRunningRef.current;
-      if (!isOnline && recoveryState === "idle") {
+      if (
+        !isOnline &&
+        !userStoppedOfflineRef.current &&
+        recoveryState === "idle"
+      ) {
         triggerRecovery("OpenSim endpoint unreachable");
       }
     }, 3000);
     healthCheckTimerRef.current = healthPoller;
-    return () => clearInterval(healthPoller);
+    return () => {
+      clearInterval(healthPoller);
+      if (healthCheckTimerRef.current === healthPoller) {
+        healthCheckTimerRef.current = null;
+      }
+    };
   }, [recoveryState, triggerRecovery]);
 
   // ---- Centralized Async Query Manager (Requirement 4) ------------------
@@ -2916,16 +2942,28 @@ export function useAppState() {
   );
 
   const toggleOfflineGrid = useCallback(() => {
-    setOfflineRunning((r) => {
-      const next = !r;
-      notify(
-        next
-          ? "Local OpenSim Grid STARTED (127.0.0.1:9000)"
-          : "Local OpenSim Grid SHUTDOWN"
-      );
-      return next;
-    });
-  }, [notify]);
+    const next = !offlineRunningRef.current;
+    offlineRunningRef.current = next;
+    userStoppedOfflineRef.current = !next;
+    clearTimeout(recoveryTimerRef.current);
+    recoveryTimerRef.current = null;
+    setOfflineRunning(next);
+    setReconnectAttempts(0);
+    setNextRetryDelay(1000);
+    setRecoveryState(next ? "idle" : "stopped");
+    addDiagnosticLog(
+      "INFO",
+      "[RECOVERY SERVICE]",
+      next
+        ? "Local OpenSim server started by resident (127.0.0.1:9000)."
+        : "Local OpenSim server stopped by resident. Health checks paused."
+    );
+    notify(
+      next
+        ? "Local OpenSim server started (127.0.0.1:9000)."
+        : "Local OpenSim server stopped."
+    );
+  }, [addDiagnosticLog, notify]);
 
   const saveOfflineAccount = useCallback(() => {
     setOfflineUser({
@@ -3688,6 +3726,7 @@ export function useAppState() {
       getEventBus,
       triggerRecovery,
       attemptReconnection,
+      retryReconnection,
       cancelRecovery,
       resetRecovery,
       runAsyncQuery,
@@ -3847,6 +3886,7 @@ export function useAppState() {
       getEventBus,
       triggerRecovery,
       attemptReconnection,
+      retryReconnection,
       cancelRecovery,
       resetRecovery,
       runAsyncQuery,
