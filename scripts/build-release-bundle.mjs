@@ -6,7 +6,9 @@
  *   - canonical-tokens.json       (schema v7, with promoted Android overrides)
  *   - icon-registry.v1.json       (schema v1, stamped with provenance)
  *   - skin-contracts.v1.json      (schema v1, stamped with provenance)
+ *   - skin-contracts.v2.json      (schema v2, stamped with provenance)
  *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
+ *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
  *   - screen-catalog.json         (schema v1, stamped with provenance)
  *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
  *
@@ -30,8 +32,10 @@ import {
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 import {
+  validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
+  validateSkinContractsV2,
 } from "../tools/contracts-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -47,7 +51,9 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "canonical-tokens.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "skin-contracts.v2.json",
   "navigation-taxonomy.v1.json",
+  "declutter-contracts.v1.json",
   "screen-catalog.json",
 ]);
 
@@ -100,7 +106,7 @@ function writeDeterministicBundle(outDir, filename, serializedText, parsedDoc) {
 }
 
 /**
- * Build all 5 deterministic release bundles and manifest.json in `outDir`.
+ * Build all 7 deterministic release bundles and manifest.json in `outDir`.
  */
 export async function buildReleaseBundle({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -120,6 +126,22 @@ export async function buildReleaseBundle({
   if (!skinValidation.valid) {
     throw new Error(
       `skin-contracts.v1.json validation failed:\n  - ${skinValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const skinV2Validation = validateSkinContractsV2(repoRoot);
+  if (!skinV2Validation.valid) {
+    throw new Error(
+      `skin-contracts.v2.json validation failed:\n  - ${skinV2Validation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const declutterValidation = validateDeclutterContracts(repoRoot);
+  if (!declutterValidation.valid) {
+    throw new Error(
+      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -151,13 +173,19 @@ export async function buildReleaseBundle({
     );
   }
 
-  // 3. Prepare stamped skin-contracts.v1.json.
+  // 3. Prepare stamped skin-contracts.v1.json and skin-contracts.v2.json.
   const skinContracts = exportAndroidSkinContracts({
     repoRoot,
     sourceCommit: resolvedCommit,
   });
+  const skinContractsV2 = exportAndroidSkinContracts({
+    repoRoot,
+    sourceCommit: resolvedCommit,
+    version: 2,
+  });
 
-  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json, screen-catalog.json.
+  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json,
+  //    declutter-contracts.v1.json, and screen-catalog.json.
   const iconRegistryRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "icon-registry.v1.json"),
@@ -173,6 +201,17 @@ export async function buildReleaseBundle({
     )
   );
   const navTaxonomy = stampContractDocument(navTaxonomyRaw, resolvedCommit);
+
+  const declutterContractsRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  const declutterContracts = stampContractDocument(
+    declutterContractsRaw,
+    resolvedCommit
+  );
 
   const screenCatalogRaw = JSON.parse(
     fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
@@ -200,11 +239,23 @@ export async function buildReleaseBundle({
       serializeSkinContracts(skinContracts),
       skinContracts
     ),
+    "skin-contracts.v2.json": writeDeterministicBundle(
+      outDir,
+      "skin-contracts.v2.json",
+      serializeSkinContracts(skinContractsV2),
+      skinContractsV2
+    ),
     "navigation-taxonomy.v1.json": writeDeterministicBundle(
       outDir,
       "navigation-taxonomy.v1.json",
       `${JSON.stringify(navTaxonomy, null, 2)}\n`,
       navTaxonomy
+    ),
+    "declutter-contracts.v1.json": writeDeterministicBundle(
+      outDir,
+      "declutter-contracts.v1.json",
+      `${JSON.stringify(declutterContracts, null, 2)}\n`,
+      declutterContracts
     ),
     "screen-catalog.json": writeDeterministicBundle(
       outDir,

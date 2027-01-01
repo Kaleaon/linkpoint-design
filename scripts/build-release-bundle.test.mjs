@@ -58,7 +58,7 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
 
     const verify = verifyReleaseBundle(dirA);
     assert.equal(verify.valid, true, verify.errors.join("; "));
-    assert.equal(Object.keys(resA.manifest.bundles).length, 5);
+    assert.equal(Object.keys(resA.manifest.bundles).length, 7);
     assert.equal(
       resA.manifest.bundles["canonical-tokens.json"].schemaVersion,
       7
@@ -72,7 +72,15 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
       1
     );
     assert.equal(
+      resA.manifest.bundles["skin-contracts.v2.json"].schemaVersion,
+      2
+    );
+    assert.equal(
       resA.manifest.bundles["navigation-taxonomy.v1.json"].schemaVersion,
+      1
+    );
+    assert.equal(
+      resA.manifest.bundles["declutter-contracts.v1.json"].schemaVersion,
       1
     );
     assert.equal(resA.manifest.bundles["screen-catalog.json"].schemaVersion, 1);

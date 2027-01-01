@@ -149,12 +149,12 @@ export default function World3D() {
   const curSub = subView(state, "3D View");
   const hasBlockingOverlay = Boolean(
     state.hudPicker ||
-      state.targetPicker ||
-      toolsMenuOpen ||
-      activeDrawer ||
-      actionSheetTarget ||
-      pieMenu ||
-      state.navPeek
+    state.targetPicker ||
+    toolsMenuOpen ||
+    activeDrawer ||
+    actionSheetTarget ||
+    pieMenu ||
+    state.navPeek
   );
   const isCamGfxStripVisible = showCamGfxStrip && !hasBlockingOverlay;
   const overlayBtn = {
@@ -870,6 +870,7 @@ export default function World3D() {
           const isQuickPrefs = chipId === "QUICK_PREFS";
           const isTools = chipId === "TOOLS_MENU";
           const isSound = chipId === "SOUND";
+          const isClock = chipId === "SLT_CLOCK";
           const soundIndicator = isSound
             ? resolveHeaderSoundIndicator({
                 audioMuted: Boolean(state?.toggles?.audioMuted),
@@ -887,12 +888,16 @@ export default function World3D() {
             ? soundIndicator.shortText.toUpperCase()
             : isQuickPrefs
               ? "QUICK"
-              : "TOOLS";
+              : isClock
+                ? "SLT"
+                : "TOOLS";
           const iconName = isSound
             ? soundIndicator.icon
             : isQuickPrefs
               ? "sliders-horizontal"
-              : "wrench";
+              : isClock
+                ? "clock"
+                : "wrench";
           return (
             <KInteractive
               key={chipId}
