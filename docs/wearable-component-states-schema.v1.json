@@ -1,0 +1,403 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/wearable-component-states-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical wearable companion component state contract schema (v1)",
+  "description": "Schema for docs/wearable-component-states.v1.json: defines cross-platform wearable companion connection-state gating, Overview and Tile empty-state and snapshot-staleness rules, mandatory Unicode BiDi isolation slots, and dedicated semantic action token roles separated from voiceLive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "id",
+    "description",
+    "semanticActionTokens",
+    "connectionStates",
+    "snapshotFreshness",
+    "bidiIsolation"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/wearable-component-states-schema.v1.json"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "const": "linkpoint-wearable-component-states-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semanticActionTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minTextContrastRatio",
+        "forbiddenNonVoiceTokens",
+        "roles",
+        "actionBindings"
+      ],
+      "properties": {
+        "minTextContrastRatio": {
+          "type": "number",
+          "minimum": 4.5,
+          "maximum": 21
+        },
+        "forbiddenNonVoiceTokens": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["positive", "confirm", "active", "voiceLive"],
+          "properties": {
+            "positive": {
+              "$ref": "#/$defs/semanticActionRole"
+            },
+            "confirm": {
+              "$ref": "#/$defs/semanticActionRole"
+            },
+            "active": {
+              "$ref": "#/$defs/semanticActionRole"
+            },
+            "voiceLive": {
+              "$ref": "#/$defs/semanticActionRole"
+            }
+          }
+        },
+        "actionBindings": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["surface", "actionId", "tokenRole", "isVoiceAction"],
+            "properties": {
+              "surface": {
+                "type": "string",
+                "enum": [
+                  "Overview",
+                  "IM Reply",
+                  "IM Thread",
+                  "Radar",
+                  "Offers",
+                  "Outfits",
+                  "Routines",
+                  "Camera",
+                  "Tile"
+                ]
+              },
+              "actionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tokenRole": {
+                "type": "string",
+                "minLength": 1
+              },
+              "isVoiceAction": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "connectionStates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "companionModel",
+        "disconnectedHintKey",
+        "disconnectedBannerCopy",
+        "screens"
+      ],
+      "properties": {
+        "companionModel": {
+          "type": "string",
+          "const": "phone-paired"
+        },
+        "disconnectedHintKey": {
+          "type": "string",
+          "const": "wear_status_disconnected_hint"
+        },
+        "disconnectedBannerCopy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "screens": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "screen",
+              "receivesIsConnected",
+              "supportsMutations",
+              "showDisconnectedHintWhenOffline",
+              "disableMutationsWhenOffline",
+              "offlineBannerToken",
+              "offlineBannerOnToken",
+              "mutatingControls"
+            ],
+            "properties": {
+              "screen": {
+                "type": "string",
+                "enum": [
+                  "Overview",
+                  "IM Reply",
+                  "IM Thread",
+                  "Radar",
+                  "Offers",
+                  "Outfits",
+                  "Routines",
+                  "Camera"
+                ]
+              },
+              "receivesIsConnected": {
+                "type": "boolean"
+              },
+              "supportsMutations": {
+                "type": "boolean"
+              },
+              "showDisconnectedHintWhenOffline": {
+                "type": "boolean"
+              },
+              "disableMutationsWhenOffline": {
+                "type": "boolean"
+              },
+              "offlineBannerToken": {
+                "type": "string",
+                "enum": ["warn", "err", "surf2"]
+              },
+              "offlineBannerOnToken": {
+                "type": "string",
+                "enum": ["onwarn", "onerr", "ink"]
+              },
+              "mutatingControls": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "snapshotFreshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timestampField", "surfaces", "tiers", "emptyStates"],
+      "properties": {
+        "timestampField": {
+          "type": "string",
+          "const": "updatedAtMs"
+        },
+        "surfaces": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["Overview", "Tile"]
+          }
+        },
+        "tiers": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tier",
+              "minAgeMs",
+              "maxAgeMs",
+              "cueLabel",
+              "statusToken",
+              "onStatusToken",
+              "showStaleBadge"
+            ],
+            "properties": {
+              "tier": {
+                "type": "string",
+                "enum": ["fresh", "aging", "stale"]
+              },
+              "minAgeMs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxAgeMs": {
+                "type": ["integer", "null"],
+                "minimum": 1
+              },
+              "cueLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "statusToken": {
+                "type": "string",
+                "enum": ["ok", "warn", "err"]
+              },
+              "onStatusToken": {
+                "type": "string",
+                "enum": ["onok", "onwarn", "onerr"]
+              },
+              "showStaleBadge": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "emptyStates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Overview", "Tile"],
+          "properties": {
+            "Overview": {
+              "$ref": "#/$defs/emptyStateRule"
+            },
+            "Tile": {
+              "$ref": "#/$defs/emptyStateRule"
+            }
+          }
+        }
+      }
+    },
+    "bidiIsolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requiredStrategy", "helperReference", "slots"],
+      "properties": {
+        "requiredStrategy": {
+          "type": "string",
+          "const": "unicode-isolate"
+        },
+        "helperReference": {
+          "type": "string",
+          "const": "isolateWearDynamicName"
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slot",
+              "surfaces",
+              "requireIsolation",
+              "sampleMixedScript"
+            ],
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 1
+              },
+              "surfaces": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "Overview",
+                    "IM Reply",
+                    "IM Thread",
+                    "Radar",
+                    "Offers",
+                    "Outfits",
+                    "Routines",
+                    "Camera",
+                    "Tile"
+                  ]
+                }
+              },
+              "requireIsolation": {
+                "type": "boolean"
+              },
+              "sampleMixedScript": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "semanticActionRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "containerToken",
+        "contentToken",
+        "onRoleName",
+        "voiceOnly",
+        "usage"
+      ],
+      "properties": {
+        "containerToken": {
+          "type": "string",
+          "enum": ["ok", "warn", "err", "pri", "sec"]
+        },
+        "contentToken": {
+          "type": "string",
+          "enum": ["onok", "onwarn", "onerr", "onpri", "onsec"]
+        },
+        "onRoleName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voiceOnly": {
+          "type": "boolean"
+        },
+        "usage": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "emptyStateRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "body", "showUpdatedTimestamp", "primaryAction"],
+      "properties": {
+        "headline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "showUpdatedTimestamp": {
+          "type": "boolean"
+        },
+        "primaryAction": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
