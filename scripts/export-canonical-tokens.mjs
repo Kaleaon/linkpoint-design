@@ -32,6 +32,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { formatJsonDeterministic } from "./sync-community-themes.mjs";
+import { lum, ratio } from "../docs/shared/color.js";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -42,6 +43,124 @@ export const SCHEMA_VERSION = 7;
 export const CANONICAL_SCHEMA_ID =
   "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
+
+export const CANONICAL_DENSITY_TOKENS = Object.freeze({
+  minTouchTarget: 48,
+  compactGapClamp: Object.freeze({
+    min: 4,
+    max: 6,
+  }),
+  tiers: Object.freeze({
+    COMPACT: Object.freeze({
+      controlHorizontalPadding: 12,
+      controlVerticalPadding: 6,
+      textButtonHorizontalPadding: 6,
+      menuItemHorizontalPadding: 10,
+      menuItemVerticalPadding: 6,
+      rowVerticalPadding: 6,
+      microSpacing: 2,
+      compactSpacing: 4,
+      listSpacing: 6,
+      screenPadding: 8,
+      cardPadding: 8,
+      sectionSpacing: 12,
+      minTouchTarget: 48,
+      hudChipHorizontalPadding: 5,
+      hudChipIconGap: 3,
+    }),
+    STANDARD: Object.freeze({
+      controlHorizontalPadding: 18,
+      controlVerticalPadding: 10,
+      textButtonHorizontalPadding: 8,
+      menuItemHorizontalPadding: 14,
+      menuItemVerticalPadding: 8,
+      rowVerticalPadding: 10,
+      microSpacing: 4,
+      compactSpacing: 6,
+      listSpacing: 10,
+      screenPadding: 12,
+      cardPadding: 12,
+      sectionSpacing: 16,
+      minTouchTarget: 48,
+      hudChipHorizontalPadding: 6,
+      hudChipIconGap: 4,
+    }),
+    COMFORTABLE: Object.freeze({
+      controlHorizontalPadding: 24,
+      controlVerticalPadding: 12,
+      textButtonHorizontalPadding: 10,
+      menuItemHorizontalPadding: 18,
+      menuItemVerticalPadding: 12,
+      rowVerticalPadding: 14,
+      microSpacing: 6,
+      compactSpacing: 8,
+      listSpacing: 14,
+      screenPadding: 16,
+      cardPadding: 16,
+      sectionSpacing: 20,
+      minTouchTarget: 48,
+      hudChipHorizontalPadding: 7,
+      hudChipIconGap: 5,
+    }),
+  }),
+  layoutOverrides: Object.freeze({
+    SWISS_GRID: Object.freeze({
+      rowVerticalPadding: 16,
+      microSpacing: 4,
+      compactSpacing: 8,
+      listSpacing: 16,
+      screenPadding: 16,
+      cardPadding: 16,
+      sectionSpacing: 24,
+    }),
+    FRUTIGER_AERO: Object.freeze({
+      microSpacing: 4,
+      compactSpacing: 8,
+      inheritListSpacingFromGap: true,
+      inheritScreenAndCardPaddingFromSpacingUnit: true,
+    }),
+    BOTTOM_TERMINAL: Object.freeze({
+      microSpacing: 3,
+      compactSpacing: 6,
+      inheritListSpacingFromGap: true,
+    }),
+  }),
+});
+
+export const CANONICAL_TACTILE_BEVEL = Object.freeze({
+  disabledAlphaScale: 0.38,
+  highContrastAlphaScale: 0,
+  normalRimWidth: 1,
+  highContrastRimWidthFloor: 2,
+  raised: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.42,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.08,
+      bottomSheen: 0.12,
+      topArc: 0.22,
+      bottomArc: 0.34,
+    }),
+  }),
+  sunken: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.28,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.22,
+      bottomSheen: 0.06,
+      topArc: 0.4,
+      bottomArc: 0.14,
+    }),
+  }),
+});
 
 export const STARGATE_TELEMETRY_KEYS = Object.freeze([
   "chevronCount",
@@ -238,6 +357,18 @@ export const VALID_PREVIEW_CARD_CHROMES = Object.freeze([
 ]);
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
+const SLUG_RE = /^[a-z0-9-]+$/;
+
+export const WEARABLE_DERIVED_DARK_TOKEN_KEYS = Object.freeze([
+  "background",
+  "surface",
+  "onSurface",
+  "primary",
+  "onPrimary",
+  "secondary",
+  "onSecondary",
+  "outline",
+]);
 
 export const FAMILY_NAME_TO_ENUM = Object.freeze({
   "TERMINAL & NEON": "TERMINAL_NEON",
@@ -1030,7 +1161,8 @@ export function convertStargateTelemetry(
  */
 export function convertDesktopAdaptation(
   rawAdaptation,
-  label = "desktopAdaptation"
+  label = "desktopAdaptation",
+  fallbackAdaptation = null
 ) {
   if (!rawAdaptation || typeof rawAdaptation !== "object") {
     throw new Error(`Missing ${label} block in canonical design sources`);
@@ -1073,10 +1205,15 @@ export function convertDesktopAdaptation(
         windowChrome.borderWidth,
         `${label}.windowChrome.borderWidth`
       ),
-      shadow: parseCssShadow(
-        windowChrome.shadow,
-        `${label}.windowChrome.shadow`
-      ),
+      shadow:
+        windowChrome.shadow !== undefined
+          ? parseCssShadow(windowChrome.shadow, `${label}.windowChrome.shadow`)
+          : fallbackAdaptation?.windowChrome?.shadow
+            ? structuredClone(fallbackAdaptation.windowChrome.shadow)
+            : parseCssShadow(
+                windowChrome.shadow,
+                `${label}.windowChrome.shadow`
+              ),
     },
     menuBar: {
       heightDp: requireFiniteNumber(menuBar.height, `${label}.menuBar.height`),
@@ -1096,10 +1233,18 @@ export function convertDesktopAdaptation(
         menuBar.dropdownRadius,
         `${label}.menuBar.dropdownRadius`
       ),
-      dropdownShadow: parseCssShadow(
-        menuBar.dropdownShadow,
-        `${label}.menuBar.dropdownShadow`
-      ),
+      dropdownShadow:
+        menuBar.dropdownShadow !== undefined
+          ? parseCssShadow(
+              menuBar.dropdownShadow,
+              `${label}.menuBar.dropdownShadow`
+            )
+          : fallbackAdaptation?.menuBar?.dropdownShadow
+            ? structuredClone(fallbackAdaptation.menuBar.dropdownShadow)
+            : parseCssShadow(
+                menuBar.dropdownShadow,
+                `${label}.menuBar.dropdownShadow`
+              ),
     },
     taskbar: {
       heightDp: requireFiniteNumber(taskbar.height, `${label}.taskbar.height`),
@@ -1125,7 +1270,12 @@ export function convertDesktopAdaptation(
         cameraHud.buttonRadius,
         `${label}.cameraHud.buttonRadius`
       ),
-      shadow: parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`),
+      shadow:
+        cameraHud.shadow !== undefined
+          ? parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`)
+          : fallbackAdaptation?.cameraHud?.shadow
+            ? structuredClone(fallbackAdaptation.cameraHud.shadow)
+            : parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`),
     },
     sweep: {
       elbowWidthDp: requireFiniteNumber(
@@ -1138,6 +1288,303 @@ export function convertDesktopAdaptation(
       ),
       accentBand: toEnumToken(sweep.accentBand, `${label}.sweep.accentBand`),
       showElbowBar: Boolean(sweep.showElbowBar),
+    },
+  };
+}
+
+function requireHex6(rawValue, label) {
+  if (typeof rawValue !== "string" || !HEX6_RE.test(rawValue)) {
+    throw new Error(
+      `Invalid 6-digit hex color for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  return rawValue;
+}
+
+function requireNumberInRange(
+  rawValue,
+  min,
+  max,
+  label,
+  { integer = false } = {}
+) {
+  const num = requireFiniteNumber(rawValue, label);
+  if (integer && !Number.isInteger(num)) {
+    throw new Error(
+      `Expected integer for ${label}: ${JSON.stringify(rawValue)}`
+    );
+  }
+  if (num < min || num > max) {
+    throw new Error(
+      `Out-of-range value for ${label}: ${num} (expected [${min}, ${max}])`
+    );
+  }
+  return num;
+}
+
+/**
+ * Extract and validate a canonical `adaptation.wearableAdaptation` block
+ * matching docs/palette-schema.v3.json, enforcing OLED #000000 canvas,
+ * surface elevation luminance bounds, WCAG 2.2 AA contrast, and Ambient AOD
+ * burn-in guardrails.
+ */
+export function convertWearableAdaptation(
+  rawAdaptation,
+  label = "wearableAdaptation"
+) {
+  if (
+    !rawAdaptation ||
+    typeof rawAdaptation !== "object" ||
+    Array.isArray(rawAdaptation)
+  ) {
+    throw new Error(`Missing ${label} block in canonical design sources`);
+  }
+
+  if (rawAdaptation.oledCanvas !== "#000000") {
+    throw new Error(
+      `Invalid ${label}.oledCanvas: expected "#000000", got ${JSON.stringify(
+        rawAdaptation.oledCanvas
+      )}`
+    );
+  }
+
+  const rawBounds = rawAdaptation.surfaceElevationBounds;
+  if (!rawBounds || typeof rawBounds !== "object" || Array.isArray(rawBounds)) {
+    throw new Error(`Missing ${label}.surfaceElevationBounds block`);
+  }
+  const minLuminance = requireNumberInRange(
+    rawBounds.minLuminance,
+    0,
+    0.05,
+    `${label}.surfaceElevationBounds.minLuminance`
+  );
+  const maxLuminance = requireNumberInRange(
+    rawBounds.maxLuminance,
+    0.005,
+    0.12,
+    `${label}.surfaceElevationBounds.maxLuminance`
+  );
+  if (minLuminance > maxLuminance) {
+    throw new Error(
+      `Invalid ${label}.surfaceElevationBounds: minLuminance (${minLuminance}) > maxLuminance (${maxLuminance})`
+    );
+  }
+  const maxSurfaceHex = requireHex6(
+    rawBounds.maxSurfaceHex,
+    `${label}.surfaceElevationBounds.maxSurfaceHex`
+  );
+  const maxSurfaceLum = lum(maxSurfaceHex);
+  if (maxSurfaceLum > maxLuminance) {
+    throw new Error(
+      `Invalid ${label}.surfaceElevationBounds.maxSurfaceHex (${maxSurfaceHex}): luminance ${maxSurfaceLum.toFixed(
+        4
+      )} exceeds maxLuminance ${maxLuminance}`
+    );
+  }
+  const maxElevationDp = requireNumberInRange(
+    rawBounds.maxElevationDp,
+    0,
+    8,
+    `${label}.surfaceElevationBounds.maxElevationDp`
+  );
+
+  const rawCounterpart = rawAdaptation.darkCounterpartId;
+  let darkCounterpartId;
+  if (rawCounterpart === null) {
+    darkCounterpartId = null;
+  } else if (
+    typeof rawCounterpart === "string" &&
+    SLUG_RE.test(rawCounterpart)
+  ) {
+    darkCounterpartId = rawCounterpart;
+  } else {
+    throw new Error(
+      `Invalid ${label}.darkCounterpartId: expected null or kebab-case slug, got ${JSON.stringify(
+        rawCounterpart
+      )}`
+    );
+  }
+
+  const rawDerived = rawAdaptation.derivedDarkTokens;
+  let derivedDarkTokens;
+  if (rawDerived === null) {
+    derivedDarkTokens = null;
+  } else if (
+    rawDerived &&
+    typeof rawDerived === "object" &&
+    !Array.isArray(rawDerived)
+  ) {
+    derivedDarkTokens = {};
+    for (const tokenKey of WEARABLE_DERIVED_DARK_TOKEN_KEYS) {
+      derivedDarkTokens[tokenKey] = requireHex6(
+        rawDerived[tokenKey],
+        `${label}.derivedDarkTokens.${tokenKey}`
+      );
+    }
+    if (derivedDarkTokens.background !== "#000000") {
+      throw new Error(
+        `Invalid ${label}.derivedDarkTokens.background: expected "#000000", got ${JSON.stringify(
+          derivedDarkTokens.background
+        )}`
+      );
+    }
+    const surfLum = lum(derivedDarkTokens.surface);
+    if (surfLum > maxLuminance) {
+      throw new Error(
+        `Invalid ${label}.derivedDarkTokens.surface (${
+          derivedDarkTokens.surface
+        }): luminance ${surfLum.toFixed(
+          4
+        )} exceeds surfaceElevationBounds.maxLuminance (${maxLuminance})`
+      );
+    }
+    const contrastChecks = [
+      [
+        "onSurface vs background",
+        derivedDarkTokens.onSurface,
+        derivedDarkTokens.background,
+        4.5,
+      ],
+      [
+        "onSurface vs surface",
+        derivedDarkTokens.onSurface,
+        derivedDarkTokens.surface,
+        4.5,
+      ],
+      [
+        "primary vs background",
+        derivedDarkTokens.primary,
+        derivedDarkTokens.background,
+        4.5,
+      ],
+      [
+        "onPrimary vs primary",
+        derivedDarkTokens.onPrimary,
+        derivedDarkTokens.primary,
+        4.5,
+      ],
+      [
+        "secondary vs background",
+        derivedDarkTokens.secondary,
+        derivedDarkTokens.background,
+        4.5,
+      ],
+      [
+        "onSecondary vs secondary",
+        derivedDarkTokens.onSecondary,
+        derivedDarkTokens.secondary,
+        4.5,
+      ],
+      [
+        "outline vs surface",
+        derivedDarkTokens.outline,
+        derivedDarkTokens.surface,
+        3.0,
+      ],
+    ];
+    for (const [pairLabel, fg, bg, minRatio] of contrastChecks) {
+      const actual = ratio(fg, bg);
+      if (actual < minRatio) {
+        throw new Error(
+          `Invalid ${label}.derivedDarkTokens (${pairLabel}): ${fg} on ${bg} contrast ${actual.toFixed(
+            2
+          )}:1 < ${minRatio}:1`
+        );
+      }
+    }
+  } else {
+    throw new Error(
+      `Invalid ${label}.derivedDarkTokens: expected object or null, got ${JSON.stringify(
+        rawDerived
+      )}`
+    );
+  }
+
+  const rawAod = rawAdaptation.ambientAod;
+  if (!rawAod || typeof rawAod !== "object" || Array.isArray(rawAod)) {
+    throw new Error(`Missing ${label}.ambientAod block`);
+  }
+  const lowBitColorBudget = requireNumberInRange(
+    rawAod.lowBitColorBudget,
+    2,
+    8,
+    `${label}.ambientAod.lowBitColorBudget`,
+    { integer: true }
+  );
+  const maxOnPixelRatio = requireNumberInRange(
+    rawAod.maxOnPixelRatio,
+    0.05,
+    0.15,
+    `${label}.ambientAod.maxOnPixelRatio`
+  );
+  const aodMaxLuminance = requireNumberInRange(
+    rawAod.maxLuminance,
+    0.05,
+    0.6,
+    `${label}.ambientAod.maxLuminance`
+  );
+  const textHex = requireHex6(rawAod.textHex, `${label}.ambientAod.textHex`);
+  const accentHex = requireHex6(
+    rawAod.accentHex,
+    `${label}.ambientAod.accentHex`
+  );
+  const minTextContrastRatio = requireNumberInRange(
+    rawAod.minTextContrastRatio,
+    4.5,
+    21,
+    `${label}.ambientAod.minTextContrastRatio`
+  );
+  const textLum = lum(textHex);
+  if (textLum > aodMaxLuminance) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.textHex (${textHex}): luminance ${textLum.toFixed(
+        4
+      )} exceeds maxLuminance ${aodMaxLuminance}`
+    );
+  }
+  const accentLum = lum(accentHex);
+  if (accentLum > aodMaxLuminance) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.accentHex (${accentHex}): luminance ${accentLum.toFixed(
+        4
+      )} exceeds maxLuminance ${aodMaxLuminance}`
+    );
+  }
+  const textFloor = Math.max(4.5, minTextContrastRatio);
+  const textContrast = ratio(textHex, "#000000");
+  if (textContrast < textFloor) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.textHex (${textHex}): contrast vs #000000 is ${textContrast.toFixed(
+        2
+      )}:1 < ${textFloor}:1`
+    );
+  }
+  const accentContrast = ratio(accentHex, "#000000");
+  if (accentContrast < 4.5) {
+    throw new Error(
+      `Invalid ${label}.ambientAod.accentHex (${accentHex}): contrast vs #000000 is ${accentContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
+    );
+  }
+
+  return {
+    oledCanvas: "#000000",
+    surfaceElevationBounds: {
+      minLuminance,
+      maxLuminance,
+      maxSurfaceHex,
+      maxElevationDp,
+    },
+    darkCounterpartId,
+    derivedDarkTokens,
+    ambientAod: {
+      lowBitColorBudget,
+      maxOnPixelRatio,
+      maxLuminance: aodMaxLuminance,
+      textHex,
+      accentHex,
+      minTextContrastRatio,
     },
   };
 }
@@ -1410,15 +1857,44 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    if (profileDef.desktopAdaptation) {
-      customDesktopAdaptationLayoutIds.add(canonicalId);
+    if (
+      !profileDef.desktopAdaptation ||
+      typeof profileDef.desktopAdaptation !== "object"
+    ) {
+      throw new Error(
+        `Layout "${canonicalId}" missing required desktopAdaptation block in docs/layout-variations.json`
+      );
     }
-    const layoutDesktopAdaptation = profileDef.desktopAdaptation
-      ? convertDesktopAdaptation(
-          profileDef.desktopAdaptation,
-          `layouts.${canonicalId}.desktopAdaptation`
-        )
-      : structuredClone(desktopAdaptation);
+    customDesktopAdaptationLayoutIds.add(canonicalId);
+    const layoutDesktopAdaptation = convertDesktopAdaptation(
+      profileDef.desktopAdaptation,
+      `layouts.${canonicalId}.desktopAdaptation`
+    );
+    const cornerSmallDp = parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`);
+    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
+    const cornerLargeDp = parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`);
+    const normalizedShadowPolicy = normalizeShadowPolicy(
+      profileDef.shadowPolicy,
+      `${canonicalId}.shadowPolicy`
+    );
+    const desktopAdaptationErrors = validateLayoutDesktopAdaptation(
+      canonicalId,
+      layoutDesktopAdaptation,
+      {
+        cornerProfile: profileDef.cornerProfile,
+        cornerMediumDp,
+        shadowPolicy: normalizedShadowPolicy,
+        borderWidthDp: meta.borderWidthDp,
+        headLook: look.head,
+      }
+    );
+    if (desktopAdaptationErrors.length > 0) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation contradicts canonical tokens:\n  - ${desktopAdaptationErrors.join(
+          "\n  - "
+        )}`
+      );
+    }
 
     const stargateTelemetry = profileDef.stargateTelemetry
       ? convertStargateTelemetry(
@@ -1547,6 +2023,10 @@ export async function readCanonicalTokenSources({
       canonicalJson.adaptation?.desktopAdaptation,
       `palettes.${canonicalId}.desktopAdaptation`
     );
+    const paletteWearableAdaptation = convertWearableAdaptation(
+      canonicalJson.adaptation?.wearableAdaptation,
+      `palettes.${canonicalId}.wearableAdaptation`
+    );
 
     const entry = {
       canonicalId,
@@ -1559,6 +2039,7 @@ export async function readCanonicalTokenSources({
       surfaceTokens,
       effects,
       desktopAdaptation: paletteDesktopAdaptation,
+      wearableAdaptation: paletteWearableAdaptation,
     };
     if (colorScheme) {
       entry.colorScheme = colorScheme;
@@ -1569,8 +2050,21 @@ export async function readCanonicalTokenSources({
   const layoutAliases = buildLayoutAliases(registry.LAYOUT_ALIASES);
   const paletteAliases = buildPaletteAliases(registry.PALETTE_ALIASES);
 
+  const motionContractsPath = path.join(docsDir, "motion-contracts.v1.json");
+  if (!fs.existsSync(motionContractsPath)) {
+    throw new Error(
+      `Missing canonical motion contracts file: ${motionContractsPath}`
+    );
+  }
+  const motionContracts = JSON.parse(
+    fs.readFileSync(motionContractsPath, "utf8")
+  );
+
   return {
     desktopAdaptation,
+    densityTokens: structuredClone(CANONICAL_DENSITY_TOKENS),
+    tactileBevel: structuredClone(CANONICAL_TACTILE_BEVEL),
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1580,7 +2074,7 @@ export async function readCanonicalTokenSources({
 }
 
 /**
- * Export the deterministic platform-neutral schema v6 canonical-tokens bundle.
+ * Export the deterministic platform-neutral schema v7 canonical-tokens bundle.
  */
 export async function exportCanonicalTokens({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -1588,6 +2082,9 @@ export async function exportCanonicalTokens({
 } = {}) {
   const {
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1604,6 +2101,9 @@ export async function exportCanonicalTokens({
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1619,6 +2119,9 @@ export async function exportCanonicalTokens({
     sourceCommit: resolvedCommit,
     contentHash,
     desktopAdaptation: payloadCore.desktopAdaptation,
+    densityTokens: payloadCore.densityTokens,
+    tactileBevel: payloadCore.tactileBevel,
+    motionContracts: payloadCore.motionContracts,
     layoutAliases: payloadCore.layoutAliases,
     paletteAliases: payloadCore.paletteAliases,
     layouts: payloadCore.layouts,
