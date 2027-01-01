@@ -111,6 +111,11 @@ FALLBACK_CANONICAL_TOKENS = {
     # Accessible focus ring tokens
     "--k-focus-ring",
     "--k-focus-ring-shadow",
+    # Motion profile tokens
+    "--ktheme-motion-duration",
+    "--ktheme-motion-duration-fast",
+    "--ktheme-motion-duration-slow",
+    "--ktheme-motion-easing",
 }
 
 # Established non-color layout, typography, motion, touch-target, and z-index
@@ -122,7 +127,9 @@ ESTABLISHED_NON_COLOR_KTHEME_TOKENS = {
     "--ktheme-font-weight-medium",
     "--ktheme-font-weight-bold",
     "--ktheme-letter-spacing",
+    "--ktheme-motion-duration",
     "--ktheme-motion-duration-fast",
+    "--ktheme-motion-duration-slow",
     "--ktheme-motion-easing",
     "--ktheme-touch-target-min-desktop",
     "--ktheme-touch-target-min-mobile",
