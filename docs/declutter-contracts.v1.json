@@ -2,7 +2,7 @@
   "$schema": "https://kaleaon.github.io/linkpoint-design/declutter-contracts-schema.v1.json",
   "schemaVersion": 1,
   "id": "linkpoint-declutter-contracts-v1",
-  "description": "Canonical cross-platform UI declutter defaults governing parcel audio bar gating, voice bar gating, opt-in split pane visibility, More hub category collapse defaults, Settings panel collapse and filter auto-expand rules, chat chrome overflow with idle assist strip collapse, progressive-disclosure 3D World HUD clusters, Build Studio tab accordion progressive disclosure, appearance editor accordions with compact header overflow, accordion/disclosure defaults for People Radar, People Friends, and Area Search filters, and Parcel/Estate admin accordion disclosure.",
+  "description": "Canonical cross-platform UI declutter defaults governing parcel audio bar gating, voice bar gating, opt-in split pane visibility, More hub category collapse defaults, Settings panel collapse and filter auto-expand rules, chat chrome overflow with idle assist strip collapse, progressive-disclosure 3D World HUD clusters, Build Studio tab accordion progressive disclosure, appearance editor accordions with compact header overflow, accordion/disclosure defaults for People Radar, People Friends, and Area Search filters, EEP Environment Editor accordion disclosure with compact footer, and Parcel/Estate admin accordion disclosure.",
   "parcelAudioBar": {
     "defaultVisibleWhenIdle": false,
     "showWhen": ["activeStream", "meteredPaused", "error"],
@@ -367,6 +367,30 @@
     ],
     "showCountBadges": true,
     "showModifiedBadges": true
+  },
+  "eepEditor": {
+    "defaultExpandedGroups": [
+      "sun_moon_geometry",
+      "water_absorption_fog",
+      "day_cycle_scrubber"
+    ],
+    "defaultCollapsedGroups": [
+      "sunlight_horizon",
+      "atmosphere_clouds_ibl",
+      "surface_reflections"
+    ],
+    "nonCollapsibleGroups": ["day_cycle_scrubber"],
+    "showActiveOverrideBadgeWhenModified": true,
+    "compactFooter": {
+      "singlePrimaryRow": true,
+      "primaryActions": ["apply", "save"],
+      "overflowActions": [
+        "applyToParcel",
+        "applyToRegion",
+        "loadFromInventory",
+        "revert"
+      ]
+    }
   },
   "parcelEstateAdmin": {
     "defaultExpandedSections": [
