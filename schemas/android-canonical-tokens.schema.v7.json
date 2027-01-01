@@ -797,7 +797,13 @@
         "note": { "type": "string", "minLength": 1 },
         "family": {
           "type": "string",
-          "enum": ["TERMINAL_NEON", "CONSOLE_AMBER", "METAL_JEWEL", "DAYLIGHT"]
+          "enum": [
+            "TERMINAL_NEON",
+            "MODERN_DARK",
+            "CONSOLE_AMBER",
+            "METAL_JEWEL",
+            "DAYLIGHT"
+          ]
         },
         "colors": { "$ref": "#/$defs/paletteColors" },
         "surfaceTokens": { "$ref": "#/$defs/surfaceTokens" },

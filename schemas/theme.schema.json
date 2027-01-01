@@ -21,6 +21,16 @@
         "description": { "type": "string" },
         "author": { "type": "string" },
         "version": { "type": "string" },
+        "family": {
+          "type": "string",
+          "enum": [
+            "TERMINAL & NEON",
+            "MODERN DARK",
+            "CONSOLE & AMBER",
+            "METAL & JEWEL",
+            "DAYLIGHT"
+          ]
+        },
         "tags": {
           "type": "array",
           "items": { "type": "string" }
