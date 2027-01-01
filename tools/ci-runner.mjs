@@ -667,21 +667,36 @@ async function taskUnitTests() {
   return success;
 }
 
-// Derive canonical palette family deterministically from Ktheme JSON metadata.
-function derivePaletteFamilyFromJson(paletteJson) {
-  if (paletteJson.darkMode === false) {
-    return "DAYLIGHT";
+const CANONICAL_PALETTE_FAMILIES = [
+  "TERMINAL & NEON",
+  "MODERN DARK",
+  "CONSOLE & AMBER",
+  "METAL & JEWEL",
+  "DAYLIGHT",
+];
+const CANONICAL_PALETTE_FAMILY_SET = new Set(CANONICAL_PALETTE_FAMILIES);
+
+// Read and validate explicit metadata.family from Ktheme JSON metadata.
+function readPaletteFamilyFromJson(paletteJson, fileLabel) {
+  const family = paletteJson.metadata?.family;
+  if (typeof family !== "string" || !CANONICAL_PALETTE_FAMILY_SET.has(family)) {
+    return {
+      error: `${fileLabel}: metadata.family must be one of ${CANONICAL_PALETTE_FAMILIES.join(
+        ", "
+      )} (got ${JSON.stringify(family)})`,
+    };
   }
-  if (paletteJson.effects?.metallic?.enabled === true) {
-    return "METAL & JEWEL";
+  if (family === "DAYLIGHT" && paletteJson.darkMode !== false) {
+    return {
+      error: `${fileLabel}: metadata.family "DAYLIGHT" requires darkMode: false (got ${paletteJson.darkMode})`,
+    };
   }
-  const tags = new Set(
-    (paletteJson.metadata?.tags || []).map((t) => String(t).toLowerCase())
-  );
-  if (tags.has("sci-fi") || tags.has("console") || tags.has("lcars")) {
-    return "CONSOLE & AMBER";
+  if (family !== "DAYLIGHT" && paletteJson.darkMode !== true) {
+    return {
+      error: `${fileLabel}: metadata.family "${family}" requires darkMode: true (got ${paletteJson.darkMode})`,
+    };
   }
-  return "TERMINAL & NEON";
+  return { family };
 }
 
 function parseGuidelinesFamilies(mdContent) {
@@ -771,12 +786,9 @@ async function verifyDesignPaletteCatalogParity() {
 
   const jsonById = new Map();
   const expectedFamilyById = new Map();
-  const expectedIdsByFamily = new Map([
-    ["TERMINAL & NEON", new Set()],
-    ["CONSOLE & AMBER", new Set()],
-    ["METAL & JEWEL", new Set()],
-    ["DAYLIGHT", new Set()],
-  ]);
+  const expectedIdsByFamily = new Map(
+    CANONICAL_PALETTE_FAMILIES.map((name) => [name, new Set()])
+  );
 
   for (const file of jsonFiles) {
     const filePath = path.join(docsDir, file);
@@ -806,7 +818,12 @@ async function verifyDesignPaletteCatalogParity() {
       );
     }
 
-    const derivedFamily = derivePaletteFamilyFromJson(data);
+    const familyResult = readPaletteFamilyFromJson(data, `docs/${file}`);
+    if (familyResult.error) {
+      errors.push(familyResult.error);
+      continue;
+    }
+    const derivedFamily = familyResult.family;
     jsonById.set(id, data);
     expectedFamilyById.set(id, derivedFamily);
     expectedIdsByFamily.get(derivedFamily).add(id);
