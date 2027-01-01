@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { handleVerticalMenuKeyDown } from "./usePopupMenu.js";
 
 /**
  * Custom React hook to manage WAI-ARIA menubar accessibility, roving focus,
@@ -268,52 +269,30 @@ export function useMenuNavigation({
       const itemCount = items.length;
       if (itemCount <= 0) return;
 
+      if (
+        handleVerticalMenuKeyDown(e, {
+          items,
+          currentIndex: itemIndex,
+          onFocusIndex: (targetIndex) => {
+            setFocusedItemIndex(targetIndex);
+            if (itemRefs.current[menuIndex]?.[targetIndex]) {
+              itemRefs.current[menuIndex][targetIndex].focus();
+            }
+          },
+          onClose: () => {
+            closeMenu();
+            if (headerRefs.current[menuIndex]) {
+              headerRefs.current[menuIndex].focus();
+            }
+          },
+        })
+      ) {
+        return;
+      }
+
       let handled = false;
 
       switch (e.key) {
-        case "ArrowDown": {
-          e.preventDefault();
-          handled = true;
-          const nextItemIndex = (itemIndex + 1) % itemCount;
-          setFocusedItemIndex(nextItemIndex);
-          if (itemRefs.current[menuIndex]?.[nextItemIndex]) {
-            itemRefs.current[menuIndex][nextItemIndex].focus();
-          }
-          break;
-        }
-
-        case "ArrowUp": {
-          e.preventDefault();
-          handled = true;
-          const prevItemIndex = (itemIndex - 1 + itemCount) % itemCount;
-          setFocusedItemIndex(prevItemIndex);
-          if (itemRefs.current[menuIndex]?.[prevItemIndex]) {
-            itemRefs.current[menuIndex][prevItemIndex].focus();
-          }
-          break;
-        }
-
-        case "Home": {
-          e.preventDefault();
-          handled = true;
-          setFocusedItemIndex(0);
-          if (itemRefs.current[menuIndex]?.[0]) {
-            itemRefs.current[menuIndex][0].focus();
-          }
-          break;
-        }
-
-        case "End": {
-          e.preventDefault();
-          handled = true;
-          const lastItemIndex = itemCount - 1;
-          setFocusedItemIndex(lastItemIndex);
-          if (itemRefs.current[menuIndex]?.[lastItemIndex]) {
-            itemRefs.current[menuIndex][lastItemIndex].focus();
-          }
-          break;
-        }
-
         case "ArrowRight": {
           e.preventDefault();
           handled = true;
@@ -338,16 +317,6 @@ export function useMenuNavigation({
           setOpenMenu(prevLabel);
           if (headerRefs.current[prevMenuIndex]) {
             headerRefs.current[prevMenuIndex].focus();
-          }
-          break;
-        }
-
-        case "Escape": {
-          e.preventDefault();
-          handled = true;
-          closeMenu();
-          if (headerRefs.current[menuIndex]) {
-            headerRefs.current[menuIndex].focus();
           }
           break;
         }
