@@ -281,10 +281,9 @@ export async function exportAndroidTokens({
     palettes: neutralPalettes,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey, no per-layout desktopAdaptation)
+  // Adapt neutral layout entries to Android schema shape (androidKey + per-layout desktopAdaptation)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, desktopAdaptation: _layoutDesktopAdaptation, ...rest } = entry;
-    void _layoutDesktopAdaptation;
+    const { key, ...rest } = entry;
     return {
       canonicalId: rest.canonicalId,
       androidKey: key,
@@ -314,6 +313,7 @@ export async function exportAndroidTokens({
       densityProfile: rest.densityProfile,
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
+      desktopAdaptation: rest.desktopAdaptation,
     };
   });
 
@@ -467,7 +467,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : options ?? {};
+      : (options ?? {});
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;

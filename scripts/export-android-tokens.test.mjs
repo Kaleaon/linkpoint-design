@@ -1076,6 +1076,31 @@ describe("Android schema v6 token exporter", () => {
     }
   });
 
+  it("exports per-layout desktopAdaptation on all 21 Android layouts and rejects bundles omitting it", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.layouts.length, 21);
+    for (const layout of bundle.layouts) {
+      assert.ok(
+        layout.desktopAdaptation?.windowChrome,
+        `Android layout "${layout.canonicalId}" must include desktopAdaptation`
+      );
+    }
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+
+    const broken = structuredClone(bundle);
+    delete broken.layouts[0].desktopAdaptation;
+    const validation = validateAndroidTokenBundle(broken);
+    assert.equal(
+      validation.valid,
+      false,
+      "Android schema v7 validation must reject layout entry missing desktopAdaptation"
+    );
+  });
+
   it("rejects layout parity drift between docs/layout-variations.json and docs/react/src/theme/layouts.js", async () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "linkpoint-layout-parity-")
