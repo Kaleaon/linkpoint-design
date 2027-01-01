@@ -60,7 +60,54 @@ describe("SearchFilter / SearchCombobox Component & WCAG Compliance", () => {
     expect(input.getAttribute("aria-autocomplete")).toBeNull();
     expect(input.getAttribute("aria-expanded")).toBeNull();
     expect(input.getAttribute("aria-controls")).toBeNull();
+    expect(input.getAttribute("aria-haspopup")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("supports opt-in combobox mode with default listbox and custom popupRole via aria-haspopup", () => {
+    const mockAppContext = {
+      state: {},
+      actions: { announce: vi.fn() },
+    };
+
+    const { rerender } = render(
+      <AppContext.Provider value={mockAppContext}>
+        <SearchCombobox
+          id="optin-combo"
+          controlsId="optin-results"
+          expanded={false}
+          ariaLabel="Filter items"
+          value=""
+          resultCount={0}
+          onChange={() => {}}
+        />
+      </AppContext.Provider>
+    );
+
+    const input = screen.getByRole("combobox", { name: "Filter items" });
+    expect(input.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(input.getAttribute("aria-controls")).toBe("optin-results");
+
+    rerender(
+      <AppContext.Provider value={mockAppContext}>
+        <SearchCombobox
+          id="optin-combo"
+          controlsId="tree-results"
+          popupRole="tree"
+          expanded={true}
+          ariaLabel="Filter tree"
+          value="mesh"
+          resultCount={2}
+          onChange={() => {}}
+        />
+      </AppContext.Provider>
+    );
+
+    const treeInput = screen.getByRole("combobox", { name: "Filter tree" });
+    expect(treeInput.getAttribute("aria-haspopup")).toBe("tree");
+    expect(treeInput.getAttribute("aria-expanded")).toBe("true");
+    expect(treeInput.getAttribute("aria-controls")).toBe("tree-results");
   });
 
   it("supports built-in clear button and Escape key while keeping focus on the search input", () => {
