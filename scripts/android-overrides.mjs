@@ -155,3 +155,184 @@ export function applyOverrides(payload, overrides) {
 
   return result;
 }
+
+function collectRedundantLeaves(base, patch, pathPrefix, errors) {
+  if (patch === undefined) {
+    return;
+  }
+  if (isPlainObject(patch)) {
+    const keys = Object.keys(patch).filter((k) => !UNSAFE_KEYS.has(k));
+    if (keys.length === 0) {
+      errors.push(`${pathPrefix}: empty override object is a redundant no-op`);
+      return;
+    }
+    for (const key of keys) {
+      const baseVal =
+        isPlainObject(base) && Object.prototype.hasOwnProperty.call(base, key)
+          ? base[key]
+          : undefined;
+      collectRedundantLeaves(
+        baseVal,
+        patch[key],
+        `${pathPrefix}.${key}`,
+        errors
+      );
+    }
+    return;
+  }
+  if (deepEqual(base, patch)) {
+    errors.push(
+      `${pathPrefix}: redundant override matches canonical base value (${JSON.stringify(
+        patch
+      )})`
+    );
+  }
+}
+
+/**
+ * Compare every override leaf in `overrides` against the canonical base
+ * `payload` and return human-readable error strings for any redundant no-op
+ * entries, empty override containers, unknown canonical IDs, or invalid
+ * `surfaceVariantExceptions` policy entries.
+ */
+export function findRedundantOverrides(payload, overrides) {
+  if (!overrides || typeof overrides !== "object") {
+    return [];
+  }
+
+  const errors = [];
+
+  for (const topKey of [
+    "desktopAdaptation",
+    "layoutAliases",
+    "paletteAliases",
+  ]) {
+    if (
+      Object.prototype.hasOwnProperty.call(overrides, topKey) &&
+      overrides[topKey] !== undefined
+    ) {
+      collectRedundantLeaves(
+        payload?.[topKey],
+        overrides[topKey],
+        topKey,
+        errors
+      );
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(overrides, "layouts")) {
+    if (!isPlainObject(overrides.layouts)) {
+      errors.push("layouts: override section must be a plain object");
+    } else {
+      const layoutEntries = Object.entries(overrides.layouts).filter(
+        ([k]) => !UNSAFE_KEYS.has(k)
+      );
+      if (layoutEntries.length === 0) {
+        errors.push("layouts: empty override map is a redundant no-op");
+      }
+      const layoutById = new Map(
+        (payload?.layouts || []).map((entry) => [entry.canonicalId, entry])
+      );
+      for (const [canonicalId, patch] of layoutEntries) {
+        if (!layoutById.has(canonicalId)) {
+          errors.push(
+            `layouts.${canonicalId}: unknown layout canonicalId in Android overrides`
+          );
+          continue;
+        }
+        collectRedundantLeaves(
+          layoutById.get(canonicalId),
+          patch,
+          `layouts.${canonicalId}`,
+          errors
+        );
+      }
+    }
+  }
+
+  const paletteById = new Map(
+    (payload?.palettes || []).map((entry) => [entry.canonicalId, entry])
+  );
+
+  if (Object.prototype.hasOwnProperty.call(overrides, "palettes")) {
+    if (!isPlainObject(overrides.palettes)) {
+      errors.push("palettes: override section must be a plain object");
+    } else {
+      const paletteEntries = Object.entries(overrides.palettes).filter(
+        ([k]) => !UNSAFE_KEYS.has(k)
+      );
+      if (paletteEntries.length === 0) {
+        errors.push("palettes: empty override map is a redundant no-op");
+      }
+      for (const [canonicalId, patch] of paletteEntries) {
+        if (!paletteById.has(canonicalId)) {
+          errors.push(
+            `palettes.${canonicalId}: unknown palette canonicalId in Android overrides`
+          );
+          continue;
+        }
+        collectRedundantLeaves(
+          paletteById.get(canonicalId),
+          patch,
+          `palettes.${canonicalId}`,
+          errors
+        );
+      }
+    }
+  }
+
+  if (
+    Object.prototype.hasOwnProperty.call(overrides, "surfaceVariantExceptions")
+  ) {
+    const exceptions = overrides.surfaceVariantExceptions;
+    if (!isPlainObject(exceptions)) {
+      errors.push("surfaceVariantExceptions: must be a plain object");
+    } else {
+      const exceptionEntries = Object.entries(exceptions).filter(
+        ([k]) => !UNSAFE_KEYS.has(k)
+      );
+      if (exceptionEntries.length === 0) {
+        errors.push(
+          "surfaceVariantExceptions: empty exception map is a redundant no-op"
+        );
+      }
+      for (const [canonicalId, reason] of exceptionEntries) {
+        if (!paletteById.has(canonicalId)) {
+          errors.push(
+            `surfaceVariantExceptions.${canonicalId}: unknown palette canonicalId`
+          );
+          continue;
+        }
+        if (typeof reason !== "string" || reason.trim() === "") {
+          errors.push(
+            `surfaceVariantExceptions.${canonicalId}: exception reason must be a non-empty string`
+          );
+        }
+        const patch = isPlainObject(overrides.palettes)
+          ? overrides.palettes[canonicalId]
+          : undefined;
+        const overridesSurfaceVariant = Boolean(
+          patch?.colorScheme?.surfaceVariant || patch?.colors?.surf2
+        );
+        if (!overridesSurfaceVariant) {
+          errors.push(
+            `surfaceVariantExceptions.${canonicalId}: redundant exception without a matching surfaceVariant or surf2 override`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validate an Android overrides object against a canonical base payload.
+ */
+export function validateOverrides(payload, overrides) {
+  const errors = findRedundantOverrides(payload, overrides);
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}

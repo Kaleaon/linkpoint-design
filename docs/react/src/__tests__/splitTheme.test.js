@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import ReactDOMServer from "react-dom/server";
+import { render, cleanup } from "@testing-library/react";
 
 // Mock window for Node execution
 if (typeof globalThis.window === "undefined") {
@@ -326,16 +327,19 @@ describe("Split Theme Context Architecture", () => {
     expect(looks.gloss.backgroundImage).toContain("linear-gradient");
     expect(looks.gloss.backdropFilter).toContain("blur(6px)");
 
-    // Modern Glass frosted: deep frosted blur, soft aliases frosted
+    // Modern Glass frosted: deep frosted blur; soft is now distinct from frosted
     expect(looks.frosted).toBeDefined();
     expect(looks.frosted.backdropFilter).toContain("blur(16px)");
-    expect(looks.soft).toEqual(looks.frosted);
+    expect(looks.soft).toBeDefined();
+    expect(looks.soft).not.toEqual(looks.frosted);
+    expect(looks.soft.backdropFilter).toContain("blur(10px)");
 
     // Accent styles preserve distinct shadow treatments
     expect(cardAccentStyle("bevel", V, V.pri).boxShadow).toContain(V.pri);
     expect(cardAccentStyle("gloss", V, V.pri).boxShadow).toContain(V.pri);
     expect(cardAccentStyle("frosted", V, V.pri).boxShadow).toContain(V.pri);
-    expect(cardAccentStyle("soft", V, V.pri)).toEqual(
+    expect(cardAccentStyle("soft", V, V.pri).boxShadow).toContain(V.pri);
+    expect(cardAccentStyle("soft", V, V.pri)).not.toEqual(
       cardAccentStyle("frosted", V, V.pri)
     );
 
@@ -360,7 +364,7 @@ describe("Split Theme Context Architecture", () => {
     expect(glossBtn.backgroundImage).toContain("linear-gradient");
   });
 
-  it("verifies isSweepDesk desktop adaptation on both lcars and sweep keys", () => {
+  it("verifies isSweepDesk desktop adaptation on lcars/sweep only and separates stargate and psp_xmb", () => {
     const mockCf = () => ({
       gap: 4,
       cur: 40,
@@ -387,6 +391,52 @@ describe("Split Theme Context Architecture", () => {
       expect(runtime.isFloat).toBe(true);
       expect(runtime.isSweepDesk).toBe(true);
     }
+
+    // Stargate is NOT LCARS sweep desk and uses dedicated stargate console on mobile
+    const stargateDeskState = {
+      layout: "stargate",
+      palette: "ink",
+      customTheme: null,
+      dense: false,
+      device: "desk",
+      screen: "Chat",
+      cond: "normal",
+    };
+    const stargateDeskTokens = computeThemeTokens(stargateDeskState);
+    const stargateDeskRuntime = computeThemeRuntime(
+      stargateDeskState,
+      mockCf,
+      stargateDeskTokens
+    );
+    expect(stargateDeskRuntime.isFloat).toBe(true);
+    expect(stargateDeskRuntime.isSweepDesk).toBe(false);
+    expect(stargateDeskRuntime.isStargateDesk).toBe(true);
+
+    const stargateMobState = { ...stargateDeskState, device: "and" };
+    const stargateMobRuntime = computeThemeRuntime(
+      stargateMobState,
+      mockCf,
+      stargateDeskTokens
+    );
+    expect(stargateMobRuntime.nav).toBe("stargate");
+    expect(stargateMobRuntime.isConsole).toBe(false);
+    expect(stargateMobRuntime.isStargateConsole).toBe(true);
+    expect(stargateMobRuntime.headLook).toBe("stargate");
+
+    // PSP XMB is NOT Metro tiles/pivot on mobile
+    const xmbState = {
+      layout: "psp_xmb",
+      palette: "ink",
+      customTheme: null,
+      dense: false,
+      device: "and",
+      screen: "Chat",
+      cond: "normal",
+    };
+    const xmbTokens = computeThemeTokens(xmbState);
+    const xmbRuntime = computeThemeRuntime(xmbState, mockCf, xmbTokens);
+    expect(xmbRuntime.nav).toBe("xmb");
+    expect(xmbRuntime.headLook).toBe("xmb");
 
     // Metro desktop floater is NOT sweep desk
     const metroState = {
@@ -423,9 +473,8 @@ describe("Split Theme Context Architecture", () => {
     );
     expect(tokens.typography.displayFontFamily).toContain(tokens.t.dfont);
     expect(tokens.typography.monoFontFamily).toContain("--ktheme-mono-font");
-    expect(tokens.typography.monoFontFamily).toContain(
-      '"JetBrains Mono", monospace'
-    );
+    expect(tokens.t.mfont).toBe('"JetBrains Mono","IBM Plex Mono",monospace');
+    expect(tokens.typography.monoFontFamily).toContain(tokens.t.mfont);
     expect(tokens.typography.fontSizeSmall).toContain(
       "--ktheme-font-size-small"
     );
@@ -434,6 +483,25 @@ describe("Split Theme Context Architecture", () => {
     expect(tokens.typography.fontSizeH1).toContain("--ktheme-font-size-h1");
     expect(tokens.typography.fontWeightBold).toContain(
       "--ktheme-font-weight-bold"
+    );
+
+    // Custom monospace layouts propagate their layout-specific mfont token
+    const pipboyTokens = computeThemeTokens({
+      ...mockState,
+      layout: "pipboy",
+    });
+    expect(pipboyTokens.t.mfont).toContain("Share Tech Mono");
+    expect(pipboyTokens.typography.monoFontFamily).toBe(
+      `var(--ktheme-mono-font, ${pipboyTokens.t.mfont})`
+    );
+
+    const brutalistTokens = computeThemeTokens({
+      ...mockState,
+      layout: "brutalist",
+    });
+    expect(brutalistTokens.t.mfont).toBe('"Courier New",monospace');
+    expect(brutalistTokens.typography.monoFontFamily).toBe(
+      'var(--ktheme-mono-font, "Courier New",monospace)'
     );
 
     // Display-paired layout keeps distinct body, display, and mono font tokens
@@ -464,7 +532,7 @@ describe("Split Theme Context Architecture", () => {
     expect(defaultStyle.fontSize).toContain("--ktheme-font-size-small");
     expect(defaultStyle.fontWeight).toContain("--ktheme-font-weight-medium");
     expect(defaultStyle.lineHeight).toBe("1");
-    expect(defaultStyle.font).toBeDefined();
+    expect(defaultStyle.font).toBeUndefined();
 
     const displayStyle = createTypographyStyle({
       family: pressTokens.typography.displayFontFamily,
@@ -472,6 +540,7 @@ describe("Split Theme Context Architecture", () => {
       weight: "var(--ktheme-font-weight-bold, 700)",
     });
     expect(displayStyle.fontFamily).toContain("--ktheme-display-font");
+    expect(displayStyle.font).toBeUndefined();
 
     const monoStyle = createTypographyStyle({
       family: pressTokens.typography.monoFontFamily,
@@ -479,6 +548,78 @@ describe("Split Theme Context Architecture", () => {
       weight: "var(--ktheme-font-weight-medium, 600)",
     });
     expect(monoStyle.fontFamily).toContain("--ktheme-mono-font");
+    expect(monoStyle.font).toBeUndefined();
+  });
+
+  it("emits only longhand font properties and causes zero React style-conflict warnings across rerenders", () => {
+    const partialStyle = createTypographyStyle({});
+    expect(partialStyle.font).toBeUndefined();
+    expect(partialStyle.fontFamily).toContain("--ktheme-font-family");
+    expect(partialStyle.lineHeight).toBe("1");
+    expect("fontSize" in partialStyle).toBe(false);
+    expect("fontWeight" in partialStyle).toBe(false);
+    expect("letterSpacing" in partialStyle).toBe(false);
+
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const Sample = ({ size, weight, lineHeight, overrideSize }) =>
+        React.createElement(
+          "span",
+          {
+            "data-testid": "typo-sample",
+            style: {
+              ...createTypographyStyle({
+                size,
+                weight,
+                lineHeight,
+              }),
+              fontVariantNumeric: "tabular-nums",
+              ...(overrideSize ? { fontSize: overrideSize } : {}),
+            },
+          },
+          "1234"
+        );
+
+      const { rerender, getByTestId } = render(
+        React.createElement(Sample, {
+          size: "12px",
+          weight: 500,
+          lineHeight: "1.2",
+        })
+      );
+
+      rerender(
+        React.createElement(Sample, {
+          size: "16px",
+          weight: 700,
+          lineHeight: "1.5",
+          overrideSize: "18px",
+        })
+      );
+
+      rerender(
+        React.createElement(Sample, {
+          size: "14px",
+          weight: 600,
+          lineHeight: "1.3",
+        })
+      );
+
+      const node = getByTestId("typo-sample");
+      expect(node.style.fontSize).toBe("14px");
+      expect(node.style.fontWeight).toBe("600");
+      expect(node.style.lineHeight).toBe("1.3");
+      expect(node.style.fontVariantNumeric).toBe("tabular-nums");
+
+      const styleConflictWarnings = errorSpy.mock.calls
+        .map((args) => args.map(String).join(" "))
+        .filter((msg) => msg.includes("shorthand"));
+      expect(styleConflictWarnings).toEqual([]);
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+      errorSpy.mockRestore();
+    }
   });
 
   it("attaches structured contrastAudit results to computed tokens", () => {

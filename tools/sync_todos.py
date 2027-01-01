@@ -50,9 +50,35 @@ STATE_CLOSE = "-->"
 # so a hand-edited line still parses.
 ITEM_RE = re.compile(r"^\s*[-*]\s*\[([ xX])\][^`]*`([0-9a-f]{7,40})`")
 
+# Strict allowlist for git refs (commit SHAs, tags, branch names) passed to
+# git plumbing. Rejects leading hyphens, whitespace, shell metacharacters, and
+# range/path traversal sequences.
+REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+
 
 class SyncError(RuntimeError):
     pass
+
+
+def validate_ref(ref, label="ref"):
+    """Validate a git revision/ref name before passing it to git."""
+    if not isinstance(ref, str) or not ref:
+        raise SyncError(f"invalid {label}: must be a non-empty git ref")
+    if ref.startswith("-"):
+        raise SyncError(f"invalid {label} {ref!r}: must not start with '-'")
+    if (
+        ".." in ref
+        or "//" in ref
+        or ref.endswith("/")
+        or ref.endswith(".")
+        or ref.endswith(".lock")
+    ):
+        raise SyncError(f"invalid {label} {ref!r}: contains disallowed git ref sequence")
+    if not REF_RE.match(ref):
+        raise SyncError(
+            f"invalid {label} {ref!r}: only alphanumeric characters, '.', '_', '/', and '-' are allowed"
+        )
+    return ref
 
 
 # --------------------------------------------------------------------------
@@ -120,11 +146,16 @@ def ensure_mirror(url, cache, log=print):
 
 
 def rev_exists(mirror, rev):
+    validate_ref(rev, "revision")
     return git(["cat-file", "-e", f"{rev}^{{commit}}"], cwd=mirror, check=False).returncode == 0
 
 
 def read_commits(mirror, branch, since, limit, include_merges, log=print):
     """Return commits on `branch`, oldest first, as dicts with their files."""
+    validate_ref(branch, "branch")
+    if since:
+        validate_ref(since, "since")
+
     if not rev_exists(mirror, branch):
         raise SyncError(f"branch {branch!r} not found in the upstream mirror")
 
@@ -134,12 +165,12 @@ def read_commits(mirror, branch, since, limit, include_merges, log=print):
         args.append("--no-merges")
 
     if since and rev_exists(mirror, since):
-        args.append(f"{since}..{branch}")
+        args += [f"{since}..{branch}", "--"]
     else:
         if since:
             log(f"  ! {since[:12]} is not in the upstream history any more; "
                 f"falling back to the last {limit} commits")
-        args += [f"-n{limit}", branch]
+        args += [f"-n{limit}", branch, "--"]
 
     out = git(args, cwd=mirror).stdout
     commits = []
@@ -535,7 +566,14 @@ def main(argv=None):
     ap.add_argument("--no-fetch", action="store_true", help="use the cached mirror as-is")
     ap.add_argument("--dry-run", action="store_true", help="report only; write nothing")
     ap.add_argument("--quiet", action="store_true")
-    args = ap.parse_args(argv)
+    raw_argv = sys.argv[1:] if argv is None else list(argv)
+    for i, token in enumerate(raw_argv):
+        if token == "--since" and i + 1 < len(raw_argv) and raw_argv[i + 1].startswith("-"):
+            validate_ref(raw_argv[i + 1], "since")
+        elif token.startswith("--since="):
+            validate_ref(token.split("=", 1)[1], "since")
+
+    args = ap.parse_args(raw_argv)
 
     log = (lambda *a: None) if args.quiet else print
 
@@ -553,6 +591,10 @@ def main(argv=None):
     if args.branch:
         up["branch"] = args.branch
 
+    validate_ref(up["branch"], "branch")
+    if args.since is not None:
+        validate_ref(args.since, "since")
+
     output = args.output or (REPO_ROOT / config["output"])
     output = Path(output)
     cache = REPO_ROOT / config["cache_dir"]
@@ -566,6 +608,8 @@ def main(argv=None):
 
     state, ticks = read_todo(output)
     since = args.since or state.get("last_sha")
+    if since:
+        validate_ref(since, "since")
 
     if args.no_fetch:
         if not (cache / "HEAD").exists():

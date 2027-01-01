@@ -18,11 +18,13 @@ import {
   relativeLuminance,
 } from "./layout-validator/color-math.mjs";
 import {
+  DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST,
   REQUIRED_COLOR_SCHEME_ROLES,
   hasHardcodedColor,
   validateAccessibilityInvariants,
   validateArchetypeInvariants,
   validateColorSchemeCoverage,
+  validateDesktopAdaptationCoherence,
   validateLayoutTupleUniqueness,
   validateLcarsInvariants,
   validateMetroInvariants,
@@ -30,9 +32,11 @@ import {
   validateRetroOsInvariants,
   validateStatusHueHygiene,
   validateStructurePaletteDecoupling,
+  validateSurfaceHierarchy,
   validateWcagContrast,
 } from "./layout-validator/rules.mjs";
 import {
+  LAYOUT_PAIRED_THEMES,
   auditRepository,
   discoverCatalogThemes,
   formatHumanReport,
@@ -237,6 +241,62 @@ describe("structure-vs-palette decoupling and parity", () => {
     );
     assert.equal(
       checks.find((c) => c.id === "decoupling.react-parity").status,
+      "FAIL"
+    );
+  });
+
+  it("checks normalized monoFont against mfont in decoupling.react-parity", () => {
+    const baseLayoutDef = {
+      id: "pipboy",
+      navModel: "TABS",
+      cardLook: "crt",
+      headLook: "stack",
+      segLook: "fill",
+      font: '"Share Tech Mono", "JetBrains Mono", "IBM Plex Mono", monospace',
+      displayFont: '"Share Tech Mono", "JetBrains Mono", monospace',
+      monoFont:
+        '"Share Tech Mono", "JetBrains Mono", "IBM Plex Mono", monospace',
+    };
+    const matchingReact = {
+      id: "pipboy",
+      nav: "TABS",
+      font: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
+      dfont: '"Share Tech Mono","JetBrains Mono",monospace',
+      mfont: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
+      look: { card: "crt", head: "stack", seg: "fill" },
+    };
+    const passChecks = validateStructurePaletteDecoupling({
+      layoutDef: baseLayoutDef,
+      reactLayout: matchingReact,
+      source: "docs/layout-variations.json",
+    });
+    assert.equal(
+      passChecks.find((c) => c.id === "decoupling.react-parity").status,
+      "PASS"
+    );
+
+    const mismatchedReact = {
+      ...matchingReact,
+      mfont: '"Courier New",monospace',
+    };
+    const failChecks = validateStructurePaletteDecoupling({
+      layoutDef: baseLayoutDef,
+      reactLayout: mismatchedReact,
+      source: "docs/layout-variations.json",
+    });
+    const parityCheck = failChecks.find(
+      (c) => c.id === "decoupling.react-parity"
+    );
+    assert.equal(parityCheck.status, "FAIL");
+    assert.match(parityCheck.message, /monoFont/);
+
+    const missingMfontChecks = validateStructurePaletteDecoupling({
+      layoutDef: baseLayoutDef,
+      reactLayout: { ...matchingReact, mfont: undefined },
+      source: "docs/layout-variations.json",
+    });
+    assert.equal(
+      missingMfontChecks.find((c) => c.id === "decoupling.react-parity").status,
       "FAIL"
     );
   });
@@ -1130,9 +1190,165 @@ describe("CLI, report formatters, and repository integration", () => {
         lowContrastRes.stderr,
         /status-hue\.ok-(background-)?contrast/
       );
+
+      // Case 3: Inject duplicate surfaceContainer steps (collapsed ladder)
+      const collapsedOverlay = JSON.parse(originalOverlay);
+      const cobaltEntry = collapsedOverlay.palettes.find(
+        (p) => p.id === "linkpoint-cobalt"
+      );
+      cobaltEntry.surfaceContainers.surfaceContainerLow =
+        cobaltEntry.surfaceContainers.surfaceContainer;
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(collapsedOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const collapsedRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(collapsedRes.status, 1);
+      assert.match(
+        collapsedRes.stderr,
+        /surface-hierarchy\.five-distinct-steps/
+      );
+
+      // Case 4: Inject background-matched surfaceContainer
+      const bgMatchOverlay = JSON.parse(originalOverlay);
+      const paperEntry = bgMatchOverlay.palettes.find(
+        (p) => p.id === "paper-ink"
+      );
+      paperEntry.surfaceContainers.surfaceContainer = "#F0F0EB";
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(bgMatchOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const bgMatchRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(bgMatchRes.status, 1);
+      assert.match(
+        bgMatchRes.stderr,
+        /surface-hierarchy\.background-separation/
+      );
+
+      // Case 5: Inject neutral grey / off-hue containers on chromatic metro-cyan
+      const offHueOverlay = JSON.parse(originalOverlay);
+      const metroCyanEntry = offHueOverlay.palettes.find(
+        (p) => p.id === "metro-cyan"
+      );
+      metroCyanEntry.surfaceContainers = {
+        surfaceDim: "#000000",
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#0F0F0F",
+        surfaceContainer: "#171717",
+        surfaceContainerHigh: "#1F1F1F",
+        surfaceContainerHighest: "#2A2A2A",
+        surfaceBright: "#333333",
+      };
+      fs.writeFileSync(
+        overlayPath,
+        JSON.stringify(offHueOverlay, null, 2) + "\n",
+        "utf8"
+      );
+      const offHueRes = spawnSync(
+        process.execPath,
+        [path.join(tmpRoot, "scripts/generate-theme-catalog.mjs"), "--check"],
+        { encoding: "utf8" }
+      );
+      assert.equal(offHueRes.status, 1);
+      assert.match(offHueRes.stderr, /surface-hierarchy\.hue-alignment/);
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  it("validates surface hierarchy rules directly via validateSurfaceHierarchy", () => {
+    const cyanScheme = makeValidColorScheme({
+      background: "#000000",
+      surface: "#061E24",
+      surfaceVariant: "#0E333C",
+    });
+
+    const validDark = validateSurfaceHierarchy(
+      cyanScheme,
+      {
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#061E24",
+        surfaceContainer: "#0A2930",
+        surfaceContainerHigh: "#0E333C",
+        surfaceContainerHighest: "#14404A",
+      },
+      true,
+      "docs/metro-cyan.json"
+    );
+    assert.ok(
+      validDark.every((c) => c.status === "PASS"),
+      `Expected valid dark ladder to pass: ${JSON.stringify(validDark)}`
+    );
+
+    const validLight = validateSurfaceHierarchy(
+      makeValidColorScheme({
+        background: "#F0F0EB",
+        surface: "#FAF9F6",
+        surfaceVariant: "#EBEAE4",
+      }),
+      {
+        surfaceContainerLowest: "#FFFFFF",
+        surfaceContainerLow: "#FAF9F6",
+        surfaceContainer: "#F5F4F0",
+        surfaceContainerHigh: "#EBEAE4",
+        surfaceContainerHighest: "#E5E4DE",
+      },
+      false,
+      "docs/paper-ink.json"
+    );
+    assert.ok(
+      validLight.every((c) => c.status === "PASS"),
+      `Expected valid light ladder to pass: ${JSON.stringify(validLight)}`
+    );
+
+    const reversedDark = validateSurfaceHierarchy(
+      cyanScheme,
+      {
+        surfaceContainerLowest: "#14404A",
+        surfaceContainerLow: "#0E333C",
+        surfaceContainer: "#0A2930",
+        surfaceContainerHigh: "#061E24",
+        surfaceContainerHighest: "#000000",
+      },
+      true,
+      "docs/metro-cyan.json"
+    );
+    assert.ok(
+      reversedDark.some(
+        (c) =>
+          c.id === "surface-hierarchy.monotonic-luminance" &&
+          c.status === "FAIL"
+      )
+    );
+
+    const offHueChromatic = validateSurfaceHierarchy(
+      cyanScheme,
+      {
+        surfaceContainerLowest: "#000000",
+        surfaceContainerLow: "#240606",
+        surfaceContainer: "#300A0A",
+        surfaceContainerHigh: "#3C0E0E",
+        surfaceContainerHighest: "#4A1414",
+      },
+      true,
+      "docs/metro-cyan.json"
+    );
+    assert.ok(
+      offHueChromatic.some(
+        (c) => c.id === "surface-hierarchy.hue-alignment" && c.status === "FAIL"
+      )
+    );
   });
 
   it("rejects duplicate structural 7-tuples via validateLayoutTupleUniqueness", () => {
@@ -1189,5 +1405,166 @@ describe("CLI, report formatters, and repository integration", () => {
     );
     assert.ok(written.layouts.every((l) => l.status === "PASS"));
     fs.unlinkSync(tmpOut);
+  });
+});
+
+describe("desktopAdaptation cornerProfile coherence and paired theme coverage", () => {
+  const genericRoundedDesktop = {
+    windowChrome: {
+      titleBarHeight: 28,
+      headerStyle: "standard",
+      cornerStyle: "rounded",
+      panelRadius: 10,
+      controlRadius: 8,
+      borderWidth: 1,
+      shadow: "0 12px 32px rgba(0, 0, 0, 0.35)",
+    },
+    menuBar: {
+      height: 28,
+      fontSize: 11,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      dropdownRadius: 10,
+      dropdownShadow: "0 10px 24px rgba(0, 0, 0, 0.3)",
+    },
+    taskbar: {
+      height: 40,
+      buttonRadius: 8,
+      dockAlignment: "left",
+      quickChatBorderRadius: 8,
+    },
+    cameraHud: {
+      panelRadius: 10,
+      buttonRadius: 8,
+      shadow: "0 8px 20px rgba(0, 0, 0, 0.25)",
+    },
+    sweep: {
+      elbowWidth: 30,
+      titleCapRadius: "10px",
+      accentBand: "primary",
+      showElbowBar: false,
+    },
+  };
+
+  it("includes expanded sibling themes in LAYOUT_PAIRED_THEMES", () => {
+    for (const id of ["pipboy-blue", "pipboy-white", "pipboy-manual"]) {
+      assert.ok(
+        LAYOUT_PAIRED_THEMES.pipboy.themeIds.includes(id),
+        `LAYOUT_PAIRED_THEMES.pipboy missing ${id}`
+      );
+    }
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.terminal.themeIds.includes("phosphor-matrix"),
+      "LAYOUT_PAIRED_THEMES.terminal missing phosphor-matrix"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.press.themeIds.includes("parchment-warm"),
+      "LAYOUT_PAIRED_THEMES.press missing parchment-warm"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.stargate.themeIds.includes("stargate-sg1"),
+      "LAYOUT_PAIRED_THEMES.stargate missing stargate-sg1"
+    );
+  });
+
+  it("fails coherence validation if any of the nine aligned variants reverts to generic rounded 10/8 chrome", () => {
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs/layout-variations.json"),
+        "utf8"
+      )
+    );
+    const layoutById = new Map(
+      layoutVariations.layouts.map((entry) => [entry.id, entry])
+    );
+
+    const nineVariants = [
+      { themeId: "pipboy-blue", layoutId: "pipboy" },
+      { themeId: "pipboy-white", layoutId: "pipboy" },
+      { themeId: "pipboy-manual", layoutId: "pipboy" },
+      { themeId: "phosphor-matrix", layoutId: "terminal" },
+      { themeId: "parchment-warm", layoutId: "press" },
+      { themeId: "neo-noir-neon", layoutId: "cyberpunk" },
+      { themeId: "stargate-destiny", layoutId: "stargate" },
+      { themeId: "stargate-sg1", layoutId: "stargate" },
+      { themeId: "cyber-ice", layoutId: "orbital" },
+    ];
+
+    for (const { themeId, layoutId } of nineVariants) {
+      const layoutDef = layoutById.get(layoutId);
+      assert.ok(layoutDef, `Missing layoutDef for ${layoutId}`);
+      const doc = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, `docs/${themeId}.json`), "utf8")
+      );
+
+      // Live canonical manifest must pass coherence check
+      const liveChecks = validateDesktopAdaptationCoherence({
+        layoutDef,
+        pairedThemes: [
+          { id: themeId, source: `docs/${themeId}.json`, data: doc },
+        ],
+      });
+      assert.equal(liveChecks.length, 1);
+      assert.equal(
+        liveChecks[0].status,
+        "PASS",
+        `Expected ${themeId} (${layoutId}) to pass coherence check: ${liveChecks[0].message}`
+      );
+
+      // Reverting to generic rounded 10dp/8dp chrome must fail coherence check
+      const revertedDoc = structuredClone(doc);
+      revertedDoc.adaptation.desktopAdaptation = structuredClone(
+        genericRoundedDesktop
+      );
+      const revertedChecks = validateDesktopAdaptationCoherence({
+        layoutDef,
+        pairedThemes: [
+          { id: themeId, source: `docs/${themeId}.json`, data: revertedDoc },
+        ],
+      });
+      assert.equal(revertedChecks.length, 1);
+      assert.equal(
+        revertedChecks[0].status,
+        "FAIL",
+        `Expected reverted generic rounded 10/8 ${themeId} (${layoutId}) to fail coherence check`
+      );
+    }
+  });
+
+  it("honors explicit glass allowlist for stargate-atlantis and rejects unallowlisted headerStyle drift", () => {
+    assert.ok(DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST["stargate-atlantis"]);
+    const stargateDef = { id: "stargate", cornerProfile: "SHARP" };
+    const atlantisDoc = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs/stargate-atlantis.json"),
+        "utf8"
+      )
+    );
+
+    const passChecks = validateDesktopAdaptationCoherence({
+      layoutDef: stargateDef,
+      pairedThemes: [
+        {
+          id: "stargate-atlantis",
+          source: "docs/stargate-atlantis.json",
+          data: atlantisDoc,
+        },
+      ],
+    });
+    assert.equal(passChecks[0].status, "PASS");
+
+    const drifted = structuredClone(atlantisDoc);
+    drifted.adaptation.desktopAdaptation.windowChrome.headerStyle = "standard";
+    const failChecks = validateDesktopAdaptationCoherence({
+      layoutDef: stargateDef,
+      pairedThemes: [
+        {
+          id: "stargate-atlantis",
+          source: "docs/stargate-atlantis.json",
+          data: drifted,
+        },
+      ],
+    });
+    assert.equal(failChecks[0].status, "FAIL");
   });
 });
