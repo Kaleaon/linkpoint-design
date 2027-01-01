@@ -223,9 +223,11 @@ describe("Linkpoint React FormField & Controls", () => {
 
     // Open custom grid form and verify server config fields omit personal tokens
     fireEvent.click(screen.getByText("+ CUSTOM"));
-    const gridNameInput = screen.getByPlaceholderText("grid name");
+    const gridNameInput = screen.getByPlaceholderText(
+      "optional — defaults to host name"
+    );
     const loginUriInput = screen.getByPlaceholderText(
-      "login URI (e.g. login.example.com:8002)"
+      "login URI (e.g. grid.kitely.com:8002)"
     );
     expect(gridNameInput.getAttribute("autocomplete")).toBeNull();
     expect(loginUriInput.getAttribute("autocomplete")).toBeNull();
