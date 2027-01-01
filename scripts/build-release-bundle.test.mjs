@@ -61,7 +61,7 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
     assert.equal(Object.keys(resA.manifest.bundles).length, 5);
     assert.equal(
       resA.manifest.bundles["canonical-tokens.json"].schemaVersion,
-      6
+      7
     );
     assert.equal(
       resA.manifest.bundles["icon-registry.v1.json"].schemaVersion,

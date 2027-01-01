@@ -2609,6 +2609,90 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Verify 5 semantic banner tones & live-region priority
+  const tones = data.inlineStatusBanner?.tones || {};
+  for (const tone of REQUIRED_BANNER_TONES) {
+    if (!tones[tone]) {
+      errors.push(
+        `docs/skin-contracts.v2.json: inlineStatusBanner.tones missing required tone "${tone}"`
+      );
+    }
+  }
+  if (tones.ERROR && tones.ERROR.liveRegionPriority !== "ASSERTIVE") {
+    errors.push(
+      `docs/skin-contracts.v2.json: inlineStatusBanner.tones.ERROR must use ASSERTIVE liveRegionPriority`
+    );
+  }
+  for (const politeTone of ["WARNING", "POSITIVE", "PRIMARY", "NEUTRAL"]) {
+    if (
+      tones[politeTone] &&
+      tones[politeTone].liveRegionPriority !== "POLITE"
+    ) {
+      errors.push(
+        `docs/skin-contracts.v2.json: inlineStatusBanner.tones.${politeTone} must use POLITE liveRegionPriority`
+      );
+    }
+  }
+
+  // Verify all 5 bevel forwarding surfaces & non-color disabled guardrail
+  const surfaceNames = new Set(
+    (data.tactileBevelSurfaces?.forwardingSurfaces || []).map((s) => s.name)
+  );
+  for (const reqSurface of REQUIRED_BEVEL_FORWARDING_SURFACES) {
+    if (!surfaceNames.has(reqSurface)) {
+      errors.push(
+        `docs/skin-contracts.v2.json: tactileBevelSurfaces missing required forwarding surface "${reqSurface}"`
+      );
+    }
+  }
+  if (data.tactileBevelSurfaces?.disabledConveyedByBevelAlphaAlone !== false) {
+    errors.push(
+      `docs/skin-contracts.v2.json: tactileBevelSurfaces.disabledConveyedByBevelAlphaAlone must be false`
+    );
+  }
+
+  // Verify Mac Aqua, Liquid Glass, Pip-Boy high-contrast floors
+  const macAqua = data.themeContrastPolicies?.macAqua;
+  if (
+    macAqua &&
+    (macAqua.highContrastTextFloor < 7 || macAqua.highContrastChromeFloor < 4.5)
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themeContrastPolicies.macAqua must preserve 7.0:1 text and 4.5:1 chrome high-contrast floors`
+    );
+  }
+
+  // Verify control semantics non-color & mutual exclusion invariants
+  if (
+    data.controlSemantics?.themedButtonStateSemantics
+      ?.checkedAndSelectedMutuallyExclusive !== true
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themedButtonStateSemantics.checkedAndSelectedMutuallyExclusive must be true`
+    );
+  }
+  if (
+    data.controlSemantics?.themedTextFieldErrorPolicy?.errorIsColorOnly !==
+    false
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themedTextFieldErrorPolicy.errorIsColorOnly must be false`
+    );
+  }
+
+  // Verify adaptive split cockpit bounds
+  const split = data.adaptiveLayouts?.adaptiveSplitCockpit;
+  if (
+    split &&
+    (split.wideLayoutMinWidth !== 840 ||
+      split.minPaneWidth !== 320 ||
+      split.maxPaneWidth !== 420)
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: adaptiveSplitCockpit must preserve wideLayoutMinWidth=840 and pane bounds 320..420`
+    );
+  }
+
   return {
     valid: errors.length === 0,
     errors,
@@ -2618,9 +2702,30 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
       controlVariants: controlVariantTotal,
       chamferModes: chamferModeSet.size,
       surfaceTreatments: (data.surfaceTreatments || []).length,
+      bannerTones: Object.keys(tones).length,
+      bevelSurfaces: surfaceNames.size,
+      contrastPolicies: Object.keys(data.themeContrastPolicies || {}).length,
+      controlSemantics: Object.keys(data.controlSemantics || {}).length,
+      adaptiveLayouts: Object.keys(data.adaptiveLayouts || {}).length,
     },
   };
 }
+
+export const REQUIRED_BANNER_TONES = [
+  "ERROR",
+  "WARNING",
+  "POSITIVE",
+  "PRIMARY",
+  "NEUTRAL",
+];
+
+export const REQUIRED_BEVEL_FORWARDING_SURFACES = [
+  "FLOATER_CAPTION_BUTTON",
+  "DESKTOP_TASKBAR_TOGGLE",
+  "SEGMENTED_SELECTOR",
+  "THEMED_SURFACE",
+  "TEXT_FIELD_WELL",
+];
 
 export const REQUIRED_WEAR_PALETTE_CONSTS = [
   "ONLINE_ARGB",
@@ -2963,6 +3068,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.motion.counts.profiles} motion profiles (${result.motion.counts.reducedMotionRules} reduced-motion rules), ${result.guardrails.counts.ruleCategories} guardrail rule categories, ${result.formFactors.counts.wearPaletteTokens} Wear OS tokens (${result.formFactors.counts.wearContrastPairsChecked} WCAG AA contrast pairs), ${result.formFactors.counts.macOsDetachableWindows} macOS detachable windows, ${result.wearablePalettes.counts.palettes} wearable palettes (${result.wearablePalettes.counts.lightPalettes} light), ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, skin-contracts v2 (${result.skinsV2.counts.controlVariants} control variants, ${result.skinsV2.counts.chamferModes} ChamferMode values, ${result.skinsV2.counts.bannerTones} banner tones, ${result.skinsV2.counts.bevelSurfaces} bevel surfaces, ${result.skinsV2.counts.contrastPolicies} contrast policies, ${result.skinsV2.counts.controlSemantics} control semantics, ${result.skinsV2.counts.adaptiveLayouts} adaptive layouts), ${result.declutter.counts.contracts} declutter contracts, ${result.motion.counts.profiles} motion profiles (${result.motion.counts.reducedMotionRules} reduced-motion rules), ${result.guardrails.counts.ruleCategories} guardrail rule categories, ${result.formFactors.counts.wearPaletteTokens} Wear OS tokens (${result.formFactors.counts.wearContrastPairsChecked} WCAG AA contrast pairs), ${result.formFactors.counts.macOsDetachableWindows} macOS detachable windows, ${result.wearablePalettes.counts.palettes} wearable palettes (${result.wearablePalettes.counts.lightPalettes} light), ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }
