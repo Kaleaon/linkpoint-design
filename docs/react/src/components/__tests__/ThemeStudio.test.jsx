@@ -596,10 +596,45 @@ describe("ThemeStudio grouped palette families", () => {
       .map((heading) => heading.textContent);
     expect(familyHeadings).toEqual([
       "TERMINAL & NEON",
+      "MODERN DARK",
       "CONSOLE & AMBER",
       "METAL & JEWEL",
       "DAYLIGHT",
     ]);
+
+    const terminalGroup = screen
+      .getByRole("heading", { level: 3, name: "TERMINAL & NEON" })
+      .closest(".theme-palette-family");
+    expect(terminalGroup).not.toBeNull();
+    expect(terminalGroup.querySelectorAll("button")).toHaveLength(12);
+    expect(terminalGroup.textContent).toContain("Ink Terminal");
+    expect(terminalGroup.textContent).toContain("Neo-Noir Neon");
+
+    const modernDarkGroup = screen
+      .getByRole("heading", { level: 3, name: "MODERN DARK" })
+      .closest(".theme-palette-family");
+    expect(modernDarkGroup).not.toBeNull();
+    expect(modernDarkGroup.querySelectorAll("button")).toHaveLength(8);
+    for (const expectedName of [
+      "Windows Phone Metro",
+      "Metro Cyan",
+      "Metro Zune Orange",
+      "Metro Magenta",
+      "Material Design 3 Dark",
+      "Liquid Glass Dark",
+      "Aurora Glass Night",
+      "Aero Aurora Glass",
+    ]) {
+      expect(modernDarkGroup.textContent).toContain(expectedName);
+    }
+
+    const consoleGroup = screen
+      .getByRole("heading", { level: 3, name: "CONSOLE & AMBER" })
+      .closest(".theme-palette-family");
+    expect(consoleGroup).not.toBeNull();
+    expect(consoleGroup.querySelectorAll("button")).toHaveLength(10);
+    expect(consoleGroup.textContent).toContain("LCARS Amber");
+    expect(consoleGroup.textContent).toContain("XMB Midnight Wave");
 
     const daylightGroup = screen
       .getByRole("heading", { level: 3, name: "DAYLIGHT" })
@@ -613,7 +648,7 @@ describe("ThemeStudio grouped palette families", () => {
       .getByRole("heading", { level: 3, name: "METAL & JEWEL" })
       .closest(".theme-palette-family");
     expect(metalGroup).not.toBeNull();
-    expect(metalGroup.querySelectorAll("button")).toHaveLength(19);
+    expect(metalGroup.querySelectorAll("button")).toHaveLength(17);
     for (const expectedName of [
       "Linkpoint Cobalt",
       "Linkpoint Gold",
@@ -621,11 +656,11 @@ describe("ThemeStudio grouped palette families", () => {
       "Midnight Amber",
       "Obsidian Crimson",
       "Royal Bronze",
-      "Neo-Noir Neon",
       "Slate Cyan",
     ]) {
       expect(metalGroup.textContent).toContain(expectedName);
     }
+    expect(metalGroup.textContent).not.toContain("Neo-Noir Neon");
 
     const inkBtn = screen.getByRole("button", { name: "Ink Terminal" });
     expect(inkBtn.getAttribute("aria-pressed")).toBe("true");
