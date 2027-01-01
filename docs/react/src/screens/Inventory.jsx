@@ -679,7 +679,9 @@ export default function Inventory() {
             }}
           >
             {q
-              ? `No inventory items match '${(state.invFilterQuery || "").trim()}'`
+              ? `No inventory items match '${(
+                  state.invFilterQuery || ""
+                ).trim()}'`
               : "No inventory items match the active filters"}
           </div>
         ) : isGrid ? (
