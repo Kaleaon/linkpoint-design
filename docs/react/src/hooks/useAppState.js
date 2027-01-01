@@ -29,7 +29,9 @@ import {
   INVENTORY_FOLDERS,
   INVENTORY_SOURCE,
   LANDMARKS_DATA,
+  SLURL_REGEX,
   checkRegionHealth,
+  parseSlurl,
 } from "../data/content.js";
 import {
   lookupGridInfoFixture,
@@ -50,6 +52,117 @@ import {
   THEME_STORAGE_KEY,
 } from "../theme/customTheme.js";
 import { DECLUTTER_CONTRACTS } from "../theme/declutterContracts.js";
+
+const VALID_START_LOCATIONS = new Set(["last", "home", "custom"]);
+
+function normalizeStartLocationChoice(value) {
+  return VALID_START_LOCATIONS.has(value) ? value : "last";
+}
+
+function clampRegionCoord(raw, fallback) {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(4096, Math.round(n)));
+}
+
+/**
+ * Normalizes login start location to match linkpoint-base LoginClient.normalizeStart:
+ * "last", "home", or "uri:<Region>&<x>&<y>&<z>".
+ */
+export function normalizeLoginStart(startLocation, customStart = "") {
+  const mode = normalizeStartLocationChoice(startLocation);
+  if (mode === "home" || mode === "last") {
+    return { ok: true, start: mode };
+  }
+
+  const trimmed = String(customStart || "").trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      error: "Enter a custom region name or SLURL to start at.",
+    };
+  }
+
+  if (/^uri:/i.test(trimmed)) {
+    const body = trimmed.slice(4).trim();
+    const parts = body.split("&");
+    const region = (parts[0] || "").trim();
+    if (!region || /[<>"']/.test(region)) {
+      return {
+        ok: false,
+        error: "Enter a valid region name or Second Life SLURL.",
+      };
+    }
+    if (parts.length > 4) {
+      return {
+        ok: false,
+        error: "Enter a valid region name or Second Life SLURL.",
+      };
+    }
+    for (let i = 1; i < parts.length; i += 1) {
+      if (parts[i].trim() !== "" && !/^\d+$/.test(parts[i].trim())) {
+        return {
+          ok: false,
+          error: "Enter a valid region name or Second Life SLURL.",
+        };
+      }
+    }
+    const x = clampRegionCoord(parts[1], 128);
+    const y = clampRegionCoord(parts[2], 128);
+    const z = clampRegionCoord(parts[3], 20);
+    return { ok: true, start: `uri:${region}&${x}&${y}&${z}` };
+  }
+
+  const parsedSlurl = parseSlurl(trimmed);
+  if (parsedSlurl && parsedSlurl.regionName) {
+    const slurlMatch = SLURL_REGEX.exec(trimmed);
+    let regionName = parsedSlurl.regionName.trim();
+    if (slurlMatch && slurlMatch[1]) {
+      try {
+        regionName = decodeURIComponent(slurlMatch[1])
+          .replace(/\+/g, " ")
+          .trim();
+      } catch {
+        regionName = slurlMatch[1].replace(/\+/g, " ").trim();
+      }
+    }
+    const x = clampRegionCoord(slurlMatch?.[2], 128);
+    const y = clampRegionCoord(slurlMatch?.[3], 128);
+    const z = clampRegionCoord(slurlMatch?.[4], 20);
+    return {
+      ok: true,
+      start: `uri:${regionName}&${x}&${y}&${z}`,
+    };
+  }
+
+  if (/^(?:secondlife:|https?:)/i.test(trimmed)) {
+    return {
+      ok: false,
+      error: "Enter a valid region name or Second Life SLURL.",
+    };
+  }
+
+  const slashParts = trimmed.split("/");
+  const region = (slashParts[0] || "").trim();
+  if (!region || /[<>"']/.test(region) || slashParts.length > 4) {
+    return {
+      ok: false,
+      error: "Enter a valid region name or Second Life SLURL.",
+    };
+  }
+  for (let i = 1; i < slashParts.length; i += 1) {
+    if (slashParts[i].trim() !== "" && !/^\d+$/.test(slashParts[i].trim())) {
+      return {
+        ok: false,
+        error: "Enter a valid region name or Second Life SLURL.",
+      };
+    }
+  }
+  const x = clampRegionCoord(slashParts[1], 128);
+  const y = clampRegionCoord(slashParts[2], 128);
+  const z = clampRegionCoord(slashParts[3], 20);
+  return { ok: true, start: `uri:${region}&${x}&${y}&${z}` };
+}
 
 const SYSTEM_INVENTORY_FOLDER_SET = new Set(INVENTORY_FOLDERS);
 
@@ -567,6 +680,17 @@ export function useAppState() {
   });
   const [loginMode, setLoginModeState] = useState("grid");
   const [loginGrid, setLoginGridState] = useState("agni");
+  const [loginStartLocation, setLoginStartLocationState] = useState(() => {
+    return storedAccounts.length > 0
+      ? normalizeStartLocationChoice(storedAccounts[0].startLocation)
+      : "last";
+  });
+  const [loginCustomStart, setLoginCustomStartState] = useState(() => {
+    return storedAccounts.length > 0 &&
+      typeof storedAccounts[0].customStart === "string"
+      ? storedAccounts[0].customStart
+      : "";
+  });
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState(null);
   const [loginAuthPhase, setLoginAuthPhaseState] = useState(
@@ -1558,6 +1682,13 @@ export function useAppState() {
         if (match.gridKey) {
           setLoginGridState(match.gridKey);
         }
+        setLoginStartLocationState(
+          normalizeStartLocationChoice(match.startLocation)
+        );
+        setLoginCustomStartState(
+          typeof match.customStart === "string" ? match.customStart : ""
+        );
+        setLoginError(null);
       }
     },
     [storedAccounts]
@@ -1568,6 +1699,9 @@ export function useAppState() {
       const avatarName = (loginAvatarName || "").trim();
       const password = loginPassword || "";
       const gridKey = loginGrid || "agni";
+      const startLocation = normalizeStartLocationChoice(loginStartLocation);
+      const customStart =
+        startLocation === "custom" ? (loginCustomStart || "").trim() : "";
 
       if (!avatarName) {
         notify("Avatar Name is required to save a profile.");
@@ -1596,6 +1730,8 @@ export function useAppState() {
           avatarName,
           gridKey,
           token: obscureToken(password),
+          startLocation,
+          customStart,
         };
         updatedAccounts = [...storedAccounts];
         updatedAccounts[existingIndex] = updatedAcc;
@@ -1607,6 +1743,8 @@ export function useAppState() {
           avatarName,
           gridKey,
           token: obscureToken(password),
+          startLocation,
+          customStart,
         };
         updatedAccounts = [...storedAccounts, newAcc];
       }
@@ -1630,6 +1768,8 @@ export function useAppState() {
       loginAvatarName,
       loginPassword,
       loginGrid,
+      loginStartLocation,
+      loginCustomStart,
       selectedAccountId,
       storedAccounts,
       customGrids,
@@ -1660,6 +1800,8 @@ export function useAppState() {
         setSelectedAccountId("");
         setLoginAvatarNameState("");
         setLoginPasswordState("");
+        setLoginStartLocationState("last");
+        setLoginCustomStartState("");
       }
 
       notify(`Removed profile: ${targetAcc?.profileLabel || targetId}`);
@@ -1697,6 +1839,14 @@ export function useAppState() {
   const setLoginMfaCode = useCallback((raw) => {
     setLoginMfaCodeState(filterMfaCode(raw));
     setLoginMfaError(null);
+  }, []);
+  const setLoginStartLocation = useCallback((loc) => {
+    setLoginStartLocationState(normalizeStartLocationChoice(loc));
+    setLoginError(null);
+  }, []);
+  const setLoginCustomStart = useCallback((val) => {
+    setLoginCustomStartState(val);
+    setLoginError(null);
   }, []);
   const setLoginMfaTrustDevice = useCallback((trusted) => {
     setLoginMfaTrustDeviceState(Boolean(trusted));
@@ -2896,6 +3046,22 @@ export function useAppState() {
         return;
       }
 
+      if (loginMode === "grid" && loginStartLocation === "custom") {
+        const resolved = normalizeLoginStart(
+          loginStartLocation,
+          loginCustomStart
+        );
+        if (!resolved.ok) {
+          clearTimeout(loginTimerRef.current);
+          setLoginBusy(false);
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaError(null);
+          setLoginStatusMessage(null);
+          setLoginError(resolved.error);
+          return;
+        }
+      }
+
       setLoginError(null);
       setLoginMfaError(null);
       setLoginStatusMessage(null);
@@ -2958,6 +3124,8 @@ export function useAppState() {
       loginBusy,
       loginMode,
       loginGrid,
+      loginStartLocation,
+      loginCustomStart,
       loginAuthPhase,
       loginMfaCode,
       loginMfaTrustDevice,
@@ -3423,6 +3591,8 @@ export function useAppState() {
       toggleSidePaneVisible,
       setLoginMode,
       setLoginGrid,
+      setLoginStartLocation,
+      setLoginCustomStart,
       setLoginMfaCode,
       setLoginMfaTrustDevice,
       cancelMfaChallenge,
@@ -3594,6 +3764,8 @@ export function useAppState() {
       toggleSidePaneVisible,
       setLoginMode,
       setLoginGrid,
+      setLoginStartLocation,
+      setLoginCustomStart,
       setLoginMfaCode,
       setLoginMfaTrustDevice,
       cancelMfaChallenge,
@@ -3721,6 +3893,8 @@ export function useAppState() {
       loginPassword,
       loginMode,
       loginGrid,
+      loginStartLocation,
+      loginCustomStart,
       loginBusy,
       loginError,
       loginAuthPhase,
