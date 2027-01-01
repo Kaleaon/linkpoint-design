@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
 import { useEffect } from "react";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";
+import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
 import { ThemeProvider } from "../../context/ThemeContext.jsx";
 import Chat from "../Chat.jsx";
 
@@ -241,5 +242,169 @@ describe("Group Chat Participant Roster and Moderation Controls", () => {
     // Clicking backdrop dismisses drawer
     fireEvent.click(backdrop);
     expect(screen.queryByTestId("participant-roster-drawer")).toBeNull();
+  });
+
+  it("mounts mobile Group Roster in #modal-root with modal dialog semantics and keeps desktop inline as <aside>", () => {
+    const { unmount } = render(
+      <AppProvider>
+        <FocusStackProvider>
+          <ThemeProvider>
+            <div id="app-root">
+              <ChatTestWrapper
+                tab="GROUP"
+                chip="Bay City Builders"
+                device="desk"
+              />
+            </div>
+            <div id="modal-root" />
+          </ThemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    fireEvent.click(screen.getByTestId("toggle-roster-btn"));
+    const desktopDrawer = screen.getByTestId("participant-roster-drawer");
+    expect(desktopDrawer.tagName).toBe("ASIDE");
+    expect(document.getElementById("app-root").contains(desktopDrawer)).toBe(
+      true
+    );
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      false
+    );
+    unmount();
+
+    // Mobile viewport mounts roster in #modal-root with modal dialog semantics
+    render(
+      <AppProvider>
+        <FocusStackProvider>
+          <ThemeProvider>
+            <div id="app-root">
+              <ChatTestWrapper
+                tab="GROUP"
+                chip="Bay City Builders"
+                device="ios"
+              />
+            </div>
+            <div id="modal-root" />
+          </ThemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    const toggleBtn = screen.getByTestId("toggle-roster-btn");
+    toggleBtn.focus();
+    fireEvent.click(toggleBtn);
+
+    const modalRoot = document.getElementById("modal-root");
+    const appRoot = document.getElementById("app-root");
+    const dialog = within(modalRoot).getByRole("dialog", {
+      name: "Group participant roster",
+    });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(screen.getByTestId("roster-backdrop").style.position).toBe("fixed");
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("participant-roster-drawer")).toBeNull();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(toggleBtn);
+  });
+
+  it("exposes WAI-ARIA menu structure, skips disabled items on arrow navigation, and layers Escape inside mobile roster", () => {
+    render(
+      <AppProvider>
+        <FocusStackProvider>
+          <ThemeProvider>
+            <div id="app-root">
+              <ChatTestWrapper
+                tab="GROUP"
+                chip="Bay City Builders"
+                device="ios"
+              />
+            </div>
+            <div id="modal-root" />
+          </ThemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    const toggleBtn = screen.getByTestId("toggle-roster-btn");
+    toggleBtn.focus();
+    fireEvent.click(toggleBtn);
+
+    // 1. Officer opening another member's moderation menu: all 3 items enabled
+    const marloweRow = screen.getByTestId("member-row-Marlowe-Quill");
+    expect(marloweRow.getAttribute("aria-haspopup")).toBe("menu");
+    expect(marloweRow.getAttribute("aria-expanded")).toBe("false");
+    const controlsId = marloweRow.getAttribute("aria-controls");
+    expect(controlsId).toBeTruthy();
+
+    fireEvent.click(marloweRow);
+    expect(marloweRow.getAttribute("aria-expanded")).toBe("true");
+
+    const menu = screen.getByTestId("moderation-menu");
+    expect(menu.getAttribute("role")).toBe("menu");
+    expect(menu.getAttribute("id")).toBe(controlsId);
+    const labelledBy = menu.getAttribute("aria-labelledby");
+    expect(labelledBy).toBeTruthy();
+    const heading = document.getElementById(labelledBy);
+    expect(heading.textContent).toBe("MODERATION CONTROLS");
+    expect(menu.contains(heading)).toBe(false);
+
+    // Every direct child of role="menu" must be role="menuitem"
+    const directChildren = Array.from(menu.children);
+    expect(directChildren.length).toBe(3);
+    for (const child of directChildren) {
+      expect(child.getAttribute("role")).toBe("menuitem");
+    }
+
+    const muteBtn = screen.getByTestId("moderation-mute-btn");
+    const kickBtn = screen.getByTestId("moderation-kick-btn");
+    const profileBtn = screen.getByTestId("moderation-profile-btn");
+    expect(document.activeElement).toBe(muteBtn);
+
+    fireEvent.keyDown(muteBtn, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(kickBtn);
+
+    fireEvent.keyDown(kickBtn, { key: "End" });
+    expect(document.activeElement).toBe(profileBtn);
+
+    fireEvent.keyDown(profileBtn, { key: "Home" });
+    expect(document.activeElement).toBe(muteBtn);
+
+    fireEvent.keyDown(muteBtn, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(profileBtn);
+
+    // First Escape closes ONLY the moderation menu and restores focus to member row
+    act(() => {
+      fireEvent.keyDown(profileBtn, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("moderation-menu")).toBeNull();
+    expect(screen.getByTestId("participant-roster-drawer")).toBeTruthy();
+    expect(document.activeElement).toBe(marloweRow);
+
+    // 2. Self row: Mute and Kick are disabled, so initial focus and arrows skip straight to View Profile
+    const selfRow = screen.getByTestId("member-row-Ruth-Resident");
+    fireEvent.click(selfRow);
+    const selfProfileBtn = screen.getByTestId("moderation-profile-btn");
+    expect(document.activeElement).toBe(selfProfileBtn);
+    fireEvent.keyDown(selfProfileBtn, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(selfProfileBtn);
+
+    // Escape closes self menu first, then second Escape closes the mobile roster drawer
+    act(() => {
+      fireEvent.keyDown(selfProfileBtn, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("moderation-menu")).toBeNull();
+    expect(screen.getByTestId("participant-roster-drawer")).toBeTruthy();
+    expect(document.activeElement).toBe(selfRow);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("participant-roster-drawer")).toBeNull();
+    expect(document.activeElement).toBe(toggleBtn);
   });
 });
