@@ -37,6 +37,11 @@
     "for this repo -- that is the echo loop these patterns exist to break."
   ],
   "skip_authors": ["github-actions[bot]", "github-actions", "dependabot[bot]"],
+  "skip_trailers": [
+    "Design-Sync-Origin: linkpoint-design",
+    "Design-Sync-Direction: downstream",
+    "Skip-Design-Upstream-Sync: true"
+  ],
   "skip_subjects": [
     "(?i)\\b(sync|synced|syncing|import|imported)\\b.*\\blinkpoint-design\\b",
     "(?i)^(chore|feat|fix)\\(design\\):\\s*(auto-)?(sync|import)",
@@ -183,5 +188,156 @@
     "targets": [
       "triage by hand, then add a matching rule to `tools/sync-config.json`"
     ]
+  },
+
+  "default_repository": "react-linkpoint",
+  "repositories": {
+    "react-linkpoint": {
+      "upstream": {
+        "name": "Kaleaon/React-Linkpoint",
+        "url": "https://github.com/Kaleaon/react-linkpoint",
+        "branch": "main",
+        "commit_url": "https://github.com/Kaleaon/react-linkpoint/commit/{sha}"
+      },
+      "output": "docs/react-linkpoint-todo.md",
+      "state_file": "tools/sync-state.json",
+      "cache_dir": ".cache/react-linkpoint.git"
+    },
+    "linkpoint-android": {
+      "upstream": {
+        "name": "Kaleaon/Linkpoint-Android",
+        "url": "https://github.com/Kaleaon/Linkpoint-Android",
+        "branch": "main",
+        "commit_url": "https://github.com/Kaleaon/Linkpoint-Android/commit/{sha}"
+      },
+      "output": "docs/upstream-android-design-todo.md",
+      "state_file": "tools/sync-state-android.json",
+      "cache_dir": ".cache/linkpoint-android.git",
+      "first_run_max_commits": 30,
+      "include_paths": [
+        "app/src/main/design-tokens/**",
+        "app/src/test/resources/navigation/navigation-taxonomy.v1.json",
+        "app/src/test/resources/screen-catalog.json",
+        "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/**",
+        "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
+        "app/src/main/kotlin/app/linkpoint/viewer/ui/components/SkinNativeControls.kt"
+      ],
+      "skip_paths": [
+        "app/src/main/design-tokens/release-manifest.json",
+        "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/GeneratedCanonical*.kt",
+        "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/palettes/**",
+        "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/LinkpointIcons.kt"
+      ],
+      "areas": [
+        {
+          "id": "tokens",
+          "title": "Design tokens & palettes",
+          "match": [
+            "app/src/main/design-tokens/canonical-tokens.json",
+            "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/**"
+          ],
+          "targets": [
+            "`docs/shared/palettes.js`",
+            "`docs/shared/android-overrides.json`",
+            "`docs/react/src/theme/layouts.js`"
+          ]
+        },
+        {
+          "id": "contracts",
+          "title": "Skin & icon contracts",
+          "match": [
+            "app/src/main/design-tokens/skin-contracts.v1.json",
+            "app/src/main/design-tokens/icon-registry.v1.json",
+            "viewer-theme/src/main/kotlin/app/linkpoint/viewer/ui/components/LiquidGlassShaderSources.kt",
+            "app/src/main/kotlin/app/linkpoint/viewer/ui/components/SkinNativeControls.kt"
+          ],
+          "targets": [
+            "`docs/skin-contracts.v1.json`",
+            "`docs/icon-registry.v1.json`"
+          ]
+        },
+        {
+          "id": "navigation",
+          "title": "Navigation & screen catalog",
+          "match": [
+            "app/src/test/resources/navigation/navigation-taxonomy.v1.json",
+            "app/src/test/resources/screen-catalog.json"
+          ],
+          "targets": [
+            "`docs/navigation-taxonomy.v1.json`",
+            "`docs/screen-catalog.json`"
+          ]
+        }
+      ]
+    },
+    "linkpoint-apple": {
+      "upstream": {
+        "name": "Kaleaon/Linkpoint-Apple",
+        "url": "https://github.com/Kaleaon/Linkpoint-Apple",
+        "branch": "main",
+        "commit_url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/{sha}"
+      },
+      "output": "docs/upstream-apple-design-todo.md",
+      "state_file": "tools/sync-state-apple.json",
+      "cache_dir": ".cache/linkpoint-apple.git",
+      "first_run_max_commits": 30,
+      "include_paths": [
+        "DesignTokens/**",
+        "Linkpoint/Palettes.swift",
+        "Linkpoint/Theme.swift",
+        "Linkpoint/ThemedToolChrome.swift",
+        "Linkpoint/SettingsThemeStyle.swift",
+        "Linkpoint/DirectionalIcon.swift",
+        "Linkpoint/CustomThemeStudio*.swift",
+        "LinkpointTestContracts/DesignTokenContractPolicy.swift",
+        "LinkpointTests/Resources/navigation-taxonomy.v1.json"
+      ],
+      "skip_paths": ["DesignTokens/release-manifest.json"],
+      "areas": [
+        {
+          "id": "tokens",
+          "title": "Design tokens & palettes",
+          "match": [
+            "DesignTokens/canonical-tokens.json",
+            "Linkpoint/Palettes.swift",
+            "Linkpoint/Theme.swift",
+            "Linkpoint/CustomThemeStudio*.swift",
+            "LinkpointTestContracts/DesignTokenContractPolicy.swift"
+          ],
+          "targets": [
+            "`docs/shared/palettes.js`",
+            "`docs/react/src/theme/layouts.js`"
+          ]
+        },
+        {
+          "id": "contracts",
+          "title": "Skin, chrome & icon contracts",
+          "match": [
+            "DesignTokens/skin-contracts.v1.json",
+            "DesignTokens/icon-registry.v1.json",
+            "Linkpoint/ThemedToolChrome.swift",
+            "Linkpoint/SettingsThemeStyle.swift",
+            "Linkpoint/DirectionalIcon.swift"
+          ],
+          "targets": [
+            "`docs/skin-contracts.v1.json`",
+            "`docs/icon-registry.v1.json`"
+          ]
+        },
+        {
+          "id": "navigation",
+          "title": "Navigation & screen catalog",
+          "match": [
+            "DesignTokens/navigation-taxonomy.v1.json",
+            "DesignTokens/screen-catalog.json",
+            "LinkpointTests/Resources/navigation-taxonomy.v1.json"
+          ],
+          "targets": [
+            "`docs/navigation-taxonomy.v1.json`",
+            "`docs/screen-catalog.json`"
+          ]
+        }
+      ]
+    }
   }
 }
