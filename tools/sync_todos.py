@@ -6,17 +6,20 @@ design repo. This tool walks the commits that landed upstream since the last
 run, files each one under the part of *this* repo it implicates, and writes
 them into a markdown checklist (`docs/react-linkpoint-todo.md` by default).
 
-The markdown file is the UI and the store at once: tick a box in an editor or
-straight on GitHub, and the next run keeps the tick and files the item under
-"Completed". Machine state lives in a `<!-- sync-state ... -->` JSON block at
-the end of the same file, so there are never two files to drift apart.
+The markdown file (`docs/react-linkpoint-todo.md`) is the human-readable
+checklist; canonical machine state lives in `tools/sync-state.json` (with
+automatic one-time migration from legacy embedded `<!-- sync-state -->` blocks).
+Items close automatically when a `linkpoint-design` commit includes an
+`Upstream-SHA:` or `Closes-Upstream:` trailer, or when a human ticks the
+markdown checkbox.
 
 Nothing here talks to the GitHub API or needs a token — it reads the upstream
 repo over anonymous git, so it runs the same on a laptop as it does in CI.
 
-    python3 tools/sync_todos.py              # fetch, update the todo file
-    python3 tools/sync_todos.py --dry-run    # print what would change
-    python3 tools/sync_todos.py --since v1.2 # re-scan from a ref of your choice
+    python3 tools/sync_todos.py                                  # fetch, update todo & state
+    python3 tools/sync_todos.py --dry-run                        # print what would change
+    python3 tools/sync_todos.py --no-fetch --prune-out-of-scope  # prune legacy non-design items
+    python3 tools/sync_todos.py --since v1.2                     # re-scan from a ref of your choice
 
 See tools/README.md for the full story.
 """
@@ -34,6 +37,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = REPO_ROOT / "tools" / "sync-config.json"
+DEFAULT_STATE = REPO_ROOT / "tools" / "sync-state.json"
 
 # Record separators for `git log` output: NUL between commits, US between the
 # header fields of one commit. Neither can occur in a commit subject. They are
@@ -49,6 +53,12 @@ STATE_CLOSE = "-->"
 # "- [x] **`a1b2c3d`** subject" — tolerant of the bold markers and indentation
 # so a hand-edited line still parses.
 ITEM_RE = re.compile(r"^\s*[-*]\s*\[([ xX])\][^`]*`([0-9a-f]{7,40})`")
+
+# Commit trailers in linkpoint-design git history that auto-close upstream items.
+TRAILER_RE = re.compile(
+    r"^\s*(?:Upstream-SHA|Closes-Upstream)\s*:\s*([0-9a-fA-F]{7,40})\b",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 # Strict allowlist for git refs (commit SHAs, tags, branch names) passed to
 # git plumbing. Rejects leading hyphens, whitespace, shell metacharacters, and
@@ -233,11 +243,13 @@ def compile_areas(config):
                 "id": area["id"],
                 "title": area["title"],
                 "targets": area.get("targets", []),
+                "priority": bool(area.get("priority", False)),
                 "patterns": [glob_to_re(p) for p in area["match"]],
             }
         )
     default = dict(config["default_area"])
     default.setdefault("targets", [])
+    default["priority"] = False
     default["patterns"] = []
     return areas, default
 
@@ -249,7 +261,29 @@ def area_for_path(path, areas, default):
     return default["id"]
 
 
-def should_skip(commit, config, skip_paths):
+def matches_any(path, patterns):
+    return any(p.match(path) for p in patterns)
+
+
+def classify_files(files, areas, default):
+    """Return (primary_area_id, also_area_ids) for a commit's non-ignored files."""
+    if not files:
+        return default["id"], []
+    counts = {}
+    for path in files:
+        counts.setdefault(area_for_path(path, areas, default), []).append(path)
+
+    order = [a["id"] for a in areas] + [default["id"]]
+    priority_matches = [a["id"] for a in areas if a.get("priority") and a["id"] in counts]
+    if priority_matches:
+        primary = priority_matches[0]
+    else:
+        primary = sorted(counts, key=lambda a: (-len(counts[a]), order.index(a)))[0]
+    also = [a for a in order if a in counts and a != primary]
+    return primary, also
+
+
+def should_skip(commit, config, skip_paths, include_paths=None):
     author = commit["author"]
     if author in config.get("skip_authors", []):
         return f"author {author}"
@@ -258,8 +292,11 @@ def should_skip(commit, config, skip_paths):
             return "subject matches a skip rule"
     if not commit["files"]:
         return "touches no files"
-    if all(any(p.match(f) for p in skip_paths) for f in commit["files"]):
+    active_files = [f for f in commit["files"] if not matches_any(f, skip_paths)]
+    if not active_files:
         return "only touches ignored paths"
+    if include_paths and not any(matches_any(f, include_paths) for f in active_files):
+        return "touches no design paths"
     return None
 
 
@@ -274,14 +311,8 @@ def dedupe_key(subject, files):
 
 
 def build_item(commit, areas, default, skip_paths, commit_url):
-    files = [f for f in commit["files"] if not any(p.match(f) for p in skip_paths)]
-    counts = {}
-    for path in files:
-        counts.setdefault(area_for_path(path, areas, default), []).append(path)
-
-    order = [a["id"] for a in areas] + [default["id"]]
-    primary = sorted(counts, key=lambda a: (-len(counts[a]), order.index(a)))[0]
-    also = [a for a in order if a in counts and a != primary]
+    files = [f for f in commit["files"] if not matches_any(f, skip_paths)]
+    primary, also = classify_files(files, areas, default)
 
     return {
         "sha": commit["sha"],
@@ -297,28 +328,112 @@ def build_item(commit, areas, default, skip_paths, commit_url):
     }
 
 
-# --------------------------------------------------------------------------
-# the todo file: read, merge, render
-# --------------------------------------------------------------------------
+def scan_local_trailers(repo_root):
+    """Scan local git commit messages for Upstream-SHA / Closes-Upstream trailers."""
+    proc = git(["log", "--format=%B"], cwd=repo_root, check=False)
+    if proc.returncode != 0:
+        return set()
+    return {m.group(1).lower() for m in TRAILER_RE.finditer(proc.stdout)}
 
-def read_todo(path):
-    """Return (state, ticks) from an existing todo file.
 
-    `ticks` maps sha -> bool as read from the checkboxes, which always wins
-    over the stored `done` flag: the checkbox is what a human edits.
+def apply_trailer_closures(items, trailer_shas):
+    """Mark open items done when their SHA matches a local commit trailer."""
+    if not trailer_shas:
+        return []
+    closed = []
+    for item in items:
+        if item.get("done"):
+            continue
+        item_sha = item["sha"].lower()
+        if any(item_sha.startswith(t) or t.startswith(item_sha) for t in trailer_shas):
+            item["done"] = True
+            closed.append(item)
+    return closed
+
+
+def prune_and_reclassify(items, existing_pruned, include_paths, areas, default, skip_paths):
+    """Prune open items outside include_paths and reclassify surviving open items.
+
+    Previously completed items are always preserved untouched. Pruned open items
+    are archived in `pruned` with `reason: "pruned"`.
     """
-    if not path.exists():
-        return {"items": [], "last_sha": None}, {}
+    pruned = list(existing_pruned or [])
+    pruned_shas = {entry["sha"] for entry in pruned if "sha" in entry}
 
-    text = path.read_text(encoding="utf-8")
+    kept = []
+    newly_pruned = 0
+    reclassified = 0
 
+    for item in items:
+        if item.get("done"):
+            kept.append(item)
+            continue
+
+        active_files = [f for f in item.get("files", []) if not matches_any(f, skip_paths)]
+        if include_paths and not any(matches_any(f, include_paths) for f in active_files):
+            if item["sha"] not in pruned_shas:
+                pruned.append(
+                    {
+                        "sha": item["sha"],
+                        "short": item["short"],
+                        "date": item["date"],
+                        "subject": item["subject"],
+                        "reason": "pruned",
+                    }
+                )
+                pruned_shas.add(item["sha"])
+            newly_pruned += 1
+            continue
+
+        primary, also = classify_files(active_files, areas, default)
+        if item.get("area") != primary or item.get("also") != also:
+            item["area"] = primary
+            item["also"] = also
+            reclassified += 1
+        kept.append(item)
+
+    return kept, pruned, newly_pruned, reclassified
+
+
+# --------------------------------------------------------------------------
+# the todo file & external state: read, merge, render
+# --------------------------------------------------------------------------
+
+def read_todo(path, state_path=None):
+    """Return (state, ticks) from the external state file and todo markdown.
+
+    `ticks` maps sha -> bool as read from the checkboxes, which overrides the
+    stored `done` flag when edited by a human. If `state_path` does not yet
+    exist, falls back to one-time migration from an embedded `<!-- sync-state -->`
+    block in `path`.
+    """
     ticks = {}
-    for line in text.splitlines():
-        m = ITEM_RE.match(line)
-        if m:
-            ticks[m.group(2)] = m.group(1).lower() == "x"
+    text = ""
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            m = ITEM_RE.match(line)
+            if m:
+                ticks[m.group(2)] = m.group(1).lower() == "x"
 
-    state = {"items": [], "last_sha": None}
+    if state_path is not None and Path(state_path).exists():
+        state_file = Path(state_path)
+        try:
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise SyncError(
+                f"{state_file} is corrupt JSON ({exc}). "
+                f"Fix it, or delete it to rebuild from scratch."
+            )
+        state.setdefault("items", [])
+        state.setdefault("pruned", [])
+        state.setdefault("last_sha", None)
+        return state, ticks
+
+    state = {"items": [], "pruned": [], "last_sha": None}
+    if not path.exists():
+        return state, ticks
+
     start = text.rfind(STATE_OPEN)
     if start == -1 or text.find(STATE_CLOSE, start) == -1:
         # Rebuilding from scratch here would silently drop every tick and the
@@ -326,8 +441,8 @@ def read_todo(path):
         if ticks:
             raise SyncError(
                 f"{path} lists {plural(len(ticks), 'item')} but has no "
-                f"<!-- sync-state --> block. Restore it (git checkout the file), "
-                f"or delete the file to rebuild from scratch."
+                f"state file ({state_path}) or embedded <!-- sync-state --> block. "
+                f"Restore it (git checkout), or delete the file to rebuild from scratch."
             )
         return state, ticks
 
@@ -340,6 +455,9 @@ def read_todo(path):
             f"{path} has a corrupt <!-- sync-state --> block ({exc}). "
             f"Fix it, or delete the file to rebuild from scratch."
         )
+    state.setdefault("items", [])
+    state.setdefault("pruned", [])
+    state.setdefault("last_sha", None)
     return state, ticks
 
 
@@ -388,8 +506,9 @@ def render(items, config, areas, default, last_sha, now):
         f"# Upstream todo — {up['name']} → linkpoint-design",
         "",
         "<!-- Generated by tools/sync_todos.py — do not renumber or reformat by hand.",
-        "     Tick a box (here or on GitHub) to mark an item done; the next sync keeps",
-        '     your tick and moves the item to "Completed". -->',
+        "     Include `Upstream-SHA: <sha>` or `Closes-Upstream: <sha>` in a commit",
+        "     message (or tick a box here) to mark an item done; canonical state lives",
+        "     in tools/sync-state.json. -->",
         "",
         f"Every commit that landed in [`{up['name']}`]({up['url']}) is triaged here",
         "against the parts of this repo it implicates, so the mockup and the React",
@@ -442,17 +561,23 @@ def render(items, config, areas, default, last_sha, now):
         lines.append("</details>")
         lines.append("")
 
-    state = {
-        "version": 1,
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def build_state(items, config, last_sha, now, pruned=None):
+    up = config["upstream"]
+    return {
+        "version": 2,
         "generated": now,
         "upstream": {"url": up["url"], "branch": up["branch"]},
         "last_sha": last_sha,
         "items": items,
+        "pruned": pruned if pruned is not None else [],
     }
-    lines.append(STATE_OPEN)
-    lines.append(json.dumps(state, indent=1, sort_keys=True))
-    lines.append(STATE_CLOSE)
-    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_state(state):
+    return json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def render_item(item, titles):
@@ -462,9 +587,12 @@ def render_item(item, titles):
     GitHub and in a plain editor, and since only the `- [ ]` line carries the
     sha, the detail lines can never be mistaken for items when read back.
     """
+    meta = f"  - {item['date']} · {md_escape(item['author'])} · [commit]({item['url']})"
+    if item["also"]:
+        meta += " · also touches: " + ", ".join(titles[a] for a in item["also"])
     out = [
         f"- [ ] **`{item['short']}`** {md_escape(item['subject'])}",
-        f"  - {item['date']} · {md_escape(item['author'])} · [commit]({item['url']})",
+        meta,
     ]
     shown = item["files"][:6]
     rest = len(item["files"]) - len(shown)
@@ -472,8 +600,6 @@ def render_item(item, titles):
     if rest > 0:
         files += f" _(+{rest} more)_"
     out.append(f"  - {plural(len(item['files']), 'file')}: {files}")
-    if item["also"]:
-        out.append("  - also touches: " + ", ".join(titles[a] for a in item["also"]))
     return out
 
 
@@ -514,9 +640,16 @@ def main(argv=None):
     ap.add_argument("--repo", help="override the upstream clone URL")
     ap.add_argument("--branch", help="override the upstream branch")
     ap.add_argument("--output", type=Path, help="override the todo file path")
+    ap.add_argument("--state", type=Path, help="override the JSON state file path")
+    ap.add_argument("--repo-dir", type=Path, default=REPO_ROOT, help="local repo directory to scan for commit trailers")
     ap.add_argument("--since", help="re-scan from this upstream ref instead of the stored cursor")
     ap.add_argument("--limit", type=int, help="cap on commits read when there is no cursor")
-    ap.add_argument("--no-fetch", action="store_true", help="use the cached mirror as-is")
+    ap.add_argument("--no-fetch", action="store_true", help="use the cached mirror (or stored state) without fetching")
+    ap.add_argument(
+        "--prune-out-of-scope",
+        action="store_true",
+        help="prune open items outside include_paths and reclassify surviving items",
+    )
     ap.add_argument("--dry-run", action="store_true", help="report only; write nothing")
     ap.add_argument("--quiet", action="store_true")
     raw_argv = sys.argv[1:] if argv is None else list(argv)
@@ -541,37 +674,45 @@ def main(argv=None):
     if args.since is not None:
         validate_ref(args.since, "since")
 
-    output = args.output or (REPO_ROOT / config["output"])
-    output = Path(output)
+    output = Path(args.output or (REPO_ROOT / config["output"]))
+    state_path = Path(args.state or (REPO_ROOT / config.get("state_file", DEFAULT_STATE)))
     cache = REPO_ROOT / config["cache_dir"]
     limit = args.limit or config.get("first_run_max_commits", 40)
 
     areas, default = compile_areas(config)
     skip_paths = [glob_to_re(p) for p in config.get("skip_paths", [])]
+    include_paths = [glob_to_re(p) for p in config.get("include_paths", [])]
 
     log(f"Syncing {up['name']} ({up['branch']}) -> {rel(output)}")
 
-    state, ticks = read_todo(output)
+    state, ticks = read_todo(output, state_path=state_path)
     since = args.since or state.get("last_sha")
     if since:
         validate_ref(since, "since")
 
     if args.no_fetch:
-        if not (cache / "HEAD").exists():
-            raise SyncError(f"--no-fetch given but no mirror at {cache}")
+        if (cache / "HEAD").exists():
+            commits = read_commits(
+                cache, up["branch"], since, limit, config.get("include_merges", False), log=log
+            )
+            head = git(["rev-parse", up["branch"]], cwd=cache).stdout.strip()
+        else:
+            log(f"  no local mirror at {rel(cache)}; operating on stored state only")
+            commits = []
+            head = state.get("last_sha")
     else:
         ensure_mirror(up["url"], cache, log=log)
+        commits = read_commits(
+            cache, up["branch"], since, limit, config.get("include_merges", False), log=log
+        )
+        head = git(["rev-parse", up["branch"]], cwd=cache).stdout.strip()
 
-    commits = read_commits(
-        cache, up["branch"], since, limit, config.get("include_merges", False), log=log
-    )
-    head = git(["rev-parse", up["branch"]], cwd=cache).stdout.strip()
     log(f"  {plural(len(commits), 'commit')} to consider since "
         f"{since[:7] if since else 'the beginning'}")
 
     new_items = []
     for commit in commits:
-        reason = should_skip(commit, config, skip_paths)
+        reason = should_skip(commit, config, skip_paths, include_paths)
         if reason:
             log(f"  - skip {commit['short']} ({reason})")
             continue
@@ -580,17 +721,42 @@ def main(argv=None):
     items, added, duplicates = merge(state, ticks, new_items)
     for item in duplicates:
         log(f"  - skip {item['short']} (same work as an item already listed)")
+
+    trailer_shas = scan_local_trailers(args.repo_dir)
+    auto_closed = apply_trailer_closures(items, trailer_shas)
+    for item in auto_closed:
+        log(f"  - auto-close {item['short']} (matched local commit trailer)")
+
+    pruned = list(state.get("pruned", []))
+    newly_pruned = 0
+    reclassified = 0
+    if args.prune_out_of_scope:
+        items, pruned, newly_pruned, reclassified = prune_and_reclassify(
+            items, pruned, include_paths, areas, default, skip_paths
+        )
+        log(f"  pruned {plural(newly_pruned, 'out-of-scope open item')}; "
+            f"reclassified {plural(reclassified, 'surviving item')}")
+
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     text = render(items, config, areas, default, head, now)
+    new_state = build_state(items, config, head, now, pruned=pruned)
+    state_text = render_state(new_state)
 
     open_count = sum(1 for i in items if not i["done"])
+    ds_open_count = sum(1 for i in items if not i["done"] and i["area"] == "design_system")
     changed = (
         not output.exists()
+        or not state_path.exists()
         or substance(output.read_text(encoding="utf-8")) != substance(text)
+        or substance(state_path.read_text(encoding="utf-8")) != substance(state_text)
     )
 
     if args.dry_run:
-        log(f"  [dry run] {len(added)} new item(s); {open_count} open in total")
+        log(
+            f"  [dry run] {len(added)} new item(s); {len(auto_closed)} auto-closed; "
+            f"{newly_pruned} pruned; {open_count} open in total "
+            f"({ds_open_count} in design_system)"
+        )
         for item in added:
             log(f"    + {item['short']} [{item['area']}] {item['subject']}")
         emit_action_outputs(new_items=len(added), open_items=open_count, changed=str(changed).lower())
@@ -604,7 +770,9 @@ def main(argv=None):
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(text, encoding="utf-8")
-    log(f"  wrote {rel(output)}: {len(added)} new, {open_count} open")
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(state_text, encoding="utf-8")
+    log(f"  wrote {rel(output)} and {rel(state_path)}: {len(added)} new, {open_count} open")
     for item in added:
         log(f"    + {item['short']} [{item['area']}] {item['subject']}")
     emit_action_outputs(new_items=len(added), open_items=open_count, changed=str(changed).lower())
