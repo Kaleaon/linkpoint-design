@@ -8,8 +8,8 @@
  *   - skin-contracts.v1.json      (schema v1, stamped with provenance)
  *   - skin-contracts.v2.json      (schema v2, stamped with provenance)
  *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
- *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
  *   - screen-catalog.json         (schema v1, stamped with provenance)
+ *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
  *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
  *
  * Usage:
@@ -53,8 +53,8 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "skin-contracts.v1.json",
   "skin-contracts.v2.json",
   "navigation-taxonomy.v1.json",
-  "declutter-contracts.v1.json",
   "screen-catalog.json",
+  "declutter-contracts.v1.json",
 ]);
 
 export function sha256Hex(bufferOrString) {
@@ -251,17 +251,17 @@ export async function buildReleaseBundle({
       `${JSON.stringify(navTaxonomy, null, 2)}\n`,
       navTaxonomy
     ),
-    "declutter-contracts.v1.json": writeDeterministicBundle(
-      outDir,
-      "declutter-contracts.v1.json",
-      `${JSON.stringify(declutterContracts, null, 2)}\n`,
-      declutterContracts
-    ),
     "screen-catalog.json": writeDeterministicBundle(
       outDir,
       "screen-catalog.json",
       `${JSON.stringify(screenCatalog, null, 2)}\n`,
       screenCatalog
+    ),
+    "declutter-contracts.v1.json": writeDeterministicBundle(
+      outDir,
+      "declutter-contracts.v1.json",
+      `${JSON.stringify(declutterContracts, null, 2)}\n`,
+      declutterContracts
     ),
   };
 

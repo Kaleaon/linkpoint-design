@@ -79,11 +79,11 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
       resA.manifest.bundles["navigation-taxonomy.v1.json"].schemaVersion,
       1
     );
+    assert.equal(resA.manifest.bundles["screen-catalog.json"].schemaVersion, 1);
     assert.equal(
       resA.manifest.bundles["declutter-contracts.v1.json"].schemaVersion,
       1
     );
-    assert.equal(resA.manifest.bundles["screen-catalog.json"].schemaVersion, 1);
     assert.ok(
       resB.manifest.bundles["canonical-tokens.json"].sha256.length === 64
     );

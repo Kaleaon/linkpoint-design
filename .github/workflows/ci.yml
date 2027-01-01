@@ -20,17 +20,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: .github/workflows/ci.yml
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: "npm"
@@ -43,7 +43,7 @@ jobs:
         run: pip install pre-commit==4.7.0 check-jsonschema==0.40.0
 
       - name: Cache Pre-commit Environments
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-py3.12-node22-${{ hashFiles('.pre-commit-config.yaml') }}
@@ -54,11 +54,12 @@ jobs:
   react:
     name: React Tests & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: "npm"
@@ -79,16 +80,17 @@ jobs:
   parity-and-layouts:
     name: Parity & Layout Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: "npm"
@@ -98,7 +100,12 @@ jobs:
         run: npm ci
 
       - name: Install JSON Schema Validator
-        run: pip install check-jsonschema
+        run: pip install check-jsonschema==0.40.0
+
+      - name: Run CI & Pre-commit Guardrails Check
+        run: |
+          npm run check:guardrails
+          npm run test:guardrails
 
       - name: Run Theme & Layout Parity Check
         run: node tools/ci-runner.mjs --parity
@@ -125,6 +132,8 @@ jobs:
         run: |
           check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v6.json
           check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v7.json
+          check-jsonschema --check-metaschema schemas/canonical-tokens.schema.v7.json
+          node scripts/export-canonical-tokens.mjs --validate --check-deterministic
           node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
           check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v7.json /tmp/canonical-tokens.json
 
@@ -139,7 +148,7 @@ jobs:
 
       - name: Upload Layout Audit Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: layout-audit-report
           path: layout-audit-report.json
@@ -148,6 +157,7 @@ jobs:
   validate:
     name: Run Pre-commit & Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [pre-commit, react, parity-and-layouts]
     if: always()
     steps:

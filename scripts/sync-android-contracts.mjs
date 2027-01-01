@@ -4,11 +4,11 @@
  *
  * Diffs all seven shared contract files between Kaleaon/Linkpoint-Android and
  * Kaleaon/linkpoint-design:
- *   1. canonical-tokens.json      (app/src/main/design-tokens/canonical-tokens.json)
- *   2. icon-registry.v1.json      (app/src/main/design-tokens/icon-registry.v1.json)
- *   3. skin-contracts.v1.json     (app/src/main/design-tokens/skin-contracts.v1.json)
- *   4. skin-contracts.v2.json     (app/src/main/design-tokens/skin-contracts.v2.json)
- *   5. screen-catalog.json        (app/src/test/resources/screen-catalog.json)
+ *   1. canonical-tokens.json       (app/src/main/design-tokens/canonical-tokens.json)
+ *   2. icon-registry.v1.json       (app/src/main/design-tokens/icon-registry.v1.json)
+ *   3. skin-contracts.v1.json      (app/src/main/design-tokens/skin-contracts.v1.json)
+ *   4. skin-contracts.v2.json      (app/src/main/design-tokens/skin-contracts.v2.json)
+ *   5. screen-catalog.json         (app/src/test/resources/screen-catalog.json)
  *   6. navigation-taxonomy.v1.json (app/src/test/resources/navigation/navigation-taxonomy.v1.json)
  *   7. declutter-contracts.v1.json (app/src/test/resources/navigation/declutter-contracts.v1.json)
  *

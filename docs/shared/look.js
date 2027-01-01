@@ -1438,6 +1438,37 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
   };
 }
 
+const TACTILE_BEVEL_TOKENS = Object.freeze({
+  disabledAlphaScale: 0.38,
+  highContrastAlphaScale: 0,
+  normalRimWidth: 1,
+  highContrastRimWidthFloor: 2,
+  raised: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.42,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.08,
+      bottomSheen: 0.12,
+      topArc: 0.22,
+      bottomArc: 0.34,
+    }),
+  }),
+});
+
+function isLightSurfaceColor(hex) {
+  if (typeof hex !== "string") return false;
+  const clean = hex.trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+}
+
 export function floaterWindowChromeStyle(V, LK, options = {}) {
   const {
     isActive = false,
@@ -1446,6 +1477,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isStargateDesk = false,
     layoutId,
     highContrast = false,
+    disabled = false,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
   const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
@@ -1453,6 +1485,51 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     !isSweepDesk && (isStargateDesk || profile === "STARGATE_COMMAND");
   const isLcarsSweep =
     !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
+
+  if (profile === "SKEUOMORPH") {
+    const isLight =
+      typeof V?.light === "boolean"
+        ? V.light
+        : isLightSurfaceColor(V?.surf || V?.bg);
+    const alphas = isLight
+      ? TACTILE_BEVEL_TOKENS.raised.light
+      : TACTILE_BEVEL_TOKENS.raised.dark;
+    const alphaScale = highContrast
+      ? TACTILE_BEVEL_TOKENS.highContrastAlphaScale
+      : disabled
+        ? TACTILE_BEVEL_TOKENS.disabledAlphaScale
+        : 1;
+    const rimWidth = highContrast
+      ? Math.max(
+          TACTILE_BEVEL_TOKENS.normalRimWidth,
+          TACTILE_BEVEL_TOKENS.highContrastRimWidthFloor
+        )
+      : TACTILE_BEVEL_TOKENS.normalRimWidth;
+    const topSheen = +(alphas.topSheen * alphaScale).toFixed(4);
+    const bottomSheen = +(alphas.bottomSheen * alphaScale).toFixed(4);
+    const topArc = +(alphas.topArc * alphaScale).toFixed(4);
+    const bottomArc = +(alphas.bottomArc * alphaScale).toFixed(4);
+    const elevationShadow = highContrast
+      ? null
+      : isActive
+        ? "0 14px 36px rgba(0,0,0,.44)"
+        : "0 6px 18px rgba(0,0,0,.28)";
+    const bevelArcs =
+      alphaScale > 0
+        ? `inset 0 1px 0 rgba(255,255,255,${topArc}), inset 0 -1px 0 rgba(0,0,0,${bottomArc})`
+        : null;
+    const boxShadow =
+      [elevationShadow, bevelArcs].filter(Boolean).join(", ") || "none";
+    return {
+      border: `${rimWidth}px solid ${isActive ? V.pri : V.outv}`,
+      borderRadius: isShaded ? V.rs || "10px" : V.rp || "12px",
+      backgroundImage:
+        alphaScale > 0
+          ? `linear-gradient(180deg, rgba(255,255,255,${topSheen}) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,${bottomSheen}) 100%)`
+          : "none",
+      boxShadow,
+    };
+  }
 
   if (isStargate) {
     const cut = isShaded ? "6px" : "12px";

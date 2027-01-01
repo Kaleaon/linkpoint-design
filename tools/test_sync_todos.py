@@ -738,5 +738,136 @@ class TestSyncWorkflowSecurityInvariants(unittest.TestCase):
         self.assertIn("branch: chore/sync-react-linkpoint-todos", self.text)
 
 
+class TestEmptyFirstRunGating(unittest.TestCase):
+    def test_first_run_with_zero_matching_commits_writes_no_files_and_emits_changed_false(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            upstream = tmp_path / "upstream"
+            upstream.mkdir()
+            _git(upstream, "init", "-b", "main")
+            _git(upstream, "config", "user.name", "Engineer")
+            _git(upstream, "config", "user.email", "eng@example.com")
+            (upstream / "world").mkdir()
+            (upstream / "world" / "ShadowRenderer.kt").write_text("class ShadowRenderer\n", encoding="utf-8")
+            _git(upstream, "add", "world/ShadowRenderer.kt")
+            _git(upstream, "commit", "-m", "fix(render): tweak shadow map cascade")
+
+            local_repo = tmp_path / "local"
+            local_repo.mkdir()
+            _git(local_repo, "init", "-b", "main")
+
+            output_path = tmp_path / "upstream-android-design-todo.md"
+            state_path = tmp_path / "sync-state-android.json"
+            github_output = tmp_path / "github_output.txt"
+
+            with (
+                mock.patch.object(sync_todos, "REPO_ROOT", tmp_path),
+                mock.patch.dict("os.environ", {"GITHUB_OUTPUT": str(github_output)}),
+            ):
+                rc = sync_todos.main([
+                    "--config", str(CONFIG_PATH),
+                    "--target", "linkpoint-android",
+                    "--repo", str(upstream),
+                    "--output", str(output_path),
+                    "--state", str(state_path),
+                    "--repo-dir", str(local_repo),
+                    "--quiet",
+                ])
+
+            self.assertEqual(rc, 0)
+            self.assertFalse(output_path.exists())
+            self.assertFalse(state_path.exists())
+            outputs = dict(
+                line.split("=", 1)
+                for line in github_output.read_text(encoding="utf-8").splitlines()
+                if "=" in line
+            )
+            self.assertEqual(outputs.get("changed"), "false")
+            self.assertEqual(outputs.get("new_items"), "0")
+            self.assertEqual(outputs.get("open_items"), "0")
+
+    def test_first_run_with_matching_commit_writes_files_and_emits_changed_true(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            upstream = tmp_path / "upstream"
+            upstream.mkdir()
+            _git(upstream, "init", "-b", "main")
+            _git(upstream, "config", "user.name", "Engineer")
+            _git(upstream, "config", "user.email", "eng@example.com")
+            theme_dir = upstream / "viewer-theme" / "src" / "main" / "kotlin" / "app" / "linkpoint" / "viewer" / "theme"
+            theme_dir.mkdir(parents=True)
+            (theme_dir / "LookResolver.kt").write_text("class LookResolver\n", encoding="utf-8")
+            _git(upstream, "add", "viewer-theme/src/main/kotlin/app/linkpoint/viewer/theme/LookResolver.kt")
+            _git(upstream, "commit", "-m", "feat(theme): refine LCARS elbow spacing")
+
+            local_repo = tmp_path / "local"
+            local_repo.mkdir()
+            _git(local_repo, "init", "-b", "main")
+
+            output_path = tmp_path / "upstream-android-design-todo.md"
+            state_path = tmp_path / "sync-state-android.json"
+            github_output = tmp_path / "github_output.txt"
+
+            with (
+                mock.patch.object(sync_todos, "REPO_ROOT", tmp_path),
+                mock.patch.dict("os.environ", {"GITHUB_OUTPUT": str(github_output)}),
+            ):
+                rc = sync_todos.main([
+                    "--config", str(CONFIG_PATH),
+                    "--target", "linkpoint-android",
+                    "--repo", str(upstream),
+                    "--output", str(output_path),
+                    "--state", str(state_path),
+                    "--repo-dir", str(local_repo),
+                    "--quiet",
+                ])
+
+            self.assertEqual(rc, 0)
+            self.assertTrue(output_path.exists())
+            self.assertTrue(state_path.exists())
+            outputs = dict(
+                line.split("=", 1)
+                for line in github_output.read_text(encoding="utf-8").splitlines()
+                if "=" in line
+            )
+            self.assertEqual(outputs.get("changed"), "true")
+            self.assertEqual(outputs.get("new_items"), "1")
+            self.assertEqual(outputs.get("open_items"), "1")
+
+
+class TestUpstreamProposalSyncWorkflowSecurityInvariants(unittest.TestCase):
+    def setUp(self):
+        self.workflow_path = (
+            REPO_ROOT / ".github" / "workflows" / "sync-upstream-design-proposals.yml"
+        )
+        self.text = self.workflow_path.read_text(encoding="utf-8")
+
+    def test_timeout_concurrency_and_least_privilege_permissions(self):
+        self.assertIn("timeout-minutes: 15", self.text)
+        self.assertIn("cancel-in-progress: false", self.text)
+        self.assertIn("persist-credentials: false", self.text)
+        self.assertNotRegex(self.text, r"(?m)^\s*contents:\s*write\b")
+        self.assertNotRegex(self.text, r"(?m)^\s*pull-requests:\s*write\b")
+
+    def test_github_app_token_action_is_sha_pinned_and_scoped(self):
+        self.assertRegex(
+            self.text,
+            r"uses:\s+actions/create-github-app-token@[0-9a-f]{40}\b",
+        )
+        self.assertIn("TODO_SYNC_APP_CLIENT_ID", self.text)
+        self.assertIn("TODO_SYNC_APP_PRIVATE_KEY", self.text)
+        self.assertIn("permission-contents: write", self.text)
+        self.assertIn("permission-pull-requests: write", self.text)
+        self.assertNotIn("GH_TOKEN: ${{ github.token }}", self.text)
+        self.assertIn("GH_TOKEN: ${{ steps.app-token.outputs.token }}", self.text)
+
+    def test_publish_step_authenticates_git_and_preserves_branch_and_trailers(self):
+        self.assertIn("gh auth setup-git", self.text)
+        self.assertIn('BRANCH="sync/upstream-${TARGET}"', self.text)
+        self.assertIn("Design-Sync-Origin: linkpoint-design", self.text)
+        self.assertIn("Design-Sync-Direction: upstream", self.text)
+        self.assertIn("Skip-Design-Upstream-Sync: true", self.text)
+
+
 if __name__ == "__main__":
     unittest.main()

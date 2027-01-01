@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical skin-control and AGSL shader contracts schema (v1)",
-  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
+  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
   "type": "object",
   "additionalProperties": false,
   "required": [

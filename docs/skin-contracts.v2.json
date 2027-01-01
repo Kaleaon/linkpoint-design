@@ -156,7 +156,7 @@
         {
           "name": "uHighlight",
           "glslType": "float4",
-          "colorRole": "onSurface",
+          "colorRole": "specularHighlight",
           "alphaMin": 0,
           "alphaMax": 1,
           "description": "Curved upper wet-glass specular horizon highlight RGBA."
