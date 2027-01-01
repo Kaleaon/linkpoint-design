@@ -14,6 +14,7 @@ import {
   SCHEMA_VERSION,
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
+  convertWearableAdaptation,
   exportCanonicalTokens,
   serializeCanonicalTokenBundle,
   validateCanonicalTokenBundle,
@@ -91,7 +92,81 @@ describe("Platform-neutral schema v6 canonical token exporter", () => {
       }
       assert.equal(typeof exported.effects, "object");
       assert.ok(exported.desktopAdaptation?.windowChrome);
+      assert.equal(exported.wearableAdaptation?.oledCanvas, "#000000");
+      assert.ok(exported.wearableAdaptation?.surfaceElevationBounds);
+      assert.ok(exported.wearableAdaptation?.ambientAod);
     }
+  });
+
+  it("exports Art Deco wearableAdaptation bounds, derivedDarkTokens, and Ambient AOD guardrails", async () => {
+    const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
+    const deco = bundle.palettes.find((entry) => entry.canonicalId === "deco");
+    assert.ok(deco, 'Missing exported "deco" palette');
+
+    assert.deepEqual(deco.wearableAdaptation, {
+      oledCanvas: "#000000",
+      surfaceElevationBounds: {
+        minLuminance: 0,
+        maxLuminance: 0.06,
+        maxSurfaceHex: "#1B150D",
+        maxElevationDp: 4,
+      },
+      darkCounterpartId: null,
+      derivedDarkTokens: {
+        background: "#000000",
+        surface: "#1B150D",
+        onSurface: "#FBF0D9",
+        primary: "#E8BD38",
+        onPrimary: "#171204",
+        secondary: "#F7E4B5",
+        onSecondary: "#1E1608",
+        outline: "#A89572",
+      },
+      ambientAod: {
+        lowBitColorBudget: 4,
+        maxOnPixelRatio: 0.15,
+        maxLuminance: 0.45,
+        textHex: "#B1A999",
+        accentHex: "#CBA531",
+        minTextContrastRatio: 4.5,
+      },
+    });
+
+    // Rejects invalid wearableAdaptation values during conversion and schema validation
+    assert.throws(
+      () =>
+        convertWearableAdaptation({
+          ...structuredClone(deco.wearableAdaptation),
+          oledCanvas: "#101010",
+        }),
+      /oledCanvas/
+    );
+    assert.throws(
+      () =>
+        convertWearableAdaptation({
+          ...structuredClone(deco.wearableAdaptation),
+          ambientAod: {
+            ...deco.wearableAdaptation.ambientAod,
+            maxOnPixelRatio: 0.25,
+          },
+        }),
+      /maxOnPixelRatio/
+    );
+    assert.throws(
+      () =>
+        convertWearableAdaptation({
+          ...structuredClone(deco.wearableAdaptation),
+          derivedDarkTokens: {
+            ...deco.wearableAdaptation.derivedDarkTokens,
+            surface: "#808080",
+          },
+        }),
+      /exceeds surfaceElevationBounds\.maxLuminance/
+    );
+
+    const missingWearable = structuredClone(bundle);
+    delete missingWearable.palettes[0].wearableAdaptation;
+    assert.equal(validateCanonicalTokenBundle(missingWearable).valid, false);
   });
 
   it("exports all 21 layouts including swiss, brutalist, skeuomorph, and cyberpunk with asymmetric navIndicatorRadiusDp and desktopAdaptation", async () => {
