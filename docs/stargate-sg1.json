@@ -146,38 +146,6 @@
         "accentHex": "#D4A14B",
         "minTextContrastRatio": 4.5
       }
-    },
-    "layout": {
-      "density": "compact",
-      "cornerStyle": "sharp",
-      "spacingScale": 0.92,
-      "panelStyle": "chamfer",
-      "navigationStyle": "sweep",
-      "accessibility": {
-        "landmarks": {
-          "main": "main",
-          "nav": "navigation",
-          "header": "header",
-          "footer": "footer"
-        },
-        "naming": {
-          "strategy": "native",
-          "main": "Main Content",
-          "nav": "Primary Navigation",
-          "header": "Application Header",
-          "footer": "Footer"
-        },
-        "keyboard": {
-          "order": "document",
-          "focusPolicy": "native",
-          "trapFocusWithinModals": true
-        },
-        "liveRegion": {
-          "mode": "polite",
-          "atomic": true,
-          "relevant": "additions"
-        }
-      }
     }
   },
   "schemaVersion": 3
