@@ -1405,4 +1405,28 @@ describe("Android schema v6 token exporter", () => {
       )}`
     );
   });
+
+  it("never assigns an own desktopAdaptation property with value undefined on exported layout entries", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.ok(bundle.layouts.length > 0, "Expected exported layouts");
+    for (const layout of bundle.layouts) {
+      if (Object.prototype.hasOwnProperty.call(layout, "desktopAdaptation")) {
+        assert.notEqual(
+          layout.desktopAdaptation,
+          undefined,
+          `Layout "${layout.canonicalId}" must not have an own desktopAdaptation property set to undefined`
+        );
+        assert.equal(
+          typeof layout.desktopAdaptation,
+          "object",
+          `Layout "${layout.canonicalId}" desktopAdaptation must be an object when present`
+        );
+        assert.notEqual(
+          layout.desktopAdaptation,
+          null,
+          `Layout "${layout.canonicalId}" desktopAdaptation must not be null`
+        );
+      }
+    }
+  });
 });
