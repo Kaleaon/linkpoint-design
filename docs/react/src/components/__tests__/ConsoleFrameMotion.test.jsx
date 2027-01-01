@@ -45,7 +45,7 @@ describe("ConsoleFrame DTCG Motion Token Integration", () => {
     );
     expect(animatedItem).toBeDefined();
     expect(animatedItem.style.transition).toMatch(
-      /--ktheme-motion-duration|150ms|300ms/
+      /--ktheme-motion-duration|120ms|280ms/
     );
     expect(animatedItem.style.transition).toMatch(
       /--ktheme-motion-easing|cubic-bezier/
@@ -94,7 +94,7 @@ describe("ConsoleFrame DTCG Motion Token Integration", () => {
     );
     expect(animatedItem).toBeDefined();
     expect(animatedItem.style.transition).toMatch(
-      /--ktheme-motion-duration|150ms|300ms/
+      /--ktheme-motion-duration|120ms|280ms/
     );
   });
 });

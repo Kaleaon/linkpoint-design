@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Deterministic Schema v6 Android Design Token Exporter (Thin Adapter)
+ * Deterministic Schema v7 Android Design Token Exporter (Thin Adapter)
  *
- * Delegates canonical schema v6 source reading, parsing, and validation to
+ * Delegates canonical source reading, parsing, and validation to
  * `scripts/export-canonical-tokens.mjs`, then adapts the payload for
- * `Kaleaon/Linkpoint-Android` (`androidKey`, `android-canonical-tokens.schema.v6.json`,
- * and optional `docs/shared/android-overrides.json` layering).
+ * `Kaleaon/Linkpoint-Android` (`androidKey`, `motionContracts`,
+ * `android-canonical-tokens.schema.v7.json`, and optional
+ * `docs/shared/android-overrides.json` layering).
  *
  * Usage:
  *   node scripts/export-android-tokens.mjs [--out <path>] [--skin-contracts-out <path>] [--validate] [--source-commit <sha>]
@@ -25,7 +26,6 @@ import {
   DEFAULT_REPO_ROOT,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
-  SCHEMA_VERSION,
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
@@ -56,7 +56,6 @@ export {
   COLOR_SCHEME_OVERRIDE_KEYS,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
-  SCHEMA_VERSION,
   SOURCE_URL,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
@@ -76,8 +75,9 @@ export {
   toEnumToken,
 };
 
+export const SCHEMA_VERSION = 7;
 export const SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v7.json";
 
 /**
  * Compute the canonical SHA-256 content hash for docs/skin-contracts.v1.json,
@@ -222,11 +222,21 @@ export async function exportAndroidTokens({
       ? sourceCommit.trim()
       : resolveSourceCommit(repoRoot);
 
+  const motionContractsPath = path.join(docsDir, "motion-contracts.v1.json");
+  if (!fs.existsSync(motionContractsPath)) {
+    throw new Error(
+      `Missing canonical motion contracts file: ${motionContractsPath}`
+    );
+  }
+  const motionContracts = JSON.parse(
+    fs.readFileSync(motionContractsPath, "utf8")
+  );
   let payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
     desktopAdaptation,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -253,6 +263,7 @@ export async function exportAndroidTokens({
     sourceCommit: resolvedCommit,
     contentHash,
     desktopAdaptation: payloadCore.desktopAdaptation,
+    motionContracts: payloadCore.motionContracts,
     layoutAliases: payloadCore.layoutAliases,
     paletteAliases: payloadCore.paletteAliases,
     layouts: payloadCore.layouts,
@@ -263,7 +274,7 @@ export async function exportAndroidTokens({
 const DEFAULT_SCHEMA_PATH = path.join(
   DEFAULT_REPO_ROOT,
   "schemas",
-  "android-canonical-tokens.schema.v6.json"
+  "android-canonical-tokens.schema.v7.json"
 );
 
 const DEFAULT_LAYOUT_VARIATIONS_PATH = path.join(
@@ -316,8 +327,8 @@ function resolveAllowedSurfaceVariantExceptions(options = {}) {
 }
 
 /**
- * Validate an exported schema v6 Android token bundle against
- * schemas/android-canonical-tokens.schema.v6.json, verify layout `shadowPolicy`
+ * Validate an exported schema v7 Android token bundle against
+ * schemas/android-canonical-tokens.schema.v7.json, verify layout `shadowPolicy`
  * parity against `docs/layout-variations.json`, enforce `colors.surf2` vs
  * `colorScheme.surfaceVariant` coherence across all palettes (unless exempted
  * by an explicit override policy), and reject redundant overrides when
@@ -514,7 +525,7 @@ async function main() {
     });
     if (!result.valid) {
       console.error(
-        `[export-android-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
+        `[export-android-tokens] Schema v7 validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);
