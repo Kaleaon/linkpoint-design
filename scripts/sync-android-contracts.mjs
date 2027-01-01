@@ -4,11 +4,11 @@
  *
  * Diffs all seven shared contract files between Kaleaon/Linkpoint-Android and
  * Kaleaon/linkpoint-design:
- *   1. canonical-tokens.json      (app/src/main/design-tokens/canonical-tokens.json)
- *   2. icon-registry.v1.json      (app/src/main/design-tokens/icon-registry.v1.json)
- *   3. skin-contracts.v1.json     (app/src/main/design-tokens/skin-contracts.v1.json)
- *   4. skin-contracts.v2.json     (app/src/main/design-tokens/skin-contracts.v2.json)
- *   5. screen-catalog.json        (app/src/test/resources/screen-catalog.json)
+ *   1. canonical-tokens.json       (app/src/main/design-tokens/canonical-tokens.json)
+ *   2. icon-registry.v1.json       (app/src/main/design-tokens/icon-registry.v1.json)
+ *   3. skin-contracts.v1.json      (app/src/main/design-tokens/skin-contracts.v1.json)
+ *   4. skin-contracts.v2.json      (app/src/main/design-tokens/skin-contracts.v2.json)
+ *   5. screen-catalog.json         (app/src/test/resources/screen-catalog.json)
  *   6. navigation-taxonomy.v1.json (app/src/test/resources/navigation/navigation-taxonomy.v1.json)
  *   7. declutter-contracts.v1.json (app/src/test/resources/navigation/declutter-contracts.v1.json)
  *
@@ -224,7 +224,7 @@ function normalizeAndroidUnmodeledEntry(entry) {
 }
 
 /**
- * Diff all five Android contract files against linkpoint-design.
+ * Diff all seven Android contract files against linkpoint-design.
  */
 export async function diffAndroidContracts(
   androidRoot,
@@ -310,7 +310,7 @@ export async function diffAndroidContracts(
     androidDoc: androidSkins,
   };
 
-  // 3b. skin-contracts.v2.json
+  // 4. skin-contracts.v2.json
   const androidSkinsV2Path = path.join(
     androidRoot,
     ANDROID_CONTRACT_REL_PATHS.skinContractsV2
@@ -413,37 +413,42 @@ export async function diffAndroidContracts(
     androidTabs,
   };
 
-  // 6. declutter-contracts.v1.json
+  // 7. declutter-contracts.v1.json
   const androidDeclutterPath = path.join(
     androidRoot,
     ANDROID_CONTRACT_REL_PATHS.declutterContracts
   );
-  const designDeclutterPath = path.join(
-    designRoot,
-    DESIGN_CONTRACT_REL_PATHS.declutterContracts
+  const designDeclutter = stripProvenance(
+    readJson(
+      path.join(designRoot, DESIGN_CONTRACT_REL_PATHS.declutterContracts)
+    )
   );
-  if (
-    fs.existsSync(androidDeclutterPath) &&
-    fs.existsSync(designDeclutterPath)
-  ) {
+  const designDeclutterHash = computeJsonContentHash(designDeclutter);
+  if (fs.existsSync(androidDeclutterPath)) {
     const androidDeclutter = stripProvenance(readJson(androidDeclutterPath));
-    const designDeclutter = stripProvenance(readJson(designDeclutterPath));
-    const designDeclutterHash = computeSkinContractsHash(designDeclutter);
-    const androidDeclutterHash = computeSkinContractsHash(androidDeclutter);
+    // Preserve upstream-only sections (e.g. buildStudio, eepEditor, wearableHud)
+    // when syncing a partial Android declutter snapshot.
+    const mergedDeclutter = {
+      ...designDeclutter,
+      ...androidDeclutter,
+    };
+    const mergedDeclutterHash = computeJsonContentHash(mergedDeclutter);
     contracts.declutterContracts = {
       name: "declutter-contracts.v1.json",
-      changed: designDeclutterHash !== androidDeclutterHash,
+      changed: designDeclutterHash !== mergedDeclutterHash,
       designHash: designDeclutterHash,
-      androidHash: androidDeclutterHash,
-      androidDoc: androidDeclutter,
+      androidHash: computeJsonContentHash(androidDeclutter),
+      mergedHash: mergedDeclutterHash,
+      mergedDoc: mergedDeclutter,
     };
   } else {
     contracts.declutterContracts = {
       name: "declutter-contracts.v1.json",
       changed: false,
-      designHash: null,
-      androidHash: null,
-      androidDoc: null,
+      designHash: designDeclutterHash,
+      androidHash: designDeclutterHash,
+      mergedHash: designDeclutterHash,
+      mergedDoc: designDeclutter,
     };
   }
 
@@ -496,7 +501,7 @@ export async function applyAndroidContractSync(
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.skinContracts);
   }
 
-  // 3b. skin-contracts.v2.json
+  // 4. skin-contracts.v2.json
   if (
     diff.contracts.skinContractsV2?.changed &&
     diff.contracts.skinContractsV2.androidDoc
@@ -557,16 +562,13 @@ export async function applyAndroidContractSync(
     );
   }
 
-  // 6. declutter-contracts.v1.json
-  if (
-    diff.contracts.declutterContracts?.changed &&
-    diff.contracts.declutterContracts.androidDoc
-  ) {
+  // 7. declutter-contracts.v1.json
+  if (diff.contracts.declutterContracts.changed) {
     const declutterPath = path.join(
       designRoot,
       DESIGN_CONTRACT_REL_PATHS.declutterContracts
     );
-    writeJson(declutterPath, diff.contracts.declutterContracts.androidDoc);
+    writeJson(declutterPath, diff.contracts.declutterContracts.mergedDoc);
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.declutterContracts);
   }
 
@@ -678,12 +680,8 @@ export function formatSyncPrBody({
         : ""
     } |`,
     `| \`declutter-contracts.v1.json\` | ${
-      c.declutterContracts?.changed ? "Updated" : "In sync"
-    } | ${
-      c.declutterContracts?.androidHash
-        ? `hash \`${c.declutterContracts.androidHash.slice(0, 19)}...\``
-        : "n/a"
-    } |`,
+      c.declutterContracts.changed ? "Updated" : "In sync"
+    } | hash \`${c.declutterContracts.mergedHash.slice(0, 19)}...\` |`,
     ""
   );
 

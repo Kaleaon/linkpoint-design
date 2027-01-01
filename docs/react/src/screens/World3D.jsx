@@ -870,7 +870,7 @@ export default function World3D() {
           const isQuickPrefs = chipId === "QUICK_PREFS";
           const isTools = chipId === "TOOLS_MENU";
           const isSound = chipId === "SOUND";
-          const isSltClock = chipId === "SLT_CLOCK";
+          const isClock = chipId === "SLT_CLOCK";
           const soundIndicator = isSound
             ? resolveHeaderSoundIndicator({
                 audioMuted: Boolean(state?.toggles?.audioMuted),
@@ -888,14 +888,14 @@ export default function World3D() {
             ? soundIndicator.shortText.toUpperCase()
             : isQuickPrefs
               ? "QUICK"
-              : isSltClock
+              : isClock
                 ? "SLT"
                 : "TOOLS";
           const iconName = isSound
             ? soundIndicator.icon
             : isQuickPrefs
               ? "sliders-horizontal"
-              : isSltClock
+              : isClock
                 ? "clock"
                 : "wrench";
           return (

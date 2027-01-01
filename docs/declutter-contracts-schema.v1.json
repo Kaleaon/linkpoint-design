@@ -25,7 +25,13 @@
     "appearanceEditors",
     "eepEditor",
     "parcelEstateAdmin",
-    "wearableHud"
+    "wearableHud",
+    "soundControls",
+    "worldAo",
+    "routinesAndRules",
+    "phototoolsSubPanels",
+    "quickPrefsGating",
+    "vehicleHud"
   ],
   "properties": {
     "$schema": {
@@ -242,7 +248,8 @@
         "singleRowCategoryPills",
         "autoExpandOnCategoryFilter",
         "autoExpandOnSearchQuery",
-        "manualToggleOverridesFilterAutoExpand"
+        "manualToggleOverridesFilterAutoExpand",
+        "subSections"
       ],
       "properties": {
         "nonCollapsiblePanelIds": {
@@ -282,6 +289,232 @@
         "manualToggleOverridesFilterAutoExpand": {
           "type": "boolean",
           "const": true
+        },
+        "subSections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "graphics",
+            "hudOverlay",
+            "controls",
+            "developer",
+            "chatAndPrivacy"
+          ],
+          "properties": {
+            "graphics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "defaultExpandedSections",
+                "defaultCollapsedSections",
+                "showActiveOverrideBadges",
+                "autoExpandOnSearchQuery",
+                "manualToggleOverridesSearchAutoExpand"
+              ],
+              "properties": {
+                "defaultExpandedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "defaultCollapsedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "showActiveOverrideBadges": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "autoExpandOnSearchQuery": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "manualToggleOverridesSearchAutoExpand": {
+                  "type": "boolean",
+                  "const": true
+                }
+              }
+            },
+            "hudOverlay": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "defaultExpandedSections",
+                "defaultCollapsedSections",
+                "showActiveOverrideBadges",
+                "autoExpandOnSearchQuery",
+                "manualToggleOverridesSearchAutoExpand"
+              ],
+              "properties": {
+                "defaultExpandedSections": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "defaultCollapsedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "showActiveOverrideBadges": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "autoExpandOnSearchQuery": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "manualToggleOverridesSearchAutoExpand": {
+                  "type": "boolean",
+                  "const": true
+                }
+              }
+            },
+            "controls": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "defaultExpandedSections",
+                "defaultCollapsedSections",
+                "showActiveOverrideBadges",
+                "autoExpandOnSearchQuery",
+                "manualToggleOverridesSearchAutoExpand"
+              ],
+              "properties": {
+                "defaultExpandedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "defaultCollapsedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "showActiveOverrideBadges": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "autoExpandOnSearchQuery": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "manualToggleOverridesSearchAutoExpand": {
+                  "type": "boolean",
+                  "const": true
+                }
+              }
+            },
+            "developer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "defaultExpandedSections",
+                "defaultCollapsedSections",
+                "showActiveOverrideBadges",
+                "autoExpandOnSearchQuery",
+                "manualToggleOverridesSearchAutoExpand"
+              ],
+              "properties": {
+                "defaultExpandedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "defaultCollapsedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "showActiveOverrideBadges": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "autoExpandOnSearchQuery": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "manualToggleOverridesSearchAutoExpand": {
+                  "type": "boolean",
+                  "const": true
+                }
+              }
+            },
+            "chatAndPrivacy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "defaultExpandedSections",
+                "defaultCollapsedSections",
+                "showActiveOverrideBadges",
+                "autoExpandOnSearchQuery",
+                "manualToggleOverridesSearchAutoExpand"
+              ],
+              "properties": {
+                "defaultExpandedSections": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "defaultCollapsedSections": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "showActiveOverrideBadges": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "autoExpandOnSearchQuery": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "manualToggleOverridesSearchAutoExpand": {
+                  "type": "boolean",
+                  "const": true
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -988,6 +1221,187 @@
               "const": 0
             }
           }
+        }
+      }
+    },
+    "soundControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "showActiveOverrideBadges",
+        "uiSoundEventCardsUseAccordionSemantics"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "showActiveOverrideBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "uiSoundEventCardsUseAccordionSemantics": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "worldAo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alwaysVisibleSections",
+        "defaultCollapsedSections",
+        "showActiveOverrideBadges"
+      ],
+      "properties": {
+        "alwaysVisibleSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "showActiveOverrideBadges": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "routinesAndRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "showActiveOverrideBadges"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "showActiveOverrideBadges": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "phototoolsSubPanels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "showActiveOverrideBadges"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "showActiveOverrideBadges": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "quickPrefsGating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "developerOnlyPrefKeys",
+        "hideDeveloperOnlyWhenDeveloperModeOff",
+        "preserveDeveloperToolsWhenEnabled"
+      ],
+      "properties": {
+        "developerOnlyPrefKeys": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "show_render_stats",
+              "show_lag_meter",
+              "performance_monitor_enabled",
+              "developer_mode_enabled"
+            ]
+          }
+        },
+        "hideDeveloperOnlyWhenDeveloperModeOff": {
+          "type": "boolean",
+          "const": true
+        },
+        "preserveDeveloperToolsWhenEnabled": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "vehicleHud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wrappingActionRows",
+        "minTouchTargetDp",
+        "compactMinWidthDp",
+        "compactMaxWidthDp"
+      ],
+      "properties": {
+        "wrappingActionRows": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["vehicle_cockpit_throttle_row", "vehicle_cockpit_trim_row"]
+          }
+        },
+        "minTouchTargetDp": {
+          "type": "integer",
+          "minimum": 48
+        },
+        "compactMinWidthDp": {
+          "type": "integer",
+          "minimum": 180,
+          "maximum": 360
+        },
+        "compactMaxWidthDp": {
+          "type": "integer",
+          "minimum": 216,
+          "maximum": 480
         }
       }
     }

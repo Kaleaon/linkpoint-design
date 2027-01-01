@@ -3,8 +3,8 @@ name: Sync Android Contracts
 # Automated upstream contract capture from Kaleaon/Linkpoint-Android.
 # Diffs all seven shared contract files (canonical-tokens.json, icon-registry.v1.json,
 # skin-contracts.v1.json, skin-contracts.v2.json, screen-catalog.json,
-# navigation-taxonomy.v1.json, declutter-contracts.v1.json) and opens or updates a
-# single review pull request on linkpoint-design.
+# navigation-taxonomy.v1.json, declutter-contracts.v1.json) and opens
+# or updates a single review pull request on linkpoint-design.
 #
 # Guardrails:
 #   - Never pushes directly to main; always opens/updates a PR gated by
@@ -48,12 +48,12 @@ jobs:
 
     steps:
       - name: Check out linkpoint-design
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: linkpoint-design
 
       - name: Check out Linkpoint-Android
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Kaleaon/Linkpoint-Android
           ref: ${{ inputs.android_ref || github.event.client_payload.ref || 'main' }}
@@ -61,7 +61,7 @@ jobs:
           path: Linkpoint-Android
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
