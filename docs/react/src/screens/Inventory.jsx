@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
   INVENTORY_SOURCE,
@@ -25,7 +25,8 @@ import { getTrashDescendantNames } from "../hooks/useAppState.js";
 // Ported from the `isTree` <sc-if> block: search/grid toolbar, recent-items
 // strip, and the folder tree with multi-selection batch action bar support.
 export default function Inventory() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,

@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { stargateToastStyle } from "../theme/look.js";
@@ -8,7 +8,7 @@ import { stargateToastStyle } from "../theme/look.js";
 // actions (dialog buttons, header icons, map/profile/inventory taps, …)
 // that don't have a more specific effect.
 export default function Toast() {
-  const { state } = useApp();
+  const { state } = useAppStateContext();
   const { V, t, isFloat, LK, layoutId } = useTheme();
   const stargateToast = stargateToastStyle(V, {
     layoutId: layoutId || state.layout,

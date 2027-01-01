@@ -1,5 +1,5 @@
 import { useState, useMemo, useId } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePopupMenu } from "../hooks/usePopupMenu.js";
 import {
@@ -816,7 +816,8 @@ function LureCard({ msg, state, actions, V, t }) {
 }
 
 export default function Chat() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,

@@ -36,7 +36,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -86,7 +86,8 @@ const PIVOT_GEOMETRY = {
 const FONT_STACK = '"Segoe UI", "Segoe WP", "Open Sans", sans-serif';
 
 export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V } = useTheme();
   const { openThemeStudio } = useShell();
   const reducedMotion = usePrefersReducedMotion();

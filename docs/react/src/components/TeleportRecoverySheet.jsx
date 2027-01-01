@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import SurfacePanel from "./SurfacePanel.jsx";
@@ -21,7 +21,8 @@ const FALLBACK_V = {
 };
 
 export default function TeleportRecoverySheet({ style }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
