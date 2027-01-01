@@ -1553,6 +1553,27 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Settings sub-sections: expanded and collapsed sections must be disjoint for every area
+  const subSections = data.settingsPanels?.subSections || {};
+  for (const area of [
+    "graphics",
+    "hudOverlay",
+    "controls",
+    "developer",
+    "chatAndPrivacy",
+  ]) {
+    const areaCfg = subSections[area];
+    if (!areaCfg) continue;
+    const expandedSub = new Set(areaCfg.defaultExpandedSections || []);
+    for (const sec of areaCfg.defaultCollapsedSections || []) {
+      if (expandedSub.has(sec)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: settingsPanels.subSections.${area} section "${sec}" cannot be both expanded and collapsed`
+        );
+      }
+    }
+  }
+
   // EEP Editor expanded + collapsed groups must partition all 6 canonical groups
   const expandedEep = new Set(data.eepEditor?.defaultExpandedGroups || []);
   const collapsedEep = new Set(data.eepEditor?.defaultCollapsedGroups || []);
