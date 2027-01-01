@@ -538,6 +538,107 @@
             "minLength": 1,
             "type": "string"
           },
+          "desktopAdaptation": {
+            "additionalProperties": false,
+            "description": "Optional per-layout desktop adaptation override (shadow fields omitted in layout-variations.json to preserve palette decoupling).",
+            "properties": {
+              "cameraHud": {
+                "additionalProperties": false,
+                "properties": {
+                  "buttonRadius": { "minimum": 0, "type": "integer" },
+                  "panelRadius": { "minimum": 0, "type": "integer" },
+                  "shadow": { "minLength": 1, "type": "string" }
+                },
+                "required": ["panelRadius", "buttonRadius"],
+                "type": "object"
+              },
+              "menuBar": {
+                "additionalProperties": false,
+                "properties": {
+                  "dropdownRadius": { "minimum": 0, "type": "integer" },
+                  "dropdownShadow": { "minLength": 1, "type": "string" },
+                  "fontSize": { "minimum": 1, "type": "integer" },
+                  "height": { "minimum": 0, "type": "integer" },
+                  "letterSpacing": { "minLength": 1, "type": "string" },
+                  "textTransform": { "minLength": 1, "type": "string" }
+                },
+                "required": [
+                  "height",
+                  "fontSize",
+                  "letterSpacing",
+                  "textTransform",
+                  "dropdownRadius"
+                ],
+                "type": "object"
+              },
+              "sweep": {
+                "additionalProperties": false,
+                "properties": {
+                  "accentBand": { "minLength": 1, "type": "string" },
+                  "elbowWidth": { "minimum": 0, "type": "integer" },
+                  "showElbowBar": { "type": "boolean" },
+                  "titleCapRadius": { "minLength": 1, "type": "string" }
+                },
+                "required": [
+                  "elbowWidth",
+                  "titleCapRadius",
+                  "accentBand",
+                  "showElbowBar"
+                ],
+                "type": "object"
+              },
+              "taskbar": {
+                "additionalProperties": false,
+                "properties": {
+                  "buttonRadius": { "minimum": 0, "type": "integer" },
+                  "dockAlignment": { "minLength": 1, "type": "string" },
+                  "height": { "minimum": 0, "type": "integer" },
+                  "quickChatBorderRadius": { "minimum": 0, "type": "integer" }
+                },
+                "required": [
+                  "height",
+                  "buttonRadius",
+                  "dockAlignment",
+                  "quickChatBorderRadius"
+                ],
+                "type": "object"
+              },
+              "windowChrome": {
+                "additionalProperties": false,
+                "properties": {
+                  "borderWidth": { "minimum": 0, "type": "integer" },
+                  "controlRadius": { "minimum": 0, "type": "integer" },
+                  "cornerStyle": { "minLength": 1, "type": "string" },
+                  "headerStyle": { "minLength": 1, "type": "string" },
+                  "panelRadius": { "minimum": 0, "type": "integer" },
+                  "shadow": { "minLength": 1, "type": "string" },
+                  "titleBarHeight": { "minimum": 0, "type": "integer" }
+                },
+                "required": [
+                  "titleBarHeight",
+                  "headerStyle",
+                  "cornerStyle",
+                  "panelRadius",
+                  "controlRadius",
+                  "borderWidth"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "windowChrome",
+              "menuBar",
+              "taskbar",
+              "cameraHud",
+              "sweep"
+            ],
+            "type": "object"
+          },
+          "stargateTelemetry": {
+            "additionalProperties": { "type": "number" },
+            "description": "Optional Stargate chevron/notch telemetry dimensions for the stargate layout.",
+            "type": "object"
+          },
           "displayFont": {
             "description": "CSS font stack for display/headline text.",
             "minLength": 1,

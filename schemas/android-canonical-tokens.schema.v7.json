@@ -257,6 +257,7 @@
                 "LCARS_ELBOW",
                 "RULE",
                 "STANDARD",
+                "STARGATE_TACTICAL",
                 "TERMINAL_BAR"
               ]
             },
@@ -670,6 +671,15 @@
         "shadowPolicy": {
           "type": "string",
           "enum": ["BEVEL", "ELEVATED", "NONE"]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        },
+        "stargateTelemetry": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
         }
       }
     },

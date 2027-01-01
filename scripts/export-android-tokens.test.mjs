@@ -685,6 +685,44 @@ describe("Android schema v6 token exporter", () => {
     });
   });
 
+  it("exports per-layout desktopAdaptation for skeuomorph and stargate (plus stargateTelemetry) while omitting it on default layouts", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+
+    const skeuomorph = bundle.layouts.find((l) => l.canonicalId === "skeuomorph");
+    assert.ok(skeuomorph, "Missing skeuomorph layout");
+    assert.ok(skeuomorph.desktopAdaptation, "Expected skeuomorph.desktopAdaptation");
+    assert.equal(skeuomorph.desktopAdaptation.windowChrome.titleBarHeightDp, 28);
+    assert.equal(skeuomorph.desktopAdaptation.windowChrome.panelRadiusDp, 12);
+    assert.equal(skeuomorph.desktopAdaptation.windowChrome.controlRadiusDp, 10);
+    assert.equal(skeuomorph.desktopAdaptation.menuBar.textTransform, "NONE");
+    assert.equal(skeuomorph.desktopAdaptation.menuBar.letterSpacingEm, 0.01);
+    assert.equal(skeuomorph.desktopAdaptation.menuBar.dropdownRadiusDp, 12);
+    assert.equal(skeuomorph.desktopAdaptation.sweep.titleCapRadiusDp, 12);
+
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.ok(stargate, "Missing stargate layout");
+    assert.ok(stargate.desktopAdaptation, "Expected stargate.desktopAdaptation");
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.panelRadiusDp, 6);
+    assert.equal(stargate.desktopAdaptation.windowChrome.controlRadiusDp, 4);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
+    assert.equal(stargate.stargateTelemetry.notchWidthDp, 8);
+    assert.equal(stargate.stargateTelemetry.headerFullStripMaxWidthDp, 168);
+    assert.equal(stargate.stargateTelemetry.desktopMenuReadoutBreakpointDp, 960);
+
+    const terminal = bundle.layouts.find((l) => l.canonicalId === "terminal");
+    assert.ok(terminal, "Missing terminal layout");
+    assert.equal(
+      "desktopAdaptation" in terminal,
+      false,
+      "Layouts without explicit desktopAdaptation should omit it so Android falls back to DEFAULT_DESKTOP_ADAPTATION"
+    );
+  });
+
   it("keeps win95_classic adaptation and exported desktopAdaptation aligned with retro_os", async () => {
     const win95Doc = JSON.parse(
       fs.readFileSync(

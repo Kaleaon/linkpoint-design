@@ -125,6 +125,8 @@ jobs:
         run: |
           check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v6.json
           check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v7.json
+          check-jsonschema --check-metaschema schemas/canonical-tokens.schema.v7.json
+          node scripts/export-canonical-tokens.mjs --validate --check-deterministic
           node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
           check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v7.json /tmp/canonical-tokens.json
 

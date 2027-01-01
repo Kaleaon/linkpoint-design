@@ -38,10 +38,128 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const CANONICAL_SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
+
+export const CANONICAL_DENSITY_TOKENS = Object.freeze({
+  minTouchTarget: 48,
+  compactGapClamp: Object.freeze({
+    min: 4,
+    max: 6,
+  }),
+  tiers: Object.freeze({
+    COMPACT: Object.freeze({
+      controlHorizontalPadding: 12,
+      controlVerticalPadding: 6,
+      textButtonHorizontalPadding: 6,
+      menuItemHorizontalPadding: 10,
+      menuItemVerticalPadding: 6,
+      rowVerticalPadding: 6,
+      microSpacing: 2,
+      compactSpacing: 4,
+      listSpacing: 6,
+      screenPadding: 8,
+      cardPadding: 8,
+      sectionSpacing: 12,
+      minTouchTarget: 48,
+      hudChipHorizontalPadding: 5,
+      hudChipIconGap: 3,
+    }),
+    STANDARD: Object.freeze({
+      controlHorizontalPadding: 18,
+      controlVerticalPadding: 10,
+      textButtonHorizontalPadding: 8,
+      menuItemHorizontalPadding: 14,
+      menuItemVerticalPadding: 8,
+      rowVerticalPadding: 10,
+      microSpacing: 4,
+      compactSpacing: 6,
+      listSpacing: 10,
+      screenPadding: 12,
+      cardPadding: 12,
+      sectionSpacing: 16,
+      minTouchTarget: 48,
+      hudChipHorizontalPadding: 6,
+      hudChipIconGap: 4,
+    }),
+    COMFORTABLE: Object.freeze({
+      controlHorizontalPadding: 24,
+      controlVerticalPadding: 12,
+      textButtonHorizontalPadding: 10,
+      menuItemHorizontalPadding: 18,
+      menuItemVerticalPadding: 12,
+      rowVerticalPadding: 14,
+      microSpacing: 6,
+      compactSpacing: 8,
+      listSpacing: 14,
+      screenPadding: 16,
+      cardPadding: 16,
+      sectionSpacing: 20,
+      minTouchTarget: 48,
+      hudChipHorizontalPadding: 7,
+      hudChipIconGap: 5,
+    }),
+  }),
+  layoutOverrides: Object.freeze({
+    SWISS_GRID: Object.freeze({
+      rowVerticalPadding: 16,
+      microSpacing: 4,
+      compactSpacing: 8,
+      listSpacing: 16,
+      screenPadding: 16,
+      cardPadding: 16,
+      sectionSpacing: 24,
+    }),
+    FRUTIGER_AERO: Object.freeze({
+      microSpacing: 4,
+      compactSpacing: 8,
+      inheritListSpacingFromGap: true,
+      inheritScreenAndCardPaddingFromSpacingUnit: true,
+    }),
+    BOTTOM_TERMINAL: Object.freeze({
+      microSpacing: 3,
+      compactSpacing: 6,
+      inheritListSpacingFromGap: true,
+    }),
+  }),
+});
+
+export const CANONICAL_TACTILE_BEVEL = Object.freeze({
+  disabledAlphaScale: 0.38,
+  highContrastAlphaScale: 0,
+  normalRimWidth: 1,
+  highContrastRimWidthFloor: 2,
+  raised: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.42,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.08,
+      bottomSheen: 0.12,
+      topArc: 0.22,
+      bottomArc: 0.34,
+    }),
+  }),
+  sunken: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.28,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.22,
+      bottomSheen: 0.06,
+      topArc: 0.4,
+      bottomArc: 0.14,
+    }),
+  }),
+});
 
 export const PALETTE_COLOR_KEYS = [
   "bg",
@@ -871,7 +989,8 @@ function parseEmToNumber(rawValue, label) {
  */
 export function convertDesktopAdaptation(
   rawAdaptation,
-  label = "desktopAdaptation"
+  label = "desktopAdaptation",
+  fallbackAdaptation = null
 ) {
   if (!rawAdaptation || typeof rawAdaptation !== "object") {
     throw new Error(`Missing ${label} block in canonical design sources`);
@@ -914,10 +1033,15 @@ export function convertDesktopAdaptation(
         windowChrome.borderWidth,
         `${label}.windowChrome.borderWidth`
       ),
-      shadow: parseCssShadow(
-        windowChrome.shadow,
-        `${label}.windowChrome.shadow`
-      ),
+      shadow:
+        windowChrome.shadow !== undefined
+          ? parseCssShadow(windowChrome.shadow, `${label}.windowChrome.shadow`)
+          : fallbackAdaptation?.windowChrome?.shadow
+            ? structuredClone(fallbackAdaptation.windowChrome.shadow)
+            : parseCssShadow(
+                windowChrome.shadow,
+                `${label}.windowChrome.shadow`
+              ),
     },
     menuBar: {
       heightDp: requireFiniteNumber(menuBar.height, `${label}.menuBar.height`),
@@ -937,10 +1061,18 @@ export function convertDesktopAdaptation(
         menuBar.dropdownRadius,
         `${label}.menuBar.dropdownRadius`
       ),
-      dropdownShadow: parseCssShadow(
-        menuBar.dropdownShadow,
-        `${label}.menuBar.dropdownShadow`
-      ),
+      dropdownShadow:
+        menuBar.dropdownShadow !== undefined
+          ? parseCssShadow(
+              menuBar.dropdownShadow,
+              `${label}.menuBar.dropdownShadow`
+            )
+          : fallbackAdaptation?.menuBar?.dropdownShadow
+            ? structuredClone(fallbackAdaptation.menuBar.dropdownShadow)
+            : parseCssShadow(
+                menuBar.dropdownShadow,
+                `${label}.menuBar.dropdownShadow`
+              ),
     },
     taskbar: {
       heightDp: requireFiniteNumber(taskbar.height, `${label}.taskbar.height`),
@@ -966,7 +1098,12 @@ export function convertDesktopAdaptation(
         cameraHud.buttonRadius,
         `${label}.cameraHud.buttonRadius`
       ),
-      shadow: parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`),
+      shadow:
+        cameraHud.shadow !== undefined
+          ? parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`)
+          : fallbackAdaptation?.cameraHud?.shadow
+            ? structuredClone(fallbackAdaptation.cameraHud.shadow)
+            : parseCssShadow(cameraHud.shadow, `${label}.cameraHud.shadow`),
     },
     sweep: {
       elbowWidthDp: requireFiniteNumber(
@@ -1171,10 +1308,12 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    const layoutDesktopAdaptation = profileDef.desktopAdaptation
+    const hasExplicitDesktopAdaptation = Boolean(profileDef.desktopAdaptation);
+    const layoutDesktopAdaptation = hasExplicitDesktopAdaptation
       ? convertDesktopAdaptation(
           profileDef.desktopAdaptation,
-          `layouts.${canonicalId}.desktopAdaptation`
+          `layouts.${canonicalId}.desktopAdaptation`,
+          desktopAdaptation
         )
       : structuredClone(desktopAdaptation);
 
@@ -1243,6 +1382,10 @@ export async function readCanonicalTokenSources({
         `${canonicalId}.shadowPolicy`
       ),
       desktopAdaptation: layoutDesktopAdaptation,
+      ...(profileDef.stargateTelemetry
+        ? { stargateTelemetry: structuredClone(profileDef.stargateTelemetry) }
+        : {}),
+      _hasExplicitDesktopAdaptation: hasExplicitDesktopAdaptation,
     };
   });
 
@@ -1318,8 +1461,21 @@ export async function readCanonicalTokenSources({
   const layoutAliases = buildLayoutAliases(registry.LAYOUT_ALIASES);
   const paletteAliases = buildPaletteAliases(registry.PALETTE_ALIASES);
 
+  const motionContractsPath = path.join(docsDir, "motion-contracts.v1.json");
+  if (!fs.existsSync(motionContractsPath)) {
+    throw new Error(
+      `Missing canonical motion contracts file: ${motionContractsPath}`
+    );
+  }
+  const motionContracts = JSON.parse(
+    fs.readFileSync(motionContractsPath, "utf8")
+  );
+
   return {
     desktopAdaptation,
+    densityTokens: structuredClone(CANONICAL_DENSITY_TOKENS),
+    tactileBevel: structuredClone(CANONICAL_TACTILE_BEVEL),
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1328,7 +1484,7 @@ export async function readCanonicalTokenSources({
 }
 
 /**
- * Export the deterministic platform-neutral schema v6 canonical-tokens bundle.
+ * Export the deterministic platform-neutral schema v7 canonical-tokens bundle.
  */
 export async function exportCanonicalTokens({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -1336,11 +1492,23 @@ export async function exportCanonicalTokens({
 } = {}) {
   const {
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
-    layouts,
+    layouts: rawLayouts,
     palettes,
   } = await readCanonicalTokenSources({ repoRoot });
+
+  const layouts = rawLayouts.map((entry) => {
+    const {
+      _hasExplicitDesktopAdaptation: _ignoreExplicitFlag,
+      ...cleanLayout
+    } = entry;
+    void _ignoreExplicitFlag;
+    return cleanLayout;
+  });
 
   const resolvedCommit =
     typeof sourceCommit === "string" && sourceCommit.trim() !== ""
@@ -1352,6 +1520,9 @@ export async function exportCanonicalTokens({
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1367,6 +1538,9 @@ export async function exportCanonicalTokens({
     sourceCommit: resolvedCommit,
     contentHash,
     desktopAdaptation: payloadCore.desktopAdaptation,
+    densityTokens: payloadCore.densityTokens,
+    tactileBevel: payloadCore.tactileBevel,
+    motionContracts: payloadCore.motionContracts,
     layoutAliases: payloadCore.layoutAliases,
     paletteAliases: payloadCore.paletteAliases,
     layouts: payloadCore.layouts,
@@ -1375,15 +1549,15 @@ export async function exportCanonicalTokens({
 }
 
 /**
- * Validate an exported platform-neutral schema v6 token bundle against
- * schemas/canonical-tokens.schema.v6.json.
+ * Validate an exported platform-neutral schema v7 token bundle against
+ * schemas/canonical-tokens.schema.v7.json.
  */
 export function validateCanonicalTokenBundle(
   bundle,
   schemaPath = path.join(
     DEFAULT_REPO_ROOT,
     "schemas",
-    "canonical-tokens.schema.v6.json"
+    "canonical-tokens.schema.v7.json"
   ),
   layoutVariationsPath = path.join(
     DEFAULT_REPO_ROOT,
@@ -1453,7 +1627,7 @@ async function main() {
         "",
         "Options:",
         "  --out <path>             Write canonical-tokens.json to <path> instead of stdout",
-        "  --validate               Validate exported bundle against canonical-tokens.schema.v6.json",
+        "  --validate               Validate exported bundle against canonical-tokens.schema.v7.json",
         "  --check-deterministic    Export twice and verify byte-for-byte determinism",
         "  --source-commit <sha>    Override git commit SHA in provenance metadata",
         "  -h, --help               Show this help message",
@@ -1471,7 +1645,7 @@ async function main() {
     const result = validateCanonicalTokenBundle(bundle);
     if (!result.valid) {
       console.error(
-        `[export-canonical-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
+        `[export-canonical-tokens] Schema v${bundle.schemaVersion} validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);

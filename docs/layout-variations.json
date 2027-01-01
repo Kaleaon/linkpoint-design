@@ -236,6 +236,39 @@
       "sliderTrackStyle": "TACTILE_GROOVE",
       "loginHeaderStyle": "SKEUOMORPH_BEZEL",
       "previewCardChrome": "SKEUOMORPH_TACTILE",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "standard",
+          "cornerStyle": "rounded",
+          "panelRadius": 12,
+          "controlRadius": 10,
+          "borderWidth": 1
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.01em",
+          "textTransform": "none",
+          "dropdownRadius": 12
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 8,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 8
+        },
+        "cameraHud": {
+          "panelRadius": 10,
+          "buttonRadius": 8
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "12px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      },
       "description": "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press."
     },
     {
@@ -326,6 +359,79 @@
       "sliderTrackStyle": "CHAMFERED",
       "loginHeaderStyle": "STARGATE_CHEVRONS",
       "previewCardChrome": "STARGATE_COMMAND",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "stargate_tactical",
+          "cornerStyle": "sharp",
+          "panelRadius": 6,
+          "controlRadius": 4,
+          "borderWidth": 1
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.08em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 6
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 4,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 4
+        },
+        "cameraHud": {
+          "panelRadius": 6,
+          "buttonRadius": 4
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "4px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      },
+      "stargateTelemetry": {
+        "chevronCount": 7,
+        "chevronNarrowWidthThresholdDp": 140,
+        "chevronFullPreferredGapDp": 6,
+        "chevronNarrowMinGapDp": 2,
+        "chevronNarrowMaxGapDp": 3,
+        "chevronTipMaxWidthRatio": 0.22,
+        "chevronTipMaxHeightRatio": 0.4,
+        "chevronMaxTipDp": 4,
+        "chevronMinStripHeightDp": 10,
+        "chevronAccentPreferredGapDp": 4,
+        "chevronAccentMaxTipDp": 2.5,
+        "chevronAccentTipMaxWidthRatio": 0.25,
+        "notchCount": 3,
+        "notchMinSurfaceWidthDp": 64,
+        "notchMinSurfaceHeightDp": 20,
+        "notchWidthDp": 8,
+        "notchHeightDp": 2.5,
+        "notchGapDp": 4,
+        "notchTipInsetDp": 2,
+        "notchCenterAlpha": 1.0,
+        "notchSideAlpha": 0.72,
+        "headerCompactInlineMinWidthDp": 480,
+        "headerCompactInlineWideWidthDp": 600,
+        "headerCompactInlineStripWideWidthDp": 112,
+        "headerCompactInlineStripCompactWidthDp": 92,
+        "headerCompactInlineStripHeightDp": 10,
+        "headerCompactInlineReadoutMaxWidthDp": 56,
+        "headerCompactHairlineStripMaxWidthDp": 112,
+        "headerCompactHairlineStripHeightDp": 6,
+        "headerFullStripMaxWidthDp": 168,
+        "headerFullStripHeightDp": 10,
+        "desktopMenuStripWideWidthDp": 96,
+        "desktopMenuReadoutBreakpointDp": 960,
+        "desktopMenuMediumBreakpointDp": 700,
+        "desktopMenuStripMinBreakpointDp": 560,
+        "desktopMenuStripMediumWidthDp": 76,
+        "desktopMenuStripCompactWidthDp": 64,
+        "desktopMenuReadoutMaxWidthDp": 224
+      },
       "description": "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock with expressive motion."
     },
     {

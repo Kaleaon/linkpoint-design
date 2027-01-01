@@ -256,6 +256,7 @@ export const REQUIRED_SKIN_CONTROL_ENUMS = {
     "SEGMENTED_BLOCKS",
     "SEGMENTED_PILLS",
     "CHAMFERED_HUD",
+    "STARGATE_CHEVRONS",
     "HAIRLINE_RULE",
     "SHARP_BLOCK",
     "GLASS_SPECULAR",
@@ -2413,9 +2414,9 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  if (controlVariantTotal !== 96) {
+  if (controlVariantTotal !== 97) {
     errors.push(
-      `docs/skin-contracts.v2.json: expected 96 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
+      `docs/skin-contracts.v2.json: expected 97 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
     );
   }
 

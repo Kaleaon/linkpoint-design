@@ -6,6 +6,7 @@
  * Kaleaon/Linkpoint-Android:
  *   - canonical-tokens.json       (via docs/shared/android-overrides.json)
  *   - skin-contracts.v1.json      (docs/skin-contracts.v1.json)
+ *   - skin-contracts.v2.json      (docs/skin-contracts.v2.json)
  *   - icon-registry.v1.json       (docs/icon-registry.v1.json, retaining Design-only icons on promote)
  *   - screen-catalog.json         (docs/screen-catalog.json)
  *   - navigation-taxonomy.v1.json (docs/navigation-taxonomy.v1.json)
@@ -23,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  TOP_LEVEL_OVERRIDE_KEYS,
   applyOverrides,
   difference,
   validateOverrides,
@@ -56,6 +58,7 @@ function resolvePaths(designRoot, androidRoot) {
         "android-overrides.json"
       ),
       skinContracts: path.join(designRoot, "docs", "skin-contracts.v1.json"),
+      skinContractsV2: path.join(designRoot, "docs", "skin-contracts.v2.json"),
       iconRegistry: path.join(designRoot, "docs", "icon-registry.v1.json"),
       screenCatalog: path.join(designRoot, "docs", "screen-catalog.json"),
       navigationTaxonomy: path.join(
@@ -74,6 +77,11 @@ function resolvePaths(designRoot, androidRoot) {
         designRoot,
         "docs",
         "skin-contracts-schema.v1.json"
+      ),
+      skinContractsV2: path.join(
+        designRoot,
+        "docs",
+        "skin-contracts-schema.v2.json"
       ),
       iconRegistry: path.join(
         designRoot,
@@ -97,6 +105,11 @@ function resolvePaths(designRoot, androidRoot) {
         androidRoot,
         ANDROID_TOKENS_REL,
         "skin-contracts.v1.json"
+      ),
+      skinContractsV2: path.join(
+        androidRoot,
+        ANDROID_TOKENS_REL,
+        "skin-contracts.v2.json"
       ),
       iconRegistry: path.join(
         androidRoot,
@@ -266,11 +279,7 @@ export function computeOverridesFromBundles(baseBundle, androidBundle) {
       "Reviewed Android-side design token overrides layered on top of canonical Linkpoint Design exports.",
   };
 
-  for (const topKey of [
-    "desktopAdaptation",
-    "layoutAliases",
-    "paletteAliases",
-  ]) {
+  for (const topKey of TOP_LEVEL_OVERRIDE_KEYS) {
     const diff = difference(baseBundle[topKey], androidBundle[topKey]);
     if (diff !== undefined) {
       overrides[topKey] = diff;
@@ -380,6 +389,10 @@ export async function promoteFromAndroid(
     paths.android.skinContracts,
     "Android skin-contracts.v1.json"
   );
+  assertFileExists(
+    paths.android.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
   assertFileExists(paths.android.iconRegistry, "Android icon-registry.v1.json");
   assertFileExists(paths.android.screenCatalog, "Android screen-catalog.json");
   assertFileExists(
@@ -466,7 +479,7 @@ export async function promoteFromAndroid(
     "exported canonical-tokens.json"
   );
 
-  // 2. Skin contracts -> docs/skin-contracts.v1.json
+  // 2. Skin contracts -> docs/skin-contracts.v1.json & docs/skin-contracts.v2.json
   const androidSkins = stripProvenance(
     JSON.parse(fs.readFileSync(paths.android.skinContracts, "utf8"))
   );
@@ -476,6 +489,16 @@ export async function promoteFromAndroid(
     "Android skin-contracts.v1.json"
   );
   writeJsonFile(paths.design.skinContracts, androidSkins);
+
+  const androidSkinsV2 = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.android.skinContractsV2, "utf8"))
+  );
+  validateWithSchema(
+    androidSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
+  writeJsonFile(paths.design.skinContractsV2, androidSkinsV2);
 
   // 3. Icon registry -> docs/icon-registry.v1.json (retaining Design-only icons)
   const androidIcons = stripProvenance(
@@ -521,6 +544,7 @@ export async function promoteFromAndroid(
   return {
     tokensHash: roundTripBundle.contentHash,
     skinsHash: computeJsonContentHash(androidSkins),
+    skinsV2Hash: computeJsonContentHash(androidSkinsV2),
     iconsHash: computeJsonContentHash(mergedIcons),
     screenCatalogHash: computeJsonContentHash(androidScreenCatalog),
     navigationTaxonomyHash: computeJsonContentHash(androidNavigationTaxonomy),
@@ -542,6 +566,10 @@ export async function pullToAndroid(
 ) {
   const paths = resolvePaths(designRoot, androidRoot);
   assertFileExists(paths.design.skinContracts, "Design skin-contracts.v1.json");
+  assertFileExists(
+    paths.design.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
   assertFileExists(paths.design.iconRegistry, "Design icon-registry.v1.json");
   assertFileExists(paths.design.screenCatalog, "Design screen-catalog.json");
   assertFileExists(
@@ -589,6 +617,15 @@ export async function pullToAndroid(
     "Design skin-contracts.v1.json"
   );
 
+  const designSkinsV2 = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.design.skinContractsV2, "utf8"))
+  );
+  validateWithSchema(
+    designSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
+
   const designIcons = stripProvenance(
     JSON.parse(fs.readFileSync(paths.design.iconRegistry, "utf8"))
   );
@@ -615,9 +652,10 @@ export async function pullToAndroid(
     "Design navigation-taxonomy.v1.json"
   );
 
-  // 3. Write all five contracts to Android repo (with Android provenance metadata)
+  // 3. Write all six contracts to Android repo (with Android provenance metadata)
   const sourceCommit = resolveSourceCommit(designRoot);
   const skinsHash = computeJsonContentHash(designSkins);
+  const skinsV2Hash = computeJsonContentHash(designSkinsV2);
   const iconsHash = computeJsonContentHash(designIcons);
   const screenCatalogHash = computeJsonContentHash(designScreenCatalog);
   const navigationTaxonomyHash = computeJsonContentHash(
@@ -633,6 +671,10 @@ export async function pullToAndroid(
   writeJsonFile(
     paths.android.skinContracts,
     withAndroidProvenance(designSkins, sourceCommit, skinsHash)
+  );
+  writeJsonFile(
+    paths.android.skinContractsV2,
+    withAndroidProvenance(designSkinsV2, sourceCommit, skinsV2Hash)
   );
   writeJsonFile(
     paths.android.iconRegistry,
@@ -654,6 +696,7 @@ export async function pullToAndroid(
   return {
     tokensHash: exportedTokens.contentHash,
     skinsHash,
+    skinsV2Hash,
     iconsHash,
     screenCatalogHash,
     navigationTaxonomyHash,
@@ -679,6 +722,10 @@ export async function checkAgainstAndroid(
     paths.android.skinContracts,
     "Android skin-contracts.v1.json"
   );
+  assertFileExists(
+    paths.android.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
   assertFileExists(paths.android.iconRegistry, "Android icon-registry.v1.json");
   assertFileExists(paths.android.screenCatalog, "Android screen-catalog.json");
   assertFileExists(
@@ -686,6 +733,10 @@ export async function checkAgainstAndroid(
     "Android navigation-taxonomy.v1.json"
   );
   assertFileExists(paths.design.skinContracts, "Design skin-contracts.v1.json");
+  assertFileExists(
+    paths.design.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
   assertFileExists(paths.design.iconRegistry, "Design icon-registry.v1.json");
   assertFileExists(paths.design.screenCatalog, "Design screen-catalog.json");
   assertFileExists(
@@ -760,6 +811,24 @@ export async function checkAgainstAndroid(
     "Android skin-contracts.v1.json"
   );
 
+  const designSkinsV2 = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.design.skinContractsV2, "utf8"))
+  );
+  const rawAndroidSkinsV2 = JSON.parse(
+    fs.readFileSync(paths.android.skinContractsV2, "utf8")
+  );
+  const androidSkinsV2 = stripProvenance(rawAndroidSkinsV2);
+  validateWithSchema(
+    designSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
+  validateWithSchema(
+    androidSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
+
   const designIcons = stripProvenance(
     JSON.parse(fs.readFileSync(paths.design.iconRegistry, "utf8"))
   );
@@ -818,6 +887,8 @@ export async function checkAgainstAndroid(
   const androidTokensHash = computeContentHash(stripProvenance(androidTokens));
   const designSkinsHash = computeJsonContentHash(designSkins);
   const androidSkinsHash = computeJsonContentHash(androidSkins);
+  const designSkinsV2Hash = computeJsonContentHash(designSkinsV2);
+  const androidSkinsV2Hash = computeJsonContentHash(androidSkinsV2);
   const designIconsHash = computeJsonContentHash(designIcons);
   const androidIconsHash = computeJsonContentHash(androidIcons);
   const designScreenCatalogHash = computeJsonContentHash(designScreenCatalog);
@@ -840,6 +911,11 @@ export async function checkAgainstAndroid(
       `skin-contracts.v1.json drift: design=${designSkinsHash} android=${androidSkinsHash}`
     );
   }
+  if (designSkinsV2Hash !== androidSkinsV2Hash) {
+    diffs.push(
+      `skin-contracts.v2.json drift: design=${designSkinsV2Hash} android=${androidSkinsV2Hash}`
+    );
+  }
   if (designIconsHash !== androidIconsHash) {
     diffs.push(
       `icon-registry.v1.json drift: design=${designIconsHash} android=${androidIconsHash}`
@@ -858,6 +934,7 @@ export async function checkAgainstAndroid(
 
   for (const [label, rawDoc, computedHash] of [
     ["skin-contracts.v1.json", rawAndroidSkins, androidSkinsHash],
+    ["skin-contracts.v2.json", rawAndroidSkinsV2, androidSkinsV2Hash],
     ["icon-registry.v1.json", rawAndroidIcons, androidIconsHash],
     ["screen-catalog.json", rawAndroidScreenCatalog, androidScreenCatalogHash],
     [
@@ -887,6 +964,10 @@ export async function checkAgainstAndroid(
         android: androidTokensHash,
       },
       skinContracts: { design: designSkinsHash, android: androidSkinsHash },
+      skinContractsV2: {
+        design: designSkinsV2Hash,
+        android: androidSkinsV2Hash,
+      },
       iconRegistry: { design: designIconsHash, android: androidIconsHash },
       screenCatalog: {
         design: designScreenCatalogHash,
@@ -939,16 +1020,18 @@ async function main() {
     );
     console.log(`  canonical-tokens:    ${res.tokensHash}`);
     console.log(`  skin-contracts:      ${res.skinsHash}`);
+    console.log(`  skin-contracts-v2:   ${res.skinsV2Hash}`);
     console.log(`  icon-registry:       ${res.iconsHash}`);
     console.log(`  screen-catalog:      ${res.screenCatalogHash}`);
     console.log(`  navigation-taxonomy: ${res.navigationTaxonomyHash}`);
   } else if (command === "pull") {
     const res = await pullToAndroid(androidRoot, DEFAULT_REPO_ROOT);
     console.log(
-      `[sync-android] pull complete: wrote canonical-tokens.json, skin-contracts.v1.json, icon-registry.v1.json (${res.iconCount} icons), screen-catalog.json, and navigation-taxonomy.v1.json to ${androidRepoArg}.`
+      `[sync-android] pull complete: wrote canonical-tokens.json, skin-contracts.v1.json, skin-contracts.v2.json, icon-registry.v1.json (${res.iconCount} icons), screen-catalog.json, and navigation-taxonomy.v1.json to ${androidRepoArg}.`
     );
     console.log(`  canonical-tokens:    ${res.tokensHash}`);
     console.log(`  skin-contracts:      ${res.skinsHash}`);
+    console.log(`  skin-contracts-v2:   ${res.skinsV2Hash}`);
     console.log(`  icon-registry:       ${res.iconsHash}`);
     console.log(`  screen-catalog:      ${res.screenCatalogHash}`);
     console.log(`  navigation-taxonomy: ${res.navigationTaxonomyHash}`);
@@ -964,6 +1047,7 @@ async function main() {
     console.log("[sync-android] OK: Design and Android artifacts are in sync.");
     console.log(`  canonical-tokens:    ${res.hashes.canonicalTokens.design}`);
     console.log(`  skin-contracts:      ${res.hashes.skinContracts.design}`);
+    console.log(`  skin-contracts-v2:   ${res.hashes.skinContractsV2.design}`);
     console.log(`  icon-registry:       ${res.hashes.iconRegistry.design}`);
     console.log(`  screen-catalog:      ${res.hashes.screenCatalog.design}`);
     console.log(
