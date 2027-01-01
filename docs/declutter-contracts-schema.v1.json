@@ -24,7 +24,8 @@
     "areaSearchFilters",
     "appearanceEditors",
     "eepEditor",
-    "parcelEstateAdmin"
+    "parcelEstateAdmin",
+    "wearableHud"
   ],
   "properties": {
     "$schema": {
@@ -894,6 +895,87 @@
         "keepApplyActionPairedWithSection": {
           "type": "boolean",
           "const": true
+        }
+      }
+    },
+    "wearableHud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sharedCompanionTargets", "activeMode", "ambientAodMode"],
+      "properties": {
+        "sharedCompanionTargets": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["wear_os", "apple_widget", "apple_live_activity"]
+          }
+        },
+        "activeMode": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visibleElements",
+            "hiddenElements",
+            "maxInteractiveControls"
+          ],
+          "properties": {
+            "visibleElements": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "hiddenElements": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "maxInteractiveControls": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          }
+        },
+        "ambientAodMode": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visibleElements",
+            "hiddenElements",
+            "hideSecondaryHudChrome",
+            "disableAnimations",
+            "maxInteractiveControls"
+          ],
+          "properties": {
+            "visibleElements": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "hiddenElements": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "hideSecondaryHudChrome": {
+              "type": "boolean",
+              "const": true
+            },
+            "disableAnimations": {
+              "type": "boolean",
+              "const": true
+            },
+            "maxInteractiveControls": {
+              "type": "integer",
+              "const": 0
+            }
+          }
         }
       }
     }
