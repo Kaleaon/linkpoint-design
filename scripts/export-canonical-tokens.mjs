@@ -38,10 +38,51 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const CANONICAL_SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
+
+export const STARGATE_TELEMETRY_KEYS = Object.freeze([
+  "chevronCount",
+  "chevronNarrowWidthThresholdDp",
+  "chevronFullPreferredGapDp",
+  "chevronNarrowMinGapDp",
+  "chevronNarrowMaxGapDp",
+  "chevronTipMaxWidthRatio",
+  "chevronTipMaxHeightRatio",
+  "chevronMaxTipDp",
+  "chevronMinStripHeightDp",
+  "chevronAccentPreferredGapDp",
+  "chevronAccentMaxTipDp",
+  "chevronAccentTipMaxWidthRatio",
+  "notchCount",
+  "notchMinSurfaceWidthDp",
+  "notchMinSurfaceHeightDp",
+  "notchWidthDp",
+  "notchHeightDp",
+  "notchGapDp",
+  "notchTipInsetDp",
+  "notchCenterAlpha",
+  "notchSideAlpha",
+  "headerCompactInlineMinWidthDp",
+  "headerCompactInlineWideWidthDp",
+  "headerCompactInlineStripWideWidthDp",
+  "headerCompactInlineStripCompactWidthDp",
+  "headerCompactInlineStripHeightDp",
+  "headerCompactInlineReadoutMaxWidthDp",
+  "headerCompactHairlineStripMaxWidthDp",
+  "headerCompactHairlineStripHeightDp",
+  "headerFullStripMaxWidthDp",
+  "headerFullStripHeightDp",
+  "desktopMenuStripWideWidthDp",
+  "desktopMenuReadoutBreakpointDp",
+  "desktopMenuMediumBreakpointDp",
+  "desktopMenuStripMinBreakpointDp",
+  "desktopMenuStripMediumWidthDp",
+  "desktopMenuStripCompactWidthDp",
+  "desktopMenuReadoutMaxWidthDp",
+]);
 
 export const PALETTE_COLOR_KEYS = [
   "bg",
@@ -868,9 +909,27 @@ function parseEmToNumber(rawValue, label) {
   return Number(match[1]);
 }
 
+export function convertStargateTelemetry(
+  rawTelemetry,
+  label = "stargateTelemetry"
+) {
+  if (!rawTelemetry || typeof rawTelemetry !== "object") {
+    throw new Error(`Invalid ${label} block in canonical design sources`);
+  }
+  const result = {};
+  for (const key of STARGATE_TELEMETRY_KEYS) {
+    const val = requireFiniteNumber(rawTelemetry[key], `${label}.${key}`);
+    if (val < 0) {
+      throw new Error(`Negative number for ${label}.${key}: ${val}`);
+    }
+    result[key] = val;
+  }
+  return result;
+}
+
 /**
  * Convert a canonical `adaptation.desktopAdaptation` source block into the
- * schema v6 desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
+ * schema v7 desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
  * shadow colors).
  */
 export function convertDesktopAdaptation(
@@ -1194,6 +1253,7 @@ export async function readCanonicalTokenSources({
   }
 
   // Export 21 canonical layouts in deterministic PRIMARY_LAYOUT_KEYS order
+  const customDesktopAdaptationLayoutIds = new Set();
   const layouts = PRIMARY_LAYOUT_KEYS.map((canonicalId) => {
     const layoutDef = LAYOUTS[canonicalId];
     if (!layoutDef) {
@@ -1254,43 +1314,22 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    if (
-      !profileDef.desktopAdaptation ||
-      typeof profileDef.desktopAdaptation !== "object"
-    ) {
-      throw new Error(
-        `Layout "${canonicalId}" missing required desktopAdaptation block in docs/layout-variations.json`
-      );
+    if (profileDef.desktopAdaptation) {
+      customDesktopAdaptationLayoutIds.add(canonicalId);
     }
-    const layoutDesktopAdaptation = convertDesktopAdaptation(
-      profileDef.desktopAdaptation,
-      `layouts.${canonicalId}.desktopAdaptation`
-    );
-    const cornerSmallDp = parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`);
-    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
-    const cornerLargeDp = parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`);
-    const normalizedShadowPolicy = normalizeShadowPolicy(
-      profileDef.shadowPolicy,
-      `${canonicalId}.shadowPolicy`
-    );
-    const desktopAdaptationErrors = validateLayoutDesktopAdaptation(
-      canonicalId,
-      layoutDesktopAdaptation,
-      {
-        cornerProfile: profileDef.cornerProfile,
-        cornerMediumDp,
-        shadowPolicy: normalizedShadowPolicy,
-        borderWidthDp: meta.borderWidthDp,
-        headLook: look.head,
-      }
-    );
-    if (desktopAdaptationErrors.length > 0) {
-      throw new Error(
-        `Layout "${canonicalId}" desktopAdaptation contradicts canonical tokens:\n  - ${desktopAdaptationErrors.join(
-          "\n  - "
-        )}`
-      );
-    }
+    const layoutDesktopAdaptation = profileDef.desktopAdaptation
+      ? convertDesktopAdaptation(
+          profileDef.desktopAdaptation,
+          `layouts.${canonicalId}.desktopAdaptation`
+        )
+      : structuredClone(desktopAdaptation);
+
+    const stargateTelemetry = profileDef.stargateTelemetry
+      ? convertStargateTelemetry(
+          profileDef.stargateTelemetry,
+          `layouts.${canonicalId}.stargateTelemetry`
+        )
+      : null;
 
     const sliderTrackStyle =
       profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
@@ -1354,6 +1393,7 @@ export async function readCanonicalTokenSources({
       motionProfile: profileDef.motionProfile,
       shadowPolicy: normalizedShadowPolicy,
       desktopAdaptation: layoutDesktopAdaptation,
+      ...(stargateTelemetry ? { stargateTelemetry } : {}),
     };
   });
 
@@ -1435,6 +1475,7 @@ export async function readCanonicalTokenSources({
     paletteAliases,
     layouts,
     palettes,
+    customDesktopAdaptationLayoutIds,
   };
 }
 
@@ -1486,15 +1527,15 @@ export async function exportCanonicalTokens({
 }
 
 /**
- * Validate an exported platform-neutral schema v6 token bundle against
- * schemas/canonical-tokens.schema.v6.json.
+ * Validate an exported platform-neutral schema v7 token bundle against
+ * schemas/canonical-tokens.schema.v7.json.
  */
 export function validateCanonicalTokenBundle(
   bundle,
   schemaPath = path.join(
     DEFAULT_REPO_ROOT,
     "schemas",
-    "canonical-tokens.schema.v6.json"
+    "canonical-tokens.schema.v7.json"
   ),
   layoutVariationsPath = path.join(
     DEFAULT_REPO_ROOT,
@@ -1564,7 +1605,7 @@ async function main() {
         "",
         "Options:",
         "  --out <path>             Write canonical-tokens.json to <path> instead of stdout",
-        "  --validate               Validate exported bundle against canonical-tokens.schema.v6.json",
+        "  --validate               Validate exported bundle against canonical-tokens.schema.v7.json",
         "  --check-deterministic    Export twice and verify byte-for-byte determinism",
         "  --source-commit <sha>    Override git commit SHA in provenance metadata",
         "  -h, --help               Show this help message",
@@ -1582,7 +1623,7 @@ async function main() {
     const result = validateCanonicalTokenBundle(bundle);
     if (!result.valid) {
       console.error(
-        `[export-canonical-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
+        `[export-canonical-tokens] Schema v${bundle.schemaVersion} validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);

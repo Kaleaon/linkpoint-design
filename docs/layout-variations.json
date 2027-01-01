@@ -947,7 +947,7 @@
           "panelRadius": 6,
           "controlRadius": 4,
           "borderWidth": 1,
-          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+          "shadow": "0 14px 36px rgba(0, 0, 0, 0.5)"
         },
         "menuBar": {
           "height": 28,
@@ -955,7 +955,7 @@
           "letterSpacing": "0.08em",
           "textTransform": "uppercase",
           "dropdownRadius": 6,
-          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+          "dropdownShadow": "0 12px 28px rgba(0, 0, 0, 0.4)"
         },
         "taskbar": {
           "height": 40,
@@ -966,7 +966,7 @@
         "cameraHud": {
           "panelRadius": 6,
           "buttonRadius": 4,
-          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+          "shadow": "0 8px 20px rgba(0, 0, 0, 0.3)"
         },
         "sweep": {
           "elbowWidth": 30,
@@ -974,6 +974,46 @@
           "accentBand": "primary",
           "showElbowBar": false
         }
+      },
+      "stargateTelemetry": {
+        "chevronCount": 7,
+        "chevronNarrowWidthThresholdDp": 140,
+        "chevronFullPreferredGapDp": 6,
+        "chevronNarrowMinGapDp": 2,
+        "chevronNarrowMaxGapDp": 3,
+        "chevronTipMaxWidthRatio": 0.22,
+        "chevronTipMaxHeightRatio": 0.4,
+        "chevronMaxTipDp": 4,
+        "chevronMinStripHeightDp": 10,
+        "chevronAccentPreferredGapDp": 4,
+        "chevronAccentMaxTipDp": 2.5,
+        "chevronAccentTipMaxWidthRatio": 0.25,
+        "notchCount": 3,
+        "notchMinSurfaceWidthDp": 64,
+        "notchMinSurfaceHeightDp": 20,
+        "notchWidthDp": 8,
+        "notchHeightDp": 2.5,
+        "notchGapDp": 4,
+        "notchTipInsetDp": 2,
+        "notchCenterAlpha": 1.0,
+        "notchSideAlpha": 0.72,
+        "headerCompactInlineMinWidthDp": 480,
+        "headerCompactInlineWideWidthDp": 600,
+        "headerCompactInlineStripWideWidthDp": 112,
+        "headerCompactInlineStripCompactWidthDp": 92,
+        "headerCompactInlineStripHeightDp": 10,
+        "headerCompactInlineReadoutMaxWidthDp": 56,
+        "headerCompactHairlineStripMaxWidthDp": 112,
+        "headerCompactHairlineStripHeightDp": 6,
+        "headerFullStripMaxWidthDp": 168,
+        "headerFullStripHeightDp": 10,
+        "desktopMenuStripWideWidthDp": 96,
+        "desktopMenuReadoutBreakpointDp": 960,
+        "desktopMenuMediumBreakpointDp": 700,
+        "desktopMenuStripMinBreakpointDp": 560,
+        "desktopMenuStripMediumWidthDp": 76,
+        "desktopMenuStripCompactWidthDp": 64,
+        "desktopMenuReadoutMaxWidthDp": 224
       }
     },
     {
