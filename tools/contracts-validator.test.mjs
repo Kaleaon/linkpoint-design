@@ -661,6 +661,124 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
+  it("fails when any of the 4 dynamic icons (check-circle, corner-up-left, dot, volume-1) is removed from icon-registry.v1.json", () => {
+    for (const iconName of [
+      "check-circle",
+      "corner-up-left",
+      "dot",
+      "volume-1",
+    ]) {
+      const tmpRoot = makeTempContractsRepo();
+      try {
+        const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+        const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+        reg.icons = reg.icons.filter((i) => i.lucide !== iconName);
+        fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+        const result = validateIconRegistry(tmpRoot);
+        assert.equal(result.valid, false, `Expected failure for ${iconName}`);
+        assert.ok(
+          result.errors.some((e) =>
+            e.includes(`unmapped Lucide icon "${iconName}"`)
+          ),
+          `Expected unmapped icon error for "${iconName}", got: ${result.errors.join(
+            "; "
+          )}`
+        );
+      } finally {
+        fs.rmSync(tmpRoot, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("fails when an unmapped icon appears in a ternary JSX prop, helper variable, custom object property, or logical fallback", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const fixturePath = path.join(
+        tmpRoot,
+        "docs",
+        "react",
+        "src",
+        "components",
+        "DynamicIconFixture.tsx"
+      );
+      fs.writeFileSync(
+        fixturePath,
+        `export function DynamicIconFixture({ active, status, custom }: { active: boolean; status: string; custom?: { icon?: string } }) {
+  const volumeIcon = status === "low" ? "unmapped-helper-icon" : "volume-2";
+  const rows = [{ chev: active ? "chevron-down" : "unmapped-chev-icon" }];
+  return (
+    <div>
+      <Icon name={active ? "check" : "unmapped-ternary-icon"} size={16} />
+      <Icon name={volumeIcon} size={16} />
+      <Icon name={rows[0].chev} size={16} />
+      <Icon name={custom?.icon || "unmapped-fallback-icon"} size={16} />
+    </div>
+  );
+}
+`
+      );
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      for (const expectedIcon of [
+        "unmapped-ternary-icon",
+        "unmapped-helper-icon",
+        "unmapped-chev-icon",
+        "unmapped-fallback-icon",
+      ]) {
+        assert.ok(
+          result.errors.some((e) =>
+            e.includes(`unmapped Lucide icon "${expectedIcon}"`)
+          ),
+          `Expected unmapped icon error for "${expectedIcon}", got: ${result.errors.join(
+            "; "
+          )}`
+        );
+      }
+      assert.equal(
+        result.errors.some((e) => e.includes('unmapped Lucide icon "low"')),
+        false,
+        "Should not extract condition string literals from ternary tests"
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("ignores unmapped fixture icons in *.test.* files and __tests__ directories", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const testFilePath = path.join(
+        tmpRoot,
+        "docs",
+        "react",
+        "src",
+        "components",
+        "FixtureIcon.test.jsx"
+      );
+      const testsDir = path.join(tmpRoot, "docs", "react", "src", "__tests__");
+      fs.mkdirSync(testsDir, { recursive: true });
+      fs.writeFileSync(
+        testFilePath,
+        `export const T = () => <Icon name="fixture-ignored-test-icon" />;`
+      );
+      fs.writeFileSync(
+        path.join(testsDir, "IconFixture.jsx"),
+        `export const U = () => <Icon name="fixture-ignored-dir-icon" />;`
+      );
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(
+        result.valid,
+        true,
+        `Expected test files to be ignored, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("fails when a wearable companion sub-screen omits offline gating", () => {
     const tmpRoot = makeTempContractsRepo();
     try {
