@@ -16,6 +16,8 @@
     "check:parity": "node scripts/sync-community-themes.mjs --check",
     "check:catalog": "node scripts/validate-screen-catalog.mjs",
     "test:catalog": "node --test scripts/validate-screen-catalog.test.mjs",
+    "check:guardrails": "node scripts/check-ci-guardrails.mjs",
+    "test:guardrails": "node --test scripts/check-ci-guardrails.test.mjs",
     "test:layouts": "node --test tools/validate-layouts.test.mjs",
     "test:schema-validator": "node --test tools/v2-schema-validator.test.mjs",
     "test:contracts": "node --test tools/contracts-validator.test.mjs",
