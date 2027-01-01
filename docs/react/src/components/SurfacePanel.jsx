@@ -14,8 +14,11 @@ const FALLBACK_V = {
   bg: "var(--ktheme-bg)",
   outv: "var(--ktheme-outv)",
   pri: "var(--ktheme-pri)",
+  priC: "var(--ktheme-priC)",
+  onpriC: "var(--ktheme-onpriC)",
   rp: "var(--ktheme-rp)",
   rs: "var(--ktheme-rs)",
+  rl: "var(--ktheme-rl)",
   ink: "var(--ktheme-ink)",
   ink2: "var(--ktheme-ink2)",
 };
@@ -25,6 +28,10 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     as: Component = "div",
     accent,
     pad: padOverride,
+    tone = "default",
+    elevation = "default",
+    shape = "default",
+    borderStyle = "default",
     useDefaultBorder = true,
     allowBorderlessInBrutalist = false,
     allowOnTonal = false,
@@ -54,6 +61,10 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     useDefaultBorder,
     allowBorderlessInBrutalist,
     allowOnTonal,
+    tone,
+    elevation,
+    shape,
+    borderStyle,
   });
 
   const chromeProfile = resolveChromeProfile(layoutId, LK, V);

@@ -20,6 +20,21 @@ RGBA_LITERAL_REGEX = re.compile(
     r"rgba\(\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,/]\s*([^)]+)\)"
 )
 CSS_VAR_DECL_REGEX = re.compile(r"""['"](--[a-zA-Z0-9_-]+)['"]\s*:""")
+SURFACE_PANEL_OPEN_REGEX = re.compile(r"<SurfacePanel\b")
+SURFACE_PANEL_STYLE_ATTR_REGEX = re.compile(r"\bstyle\s*=\s*\{")
+SURFACE_PANEL_FORBIDDEN_PROPS = (
+    "background",
+    "backgroundColor",
+    "border",
+    "borderColor",
+    "borderStyle",
+    "boxShadow",
+    "borderRadius",
+)
+SURFACE_PANEL_FORBIDDEN_PROP_REGEX = re.compile(
+    r"\b(" + "|".join(SURFACE_PANEL_FORBIDDEN_PROPS) + r")\s*:"
+)
+IDENT_ONLY_REGEX = re.compile(r"^\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*$")
 
 # Fallback canonical token set matching docs/react/src/context/ThemeContext.jsx:L23-L90
 # and docs/react/src/theme/computeTheme.js when run outside the repository layout.
@@ -210,6 +225,161 @@ def is_neutral_rgba(r_str, g_str, b_str):
     except ValueError:
         return False
     return (r == 0 and g == 0 and b == 0) or (r == 255 and g == 255 and b == 255)
+
+
+def _has_ignore_comment(line):
+    return "ktheme-ignore" in line or "ktheme-style-lint-disable" in line
+
+
+def _find_matching_brace(text, open_idx):
+    """Return index of matching '}' for '{' at open_idx, skipping strings and comments."""
+    n = len(text)
+    depth = 0
+    i = open_idx
+    in_str = None
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            if nl == -1:
+                return n - 1
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end_c = text.find("*/", i + 2)
+            if end_c == -1:
+                return n - 1
+            i = end_c + 2
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def _find_jsx_tag_end(text, start_idx):
+    """Return index of closing '>' of a JSX opening tag starting at start_idx."""
+    n = len(text)
+    depth = 0
+    i = start_idx
+    in_str = None
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            if nl == -1:
+                return -1
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end_c = text.find("*/", i + 2)
+            if end_c == -1:
+                return -1
+            i = end_c + 2
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        elif ch == ">" and depth == 0:
+            return i
+        i += 1
+    return -1
+
+
+def _scan_style_block_for_overrides(
+    content, block_start, block_end, lines, tag_line_no, violations
+):
+    """Scan a JS style object slice for forbidden SurfacePanel surface-chrome keys."""
+    block = content[block_start:block_end]
+    for prop_match in SURFACE_PANEL_FORBIDDEN_PROP_REGEX.finditer(block):
+        abs_pos = block_start + prop_match.start()
+        line_no = content.count("\n", 0, abs_pos) + 1
+        line_text = lines[line_no - 1]
+        stripped = line_text.strip()
+        if stripped.startswith("//") or stripped.startswith("*"):
+            continue
+        if _has_ignore_comment(line_text) or _has_ignore_comment(
+            lines[tag_line_no - 1]
+        ):
+            continue
+        violations.append(
+            ("surface-panel-override", line_no, stripped, prop_match.group(1))
+        )
+
+
+def check_surface_panel_overrides(content, lines):
+    """Detect inline surface-chrome CSS overrides on <SurfacePanel> elements."""
+    violations = []
+    for m in SURFACE_PANEL_OPEN_REGEX.finditer(content):
+        tag_start = m.start()
+        tag_line_no = content.count("\n", 0, tag_start) + 1
+        tag_line = lines[tag_line_no - 1]
+        stripped_tag_line = tag_line.strip()
+        if stripped_tag_line.startswith("//") or stripped_tag_line.startswith("*"):
+            continue
+        if _has_ignore_comment(tag_line):
+            continue
+
+        tag_end = _find_jsx_tag_end(content, tag_start)
+        if tag_end == -1:
+            continue
+
+        tag_slice = content[tag_start : tag_end + 1]
+        style_match = SURFACE_PANEL_STYLE_ATTR_REGEX.search(tag_slice)
+        if not style_match:
+            continue
+
+        expr_open = tag_start + style_match.end() - 1
+        expr_close = _find_matching_brace(content, expr_open)
+        if expr_close == -1:
+            continue
+
+        inner = content[expr_open + 1 : expr_close]
+        ident_match = IDENT_ONLY_REGEX.match(inner)
+        if ident_match:
+            # Resolve local `const fooStyle = { ... }` declaration if present in file
+            var_name = ident_match.group(1)
+            decl_re = re.compile(
+                r"\b(?:const|let|var)\s+" + re.escape(var_name) + r"\s*=\s*\{"
+            )
+            for decl in decl_re.finditer(content):
+                obj_open = decl.end() - 1
+                obj_close = _find_matching_brace(content, obj_open)
+                if obj_close != -1:
+                    _scan_style_block_for_overrides(
+                        content, obj_open, obj_close + 1, lines, tag_line_no, violations
+                    )
+        else:
+            _scan_style_block_for_overrides(
+                content, expr_open, expr_close + 1, lines, tag_line_no, violations
+            )
+
+    return violations
 
 
 def find_invalid_typography_calls(lines):
@@ -440,7 +610,12 @@ def check_file(filepath, canonical_tokens=None):
             if not is_neutral_rgba(m.group(1), m.group(2), m.group(3)):
                 violations.append(("rgba", idx, stripped, m.group(0)))
 
-    # 4. Detect positional or non-object createTypographyStyle(...) calls
+    # 4. Detect inline surface-chrome overrides on <SurfacePanel>
+    full_content = "".join(lines)
+    if "<SurfacePanel" in full_content:
+        violations.extend(check_surface_panel_overrides(full_content, lines))
+
+    # 5. Detect positional or non-object createTypographyStyle(...) calls
     violations.extend(find_invalid_typography_calls(lines))
 
     return violations
@@ -481,6 +656,15 @@ def main():
                 print(
                     "  Fix:  Replace hardcoded rgba() fill/border with color-mix(in srgb, var(--ktheme-...) <pct>%, transparent) "
                     "or add a 'ktheme-ignore' comment if intentional.\n"
+                )
+            elif kind == "surface-panel-override":
+                print(
+                    f"[ktheme-style-lint] ERROR: Inline SurfacePanel surface-chrome override '{value}' found in {filepath}:{line_no}"
+                )
+                print(f"  Line: {line_content}")
+                print(
+                    "  Fix:  Use semantic SurfacePanel props (tone, elevation, shape, borderStyle, accent) instead of "
+                    "overriding layout-owned surface styles, or add a 'ktheme-ignore' comment if intentional.\n"
                 )
             elif kind == "typography-call":
                 print(
