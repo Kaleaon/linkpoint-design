@@ -2,13 +2,15 @@
 /**
  * Automated Upstream Android Contract Sync (scripts/sync-android-contracts.mjs)
  *
- * Diffs all five shared contract files between Kaleaon/Linkpoint-Android and
+ * Diffs all seven shared contract files between Kaleaon/Linkpoint-Android and
  * Kaleaon/linkpoint-design:
- *   1. canonical-tokens.json      (app/src/main/design-tokens/canonical-tokens.json)
- *   2. icon-registry.v1.json      (app/src/main/design-tokens/icon-registry.v1.json)
- *   3. skin-contracts.v1.json     (app/src/main/design-tokens/skin-contracts.v1.json)
- *   4. screen-catalog.json        (app/src/test/resources/screen-catalog.json)
- *   5. navigation-taxonomy.v1.json (app/src/test/resources/navigation/navigation-taxonomy.v1.json)
+ *   1. canonical-tokens.json       (app/src/main/design-tokens/canonical-tokens.json)
+ *   2. icon-registry.v1.json       (app/src/main/design-tokens/icon-registry.v1.json)
+ *   3. skin-contracts.v1.json      (app/src/main/design-tokens/skin-contracts.v1.json)
+ *   4. skin-contracts.v2.json      (app/src/main/design-tokens/skin-contracts.v2.json)
+ *   5. screen-catalog.json         (app/src/test/resources/screen-catalog.json)
+ *   6. navigation-taxonomy.v1.json (app/src/test/resources/navigation/navigation-taxonomy.v1.json)
+ *   7. declutter-contracts.v1.json (app/src/test/resources/navigation/declutter-contracts.v1.json)
  *
  * Echo-loop protection mirrors tools/sync-config.json so bot-authored mirror
  * refresh commits in Linkpoint-Android are skipped and never re-opened as PRs.
@@ -35,7 +37,11 @@ import {
   mergeIconRegistry,
   stripProvenance,
 } from "./sync-android.mjs";
-import { validateBrandSkinContracts } from "../tools/contracts-validator.mjs";
+import {
+  validateBrandSkinContracts,
+  validateDeclutterContracts,
+  validateSkinContractsV2,
+} from "../tools/contracts-validator.mjs";
 import { validateScreenCatalog } from "./validate-screen-catalog.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -46,18 +52,23 @@ export const ANDROID_CONTRACT_REL_PATHS = Object.freeze({
   canonicalTokens: "app/src/main/design-tokens/canonical-tokens.json",
   iconRegistry: "app/src/main/design-tokens/icon-registry.v1.json",
   skinContracts: "app/src/main/design-tokens/skin-contracts.v1.json",
+  skinContractsV2: "app/src/main/design-tokens/skin-contracts.v2.json",
   screenCatalog: "app/src/test/resources/screen-catalog.json",
   navigationTaxonomy:
     "app/src/test/resources/navigation/navigation-taxonomy.v1.json",
+  declutterContracts:
+    "app/src/test/resources/navigation/declutter-contracts.v1.json",
 });
 
 export const DESIGN_CONTRACT_REL_PATHS = Object.freeze({
   androidOverrides: "docs/shared/android-overrides.json",
   iconRegistry: "docs/icon-registry.v1.json",
   skinContracts: "docs/skin-contracts.v1.json",
+  skinContractsV2: "docs/skin-contracts.v2.json",
   screenCatalog: "docs/screen-catalog.json",
   navigationTaxonomy: "docs/navigation-taxonomy.v1.json",
   navigationTaxonomyJs: "docs/shared/navigationTaxonomy.js",
+  declutterContracts: "docs/declutter-contracts.v1.json",
 });
 
 /**
@@ -214,7 +225,7 @@ function normalizeAndroidUnmodeledEntry(entry) {
 }
 
 /**
- * Diff all five Android contract files against linkpoint-design.
+ * Diff all seven Android contract files against linkpoint-design.
  */
 export async function diffAndroidContracts(
   androidRoot,
@@ -300,6 +311,37 @@ export async function diffAndroidContracts(
     androidDoc: androidSkins,
   };
 
+  // 4. skin-contracts.v2.json
+  const androidSkinsV2Path = path.join(
+    androidRoot,
+    ANDROID_CONTRACT_REL_PATHS.skinContractsV2
+  );
+  const designSkinsV2Path = path.join(
+    designRoot,
+    DESIGN_CONTRACT_REL_PATHS.skinContractsV2
+  );
+  if (fs.existsSync(androidSkinsV2Path) && fs.existsSync(designSkinsV2Path)) {
+    const androidSkinsV2 = stripProvenance(readJson(androidSkinsV2Path));
+    const designSkinsV2 = stripProvenance(readJson(designSkinsV2Path));
+    const designSkinsV2Hash = computeSkinContractsHash(designSkinsV2);
+    const androidSkinsV2Hash = computeSkinContractsHash(androidSkinsV2);
+    contracts.skinContractsV2 = {
+      name: "skin-contracts.v2.json",
+      changed: designSkinsV2Hash !== androidSkinsV2Hash,
+      designHash: designSkinsV2Hash,
+      androidHash: androidSkinsV2Hash,
+      androidDoc: androidSkinsV2,
+    };
+  } else {
+    contracts.skinContractsV2 = {
+      name: "skin-contracts.v2.json",
+      changed: false,
+      designHash: null,
+      androidHash: null,
+      androidDoc: null,
+    };
+  }
+
   // 4. screen-catalog.json
   const androidCatalog = stripProvenance(
     readJson(path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.screenCatalog))
@@ -372,6 +414,45 @@ export async function diffAndroidContracts(
     androidTabs,
   };
 
+  // 7. declutter-contracts.v1.json
+  const androidDeclutterPath = path.join(
+    androidRoot,
+    ANDROID_CONTRACT_REL_PATHS.declutterContracts
+  );
+  const designDeclutter = stripProvenance(
+    readJson(
+      path.join(designRoot, DESIGN_CONTRACT_REL_PATHS.declutterContracts)
+    )
+  );
+  const designDeclutterHash = computeJsonContentHash(designDeclutter);
+  if (fs.existsSync(androidDeclutterPath)) {
+    const androidDeclutter = stripProvenance(readJson(androidDeclutterPath));
+    // Preserve upstream-only sections (e.g. buildStudio, eepEditor, wearableHud)
+    // when syncing a partial Android declutter snapshot.
+    const mergedDeclutter = {
+      ...designDeclutter,
+      ...androidDeclutter,
+    };
+    const mergedDeclutterHash = computeJsonContentHash(mergedDeclutter);
+    contracts.declutterContracts = {
+      name: "declutter-contracts.v1.json",
+      changed: designDeclutterHash !== mergedDeclutterHash,
+      designHash: designDeclutterHash,
+      androidHash: computeJsonContentHash(androidDeclutter),
+      mergedHash: mergedDeclutterHash,
+      mergedDoc: mergedDeclutter,
+    };
+  } else {
+    contracts.declutterContracts = {
+      name: "declutter-contracts.v1.json",
+      changed: false,
+      designHash: designDeclutterHash,
+      androidHash: designDeclutterHash,
+      mergedHash: designDeclutterHash,
+      mergedDoc: designDeclutter,
+    };
+  }
+
   const changedContracts = Object.values(contracts).filter((c) => c.changed);
   return {
     changed: changedContracts.length > 0,
@@ -419,6 +500,19 @@ export async function applyAndroidContractSync(
     );
     writeJson(skinsPath, diff.contracts.skinContracts.androidDoc);
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.skinContracts);
+  }
+
+  // 4. skin-contracts.v2.json
+  if (
+    diff.contracts.skinContractsV2?.changed &&
+    diff.contracts.skinContractsV2.androidDoc
+  ) {
+    const skinsV2Path = path.join(
+      designRoot,
+      DESIGN_CONTRACT_REL_PATHS.skinContractsV2
+    );
+    writeJson(skinsV2Path, diff.contracts.skinContractsV2.androidDoc);
+    updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.skinContractsV2);
   }
 
   // 4. screen-catalog.json (append newly captured Android-only unmodeled screens)
@@ -469,14 +563,26 @@ export async function applyAndroidContractSync(
     );
   }
 
+  // 7. declutter-contracts.v1.json
+  if (diff.contracts.declutterContracts.changed) {
+    const declutterPath = path.join(
+      designRoot,
+      DESIGN_CONTRACT_REL_PATHS.declutterContracts
+    );
+    writeJson(declutterPath, diff.contracts.declutterContracts.mergedDoc);
+    updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.declutterContracts);
+  }
+
   return { diff, updatedFiles };
 }
 
 /**
- * Run all three linkpoint-design contract validators and return structured results.
+ * Run all linkpoint-design contract validators and return structured results.
  */
 export async function runDesignValidators(designRoot = DEFAULT_DESIGN_ROOT) {
   const contractsResult = validateBrandSkinContracts(designRoot);
+  const contractsV2Result = validateSkinContractsV2(designRoot);
+  const declutterResult = validateDeclutterContracts(designRoot);
   const catalogResult = await validateScreenCatalog({ rootDir: designRoot });
   const tokensBundle = await exportAndroidTokens({
     repoRoot: designRoot,
@@ -484,14 +590,26 @@ export async function runDesignValidators(designRoot = DEFAULT_DESIGN_ROOT) {
   });
   const tokensResult = validateAndroidTokenBundle(
     tokensBundle,
-    path.join(designRoot, "schemas", "android-canonical-tokens.schema.v6.json")
+    path.join(designRoot, "schemas", "android-canonical-tokens.schema.v7.json")
   );
 
   return {
-    allPassed: contractsResult.valid && catalogResult.ok && tokensResult.valid,
+    allPassed:
+      contractsResult.valid &&
+      contractsV2Result.valid &&
+      declutterResult.valid &&
+      catalogResult.ok &&
+      tokensResult.valid,
     contracts: {
-      ok: contractsResult.valid,
-      errors: contractsResult.errors,
+      ok:
+        contractsResult.valid &&
+        contractsV2Result.valid &&
+        declutterResult.valid,
+      errors: [
+        ...contractsResult.errors,
+        ...contractsV2Result.errors,
+        ...declutterResult.errors,
+      ],
       counts: {
         icons: contractsResult.icons.counts.totalIcons,
         shaders: contractsResult.skins.counts.shaders,
@@ -554,6 +672,13 @@ export function formatSyncPrBody({
     `| \`skin-contracts.v1.json\` | ${
       c.skinContracts.changed ? "Updated" : "In sync"
     } | hash \`${c.skinContracts.androidHash.slice(0, 19)}...\` |`,
+    `| \`skin-contracts.v2.json\` | ${
+      c.skinContractsV2?.changed ? "Updated" : "In sync"
+    } | ${
+      c.skinContractsV2?.androidHash
+        ? `hash \`${c.skinContractsV2.androidHash.slice(0, 19)}...\``
+        : "n/a"
+    } |`,
     `| \`screen-catalog.json\` | ${
       c.screenCatalog.changed ? "Updated" : "In sync"
     } | +${c.screenCatalog.addedScreens.length} unmodeled screen(s) |`,
@@ -564,6 +689,9 @@ export function formatSyncPrBody({
         ? ", rail/tab IDs updated"
         : ""
     } |`,
+    `| \`declutter-contracts.v1.json\` | ${
+      c.declutterContracts.changed ? "Updated" : "In sync"
+    } | hash \`${c.declutterContracts.mergedHash.slice(0, 19)}...\` |`,
     ""
   );
 
@@ -725,7 +853,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "[sync-android-contracts] OK: All five contracts are in sync with Linkpoint-Android."
+    "[sync-android-contracts] OK: All seven contracts are in sync with Linkpoint-Android."
   );
 }
 

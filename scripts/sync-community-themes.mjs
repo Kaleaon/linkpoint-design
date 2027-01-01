@@ -224,6 +224,7 @@ export function runSync({
         f !== "skin-contracts.v1.json" &&
         f !== "skin-contracts.v2.json" &&
         f !== "screen-catalog.json" &&
+        f !== "android-overlay-allowlist.json" &&
         f !== "navigation-taxonomy.v1.json" &&
         f !== "declutter-contracts.v1.json" &&
         f !== "motion-contracts.v1.json" &&

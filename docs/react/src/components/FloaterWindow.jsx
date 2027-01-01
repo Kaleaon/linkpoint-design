@@ -6,6 +6,8 @@ import DirectionalPad from "./DirectionalPad.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import FocusableScrollRegion from "./FocusableScrollRegion.jsx";
 import {
+  CHAMFER_MODES,
+  chamferClipPath,
   floaterWindowChromeStyle,
   retroBevelRaised,
   resolveChromeProfile,
@@ -169,16 +171,20 @@ function FloaterWindow({
           ? {
               border: "1px solid currentColor",
               borderRadius: "0px",
-              clipPath:
-                "polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px)",
+              clipPath: chamferClipPath(
+                "4px",
+                CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+              ),
               opacity: 0.92,
             }
           : isCyberpunk
             ? {
                 border: `${cyberpunkBorderWidth}px solid currentColor`,
                 borderRadius: "0px",
-                clipPath:
-                  "polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))",
+                clipPath: chamferClipPath(
+                  "4px",
+                  CHAMFER_MODES.ASYMMETRIC_TWO_CORNER
+                ),
                 background: "transparent",
                 opacity: 0.96,
               }

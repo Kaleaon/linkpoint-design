@@ -17,7 +17,43 @@
       "sliderTrackStyle": "SHARP",
       "loginHeaderStyle": "METRO_PIVOT",
       "previewCardChrome": "METRO_FLAT",
-      "description": "High-contrast Windows Phone Metro layout on pure-black #000000 void with flat zero-shadow surfaces, strict 0px sharp corners, single-accent discipline, and lowercase pivot headers."
+      "description": "High-contrast Windows Phone Metro layout on pure-black #000000 void with flat zero-shadow surfaces, strict 0px sharp corners, single-accent discipline, and lowercase pivot headers.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "flat",
+          "cornerStyle": "sharp",
+          "panelRadius": 0,
+          "controlRadius": 0,
+          "borderWidth": 0,
+          "shadow": "none"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.02em",
+          "textTransform": "lowercase",
+          "dropdownRadius": 0,
+          "dropdownShadow": "none"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "none"
+        },
+        "sweep": {
+          "elbowWidth": 26,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "lcars",
@@ -35,7 +71,43 @@
       "sliderTrackStyle": "SEGMENTED_PILLS",
       "loginHeaderStyle": "LCARS_ELBOW",
       "previewCardChrome": "LCARS_CAP",
-      "description": "Authentic Star Trek LCARS console layout on pure-black #000000 void with true elliptical elbows, flat opaque structural bars, 999px pill rounding on outer end caps only, and condensed uppercase Antonio typography."
+      "description": "Authentic Star Trek LCARS console layout on pure-black #000000 void with true elliptical elbows, flat opaque structural bars, 999px pill rounding on outer end caps only, and condensed uppercase Antonio typography.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "lcars-elbow",
+          "cornerStyle": "pill",
+          "panelRadius": 22,
+          "controlRadius": 999,
+          "borderWidth": 0,
+          "shadow": "none"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.12em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 12,
+          "dropdownShadow": "none"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 999,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 999
+        },
+        "cameraHud": {
+          "panelRadius": 16,
+          "buttonRadius": 999,
+          "shadow": "none"
+        },
+        "sweep": {
+          "elbowWidth": 36,
+          "titleCapRadius": "999px",
+          "accentBand": "primary",
+          "showElbowBar": true
+        }
+      }
     },
     {
       "id": "frutiger_aero",
@@ -53,7 +125,43 @@
       "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "FRUTIGER_AERO_GLOSS",
       "previewCardChrome": "FRUTIGER_AERO_GLOSS",
-      "description": "Glossy Frutiger Aero layout with 12-18px curved corners, comfortable padding, and soft translucent panels."
+      "description": "Glossy Frutiger Aero layout with 12-18px curved corners, comfortable padding, and soft translucent panels.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "glass",
+          "cornerStyle": "rounded",
+          "panelRadius": 16,
+          "controlRadius": 12,
+          "borderWidth": 1,
+          "shadow": "0 12px 32px rgba(0,0,0,0.22)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.06em",
+          "textTransform": "none",
+          "dropdownRadius": 12,
+          "dropdownShadow": "0 10px 28px rgba(0,0,0,0.25)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 12,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 12
+        },
+        "cameraHud": {
+          "panelRadius": 16,
+          "buttonRadius": 10,
+          "shadow": "0 8px 20px rgba(0,0,0,0.2)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "10px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "art_deco",
@@ -71,7 +179,43 @@
       "sliderTrackStyle": "HAIRLINE",
       "loginHeaderStyle": "ART_DECO_RULE",
       "previewCardChrome": "ART_DECO_STEPPED",
-      "description": "Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing."
+      "description": "Architectural Art Deco layout with hairline rules, sharp geometric angles, and wide letter-spacing.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "geometric-stepped",
+          "cornerStyle": "sharp",
+          "panelRadius": 0,
+          "controlRadius": 0,
+          "borderWidth": 1,
+          "shadow": "0 16px 40px rgba(0,0,0,0.75)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.18em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 0,
+          "dropdownShadow": "0 14px 30px rgba(0,0,0,0.7)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "0 8px 24px rgba(0,0,0,0.6)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "terminal",
@@ -90,7 +234,43 @@
       "sliderTrackStyle": "SEGMENTED_BLOCKS",
       "loginHeaderStyle": "TERMINAL_BANNER",
       "previewCardChrome": "CRT_TERMINAL",
-      "description": "Dense command terminal grid with monospaced typography, tight line heights, and prompt indicators."
+      "description": "Dense command terminal grid with monospaced typography, tight line heights, and prompt indicators.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "terminal-bar",
+          "cornerStyle": "sharp",
+          "panelRadius": 4,
+          "controlRadius": 4,
+          "borderWidth": 1,
+          "shadow": "0 12px 32px rgba(0,0,0,0.6)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.1em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 4,
+          "dropdownShadow": "0 12px 30px rgba(0,0,0,0.6)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 4,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 4
+        },
+        "cameraHud": {
+          "panelRadius": 4,
+          "buttonRadius": 4,
+          "shadow": "0 8px 20px rgba(0,0,0,0.5)"
+        },
+        "sweep": {
+          "elbowWidth": 28,
+          "titleCapRadius": "4px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "modern_glass",
@@ -108,7 +288,43 @@
       "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "LIQUID_GLASS_PILL",
       "previewCardChrome": "LIQUID_GLASS",
-      "description": "Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations."
+      "description": "Modern frosted glass layout with deep curvature, subtle glowing borders, and fluid animations.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "glass",
+          "cornerStyle": "rounded",
+          "panelRadius": 18,
+          "controlRadius": 14,
+          "borderWidth": 1,
+          "shadow": "0 10px 26px rgba(0,0,0,0.2)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.06em",
+          "textTransform": "none",
+          "dropdownRadius": 14,
+          "dropdownShadow": "0 8px 20px rgba(0,0,0,0.18)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 14,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 14
+        },
+        "cameraHud": {
+          "panelRadius": 18,
+          "buttonRadius": 14,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "18px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "material3",
@@ -126,7 +342,43 @@
       "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "M3_EXPRESSIVE_PILL",
       "previewCardChrome": "STANDARD",
-      "description": "Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic color integration."
+      "description": "Material Design 3 layout with rounded pill containers, expressive tonal elevation, and dynamic color integration.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "standard",
+          "cornerStyle": "rounded",
+          "panelRadius": 24,
+          "controlRadius": 12,
+          "borderWidth": 0,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0em",
+          "textTransform": "none",
+          "dropdownRadius": 16,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 16,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 16
+        },
+        "cameraHud": {
+          "panelRadius": 20,
+          "buttonRadius": 12,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "10px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "cyberpunk",
@@ -144,7 +396,43 @@
       "sliderTrackStyle": "CHAMFERED",
       "loginHeaderStyle": "CYBERPUNK_HUD",
       "previewCardChrome": "CYBERPUNK_CHAMFER",
-      "description": "High-tech dystopian cyberpunk layout with wireframe borders, chamfered cuts, and HUD telemetry rails."
+      "description": "High-tech dystopian cyberpunk layout with wireframe borders, chamfered cuts, and HUD telemetry rails.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "geometric-stepped",
+          "cornerStyle": "sharp",
+          "panelRadius": 0,
+          "controlRadius": 0,
+          "borderWidth": 1,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.08em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 0,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "press",
@@ -162,7 +450,43 @@
       "sliderTrackStyle": "HAIRLINE",
       "loginHeaderStyle": "EDITORIAL_RULES",
       "previewCardChrome": "SWISS_HAIRLINE",
-      "description": "Editorial layout with high-legibility serif body typography, 2px micro-radii, and generous leading for bright sunlight and reading mode."
+      "description": "Editorial layout with high-legibility serif body typography, 2px micro-radii, and generous leading for bright sunlight and reading mode.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "editorial",
+          "cornerStyle": "quiet",
+          "panelRadius": 3,
+          "controlRadius": 2,
+          "borderWidth": 1,
+          "shadow": "0 6px 16px rgba(0,0,0,0.15)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.08em",
+          "textTransform": "none",
+          "dropdownRadius": 3,
+          "dropdownShadow": "0 8px 20px rgba(0,0,0,0.15)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 2,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 2
+        },
+        "cameraHud": {
+          "panelRadius": 3,
+          "buttonRadius": 2,
+          "shadow": "0 4px 12px rgba(0,0,0,0.12)"
+        },
+        "sweep": {
+          "elbowWidth": 26,
+          "titleCapRadius": "3px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "pipboy",
@@ -181,7 +505,43 @@
       "sliderTrackStyle": "SEGMENTED_BLOCKS",
       "loginHeaderStyle": "PIP_BOY_CONSOLE",
       "previewCardChrome": "CRT_TERMINAL",
-      "description": "Wrist-mounted computer layout: olive metal casing with corner screws, side tuning knob, and recessed CRT viewport; subtle scanline overlay and phosphor glow preserving >=4.5:1 readability; chunky raised selector keys with an unmistakable lit active lamp; monospaced typography and consistent 2px corners."
+      "description": "Wrist-mounted computer layout: olive metal casing with corner screws, side tuning knob, and recessed CRT viewport; subtle scanline overlay and phosphor glow preserving >=4.5:1 readability; chunky raised selector keys with an unmistakable lit active lamp; monospaced typography and consistent 2px corners.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "terminal-bar",
+          "cornerStyle": "sharp",
+          "panelRadius": 2,
+          "controlRadius": 2,
+          "borderWidth": 1.5,
+          "shadow": "0 12px 32px rgba(0,0,0,0.6)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.1em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 2,
+          "dropdownShadow": "0 12px 30px rgba(0,0,0,0.6)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 2,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 2
+        },
+        "cameraHud": {
+          "panelRadius": 2,
+          "buttonRadius": 2,
+          "shadow": "0 8px 20px rgba(0,0,0,0.5)"
+        },
+        "sweep": {
+          "elbowWidth": 28,
+          "titleCapRadius": "2px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "swiss",
@@ -199,7 +559,43 @@
       "sliderTrackStyle": "HAIRLINE",
       "loginHeaderStyle": "SWISS_GRID_RULE",
       "previewCardChrome": "SWISS_HAIRLINE",
-      "description": "International Typographic Style layout: strict column grid on a left rail, grotesque type, hairline rules, one accent colour, and zero rounding."
+      "description": "International Typographic Style layout: strict column grid on a left rail, grotesque type, hairline rules, one accent colour, and zero rounding.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "rule",
+          "cornerStyle": "sharp",
+          "panelRadius": 0,
+          "controlRadius": 0,
+          "borderWidth": 1,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.02em",
+          "textTransform": "none",
+          "dropdownRadius": 0,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 26,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "brutalist",
@@ -218,7 +614,43 @@
       "sliderTrackStyle": "SHARP",
       "loginHeaderStyle": "BRUTALIST_BLOCK",
       "previewCardChrome": "BRUTALIST_FRAME",
-      "description": "Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type with mono display — the structure is the decoration."
+      "description": "Raw web brutalism: hard 1px boxes, no rounding, no shadows, system type with mono display — the structure is the decoration.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "flat",
+          "cornerStyle": "sharp",
+          "panelRadius": 0,
+          "controlRadius": 0,
+          "borderWidth": 1,
+          "shadow": "none"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 0,
+          "dropdownShadow": "none"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "none"
+        },
+        "sweep": {
+          "elbowWidth": 26,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "skeuomorph",
@@ -236,7 +668,43 @@
       "sliderTrackStyle": "TACTILE_GROOVE",
       "loginHeaderStyle": "SKEUOMORPH_BEZEL",
       "previewCardChrome": "SKEUOMORPH_TACTILE",
-      "description": "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press."
+      "description": "Pre-flat mobile chrome: deep rounded corners, filled segmented controls, and soft physical surfaces that look like things you press.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "standard",
+          "cornerStyle": "rounded",
+          "panelRadius": 12,
+          "controlRadius": 10,
+          "borderWidth": 1,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.01em",
+          "textTransform": "none",
+          "dropdownRadius": 12,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 8,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 8
+        },
+        "cameraHud": {
+          "panelRadius": 10,
+          "buttonRadius": 8,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "12px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "retro_os",
@@ -254,7 +722,43 @@
       "sliderTrackStyle": "TACTILE_GROOVE",
       "loginHeaderStyle": "WIN95_TITLEBAR",
       "previewCardChrome": "BEVEL_3D",
-      "description": "Windows 98 / Retro OS desktop layout: authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars, sharp 0px corners, modernized ergonomic hit targets, and crisp high-contrast dotted keyboard focus rings."
+      "description": "Windows 98 / Retro OS desktop layout: authentic directional 3D bevels (light top/left, dark bottom/right, inverted inset when active/pressed), classic navy title bars, sharp 0px corners, modernized ergonomic hit targets, and crisp high-contrast dotted keyboard focus rings.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 32,
+          "headerStyle": "standard",
+          "cornerStyle": "sharp",
+          "panelRadius": 0,
+          "controlRadius": 0,
+          "borderWidth": 1.5,
+          "shadow": "none"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.02em",
+          "textTransform": "none",
+          "dropdownRadius": 0,
+          "dropdownShadow": "none"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "none"
+        },
+        "sweep": {
+          "elbowWidth": 28,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "polished",
@@ -272,7 +776,43 @@
       "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "DOCK_PILL",
       "previewCardChrome": "STANDARD",
-      "description": "Rounded glass dock, soft translucent surfaces, and airy comfortable spacing decoupled from color palettes."
+      "description": "Rounded glass dock, soft translucent surfaces, and airy comfortable spacing decoupled from color palettes.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "glass",
+          "cornerStyle": "rounded",
+          "panelRadius": 16,
+          "controlRadius": 10,
+          "borderWidth": 1,
+          "shadow": "0 12px 28px rgba(0,0,0,0.18)"
+        },
+        "menuBar": {
+          "height": 32,
+          "fontSize": 11,
+          "letterSpacing": "0.02em",
+          "textTransform": "none",
+          "dropdownRadius": 16,
+          "dropdownShadow": "0 10px 24px rgba(0,0,0,0.18)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 12,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 12
+        },
+        "cameraHud": {
+          "panelRadius": 16,
+          "buttonRadius": 10,
+          "shadow": "0 8px 20px rgba(0,0,0,0.15)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "10px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "orbital",
@@ -290,7 +830,43 @@
       "sliderTrackStyle": "SEGMENTED_PILLS",
       "loginHeaderStyle": "ORBITAL_BEACON",
       "previewCardChrome": "LIQUID_GLASS",
-      "description": "Floating translucent canopy, pill capsule chips, and wide 3D viewport with expressive motion."
+      "description": "Floating translucent canopy, pill capsule chips, and wide 3D viewport with expressive motion.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "glass",
+          "cornerStyle": "pill",
+          "panelRadius": 26,
+          "controlRadius": 999,
+          "borderWidth": 1,
+          "shadow": "0 12px 28px rgba(0,0,0,0.18)"
+        },
+        "menuBar": {
+          "height": 32,
+          "fontSize": 11,
+          "letterSpacing": "0.06em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 20,
+          "dropdownShadow": "0 10px 24px rgba(0,0,0,0.18)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 999,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 999
+        },
+        "cameraHud": {
+          "panelRadius": 20,
+          "buttonRadius": 999,
+          "shadow": "0 8px 20px rgba(0,0,0,0.15)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "10px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "compact",
@@ -305,10 +881,46 @@
       "headLook": "stack",
       "segLook": "fill",
       "shadowPolicy": "elevated",
-      "sliderTrackStyle": "SHARP",
+      "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "COMPACT_STRIP",
       "previewCardChrome": "STANDARD",
-      "description": "Ultra-slim spatial dock and rail with tight chrome and compact spacing to maximize world area."
+      "description": "Ultra-slim spatial dock and rail with tight chrome and compact spacing to maximize world area.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 24,
+          "headerStyle": "standard",
+          "cornerStyle": "rounded",
+          "panelRadius": 4,
+          "controlRadius": 6,
+          "borderWidth": 1,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 26,
+          "fontSize": 11,
+          "letterSpacing": "0.02em",
+          "textTransform": "none",
+          "dropdownRadius": 10,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 6,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 6
+        },
+        "cameraHud": {
+          "panelRadius": 10,
+          "buttonRadius": 6,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "4px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "stargate",
@@ -326,7 +938,83 @@
       "sliderTrackStyle": "CHAMFERED",
       "loginHeaderStyle": "STARGATE_CHEVRONS",
       "previewCardChrome": "STARGATE_COMMAND",
-      "description": "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock with expressive motion."
+      "description": "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock with expressive motion.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "stargate-tactical",
+          "cornerStyle": "sharp",
+          "panelRadius": 6,
+          "controlRadius": 4,
+          "borderWidth": 1,
+          "shadow": "0 14px 36px rgba(0, 0, 0, 0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.08em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 6,
+          "dropdownShadow": "0 12px 28px rgba(0, 0, 0, 0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 4,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 4
+        },
+        "cameraHud": {
+          "panelRadius": 6,
+          "buttonRadius": 4,
+          "shadow": "0 8px 20px rgba(0, 0, 0, 0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "4px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      },
+      "stargateTelemetry": {
+        "chevronCount": 7,
+        "chevronNarrowWidthThresholdDp": 140,
+        "chevronFullPreferredGapDp": 6,
+        "chevronNarrowMinGapDp": 2,
+        "chevronNarrowMaxGapDp": 3,
+        "chevronTipMaxWidthRatio": 0.22,
+        "chevronTipMaxHeightRatio": 0.4,
+        "chevronMaxTipDp": 4,
+        "chevronMinStripHeightDp": 10,
+        "chevronAccentPreferredGapDp": 4,
+        "chevronAccentMaxTipDp": 2.5,
+        "chevronAccentTipMaxWidthRatio": 0.25,
+        "notchCount": 3,
+        "notchMinSurfaceWidthDp": 64,
+        "notchMinSurfaceHeightDp": 20,
+        "notchWidthDp": 8,
+        "notchHeightDp": 2.5,
+        "notchGapDp": 4,
+        "notchTipInsetDp": 2,
+        "notchCenterAlpha": 1.0,
+        "notchSideAlpha": 0.72,
+        "headerCompactInlineMinWidthDp": 480,
+        "headerCompactInlineWideWidthDp": 600,
+        "headerCompactInlineStripWideWidthDp": 112,
+        "headerCompactInlineStripCompactWidthDp": 92,
+        "headerCompactInlineStripHeightDp": 10,
+        "headerCompactInlineReadoutMaxWidthDp": 56,
+        "headerCompactHairlineStripMaxWidthDp": 112,
+        "headerCompactHairlineStripHeightDp": 6,
+        "headerFullStripMaxWidthDp": 168,
+        "headerFullStripHeightDp": 10,
+        "desktopMenuStripWideWidthDp": 96,
+        "desktopMenuReadoutBreakpointDp": 960,
+        "desktopMenuMediumBreakpointDp": 700,
+        "desktopMenuStripMinBreakpointDp": 560,
+        "desktopMenuStripMediumWidthDp": 76,
+        "desktopMenuStripCompactWidthDp": 64,
+        "desktopMenuReadoutMaxWidthDp": 224
+      }
     },
     {
       "id": "winamp",
@@ -345,7 +1033,43 @@
       "sliderTrackStyle": "TACTILE_GROOVE",
       "loginHeaderStyle": "WINAMP_DECK",
       "previewCardChrome": "BEVEL_3D",
-      "description": "3D beveled audio chassis with compact monospaced readout, sharp micro-corners, and transport dock."
+      "description": "3D beveled audio chassis with compact monospaced readout, sharp micro-corners, and transport dock.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "standard",
+          "cornerStyle": "sharp",
+          "panelRadius": 2,
+          "controlRadius": 2,
+          "borderWidth": 1.5,
+          "shadow": "none"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.06em",
+          "textTransform": "uppercase",
+          "dropdownRadius": 0,
+          "dropdownShadow": "none"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 0,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 0
+        },
+        "cameraHud": {
+          "panelRadius": 0,
+          "buttonRadius": 0,
+          "shadow": "none"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "0px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "psp_xmb",
@@ -363,7 +1087,43 @@
       "sliderTrackStyle": "HAIRLINE",
       "loginHeaderStyle": "PSP_XMB_DOT",
       "previewCardChrome": "PSP_XMB_FROSTED",
-      "description": "Cross-Media icon bar floating over serene wave ribbons with pivot headers and text segmented controls."
+      "description": "Cross-Media icon bar floating over serene wave ribbons with pivot headers and text segmented controls.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 26,
+          "headerStyle": "standard",
+          "cornerStyle": "rounded",
+          "panelRadius": 12,
+          "controlRadius": 999,
+          "borderWidth": 0,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.04em",
+          "textTransform": "none",
+          "dropdownRadius": 12,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 8,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 8
+        },
+        "cameraHud": {
+          "panelRadius": 12,
+          "buttonRadius": 8,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "12px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     },
     {
       "id": "mac_aqua",
@@ -381,7 +1141,43 @@
       "sliderTrackStyle": "TACTILE_GROOVE",
       "loginHeaderStyle": "MAC_AQUA_TITLEBAR",
       "previewCardChrome": "MAC_AQUA_PINSTRIPE",
-      "description": "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock with rounded corners."
+      "description": "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock with rounded corners.",
+      "desktopAdaptation": {
+        "windowChrome": {
+          "titleBarHeight": 28,
+          "headerStyle": "standard",
+          "cornerStyle": "rounded",
+          "panelRadius": 12,
+          "controlRadius": 8,
+          "borderWidth": 1,
+          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+        },
+        "menuBar": {
+          "height": 28,
+          "fontSize": 11,
+          "letterSpacing": "0.01em",
+          "textTransform": "none",
+          "dropdownRadius": 12,
+          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+        },
+        "taskbar": {
+          "height": 40,
+          "buttonRadius": 10,
+          "dockAlignment": "left",
+          "quickChatBorderRadius": 10
+        },
+        "cameraHud": {
+          "panelRadius": 12,
+          "buttonRadius": 8,
+          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+        },
+        "sweep": {
+          "elbowWidth": 30,
+          "titleCapRadius": "12px",
+          "accentBand": "primary",
+          "showElbowBar": false
+        }
+      }
     }
   ],
   "schemaVersion": 4,

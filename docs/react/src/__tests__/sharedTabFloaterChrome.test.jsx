@@ -580,4 +580,93 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
 
     unmount();
   });
+
+  it("renders SKEUOMORPH desktop floater chrome with tactile bevel sheen, soft elevation, disabled scaling, and High Contrast rim floor", () => {
+    const darkTokens = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "ink",
+      screen: "Chat",
+      device: "desk",
+    });
+    const lightTokens = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "paper",
+      screen: "Chat",
+      device: "desk",
+    });
+
+    const darkActive = floaterWindowChromeStyle(darkTokens.V, darkTokens.LK, {
+      isActive: true,
+      isShaded: false,
+      layoutId: "skeuomorph",
+    });
+    expect(darkActive.border).toBe(`1px solid ${darkTokens.V.pri}`);
+    expect(darkActive.borderRadius).toBe("12px");
+    expect(darkActive.backgroundImage).toContain("rgba(255,255,255,0.08)");
+    expect(darkActive.backgroundImage).toContain("rgba(0,0,0,0.12)");
+    expect(darkActive.boxShadow).toContain(
+      "inset 0 1px 0 rgba(255,255,255,0.22)"
+    );
+    expect(darkActive.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.34)");
+    expect(darkActive.boxShadow).toContain("0 14px 36px");
+
+    const lightActive = floaterWindowChromeStyle(
+      lightTokens.V,
+      lightTokens.LK,
+      {
+        isActive: true,
+        isShaded: false,
+        layoutId: "skeuomorph",
+      }
+    );
+    expect(lightActive.borderRadius).toBe("12px");
+    expect(lightActive.backgroundImage).toContain("rgba(255,255,255,0.14)");
+    expect(lightActive.backgroundImage).toContain("rgba(0,0,0,0.08)");
+    expect(lightActive.boxShadow).toContain(
+      "inset 0 1px 0 rgba(255,255,255,0.42)"
+    );
+    expect(lightActive.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.24)");
+
+    const shaded = floaterWindowChromeStyle(darkTokens.V, darkTokens.LK, {
+      isActive: false,
+      isShaded: true,
+      layoutId: "skeuomorph",
+    });
+    expect(shaded.borderRadius).toBe("10px");
+    expect(shaded.border).toBe(`1px solid ${darkTokens.V.outv}`);
+    expect(shaded.boxShadow).toContain("0 6px 18px");
+
+    // Disabled state honors tactileBevel.disabledAlphaScale (0.38)
+    const disabled = floaterWindowChromeStyle(darkTokens.V, darkTokens.LK, {
+      isActive: true,
+      isShaded: false,
+      layoutId: "skeuomorph",
+      disabled: true,
+    });
+    expect(disabled.backgroundImage).toContain("rgba(255,255,255,0.0304)");
+    expect(disabled.backgroundImage).toContain("rgba(0,0,0,0.0456)");
+    expect(disabled.boxShadow).toContain(
+      "inset 0 1px 0 rgba(255,255,255,0.0836)"
+    );
+    expect(disabled.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.1292)");
+
+    // High contrast honors highContrastAlphaScale (0) and highContrastRimWidthFloor (2)
+    const hc = floaterWindowChromeStyle(darkTokens.V, darkTokens.LK, {
+      isActive: true,
+      isShaded: false,
+      layoutId: "skeuomorph",
+      highContrast: true,
+    });
+    expect(hc.border).toBe(`2px solid ${darkTokens.V.pri}`);
+    expect(hc.backgroundImage).toBe("none");
+    expect(hc.boxShadow).toBe("none");
+
+    const rendered = renderFloaterWithLayout("skeuomorph", true, "ink");
+    const win = rendered.container.querySelector('[data-floater-id="Chat"]');
+    expect(win).toBeTruthy();
+    expect(win.getAttribute("data-chrome-profile")).toBe("SKEUOMORPH");
+    expect(win.style.borderRadius).toBe("12px");
+    expect(win.style.backgroundImage).toContain("linear-gradient");
+    rendered.unmount();
+  });
 });

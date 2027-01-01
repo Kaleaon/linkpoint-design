@@ -28,7 +28,8 @@
           "code": "· 03"
         }
       ],
-      "appleSource": "ChatScreenView.swift"
+      "appleSource": "ChatScreenView.swift",
+      "androidSource": "ChatScreen.kt"
     },
     {
       "id": "Friends",
@@ -56,7 +57,8 @@
           "code": "· 03"
         }
       ],
-      "appleSource": "FriendsScreenView.swift"
+      "appleSource": "FriendsScreenView.swift",
+      "androidSource": "PeopleScreens.kt"
     },
     {
       "id": "Radar",
@@ -80,7 +82,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "RadarParity.swift"
+      "appleSource": "RadarParity.swift",
+      "androidSource": "PeopleScreens.kt"
     },
     {
       "id": "Map",
@@ -104,7 +107,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "WorldMapView.swift"
+      "appleSource": "WorldMapView.swift",
+      "androidSource": "MapScreen.kt"
     },
     {
       "id": "3D View",
@@ -128,7 +132,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "WorldViewportHostView.swift"
+      "appleSource": "WorldViewportHostView.swift",
+      "androidSource": "WorldScreen.kt"
     },
     {
       "id": "Inventory",
@@ -168,7 +173,8 @@
           "code": "· 06"
         }
       ],
-      "appleSource": "InventoryView.swift"
+      "appleSource": "InventoryView.swift",
+      "androidSource": "InventoryScreen.kt"
     },
     {
       "id": "Profile",
@@ -192,7 +198,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "ResidentProfileSheet.swift"
+      "appleSource": "ResidentProfileSheet.swift",
+      "androidSource": "ProfileScreen.kt"
     },
     {
       "id": "Groups",
@@ -212,15 +219,20 @@
           "code": "· 01"
         },
         {
-          "label": "ROLES",
+          "label": "TITLES",
           "code": "· 02"
         },
         {
-          "label": "NOTICES",
+          "label": "ROLES",
           "code": "· 03"
+        },
+        {
+          "label": "NOTICES",
+          "code": "· 04"
         }
       ],
-      "appleSource": "GroupInfoHubView.swift"
+      "appleSource": "GroupInfoHubView.swift",
+      "androidSource": "GroupsScreen.kt"
     },
     {
       "id": "Notices",
@@ -244,7 +256,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "NotificationCenterViews.swift"
+      "appleSource": "NotificationCenterViews.swift",
+      "androidSource": "NotificationCenterUi.kt"
     },
     {
       "id": "Teleport",
@@ -268,7 +281,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "PlacesDrawerView.swift"
+      "appleSource": "PlacesDrawerView.swift",
+      "androidSource": "TeleportScreen.kt"
     },
     {
       "id": "Outfits",
@@ -277,7 +291,7 @@
       "category": "World and Assets",
       "platforms": ["android", "apple", "web", "desktop", "design"],
       "reactComponent": "docs/react/src/screens/Outfits.jsx",
-      "androidSource": "OutfitsTab.kt, AppearanceEditorTab.kt, OutfitsDetailInspector.kt",
+      "androidSource": "OutfitsAppearanceScreen.kt, AppearanceEditorTab.kt, OutfitsDetailInspector.kt",
       "inScreenRegistry": true,
       "inTabs": false,
       "inRail": false,
@@ -337,7 +351,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "ObjectContentsWorkspaceView.swift"
+      "appleSource": "ObjectContentsWorkspaceView.swift",
+      "androidSource": "PeopleScreens.kt"
     },
     {
       "id": "Parcel",
@@ -383,9 +398,14 @@
         {
           "label": "EXPERIENCES",
           "code": "· 08"
+        },
+        {
+          "label": "ENVIRONMENT",
+          "code": "· 09"
         }
       ],
-      "appleSource": "ParcelInfoView.swift"
+      "appleSource": "ParcelInfoView.swift",
+      "androidSource": "ParcelAdminScreen.kt"
     },
     {
       "id": "Transactions",
@@ -413,7 +433,8 @@
           "code": "· 03"
         }
       ],
-      "appleSource": "LindenPaymentModal.swift"
+      "appleSource": "LindenPaymentModal.swift",
+      "androidSource": "DestinationScreens.kt"
     },
     {
       "id": "Mute List",
@@ -445,7 +466,8 @@
           "code": "· 04"
         }
       ],
-      "appleSource": "MuteAndBlacklistView.swift"
+      "appleSource": "MuteAndBlacklistView.swift",
+      "androidSource": "BlockedListScreen.kt"
     },
     {
       "id": "Settings",
@@ -469,7 +491,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "AppearanceViews.swift"
+      "appleSource": "AppearanceViews.swift",
+      "androidSource": "SettingsScreen.kt"
     },
     {
       "id": "Cache",
@@ -493,7 +516,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "CacheSettingsView.swift"
+      "appleSource": "CacheSettingsView.swift",
+      "androidSource": "MoreUtilityScreens.kt"
     },
     {
       "id": "Diagnostics",
@@ -517,7 +541,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "DiagnosticsViews.swift"
+      "appleSource": "DiagnosticsViews.swift",
+      "androidSource": "MoreUtilityScreens.kt"
     },
     {
       "id": "Offline Grid",
@@ -553,7 +578,8 @@
           "code": "· 05"
         }
       ],
-      "appleSource": "OfflineCompanionHubView.swift"
+      "appleSource": "OfflineCompanionHubView.swift",
+      "androidSource": "OfflineGridScreen.kt"
     },
     {
       "id": "Grid Console",
@@ -577,7 +603,8 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "ScriptDebugConsoleView.swift"
+      "appleSource": "ScriptDebugConsoleView.swift",
+      "androidSource": "GridConsoleScreen.kt"
     },
     {
       "id": "Login",
@@ -592,7 +619,8 @@
       "inMoreHub": true,
       "desktopMode": "overlay",
       "subViews": [],
-      "appleSource": "LoginView.swift"
+      "appleSource": "LoginView.swift",
+      "androidSource": "LoginScreen.kt"
     },
     {
       "id": "Search",
@@ -636,7 +664,8 @@
           "code": "· 07"
         }
       ],
-      "appleSource": "GridSearchView.swift"
+      "appleSource": "GridSearchView.swift",
+      "androidSource": "GridSearchScreen.kt"
     },
     {
       "id": "More",
@@ -652,7 +681,8 @@
       "desktopMode": "hub",
       "subViews": [],
       "notes": "Canonical 23rd route rendered by MoreHub.jsx; exported via MORE_HUB_ID / MORE_HUB_ENTRY / CANONICAL_ROUTES in constants.js while SCREEN_REGISTRY preserves the 22 resident and tooling screen IDs.",
-      "appleSource": "MoreHubStyle.swift"
+      "appleSource": "MoreHubStyle.swift",
+      "androidSource": "MoreScreens.kt"
     }
   ],
   "extendedScreens": [
@@ -1878,6 +1908,333 @@
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet with covenant and media stream URL",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "command-palette-sheet",
+      "label": "Command Palette Sheet",
+      "androidSource": "CommandPaletteSheet.kt",
+      "archetype": "world-hud-drawer",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "header-title",
+        "live-viewport-peek",
+        "control-strip",
+        "preset-footer"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Half-height bottom sheet over 3D viewport",
+        "tablet": "340px trailing HUD drawer preserving 3D canvas",
+        "desktop": "Floating non-modal HUD panel"
+      }
+    },
+    {
+      "id": "contact-sheet-studio-sheet",
+      "label": "Contact Sheet Studio",
+      "androidSource": "ContactSheetStudioSheet.kt",
+      "archetype": "creative-studio-sheet",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "studio-header",
+        "tab-rail",
+        "preview-pane",
+        "parameter-controls",
+        "commit-footer"
+      ],
+      "dismissal": "Escape key or close button with unsaved-changes confirmation",
+      "breakpointBehavior": {
+        "phone": "Full-height bottom sheet",
+        "tablet": "Split 2-column studio sheet (680px)",
+        "desktop": "820px centered modal studio"
+      }
+    },
+    {
+      "id": "shared-media-sheet",
+      "label": "Shared Media Sheet",
+      "androidSource": "SharedMediaSheet.kt",
+      "archetype": "creative-studio-sheet",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "studio-header",
+        "preview-pane",
+        "parameter-controls",
+        "commit-footer"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Full-height bottom sheet",
+        "tablet": "Split 2-column studio sheet (680px)",
+        "desktop": "820px centered modal studio"
+      }
+    },
+    {
+      "id": "snapshot-preview-sheet",
+      "label": "Snapshot Preview Sheet",
+      "androidSource": "SnapshotPreviewSheet.kt",
+      "archetype": "creative-studio-sheet",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "studio-header",
+        "preview-pane",
+        "parameter-controls",
+        "commit-footer"
+      ],
+      "dismissal": "Escape key or close button with upload fee confirmation",
+      "breakpointBehavior": {
+        "phone": "Full-height bottom sheet",
+        "tablet": "Split 2-column studio sheet (680px)",
+        "desktop": "820px centered modal studio"
+      }
+    },
+    {
+      "id": "area-search-filter-sheet",
+      "label": "Area Search Filter Sheet",
+      "androidSource": "AreaSearchFilterSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Objects",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "exploration-passport-sheet",
+      "label": "Exploration Passport Sheet",
+      "androidSource": "ExplorationPassportSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Teleport",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inbound-share-destination-sheet",
+      "label": "Inbound Share Destination Sheet",
+      "androidSource": "InboundShareDestinationSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": ["reader-header", "scrollable-content", "utility-actions"],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-bulk-permissions-sheet",
+      "label": "Inventory Bulk Permissions Sheet",
+      "androidSource": "InventoryBulkPermissionsSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-create-menu-sheet",
+      "label": "Inventory Create Menu Sheet",
+      "androidSource": "InventoryCreateMenuSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": ["reader-header", "scrollable-content", "utility-actions"],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-filter-sheet",
+      "label": "Inventory Filter Sheet",
+      "androidSource": "InventoryFilterSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-gift-bundle-composer-sheet",
+      "label": "Inventory Gift Bundle Composer",
+      "androidSource": "InventoryGiftBundleComposerSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "parcel-status-quick-sheet",
+      "label": "Parcel Status Quick Sheet",
+      "androidSource": "ParcelStatusQuickSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Parcel",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "post-disconnect-chat-sheet",
+      "label": "Post-Disconnect Chat Sheet",
+      "androidSource": "PostDisconnectChatSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Chat",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "post-unpack-triage-sheet",
+      "label": "Post-Unpack Triage Sheet",
+      "androidSource": "PostUnpackTriageSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "qr-pairing-sheet",
+      "label": "QR Pairing Sheet",
+      "androidSource": "QrPairingSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Offline Grid",
+      "tier": "tooling",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "world-map-photo-memory-sheet",
+      "label": "World Map Photo Memory Sheet",
+      "androidSource": "WorldMapPhotoMemorySheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Map",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
         "tablet": "480px trailing detail sheet",
         "desktop": "560px centered reader modal"
       }

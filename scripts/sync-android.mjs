@@ -6,9 +6,11 @@
  * Kaleaon/Linkpoint-Android:
  *   - canonical-tokens.json       (via docs/shared/android-overrides.json)
  *   - skin-contracts.v1.json      (docs/skin-contracts.v1.json)
+ *   - skin-contracts.v2.json      (docs/skin-contracts.v2.json)
  *   - icon-registry.v1.json       (docs/icon-registry.v1.json, retaining Design-only icons on promote)
  *   - screen-catalog.json         (docs/screen-catalog.json)
  *   - navigation-taxonomy.v1.json (docs/navigation-taxonomy.v1.json)
+ *   - declutter-contracts.v1.json (docs/declutter-contracts.v1.json)
  *
  * Usage:
  *   node scripts/sync-android.mjs promote <ANDROID_REPO>
@@ -23,6 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  TOP_LEVEL_OVERRIDE_KEYS,
   applyOverrides,
   difference,
   validateOverrides,
@@ -56,12 +59,18 @@ function resolvePaths(designRoot, androidRoot) {
         "android-overrides.json"
       ),
       skinContracts: path.join(designRoot, "docs", "skin-contracts.v1.json"),
+      skinContractsV2: path.join(designRoot, "docs", "skin-contracts.v2.json"),
       iconRegistry: path.join(designRoot, "docs", "icon-registry.v1.json"),
       screenCatalog: path.join(designRoot, "docs", "screen-catalog.json"),
       navigationTaxonomy: path.join(
         designRoot,
         "docs",
         "navigation-taxonomy.v1.json"
+      ),
+      declutterContracts: path.join(
+        designRoot,
+        "docs",
+        "declutter-contracts.v1.json"
       ),
     },
     schemas: {
@@ -75,6 +84,11 @@ function resolvePaths(designRoot, androidRoot) {
         "docs",
         "skin-contracts-schema.v1.json"
       ),
+      skinContractsV2: path.join(
+        designRoot,
+        "docs",
+        "skin-contracts-schema.v2.json"
+      ),
       iconRegistry: path.join(
         designRoot,
         "docs",
@@ -84,6 +98,11 @@ function resolvePaths(designRoot, androidRoot) {
         designRoot,
         "docs",
         "screen-catalog.schema.json"
+      ),
+      declutterContracts: path.join(
+        designRoot,
+        "docs",
+        "declutter-contracts-schema.v1.json"
       ),
     },
     android: {
@@ -97,6 +116,11 @@ function resolvePaths(designRoot, androidRoot) {
         androidRoot,
         ANDROID_TOKENS_REL,
         "skin-contracts.v1.json"
+      ),
+      skinContractsV2: path.join(
+        androidRoot,
+        ANDROID_TOKENS_REL,
+        "skin-contracts.v2.json"
       ),
       iconRegistry: path.join(
         androidRoot,
@@ -113,6 +137,12 @@ function resolvePaths(designRoot, androidRoot) {
         ANDROID_TEST_RESOURCES_REL,
         "navigation",
         "navigation-taxonomy.v1.json"
+      ),
+      declutterContracts: path.join(
+        androidRoot,
+        ANDROID_TEST_RESOURCES_REL,
+        "navigation",
+        "declutter-contracts.v1.json"
       ),
     },
   };
@@ -266,11 +296,7 @@ export function computeOverridesFromBundles(baseBundle, androidBundle) {
       "Reviewed Android-side design token overrides layered on top of canonical Linkpoint Design exports.",
   };
 
-  for (const topKey of [
-    "desktopAdaptation",
-    "layoutAliases",
-    "paletteAliases",
-  ]) {
+  for (const topKey of TOP_LEVEL_OVERRIDE_KEYS) {
     const diff = difference(baseBundle[topKey], androidBundle[topKey]);
     if (diff !== undefined) {
       overrides[topKey] = diff;
@@ -380,11 +406,19 @@ export async function promoteFromAndroid(
     paths.android.skinContracts,
     "Android skin-contracts.v1.json"
   );
+  assertFileExists(
+    paths.android.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
   assertFileExists(paths.android.iconRegistry, "Android icon-registry.v1.json");
   assertFileExists(paths.android.screenCatalog, "Android screen-catalog.json");
   assertFileExists(
     paths.android.navigationTaxonomy,
     "Android navigation-taxonomy.v1.json"
+  );
+  assertFileExists(
+    paths.android.declutterContracts,
+    "Android declutter-contracts.v1.json"
   );
 
   // 1. Canonical tokens -> docs/shared/android-overrides.json
@@ -466,7 +500,7 @@ export async function promoteFromAndroid(
     "exported canonical-tokens.json"
   );
 
-  // 2. Skin contracts -> docs/skin-contracts.v1.json
+  // 2. Skin contracts -> docs/skin-contracts.v1.json & docs/skin-contracts.v2.json
   const androidSkins = stripProvenance(
     JSON.parse(fs.readFileSync(paths.android.skinContracts, "utf8"))
   );
@@ -476,6 +510,18 @@ export async function promoteFromAndroid(
     "Android skin-contracts.v1.json"
   );
   writeJsonFile(paths.design.skinContracts, androidSkins);
+
+  // 2b. Skin contracts v2 -> docs/skin-contracts.v2.json
+  const androidSkinsV2 = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.android.skinContractsV2, "utf8"))
+  );
+  validateWithSchema(
+    androidSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
+  writeJsonFile(paths.design.skinContractsV2, androidSkinsV2);
+  const skinsV2Hash = computeJsonContentHash(androidSkinsV2);
 
   // 3. Icon registry -> docs/icon-registry.v1.json (retaining Design-only icons)
   const androidIcons = stripProvenance(
@@ -518,12 +564,25 @@ export async function promoteFromAndroid(
   );
   writeJsonFile(paths.design.navigationTaxonomy, androidNavigationTaxonomy);
 
+  // 6. Declutter contracts -> docs/declutter-contracts.v1.json
+  const androidDeclutterContracts = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.android.declutterContracts, "utf8"))
+  );
+  validateWithSchema(
+    androidDeclutterContracts,
+    paths.schemas.declutterContracts,
+    "Android declutter-contracts.v1.json"
+  );
+  writeJsonFile(paths.design.declutterContracts, androidDeclutterContracts);
+
   return {
     tokensHash: roundTripBundle.contentHash,
     skinsHash: computeJsonContentHash(androidSkins),
+    skinsV2Hash,
     iconsHash: computeJsonContentHash(mergedIcons),
     screenCatalogHash: computeJsonContentHash(androidScreenCatalog),
     navigationTaxonomyHash: computeJsonContentHash(androidNavigationTaxonomy),
+    declutterContractsHash: computeJsonContentHash(androidDeclutterContracts),
     overriddenPaletteCount: Object.keys(overrides.palettes || {}).length,
     overriddenLayoutCount: Object.keys(overrides.layouts || {}).length,
     iconCount: mergedIcons.icons.length,
@@ -542,11 +601,19 @@ export async function pullToAndroid(
 ) {
   const paths = resolvePaths(designRoot, androidRoot);
   assertFileExists(paths.design.skinContracts, "Design skin-contracts.v1.json");
+  assertFileExists(
+    paths.design.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
   assertFileExists(paths.design.iconRegistry, "Design icon-registry.v1.json");
   assertFileExists(paths.design.screenCatalog, "Design screen-catalog.json");
   assertFileExists(
     paths.design.navigationTaxonomy,
     "Design navigation-taxonomy.v1.json"
+  );
+  assertFileExists(
+    paths.design.declutterContracts,
+    "Design declutter-contracts.v1.json"
   );
 
   // 1. Export canonical tokens with overrides
@@ -589,6 +656,15 @@ export async function pullToAndroid(
     "Design skin-contracts.v1.json"
   );
 
+  const designSkinsV2 = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.design.skinContractsV2, "utf8"))
+  );
+  validateWithSchema(
+    designSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
+
   const designIcons = stripProvenance(
     JSON.parse(fs.readFileSync(paths.design.iconRegistry, "utf8"))
   );
@@ -615,13 +691,26 @@ export async function pullToAndroid(
     "Design navigation-taxonomy.v1.json"
   );
 
-  // 3. Write all five contracts to Android repo (with Android provenance metadata)
+  const designDeclutterContracts = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.design.declutterContracts, "utf8"))
+  );
+  validateWithSchema(
+    designDeclutterContracts,
+    paths.schemas.declutterContracts,
+    "Design declutter-contracts.v1.json"
+  );
+
+  // 3. Write all seven contracts to Android repo (with Android provenance metadata)
   const sourceCommit = resolveSourceCommit(designRoot);
   const skinsHash = computeJsonContentHash(designSkins);
+  const skinsV2Hash = computeJsonContentHash(designSkinsV2);
   const iconsHash = computeJsonContentHash(designIcons);
   const screenCatalogHash = computeJsonContentHash(designScreenCatalog);
   const navigationTaxonomyHash = computeJsonContentHash(
     designNavigationTaxonomy
+  );
+  const declutterContractsHash = computeJsonContentHash(
+    designDeclutterContracts
   );
 
   fs.mkdirSync(paths.android.dir, { recursive: true });
@@ -633,6 +722,10 @@ export async function pullToAndroid(
   writeJsonFile(
     paths.android.skinContracts,
     withAndroidProvenance(designSkins, sourceCommit, skinsHash)
+  );
+  writeJsonFile(
+    paths.android.skinContractsV2,
+    withAndroidProvenance(designSkinsV2, sourceCommit, skinsV2Hash)
   );
   writeJsonFile(
     paths.android.iconRegistry,
@@ -650,13 +743,23 @@ export async function pullToAndroid(
       navigationTaxonomyHash
     )
   );
+  writeJsonFile(
+    paths.android.declutterContracts,
+    withAndroidProvenance(
+      designDeclutterContracts,
+      sourceCommit,
+      declutterContractsHash
+    )
+  );
 
   return {
     tokensHash: exportedTokens.contentHash,
     skinsHash,
+    skinsV2Hash,
     iconsHash,
     screenCatalogHash,
     navigationTaxonomyHash,
+    declutterContractsHash,
     iconCount: designIcons.icons.length,
   };
 }
@@ -679,18 +782,34 @@ export async function checkAgainstAndroid(
     paths.android.skinContracts,
     "Android skin-contracts.v1.json"
   );
+  assertFileExists(
+    paths.android.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
   assertFileExists(paths.android.iconRegistry, "Android icon-registry.v1.json");
   assertFileExists(paths.android.screenCatalog, "Android screen-catalog.json");
   assertFileExists(
     paths.android.navigationTaxonomy,
     "Android navigation-taxonomy.v1.json"
   );
+  assertFileExists(
+    paths.android.declutterContracts,
+    "Android declutter-contracts.v1.json"
+  );
   assertFileExists(paths.design.skinContracts, "Design skin-contracts.v1.json");
+  assertFileExists(
+    paths.design.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
   assertFileExists(paths.design.iconRegistry, "Design icon-registry.v1.json");
   assertFileExists(paths.design.screenCatalog, "Design screen-catalog.json");
   assertFileExists(
     paths.design.navigationTaxonomy,
     "Design navigation-taxonomy.v1.json"
+  );
+  assertFileExists(
+    paths.design.declutterContracts,
+    "Design declutter-contracts.v1.json"
   );
 
   const overrides = loadAndroidOverrides(designRoot);
@@ -760,6 +879,26 @@ export async function checkAgainstAndroid(
     "Android skin-contracts.v1.json"
   );
 
+  const designSkinsV2 = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.design.skinContractsV2, "utf8"))
+  );
+  const rawAndroidSkinsV2 = JSON.parse(
+    fs.readFileSync(paths.android.skinContractsV2, "utf8")
+  );
+  const androidSkinsV2 = stripProvenance(rawAndroidSkinsV2);
+  validateWithSchema(
+    designSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Design skin-contracts.v2.json"
+  );
+  validateWithSchema(
+    androidSkinsV2,
+    paths.schemas.skinContractsV2,
+    "Android skin-contracts.v2.json"
+  );
+  const designSkinsV2Hash = computeJsonContentHash(designSkinsV2);
+  const androidSkinsV2Hash = computeJsonContentHash(androidSkinsV2);
+
   const designIcons = stripProvenance(
     JSON.parse(fs.readFileSync(paths.design.iconRegistry, "utf8"))
   );
@@ -814,6 +953,26 @@ export async function checkAgainstAndroid(
     "Android navigation-taxonomy.v1.json"
   );
 
+  const designDeclutterContracts = stripProvenance(
+    JSON.parse(fs.readFileSync(paths.design.declutterContracts, "utf8"))
+  );
+  const rawAndroidDeclutterContracts = JSON.parse(
+    fs.readFileSync(paths.android.declutterContracts, "utf8")
+  );
+  const androidDeclutterContracts = stripProvenance(
+    rawAndroidDeclutterContracts
+  );
+  validateWithSchema(
+    designDeclutterContracts,
+    paths.schemas.declutterContracts,
+    "Design declutter-contracts.v1.json"
+  );
+  validateWithSchema(
+    androidDeclutterContracts,
+    paths.schemas.declutterContracts,
+    "Android declutter-contracts.v1.json"
+  );
+
   const expectedTokensHash = expectedTokens.contentHash;
   const androidTokensHash = computeContentHash(stripProvenance(androidTokens));
   const designSkinsHash = computeJsonContentHash(designSkins);
@@ -828,6 +987,12 @@ export async function checkAgainstAndroid(
   const androidNavigationTaxonomyHash = computeJsonContentHash(
     androidNavigationTaxonomy
   );
+  const designDeclutterContractsHash = computeJsonContentHash(
+    designDeclutterContracts
+  );
+  const androidDeclutterContractsHash = computeJsonContentHash(
+    androidDeclutterContracts
+  );
 
   const diffs = [];
   if (expectedTokensHash !== androidTokensHash) {
@@ -838,6 +1003,11 @@ export async function checkAgainstAndroid(
   if (designSkinsHash !== androidSkinsHash) {
     diffs.push(
       `skin-contracts.v1.json drift: design=${designSkinsHash} android=${androidSkinsHash}`
+    );
+  }
+  if (designSkinsV2Hash !== androidSkinsV2Hash) {
+    diffs.push(
+      `skin-contracts.v2.json drift: design=${designSkinsV2Hash} android=${androidSkinsV2Hash}`
     );
   }
   if (designIconsHash !== androidIconsHash) {
@@ -855,9 +1025,15 @@ export async function checkAgainstAndroid(
       `navigation-taxonomy.v1.json drift: design=${designNavigationTaxonomyHash} android=${androidNavigationTaxonomyHash}`
     );
   }
+  if (designDeclutterContractsHash !== androidDeclutterContractsHash) {
+    diffs.push(
+      `declutter-contracts.v1.json drift: design=${designDeclutterContractsHash} android=${androidDeclutterContractsHash}`
+    );
+  }
 
-  for (const [label, rawDoc, computedHash] of [
+  const provenanceChecks = [
     ["skin-contracts.v1.json", rawAndroidSkins, androidSkinsHash],
+    ["skin-contracts.v2.json", rawAndroidSkinsV2, androidSkinsV2Hash],
     ["icon-registry.v1.json", rawAndroidIcons, androidIconsHash],
     ["screen-catalog.json", rawAndroidScreenCatalog, androidScreenCatalogHash],
     [
@@ -865,7 +1041,13 @@ export async function checkAgainstAndroid(
       rawAndroidNavigationTaxonomy,
       androidNavigationTaxonomyHash,
     ],
-  ]) {
+    [
+      "declutter-contracts.v1.json",
+      rawAndroidDeclutterContracts,
+      androidDeclutterContractsHash,
+    ],
+  ];
+  for (const [label, rawDoc, computedHash] of provenanceChecks) {
     if (rawDoc.contentHash !== computedHash) {
       diffs.push(
         `${label} declared contentHash mismatch: declared=${rawDoc.contentHash} computed=${computedHash}`
@@ -887,6 +1069,10 @@ export async function checkAgainstAndroid(
         android: androidTokensHash,
       },
       skinContracts: { design: designSkinsHash, android: androidSkinsHash },
+      skinContractsV2: {
+        design: designSkinsV2Hash,
+        android: androidSkinsV2Hash,
+      },
       iconRegistry: { design: designIconsHash, android: androidIconsHash },
       screenCatalog: {
         design: designScreenCatalogHash,
@@ -895,6 +1081,10 @@ export async function checkAgainstAndroid(
       navigationTaxonomy: {
         design: designNavigationTaxonomyHash,
         android: androidNavigationTaxonomyHash,
+      },
+      declutterContracts: {
+        design: designDeclutterContractsHash,
+        android: androidDeclutterContractsHash,
       },
     },
   };
@@ -938,20 +1128,24 @@ async function main() {
       `[sync-android] promote complete: ${res.overriddenPaletteCount} palette override(s), ${res.overriddenLayoutCount} layout override(s), ${res.iconCount} icon(s) (${res.retainedDesignIconCount} Design-only retained).`
     );
     console.log(`  canonical-tokens:    ${res.tokensHash}`);
-    console.log(`  skin-contracts:      ${res.skinsHash}`);
+    console.log(`  skin-contracts.v1:   ${res.skinsHash}`);
+    console.log(`  skin-contracts.v2:   ${res.skinsV2Hash}`);
     console.log(`  icon-registry:       ${res.iconsHash}`);
     console.log(`  screen-catalog:      ${res.screenCatalogHash}`);
     console.log(`  navigation-taxonomy: ${res.navigationTaxonomyHash}`);
+    console.log(`  declutter-contracts: ${res.declutterContractsHash}`);
   } else if (command === "pull") {
     const res = await pullToAndroid(androidRoot, DEFAULT_REPO_ROOT);
     console.log(
-      `[sync-android] pull complete: wrote canonical-tokens.json, skin-contracts.v1.json, icon-registry.v1.json (${res.iconCount} icons), screen-catalog.json, and navigation-taxonomy.v1.json to ${androidRepoArg}.`
+      `[sync-android] pull complete: wrote all 7 contracts (canonical-tokens.json, skin-contracts.v1.json, skin-contracts.v2.json, icon-registry.v1.json (${res.iconCount} icons), screen-catalog.json, navigation-taxonomy.v1.json, declutter-contracts.v1.json) to ${androidRepoArg}.`
     );
     console.log(`  canonical-tokens:    ${res.tokensHash}`);
-    console.log(`  skin-contracts:      ${res.skinsHash}`);
+    console.log(`  skin-contracts.v1:   ${res.skinsHash}`);
+    console.log(`  skin-contracts.v2:   ${res.skinsV2Hash}`);
     console.log(`  icon-registry:       ${res.iconsHash}`);
     console.log(`  screen-catalog:      ${res.screenCatalogHash}`);
     console.log(`  navigation-taxonomy: ${res.navigationTaxonomyHash}`);
+    console.log(`  declutter-contracts: ${res.declutterContractsHash}`);
   } else if (command === "check") {
     const res = await checkAgainstAndroid(androidRoot, DEFAULT_REPO_ROOT);
     if (!res.inSync) {
@@ -961,13 +1155,19 @@ async function main() {
       }
       process.exit(1);
     }
-    console.log("[sync-android] OK: Design and Android artifacts are in sync.");
+    console.log(
+      "[sync-android] OK: Design and Android artifacts are in sync across all 7 contracts."
+    );
     console.log(`  canonical-tokens:    ${res.hashes.canonicalTokens.design}`);
-    console.log(`  skin-contracts:      ${res.hashes.skinContracts.design}`);
+    console.log(`  skin-contracts.v1:   ${res.hashes.skinContracts.design}`);
+    console.log(`  skin-contracts.v2:   ${res.hashes.skinContractsV2.design}`);
     console.log(`  icon-registry:       ${res.hashes.iconRegistry.design}`);
     console.log(`  screen-catalog:      ${res.hashes.screenCatalog.design}`);
     console.log(
       `  navigation-taxonomy: ${res.hashes.navigationTaxonomy.design}`
+    );
+    console.log(
+      `  declutter-contracts: ${res.hashes.declutterContracts.design}`
     );
   }
 }

@@ -1,0 +1,1741 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json",
+  "title": "Linkpoint Platform-Neutral Canonical Design Tokens Schema v7",
+  "description": "Deterministic platform-neutral schema v7 bundle exported from Kaleaon/linkpoint-design for Apple, Android, and downstream clients, containing all 64 palettes (34 color tokens each including muted, onok, onerr, and onwarn, plus effects, per-palette desktopAdaptation, and wearableAdaptation), 21 canonical layouts with explicit four-corner navigation indicator radii, display/body font tokens, corner/density/motion profiles, shadow policies, per-layout desktopAdaptation, and optional 38-field stargateTelemetry, plus top-level default desktopAdaptation, densityTokens, tactileBevel, motionContracts, backward-compatible aliases, and upstream provenance metadata.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "source",
+    "schemaVersion",
+    "sourceCommit",
+    "contentHash",
+    "desktopAdaptation",
+    "densityTokens",
+    "tactileBevel",
+    "motionContracts",
+    "layoutAliases",
+    "paletteAliases",
+    "layouts",
+    "palettes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "6-digit RGB hex color."
+    },
+    "cornerRadiiDp": {
+      "type": "object",
+      "description": "Explicit four-corner radius specification in density-independent units (dp/pt) preserving asymmetric corner radii.",
+      "required": ["topStart", "topEnd", "bottomEnd", "bottomStart"],
+      "additionalProperties": false,
+      "properties": {
+        "topStart": {
+          "type": "number",
+          "minimum": 0
+        },
+        "topEnd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bottomEnd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bottomStart": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "densityTokenTier": {
+      "type": "object",
+      "description": "All 15 concrete resolved density spacing and padding tokens in platform-neutral dp/pt units.",
+      "required": [
+        "controlHorizontalPadding",
+        "controlVerticalPadding",
+        "textButtonHorizontalPadding",
+        "menuItemHorizontalPadding",
+        "menuItemVerticalPadding",
+        "rowVerticalPadding",
+        "microSpacing",
+        "compactSpacing",
+        "listSpacing",
+        "screenPadding",
+        "cardPadding",
+        "sectionSpacing",
+        "minTouchTarget",
+        "hudChipHorizontalPadding",
+        "hudChipIconGap"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "controlHorizontalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "controlVerticalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "textButtonHorizontalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "menuItemHorizontalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "menuItemVerticalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rowVerticalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "microSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "compactSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "listSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "screenPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cardPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sectionSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minTouchTarget": {
+          "type": "number",
+          "minimum": 48
+        },
+        "hudChipHorizontalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hudChipIconGap": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "densityLayoutOverride": {
+      "type": "object",
+      "description": "Per-NavChrome density token override values in platform-neutral dp/pt units.",
+      "additionalProperties": false,
+      "properties": {
+        "rowVerticalPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "microSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "compactSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "listSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "screenPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cardPadding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sectionSpacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "inheritListSpacingFromGap": {
+          "type": "boolean"
+        },
+        "inheritScreenAndCardPaddingFromSpacingUnit": {
+          "type": "boolean"
+        }
+      }
+    },
+    "densityTokens": {
+      "type": "object",
+      "description": "Platform-neutral resolved density token tiers, WCAG touch-target floor, compact gap clamp, and NavChrome overrides.",
+      "required": [
+        "minTouchTarget",
+        "compactGapClamp",
+        "tiers",
+        "layoutOverrides"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "minTouchTarget": {
+          "type": "number",
+          "const": 48
+        },
+        "compactGapClamp": {
+          "type": "object",
+          "required": ["min", "max"],
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "tiers": {
+          "type": "object",
+          "required": ["COMPACT", "STANDARD", "COMFORTABLE"],
+          "additionalProperties": false,
+          "properties": {
+            "COMPACT": {
+              "$ref": "#/$defs/densityTokenTier"
+            },
+            "STANDARD": {
+              "$ref": "#/$defs/densityTokenTier"
+            },
+            "COMFORTABLE": {
+              "$ref": "#/$defs/densityTokenTier"
+            }
+          }
+        },
+        "layoutOverrides": {
+          "type": "object",
+          "required": ["SWISS_GRID", "FRUTIGER_AERO", "BOTTOM_TERMINAL"],
+          "additionalProperties": false,
+          "properties": {
+            "SWISS_GRID": {
+              "$ref": "#/$defs/densityLayoutOverride"
+            },
+            "FRUTIGER_AERO": {
+              "$ref": "#/$defs/densityLayoutOverride"
+            },
+            "BOTTOM_TERMINAL": {
+              "$ref": "#/$defs/densityLayoutOverride"
+            }
+          }
+        }
+      }
+    },
+    "bevelAlphaSet": {
+      "type": "object",
+      "description": "Sheen and arc opacity values (0.0..1.0) for one tactile bevel polarity and theme brightness.",
+      "required": ["topSheen", "bottomSheen", "topArc", "bottomArc"],
+      "additionalProperties": false,
+      "properties": {
+        "topSheen": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bottomSheen": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "topArc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bottomArc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "bevelPolarityAlphas": {
+      "type": "object",
+      "required": ["light", "dark"],
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/bevelAlphaSet"
+        },
+        "dark": {
+          "$ref": "#/$defs/bevelAlphaSet"
+        }
+      }
+    },
+    "tactileBevel": {
+      "type": "object",
+      "description": "Numeric rounded tactile bevel sheen/arc alpha tables, disabled and high-contrast alpha scaling, and rim width floors.",
+      "required": [
+        "disabledAlphaScale",
+        "highContrastAlphaScale",
+        "normalRimWidth",
+        "highContrastRimWidthFloor",
+        "raised",
+        "sunken"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "disabledAlphaScale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "highContrastAlphaScale": {
+          "type": "number",
+          "const": 0
+        },
+        "normalRimWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "highContrastRimWidthFloor": {
+          "type": "number",
+          "minimum": 2
+        },
+        "raised": {
+          "$ref": "#/$defs/bevelPolarityAlphas"
+        },
+        "sunken": {
+          "$ref": "#/$defs/bevelPolarityAlphas"
+        }
+      }
+    },
+    "desktopShadow": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "offsetXDp",
+        "offsetYDp",
+        "blurRadiusDp",
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "offsetXDp": {
+          "type": "number"
+        },
+        "offsetYDp": {
+          "type": "number"
+        },
+        "blurRadiusDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{8}$",
+          "description": "8-digit RGBA hex color."
+        }
+      }
+    },
+    "desktopAdaptation": {
+      "type": "object",
+      "description": "Desktop window/menu/taskbar/camera-HUD/sweep adaptation tokens (dp/sp numbers, enum tokens, RGBA shadow colors).",
+      "required": ["windowChrome", "menuBar", "taskbar", "cameraHud", "sweep"],
+      "additionalProperties": false,
+      "properties": {
+        "windowChrome": {
+          "type": "object",
+          "required": [
+            "titleBarHeightDp",
+            "headerStyle",
+            "cornerStyle",
+            "panelRadiusDp",
+            "controlRadiusDp",
+            "borderWidthDp",
+            "shadow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "titleBarHeightDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "headerStyle": {
+              "type": "string",
+              "enum": [
+                "EDITORIAL",
+                "FLAT",
+                "GEOMETRIC_STEPPED",
+                "GLASS",
+                "LCARS_ELBOW",
+                "RULE",
+                "STANDARD",
+                "STARGATE_TACTICAL",
+                "TERMINAL_BAR"
+              ]
+            },
+            "cornerStyle": {
+              "type": "string",
+              "enum": ["PILL", "QUIET", "ROUNDED", "SHARP"]
+            },
+            "panelRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "controlRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "borderWidthDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shadow": {
+              "$ref": "#/$defs/desktopShadow"
+            }
+          }
+        },
+        "menuBar": {
+          "type": "object",
+          "required": [
+            "heightDp",
+            "fontSizeSp",
+            "letterSpacingEm",
+            "textTransform",
+            "dropdownRadiusDp",
+            "dropdownShadow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "heightDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "fontSizeSp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "letterSpacingEm": {
+              "type": "number"
+            },
+            "textTransform": {
+              "type": "string",
+              "enum": ["LOWERCASE", "NONE", "UPPERCASE"]
+            },
+            "dropdownRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dropdownShadow": {
+              "$ref": "#/$defs/desktopShadow"
+            }
+          }
+        },
+        "taskbar": {
+          "type": "object",
+          "required": [
+            "heightDp",
+            "buttonRadiusDp",
+            "dockAlignment",
+            "quickChatBorderRadiusDp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "heightDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "buttonRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dockAlignment": {
+              "type": "string",
+              "enum": ["CENTER", "LEFT", "RIGHT"]
+            },
+            "quickChatBorderRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "cameraHud": {
+          "type": "object",
+          "required": ["panelRadiusDp", "buttonRadiusDp", "shadow"],
+          "additionalProperties": false,
+          "properties": {
+            "panelRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "buttonRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shadow": {
+              "$ref": "#/$defs/desktopShadow"
+            }
+          }
+        },
+        "sweep": {
+          "type": "object",
+          "required": [
+            "elbowWidthDp",
+            "titleCapRadiusDp",
+            "accentBand",
+            "showElbowBar"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "elbowWidthDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "titleCapRadiusDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "accentBand": {
+              "type": "string",
+              "enum": ["PRIMARY", "SECONDARY"]
+            },
+            "showElbowBar": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "layoutLook": {
+      "type": "object",
+      "required": ["head", "card", "seg", "chips", "gapDp"],
+      "additionalProperties": false,
+      "properties": {
+        "head": {
+          "type": "string",
+          "enum": ["STACK", "SWEEP", "PIVOT", "RULE", "EDITORIAL", "TITLEBAR"]
+        },
+        "card": {
+          "type": "string",
+          "enum": [
+            "BOX",
+            "RULE",
+            "BEVEL",
+            "CAP",
+            "CRT",
+            "FLAT",
+            "GLOSS",
+            "QUIET",
+            "FROSTED",
+            "TONAL",
+            "CHAMFER",
+            "SOFT"
+          ]
+        },
+        "seg": {
+          "type": "string",
+          "enum": ["FILL", "TEXT", "PIVOT"]
+        },
+        "chips": {
+          "type": "boolean"
+        },
+        "gapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "measureDp": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "layoutEntry": {
+      "type": "object",
+      "required": [
+        "canonicalId",
+        "key",
+        "constName",
+        "name",
+        "canonicalName",
+        "subtitle",
+        "navChrome",
+        "sliderTrackStyle",
+        "loginHeaderStyle",
+        "previewCardChrome",
+        "cornerSmallDp",
+        "cornerMediumDp",
+        "cornerLargeDp",
+        "navIndicatorRadiusDp",
+        "borderWidthDp",
+        "useVoidBackground",
+        "uppercaseHeaders",
+        "displayFontFamily",
+        "bodyFontFamily",
+        "displayFontToken",
+        "bodyFontToken",
+        "spacingUnitDp",
+        "headerLetterSpacing",
+        "look",
+        "cornerProfile",
+        "densityProfile",
+        "motionProfile",
+        "shadowPolicy",
+        "desktopAdaptation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constName": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonicalName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "navChrome": {
+          "type": "string",
+          "enum": [
+            "BOTTOM_DOCK",
+            "BOTTOM_EDITORIAL",
+            "BOTTOM_TERMINAL",
+            "BRUTALIST",
+            "COMPACT_DOCK",
+            "CYBERPUNK",
+            "FRUTIGER_AERO",
+            "LCARS_SPLIT_FRAME",
+            "LEFT_RAIL",
+            "LIQUID_GLASS",
+            "M3_EXPRESSIVE",
+            "MAC_AQUA",
+            "ORBITAL_HUD",
+            "PIP_BOY",
+            "PSP_XMB",
+            "SKEUOMORPH",
+            "STARGATE_COMMAND",
+            "SWISS_GRID",
+            "TOP_PIVOT",
+            "WIN95_CLASSIC",
+            "WINAMP_CLASSIC"
+          ]
+        },
+        "sliderTrackStyle": {
+          "type": "string",
+          "enum": [
+            "ROUNDED",
+            "SHARP",
+            "HAIRLINE",
+            "TACTILE_GROOVE",
+            "CHAMFERED",
+            "SEGMENTED_BLOCKS",
+            "SEGMENTED_PILLS"
+          ]
+        },
+        "loginHeaderStyle": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "LCARS_ELBOW",
+            "EDITORIAL_RULES",
+            "TERMINAL_BANNER",
+            "ORBITAL_BEACON",
+            "PIP_BOY_CONSOLE",
+            "STARGATE_CHEVRONS",
+            "LIQUID_GLASS_PILL",
+            "M3_EXPRESSIVE_PILL",
+            "WINAMP_DECK",
+            "WIN95_TITLEBAR",
+            "FRUTIGER_AERO_GLOSS",
+            "PSP_XMB_DOT",
+            "MAC_AQUA_TITLEBAR",
+            "SWISS_GRID_RULE",
+            "BRUTALIST_BLOCK",
+            "SKEUOMORPH_BEZEL",
+            "CYBERPUNK_HUD",
+            "DOCK_PILL",
+            "COMPACT_STRIP",
+            "ART_DECO_RULE",
+            "METRO_PIVOT"
+          ]
+        },
+        "previewCardChrome": {
+          "type": "string",
+          "enum": [
+            "STANDARD",
+            "LIQUID_GLASS",
+            "BEVEL_3D",
+            "FRUTIGER_AERO_GLOSS",
+            "SWISS_HAIRLINE",
+            "ART_DECO_STEPPED",
+            "BRUTALIST_FRAME",
+            "SKEUOMORPH_TACTILE",
+            "CYBERPUNK_CHAMFER",
+            "STARGATE_COMMAND",
+            "LCARS_CAP",
+            "MAC_AQUA_PINSTRIPE",
+            "CRT_TERMINAL",
+            "METRO_FLAT",
+            "PSP_XMB_FROSTED"
+          ]
+        },
+        "cornerSmallDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cornerMediumDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cornerLargeDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "navIndicatorRadiusDp": {
+          "$ref": "#/$defs/cornerRadiiDp"
+        },
+        "borderWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "useVoidBackground": {
+          "type": "boolean"
+        },
+        "uppercaseHeaders": {
+          "type": "boolean"
+        },
+        "displayFontFamily": {
+          "type": "string",
+          "enum": ["Monospace", "SansSerif", "Serif"]
+        },
+        "bodyFontFamily": {
+          "type": "string",
+          "enum": ["Monospace", "SansSerif", "Serif"]
+        },
+        "displayFontToken": {
+          "type": "string",
+          "enum": [
+            "ANTONIO",
+            "INTER",
+            "JETBRAINS_MONO",
+            "JOST",
+            "MONOSPACE",
+            "NUNITO_SANS",
+            "OPEN_SANS",
+            "ROBOTO",
+            "SANS_SERIF",
+            "SERIF",
+            "SHARE_TECH_MONO",
+            "SOURCE_SERIF_4"
+          ]
+        },
+        "bodyFontToken": {
+          "type": "string",
+          "enum": [
+            "ANTONIO",
+            "INTER",
+            "JETBRAINS_MONO",
+            "JOST",
+            "MONOSPACE",
+            "NUNITO_SANS",
+            "OPEN_SANS",
+            "ROBOTO",
+            "SANS_SERIF",
+            "SERIF",
+            "SHARE_TECH_MONO",
+            "SOURCE_SERIF_4"
+          ]
+        },
+        "spacingUnitDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerLetterSpacing": {
+          "type": "number"
+        },
+        "look": {
+          "$ref": "#/$defs/layoutLook"
+        },
+        "cornerProfile": {
+          "type": "string",
+          "enum": ["SHARP", "ROUNDED", "PILLED"]
+        },
+        "densityProfile": {
+          "type": "string",
+          "enum": ["COMPACT", "STANDARD", "COMFORTABLE"]
+        },
+        "motionProfile": {
+          "type": "string",
+          "enum": ["REDUCED", "STANDARD", "EXPRESSIVE"]
+        },
+        "shadowPolicy": {
+          "type": "string",
+          "enum": ["BEVEL", "ELEVATED", "NONE"]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        },
+        "stargateTelemetry": {
+          "$ref": "#/$defs/stargateTelemetry"
+        }
+      }
+    },
+    "paletteColors": {
+      "type": "object",
+      "description": "All 27 semantic, contrast, and scene color tokens (23 base colors + muted, onok, onerr, onwarn).",
+      "required": [
+        "bg",
+        "surf",
+        "surf2",
+        "ink",
+        "ink2",
+        "muted",
+        "pri",
+        "onpri",
+        "priC",
+        "onpriC",
+        "sec",
+        "onsec",
+        "sec2",
+        "bdg",
+        "onbdg",
+        "info",
+        "outv",
+        "ok",
+        "onok",
+        "err",
+        "onerr",
+        "warn",
+        "onwarn",
+        "sky1",
+        "sky2",
+        "gnd",
+        "gnd2"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bg": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surf": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surf2": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "ink": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "ink2": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "muted": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "pri": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onpri": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "priC": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onpriC": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "sec": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onsec": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "sec2": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "bdg": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onbdg": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "info": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "outv": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "ok": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onok": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "err": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onerr": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "warn": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onwarn": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "sky1": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "sky2": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "gnd": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "gnd2": {
+          "$ref": "#/$defs/hexColor"
+        }
+      }
+    },
+    "surfaceTokens": {
+      "type": "object",
+      "description": "All 7 Material 3 tonal surface container tokens.",
+      "required": [
+        "surfaceDim",
+        "surfaceContainerLowest",
+        "surfaceContainerLow",
+        "surfaceContainer",
+        "surfaceContainerHigh",
+        "surfaceContainerHighest",
+        "surfaceBright"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "surfaceDim": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceContainerLowest": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceContainerLow": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceContainerHigh": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceContainerHighest": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceBright": {
+          "$ref": "#/$defs/hexColor"
+        }
+      }
+    },
+    "paletteColorScheme": {
+      "type": "object",
+      "description": "Optional canonical Material 3 colorScheme container, onTertiary, surfaceVariant, outline, and inverse role overrides.",
+      "additionalProperties": false,
+      "properties": {
+        "secondaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onSecondaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onTertiary": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "tertiaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onTertiaryContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "errorContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "onErrorContainer": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "surfaceVariant": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "outline": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inverseSurface": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inverseOnSurface": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inversePrimary": {
+          "$ref": "#/$defs/hexColor"
+        }
+      }
+    },
+    "paletteEntry": {
+      "type": "object",
+      "required": [
+        "canonicalId",
+        "key",
+        "name",
+        "light",
+        "note",
+        "family",
+        "colors",
+        "surfaceTokens",
+        "effects",
+        "desktopAdaptation",
+        "wearableAdaptation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "light": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "TERMINAL_NEON",
+            "MODERN_DARK",
+            "CONSOLE_AMBER",
+            "METAL_JEWEL",
+            "DAYLIGHT"
+          ]
+        },
+        "colors": {
+          "$ref": "#/$defs/paletteColors"
+        },
+        "surfaceTokens": {
+          "$ref": "#/$defs/surfaceTokens"
+        },
+        "colorScheme": {
+          "$ref": "#/$defs/paletteColorScheme"
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        },
+        "wearableAdaptation": {
+          "$ref": "#/$defs/wearableAdaptation"
+        }
+      }
+    },
+    "cubicBezier": {
+      "type": "array",
+      "description": "Four-number CSS / Compose / SwiftUI cubic-bezier tuple [x1, y1, x2, y2].",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number"
+      }
+    },
+    "numericRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "profileCurves": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["settle", "press", "reflow", "toggleSlide", "overlay"],
+      "properties": {
+        "settle": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "press": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "reflow": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "toggleSlide": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "overlay": {
+          "$ref": "#/$defs/cubicBezier"
+        }
+      }
+    },
+    "profileSpring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "dampingRatio",
+        "stiffness",
+        "swiftUiResponseSec",
+        "swiftUiDampingFraction"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "dampingRatio": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1
+        },
+        "stiffness": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 10000
+        },
+        "swiftUiResponseSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.6
+        },
+        "swiftUiDampingFraction": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1
+        }
+      }
+    },
+    "motionProfileTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settleMs",
+        "pressMs",
+        "reflowMs",
+        "toggleSlideMs",
+        "overlayMs",
+        "pressRangeMs",
+        "curves",
+        "spring"
+      ],
+      "properties": {
+        "settleMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "pressMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "reflowMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "toggleSlideMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "overlayMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "pressRangeMs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "curves": {
+          "$ref": "#/$defs/profileCurves"
+        },
+        "spring": {
+          "$ref": "#/$defs/profileSpring"
+        }
+      }
+    },
+    "reducedRuleInstantOrDisabled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "durationMs"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["INSTANT", "DISABLED"]
+        },
+        "durationMs": {
+          "type": "integer",
+          "const": 0
+        }
+      }
+    },
+    "reducedOverlayRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "durationMs", "curve"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["INSTANT", "CROSSFADE"]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "curve": {
+          "$ref": "#/$defs/cubicBezier"
+        }
+      }
+    },
+    "motionContracts": {
+      "type": "object",
+      "description": "Schema for docs/motion-contracts.v1.json: defines cross-platform animation durations, cubic-bezier curves, spring physics parameters with SwiftUI bounds, and structured reduced-motion rules shared across Web, Android, and Apple clients.",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "schemaVersion",
+        "id",
+        "description",
+        "systemReserved",
+        "springBounds",
+        "profiles",
+        "reducedMotionPolicy"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "const": "https://kaleaon.github.io/linkpoint-design/motion-contracts-schema.v1.json"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "const": "linkpoint-motion-contracts-v1"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemReserved": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["screenTransitions"],
+          "properties": {
+            "screenTransitions": {
+              "type": "string",
+              "const": "PLATFORM_RESERVED"
+            }
+          }
+        },
+        "springBounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dampingRatio",
+            "stiffness",
+            "swiftUiResponseSec",
+            "swiftUiDampingFraction"
+          ],
+          "properties": {
+            "dampingRatio": {
+              "$ref": "#/$defs/numericRange"
+            },
+            "stiffness": {
+              "$ref": "#/$defs/numericRange"
+            },
+            "swiftUiResponseSec": {
+              "$ref": "#/$defs/numericRange"
+            },
+            "swiftUiDampingFraction": {
+              "$ref": "#/$defs/numericRange"
+            }
+          }
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["STANDARD", "EXPRESSIVE", "REDUCED"],
+          "properties": {
+            "STANDARD": {
+              "$ref": "#/$defs/motionProfileTokens"
+            },
+            "EXPRESSIVE": {
+              "$ref": "#/$defs/motionProfileTokens"
+            },
+            "REDUCED": {
+              "$ref": "#/$defs/motionProfileTokens"
+            }
+          }
+        },
+        "reducedMotionPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["imperative", "spatial", "infinite", "overlay"],
+          "properties": {
+            "imperative": {
+              "$ref": "#/$defs/reducedRuleInstantOrDisabled"
+            },
+            "spatial": {
+              "$ref": "#/$defs/reducedRuleInstantOrDisabled"
+            },
+            "infinite": {
+              "$ref": "#/$defs/reducedRuleInstantOrDisabled"
+            },
+            "overlay": {
+              "$ref": "#/$defs/reducedOverlayRule"
+            }
+          }
+        }
+      }
+    },
+    "wearableAdaptation": {
+      "type": "object",
+      "description": "Canonical wearable and companion glance-surface adaptation contract for Wear OS and Apple widgets/Live Activities: pure-black #000000 OLED canvas, bounded surface elevation, explicit dark counterpart or derived dark-OLED tokens for light palettes, and low-bit Always-On Display (AOD) luminance/contrast guardrails.",
+      "required": [
+        "oledCanvas",
+        "surfaceElevationBounds",
+        "darkCounterpartId",
+        "derivedDarkTokens",
+        "ambientAod"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "oledCanvas": {
+          "type": "string",
+          "const": "#000000",
+          "description": "Pure-black OLED canvas required on wearable and glanceable OLED surfaces."
+        },
+        "surfaceElevationBounds": {
+          "type": "object",
+          "description": "OLED surface elevation luminance bounds preventing high-power gray/light backgrounds on wearable surfaces.",
+          "required": [
+            "minLuminance",
+            "maxLuminance",
+            "maxSurfaceHex",
+            "maxElevationDp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minLuminance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.05
+            },
+            "maxLuminance": {
+              "type": "number",
+              "minimum": 0.005,
+              "maximum": 0.12
+            },
+            "maxSurfaceHex": {
+              "$ref": "#/$defs/hexColor"
+            },
+            "maxElevationDp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8
+            }
+          }
+        },
+        "darkCounterpartId": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Canonical dark palette slug paired with a light palette (e.g. liquid-glass-dark), or null when derivedDarkTokens are used or the palette is already dark."
+        },
+        "derivedDarkTokens": {
+          "type": ["object", "null"],
+          "description": "Derived dark-OLED token set on pure #000000 canvas preserving palette identity without collapsing to cobalt. Required for unpaired light palettes and dark palettes with non-black backgrounds.",
+          "required": [
+            "background",
+            "surface",
+            "onSurface",
+            "primary",
+            "onPrimary",
+            "secondary",
+            "onSecondary",
+            "outline"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "const": "#000000"
+            },
+            "surface": { "$ref": "#/$defs/hexColor" },
+            "onSurface": { "$ref": "#/$defs/hexColor" },
+            "primary": { "$ref": "#/$defs/hexColor" },
+            "onPrimary": { "$ref": "#/$defs/hexColor" },
+            "secondary": { "$ref": "#/$defs/hexColor" },
+            "onSecondary": { "$ref": "#/$defs/hexColor" },
+            "outline": { "$ref": "#/$defs/hexColor" }
+          }
+        },
+        "ambientAod": {
+          "type": "object",
+          "description": "Always-On Display (AOD) ambient mode color budget, pixel-ratio cap, luminance cap, and WCAG AA text contrast floor.",
+          "required": [
+            "lowBitColorBudget",
+            "maxOnPixelRatio",
+            "maxLuminance",
+            "textHex",
+            "accentHex",
+            "minTextContrastRatio"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lowBitColorBudget": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8,
+              "description": "Maximum distinct low-bit colors permitted in ambient AOD mode."
+            },
+            "maxOnPixelRatio": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.15,
+              "description": "Maximum fraction of illuminated OLED pixels permitted in ambient AOD mode (burn-in and battery guardrail)."
+            },
+            "maxLuminance": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.6,
+              "description": "Maximum relative sRGB luminance permitted for ambient AOD foreground tokens."
+            },
+            "textHex": { "$ref": "#/$defs/hexColor" },
+            "accentHex": { "$ref": "#/$defs/hexColor" },
+            "minTextContrastRatio": {
+              "type": "number",
+              "minimum": 4.5,
+              "maximum": 21,
+              "description": "Minimum WCAG text contrast ratio required in ambient AOD mode against #000000."
+            }
+          }
+        }
+      }
+    },
+    "stargateTelemetry": {
+      "type": "object",
+      "description": "All 38 numeric telemetry geometry, chevron, notch, and responsive breakpoint tokens for the Stargate Command layout.",
+      "required": [
+        "chevronCount",
+        "chevronNarrowWidthThresholdDp",
+        "chevronFullPreferredGapDp",
+        "chevronNarrowMinGapDp",
+        "chevronNarrowMaxGapDp",
+        "chevronTipMaxWidthRatio",
+        "chevronTipMaxHeightRatio",
+        "chevronMaxTipDp",
+        "chevronMinStripHeightDp",
+        "chevronAccentPreferredGapDp",
+        "chevronAccentMaxTipDp",
+        "chevronAccentTipMaxWidthRatio",
+        "notchCount",
+        "notchMinSurfaceWidthDp",
+        "notchMinSurfaceHeightDp",
+        "notchWidthDp",
+        "notchHeightDp",
+        "notchGapDp",
+        "notchTipInsetDp",
+        "notchCenterAlpha",
+        "notchSideAlpha",
+        "headerCompactInlineMinWidthDp",
+        "headerCompactInlineWideWidthDp",
+        "headerCompactInlineStripWideWidthDp",
+        "headerCompactInlineStripCompactWidthDp",
+        "headerCompactInlineStripHeightDp",
+        "headerCompactInlineReadoutMaxWidthDp",
+        "headerCompactHairlineStripMaxWidthDp",
+        "headerCompactHairlineStripHeightDp",
+        "headerFullStripMaxWidthDp",
+        "headerFullStripHeightDp",
+        "desktopMenuStripWideWidthDp",
+        "desktopMenuReadoutBreakpointDp",
+        "desktopMenuMediumBreakpointDp",
+        "desktopMenuStripMinBreakpointDp",
+        "desktopMenuStripMediumWidthDp",
+        "desktopMenuStripCompactWidthDp",
+        "desktopMenuReadoutMaxWidthDp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chevronCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chevronNarrowWidthThresholdDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronFullPreferredGapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronNarrowMinGapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronNarrowMaxGapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronTipMaxWidthRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "chevronTipMaxHeightRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "chevronMaxTipDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronMinStripHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronAccentPreferredGapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronAccentMaxTipDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chevronAccentTipMaxWidthRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notchCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "notchMinSurfaceWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notchMinSurfaceHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notchWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notchHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notchGapDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notchTipInsetDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notchCenterAlpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notchSideAlpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "headerCompactInlineMinWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineWideWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineStripWideWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineStripCompactWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineStripHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineReadoutMaxWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactHairlineStripMaxWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactHairlineStripHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerFullStripMaxWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerFullStripHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuStripWideWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuReadoutBreakpointDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuMediumBreakpointDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuStripMinBreakpointDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuStripMediumWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuStripCompactWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "desktopMenuReadoutMaxWidthDp": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json"
+    },
+    "source": {
+      "type": "string",
+      "const": "https://github.com/Kaleaon/linkpoint-design"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 7
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|unknown)$",
+      "description": "Upstream Kaleaon/linkpoint-design git commit SHA that produced this snapshot."
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Deterministic SHA-256 digest of the canonical token payload (excluding provenance fields)."
+    },
+    "desktopAdaptation": {
+      "$ref": "#/$defs/desktopAdaptation"
+    },
+    "densityTokens": {
+      "$ref": "#/$defs/densityTokens"
+    },
+    "tactileBevel": {
+      "$ref": "#/$defs/tactileBevel"
+    },
+    "motionContracts": {
+      "$ref": "#/$defs/motionContracts"
+    },
+    "layoutAliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "paletteAliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "layouts": {
+      "type": "array",
+      "minItems": 21,
+      "maxItems": 21,
+      "items": {
+        "$ref": "#/$defs/layoutEntry"
+      }
+    },
+    "palettes": {
+      "type": "array",
+      "minItems": 64,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/paletteEntry"
+      }
+    }
+  }
+}
