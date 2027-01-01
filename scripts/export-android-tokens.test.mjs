@@ -189,10 +189,11 @@ describe("Android schema v6 token exporter", () => {
       assert.notEqual(exported.effects, null);
       assert.equal(typeof exported.colorScheme, "object");
       assert.notEqual(exported.colorScheme, null);
+      assert.equal(COLOR_SCHEME_OVERRIDE_KEYS.length, 12);
       assert.deepEqual(
         Object.keys(exported.colorScheme),
         COLOR_SCHEME_OVERRIDE_KEYS,
-        `Palette "${paletteKey}" must export all 8 canonical colorScheme override keys`
+        `Palette "${paletteKey}" must export all 12 canonical colorScheme override keys`
       );
       for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
         assert.match(
@@ -215,12 +216,16 @@ describe("Android schema v6 token exporter", () => {
     assert.deepEqual(materialLight.colorScheme, {
       secondaryContainer: "#CAC7D2",
       onSecondaryContainer: "#21005D",
+      onTertiary: "#FFFFFF",
       tertiaryContainer: "#DBC8CE",
       onTertiaryContainer: "#21005D",
       errorContainer: "#FFDAD6",
       onErrorContainer: "#410002",
       surfaceVariant: "#E7E0EC",
       outline: "#877A93",
+      inverseSurface: "#1D1B20",
+      inverseOnSurface: "#FEF7FF",
+      inversePrimary: "#EADDFF",
     });
 
     const materialDark = exportedByKey.get("material_design_dark");
@@ -234,12 +239,16 @@ describe("Android schema v6 token exporter", () => {
     assert.deepEqual(materialDark.colorScheme, {
       secondaryContainer: "#4C3B68",
       onSecondaryContainer: "#FFFFFF",
+      onTertiary: "#1F1F1F",
       tertiaryContainer: "#B8305B",
       onTertiaryContainer: "#FFFFFF",
       errorContainer: "#93000A",
       onErrorContainer: "#FFDAD6",
       surfaceVariant: "#49454F",
       outline: "#A7A3AE",
+      inverseSurface: "#E6E0E9",
+      inverseOnSurface: "#141218",
+      inversePrimary: "#4F378B",
     });
   });
 
@@ -1106,6 +1115,31 @@ describe("Android schema v6 token exporter", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("exports per-layout desktopAdaptation on all 21 Android layouts and rejects bundles omitting it", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.layouts.length, 21);
+    for (const layout of bundle.layouts) {
+      assert.ok(
+        layout.desktopAdaptation?.windowChrome,
+        `Android layout "${layout.canonicalId}" must include desktopAdaptation`
+      );
+    }
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+
+    const broken = structuredClone(bundle);
+    delete broken.layouts[0].desktopAdaptation;
+    const validation = validateAndroidTokenBundle(broken);
+    assert.equal(
+      validation.valid,
+      false,
+      "Android schema v7 validation must reject layout entry missing desktopAdaptation"
+    );
   });
 
   it("rejects layout parity drift between docs/layout-variations.json and docs/react/src/theme/layouts.js", async () => {
