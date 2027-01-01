@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "loopUrl": "https://stitch.google.com/loop/",
+  "project": {
+    "name": "Linkpoint Design System & Interactive Reference App",
+    "repository": "Kaleaon/linkpoint-design",
+    "consumerRepositories": [
+      "Kaleaon/Linkpoint-Android",
+      "Kaleaon/Linkpoint-Apple"
+    ],
+    "platform": "web-react-vite-ktheme",
+    "version": "1.0.0",
+    "nodeVersion": "22",
+    "pythonVersion": "3.12"
+  },
+  "designSystem": {
+    "authority": "Ktheme + LayoutPacks canonical design authority (Geometry orthogonal to Colour)",
+    "palettesPath": "docs/shared/palettes.js",
+    "reactPalettesPath": "docs/react/src/theme/palettes.js",
+    "layoutPacksPath": "docs/layout-variations.json",
+    "layoutImplementationsPath": "docs/shared/layouts.js",
+    "reactLayoutsPath": "docs/react/src/theme/layouts.js",
+    "themeRegistryPath": "docs/shared/themeRegistry.js",
+    "screenCatalogPath": "docs/screen-catalog.json",
+    "contractsPath": "tools/contracts-validator.mjs",
+    "schemasPath": "schemas",
+    "contrastGuardPath": "tools/layout-validator/rules.mjs",
+    "a11yRunnerPath": "tools/ci-runner.mjs",
+    "paletteCount": 64,
+    "layoutPackCount": 21,
+    "matrixCombinations": 1344,
+    "wcagStandard": "WCAG 2.2 AA",
+    "wcagTextMinRatio": 4.5,
+    "wcagChromeMinRatio": 3.0,
+    "minTouchTargetDp": 48,
+    "minTouchTargetPx": 44,
+    "minDesktopTargetPx": 24
+  },
+  "verificationGates": [
+    "npm run lint",
+    "cd docs/react && npm test",
+    "npm run build",
+    "npm run test:parity",
+    "npm run check:catalog",
+    "npm run test:catalog",
+    "npm run validate:canonical-tokens",
+    "npm run test:canonical-tokens",
+    "npm run validate:android-tokens",
+    "npm run test:android-tokens",
+    "npm run validate:wear-tokens",
+    "npm run test:wear-tokens",
+    "npm run validate:contracts",
+    "npm run test:contracts",
+    "npm run test:schema-validator",
+    "npm run test:layouts",
+    "npm run validate:layouts",
+    "npm run test:a11y",
+    "npm run test:dialog",
+    "npm run test:release-bundle"
+  ],
+  "loops": [
+    {
+      "id": "accessibility_wcag",
+      "title": "Accessibility & WCAG 2.2 AA Loop",
+      "targetMetric": "All 1,344 Ktheme palette x layout pack combinations (64 palettes x 21 layout packs) pass >= 4.5:1 text and >= 3.0:1 chrome contrast with 44px web / 48dp Android touch targets and automated axe-core/Playwright a11y checks",
+      "sources": [
+        "tools/layout-validator/rules.mjs",
+        "tools/layout-validator/color-math.mjs",
+        "tools/validate-layouts.mjs",
+        "tools/validate-layouts.test.mjs",
+        "tools/ci-runner.mjs",
+        "docs/react/src/theme/color.js",
+        "docs/react/src/theme/themeValidator.js",
+        "docs/DESIGN_SYSTEM_GUIDELINES.md",
+        "docs/guardrail-contracts.v1.json"
+      ]
+    },
+    {
+      "id": "design_system_sync",
+      "title": "Ktheme & Layout Pack Sync Loop",
+      "targetMetric": "Orthogonal Ktheme token, 64-palette, 21-layout-pack, screen catalog, contract, and schema v7 bundle parity across Kaleaon/linkpoint-design, Kaleaon/Linkpoint-Android, Kaleaon/Linkpoint-Apple, and Stitch UI exports",
+      "sources": [
+        "docs/shared/palettes.js",
+        "docs/shared/layouts.js",
+        "docs/shared/themeRegistry.js",
+        "docs/layout-variations.json",
+        "docs/react/src/theme/palettes.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/screen-catalog.json",
+        "docs/skin-contracts.v2.json",
+        "docs/wear-companion-tokens.v1.json",
+        "schemas/canonical-tokens.schema.v7.json",
+        "schemas/android-canonical-tokens.schema.v7.json",
+        "scripts/export-canonical-tokens.mjs",
+        "scripts/export-android-tokens.mjs",
+        "scripts/sync-community-themes.mjs",
+        "scripts/validate-screen-catalog.mjs",
+        "scripts/build-release-bundle.mjs",
+        "tools/contracts-validator.mjs",
+        "tools/v2-schema-validator.mjs",
+        "tools/wear-companion-validator.mjs"
+      ]
+    }
+  ]
+}
