@@ -45,6 +45,7 @@ import {
   resolveSourceCommit,
   serializeCanonicalTokenBundle,
   toEnumToken,
+  validateShadowPolicyParity,
 } from "./export-canonical-tokens.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
 import { validateSkinContracts } from "../tools/contracts-validator.mjs";
@@ -265,6 +266,12 @@ const DEFAULT_SCHEMA_PATH = path.join(
   "android-canonical-tokens.schema.v6.json"
 );
 
+const DEFAULT_LAYOUT_VARIATIONS_PATH = path.join(
+  DEFAULT_REPO_ROOT,
+  "docs",
+  "layout-variations.json"
+);
+
 /**
  * Load docs/shared/android-overrides.json (or a custom overridesPath) if it exists.
  */
@@ -310,7 +317,8 @@ function resolveAllowedSurfaceVariantExceptions(options = {}) {
 
 /**
  * Validate an exported schema v6 Android token bundle against
- * schemas/android-canonical-tokens.schema.v6.json, enforce `colors.surf2` vs
+ * schemas/android-canonical-tokens.schema.v6.json, verify layout `shadowPolicy`
+ * parity against `docs/layout-variations.json`, enforce `colors.surf2` vs
  * `colorScheme.surfaceVariant` coherence across all palettes (unless exempted
  * by an explicit override policy), and reject redundant overrides when
  * `baseBundle` and `overrides` are provided.
@@ -320,12 +328,21 @@ export function validateAndroidTokenBundle(
   schemaPath = DEFAULT_SCHEMA_PATH,
   options = {}
 ) {
+  const normalizedOptions =
+    typeof options === "string"
+      ? { layoutVariationsPath: options }
+      : options ?? {};
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
+  const resolvedLayoutVariationsPath =
+    normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;
   const schema = JSON.parse(fs.readFileSync(resolvedSchemaPath, "utf8"));
-  const errors = validateJsonAgainstSchema(bundle, schema);
+  const errors = [
+    ...validateJsonAgainstSchema(bundle, schema),
+    ...validateShadowPolicyParity(bundle, resolvedLayoutVariationsPath),
+  ];
 
   const allowedSurfaceVariantExceptions =
-    resolveAllowedSurfaceVariantExceptions(options);
+    resolveAllowedSurfaceVariantExceptions(normalizedOptions);
   if (Array.isArray(bundle?.palettes)) {
     for (let idx = 0; idx < bundle.palettes.length; idx += 1) {
       const palette = bundle.palettes[idx];
@@ -344,9 +361,12 @@ export function validateAndroidTokenBundle(
     }
   }
 
-  if (options.baseBundle && options.overrides) {
+  if (normalizedOptions.baseBundle && normalizedOptions.overrides) {
     errors.push(
-      ...findRedundantOverrides(options.baseBundle, options.overrides)
+      ...findRedundantOverrides(
+        normalizedOptions.baseBundle,
+        normalizedOptions.overrides
+      )
     );
   }
 
