@@ -1,5 +1,5 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "metadata": {
     "id": "midnight-amber",
     "name": "Midnight Amber",
@@ -96,7 +96,35 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#15202E",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#15202E",
+        "onSurface": "#E8EEF5",
+        "primary": "#FFBF00",
+        "onPrimary": "#0C1824",
+        "secondary": "#D4A76A",
+        "onSecondary": "#0C1824",
+        "outline": "#747F8B"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#A6AAAF",
+        "accentHex": "#D7A100",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

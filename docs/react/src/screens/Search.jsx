@@ -22,6 +22,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 
 const DIRECTORY_TABS = [
   { id: "PLACES", label: "PLACES", icon: "map-pin" },
@@ -1496,90 +1497,38 @@ export default function Search() {
             )}
           </ScreenContainer>
 
-          {isSearchError ? (
-            <ScreenContainer
-              padding="0 16px 16px"
-              gap={LK?.gap ?? "8px"}
-              style={{ minHeight: "300px" }}
-            >
-              <SurfacePanel
-                accent={V.err || "#FF6C6C"}
-                pad="20px 16px"
+          <StatusBanner
+            id="search-error-banner"
+            variant="panel"
+            severity="error"
+            active={isSearchError}
+            icon="wifi-off"
+            title="SEARCH QUERY TIMEOUT"
+            message="High grid server load prevented search query from completing. Centralized recovery injected."
+            style={{ minHeight: "300px", padding: "0 16px 16px" }}
+            actions={
+              <ActionButton
+                variant="primary"
+                label="Retry Search"
+                onClick={() => {
+                  actions.runAsyncQuery(
+                    "search",
+                    () => new Promise((resolve) => setTimeout(resolve, 300))
+                  );
+                }}
                 style={{
-                  background: V.surf2,
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
+                  padding: `0 calc(${pad} * 1.35)`,
                   gap,
+                  letterSpacing: ".14em",
                 }}
               >
-                <div
-                  style={{
-                    width: "44px",
-                    height: "44px",
-                    borderRadius: V.rs,
-                    border: "1px solid " + (V.err || "#FF6C6C"),
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: V.err || "#FF6C6C",
-                  }}
-                >
-                  <Icon name="wifi-off" size={22} />
-                </div>
-                <div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "700",
-                        size: "var(--ktheme-font-size-medium, 14px)",
-                        lineHeight: "1.3",
-                        family: t.dfont,
-                      }),
-                      color: V.ink,
-                    }}
-                  >
-                    SEARCH QUERY TIMEOUT
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "400",
-                        size: "var(--ktheme-font-size-small, 12px)",
-                        lineHeight: "1.5",
-                        family: t.font,
-                      }),
-                      color: V.ink2,
-                      marginTop: "4px",
-                      maxWidth: "280px",
-                    }}
-                  >
-                    High grid server load prevented search query from
-                    completing. Centralized recovery injected.
-                  </div>
-                </div>
-                <ActionButton
-                  variant="primary"
-                  label="Retry Search"
-                  onClick={() => {
-                    actions.runAsyncQuery(
-                      "search",
-                      () => new Promise((resolve) => setTimeout(resolve, 300))
-                    );
-                  }}
-                  style={{
-                    padding: `0 calc(${pad} * 1.35)`,
-                    gap,
-                    letterSpacing: ".14em",
-                  }}
-                >
-                  <Icon name="refresh-cw" size={14} />
-                  RETRY SEARCH
-                </ActionButton>
-              </SurfacePanel>
-            </ScreenContainer>
-          ) : isSearchEmpty ? (
+                <Icon name="refresh-cw" size={14} />
+                RETRY SEARCH
+              </ActionButton>
+            }
+          />
+
+          {isSearchEmpty ? (
             <div
               style={{
                 padding: `calc(${pad} * 2) 16px`,
@@ -1595,7 +1544,7 @@ export default function Search() {
             >
               {emptyText}
             </div>
-          ) : !isSearchLoading && totalPages > 1 ? (
+          ) : !isSearchError && !isSearchLoading && totalPages > 1 ? (
             <div
               style={{
                 flex: "none",
