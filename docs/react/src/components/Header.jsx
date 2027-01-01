@@ -122,8 +122,15 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
   const isRule = variant === "rule";
   const isEditorial = variant === "editorial";
 
+  const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
+    isRetro || isRule
+      ? "0px"
+      : isSweep
+        ? sweepRadius
+        : isEditorial
+          ? "2px"
+          : V.rs;
 
   const backStyle = isRetro
     ? {
@@ -148,7 +155,7 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
           height: targetMin,
           minWidth: targetMin,
           minHeight: targetMin,
-          borderRadius: "999px",
+          borderRadius: sweepRadius,
           background: V.sec,
           color: V.onsec || V.bg,
           display: "flex",
@@ -303,8 +310,15 @@ function HeaderActionSlots({
     state?.lindenBalance ?? 0
   ).toLocaleString()}`;
 
+  const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
+    isRetro || isRule
+      ? "0px"
+      : isSweep
+        ? sweepRadius
+        : isEditorial
+          ? "2px"
+          : V.rs;
 
   const soundBadgeColor =
     soundIndicator.indicatorTone === "error"
@@ -376,7 +390,7 @@ function HeaderActionSlots({
         height: targetMin,
         background: isPrimary ? V.pri : V.sec,
         color: isPrimary ? V.onpri || V.bg : V.onsec || V.bg,
-        borderRadius: "999px",
+        borderRadius: sweepRadius,
         cursor: "pointer",
       };
     }
@@ -448,7 +462,7 @@ function HeaderActionSlots({
             padding: "0 8px",
             background: V.ok,
             color: V.onok || V.bg,
-            borderRadius: "999px",
+            borderRadius: sweepRadius,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -677,7 +691,8 @@ function HeaderActionSlots({
               right: "5px",
               width: "6px",
               height: "6px",
-              borderRadius: isRetro || isRule ? "0px" : "999px",
+              borderRadius:
+                isRetro || isRule ? "0px" : isSweep ? sweepRadius : "999px",
               background: soundBadgeColor,
             }}
           />
@@ -969,10 +984,11 @@ export function FavoritesBar({
           ? "0 12px 8px"
           : "0 16px 8px";
 
+  const sweepRadius = V.rs ?? "999px";
   const chipRadius = isTitlebarHead
     ? "0px"
     : headLook === "sweep"
-      ? "999px"
+      ? sweepRadius
       : headLook === "pivot" || headLook === "rule"
         ? "0px"
         : headLook === "editorial"
@@ -1457,6 +1473,7 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
+  const sweepRadius = V.rs ?? "999px";
 
   return (
     <>
@@ -1476,7 +1493,7 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
             height: "18px",
             padding: "0 10px",
             background: V.sec2,
-            borderRadius: "999px 0 0 999px",
+            borderRadius: `${sweepRadius} 0 0 ${sweepRadius}`,
             flex: "none",
             ...createTypographyStyle({
               weight: "700",
@@ -1538,7 +1555,7 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
             width: "36px",
             height: "18px",
             background: V.pri,
-            borderRadius: "0 999px 999px 0",
+            borderRadius: `0 ${sweepRadius} ${sweepRadius} 0`,
             flex: "none",
           }}
         />
@@ -1578,24 +1595,35 @@ function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
           gap: "8px",
           padding: "8px 0 8px",
         }}
       >
-        <SubScreenBackLeading
-          subScreenBack={subScreenBack}
-          V={V}
-          t={t}
-          targetMin={targetMin}
-          variant="rule"
-        />
+        <div
+          style={{
+            flex: "1 1 0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-start",
+          }}
+        >
+          <SubScreenBackLeading
+            subScreenBack={subScreenBack}
+            V={V}
+            t={t}
+            targetMin={targetMin}
+            variant="rule"
+          />
+        </div>
         <Heading
           level={1}
           style={{
-            flex: 1,
+            flex: "0 1 auto",
             minWidth: 0,
-            textAlign: "left",
+            textAlign: "center",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
             ...createTypographyStyle({
               weight: "600",
               size: "var(--ktheme-font-size-base, 15px)",
@@ -1608,17 +1636,26 @@ function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
         >
           {title}
         </Heading>
-        <HeaderActionSlots
-          scr={scr}
-          state={state}
-          actions={actions}
-          V={V}
-          t={t}
-          targetMin={targetMin}
-          openThemeStudio={openThemeStudio}
-          collapseSecondary={collapseSecondary}
-          variant="rule"
-        />
+        <div
+          style={{
+            flex: "1 1 0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+          }}
+        >
+          <HeaderActionSlots
+            scr={scr}
+            state={state}
+            actions={actions}
+            V={V}
+            t={t}
+            targetMin={targetMin}
+            openThemeStudio={openThemeStudio}
+            collapseSecondary={collapseSecondary}
+            variant="rule"
+          />
+        </div>
       </div>
       <div
         style={{
