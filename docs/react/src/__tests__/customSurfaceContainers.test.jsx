@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { computeThemeTokens } from "../theme/computeTheme.js";
 import {
@@ -502,5 +502,69 @@ describe("Custom theme surface container derivation & contrast audit", () => {
     expect(cssVars["--md-sys-color-surface-container-highest"]).toBe(
       tokens.V.surfaceContainerHighest
     );
+  });
+
+  it("ensures Theme Studio alert ink on surf2 and hover ink on surf meet WCAG 2.2 AA across all 64 palettes and dismisses cleanly", async () => {
+    const paletteKeys = Object.keys(PALETTES);
+    expect(paletteKeys).toHaveLength(64);
+
+    for (const key of paletteKeys) {
+      const { ink, surf2, surf } = PALETTES[key].c;
+      expect(
+        ratio(ink, surf2),
+        `${key}: ink on surf2 (.theme-studio-alert)`
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        ratio(ink, surf),
+        `${key}: ink on surf (.theme-studio-alert-dismiss:hover)`
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: {
+            palette: "ink",
+            layout: "terminal",
+            customTheme: {
+              version: 1,
+              active: true,
+              name: "Import Error Check",
+              colors: DARK_CUSTOM_COLORS,
+            },
+          },
+          actions: {
+            importTheme: vi.fn(),
+            resetTheme: vi.fn(),
+            saveTheme: vi.fn(),
+            shareTheme: vi.fn(),
+            downloadTheme: vi.fn(),
+            renameTheme: vi.fn(),
+            setThemeColor: vi.fn(),
+          },
+        }}
+      >
+        <ThemeStudio open={true} onClose={vi.fn()} />
+      </AppContext.Provider>
+    );
+
+    const fileInput = screen.getByLabelText("Import theme JSON file");
+    const invalidFile = {
+      name: "broken.json",
+      text: () => Promise.resolve("{not valid json"),
+    };
+    fireEvent.change(fileInput, { target: { files: [invalidFile] } });
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveClass("theme-studio-alert");
+
+    const dismissButton = screen.getByRole("button", {
+      name: "Dismiss error",
+    });
+    expect(dismissButton).toHaveAttribute("type", "button");
+    expect(dismissButton).toHaveClass("theme-studio-alert-dismiss");
+
+    fireEvent.click(dismissButton);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
