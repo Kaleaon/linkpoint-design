@@ -246,6 +246,13 @@ export const NAVIGATION_TAXONOMY = {
       requiresDeveloperMode: false,
     },
     {
+      id: "EVIDENCE_LOCKER",
+      label: "Evidence Locker",
+      category: "Social and Grid",
+      platforms: ["android"],
+      requiresDeveloperMode: false,
+    },
+    {
       id: "REPORT_ABUSE",
       label: "Report Abuse",
       category: "Social and Grid",
