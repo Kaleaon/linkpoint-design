@@ -269,13 +269,14 @@ export default function WorldToolsMenu({
           data-testid="world-tools-menu"
           pad="14px 16px 18px"
           accent={V.pri}
+          shape="sheet"
+          elevation="floating"
           onClick={(e) => e.stopPropagation()}
           style={{
             position: "absolute",
             left: 0,
             right: 0,
             bottom: 0,
-            borderRadius: (V.rl || "8px") + " " + (V.rl || "8px") + " 0 0",
             maxHeight: "66%",
             overflowY: "auto",
             display: "flex",

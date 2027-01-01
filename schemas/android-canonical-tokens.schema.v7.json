@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v7.json",
-  "title": "Linkpoint Android Canonical Design Tokens Schema v7",
-  "description": "Deterministic schema v7 bundle exported from Kaleaon/linkpoint-design for Kaleaon/Linkpoint-Android, containing all 64 palettes (34 color tokens each including muted, onok, onerr, and onwarn, plus per-palette desktopAdaptation), 21 canonical layouts with explicit four-corner navigation indicator radii, display/body font tokens and shadow policies, a top-level default desktopAdaptation block, backward-compatible aliases, and upstream provenance metadata. Includes the canonical top-level motionContracts object from docs/motion-contracts.v1.json.",
+  "title": "Linkpoint Canonical Design Tokens Schema v7",
+  "description": "Deterministic platform-neutral schema v7 bundle exported from Kaleaon/linkpoint-design for Android and Apple clients, extending schema v6 with all 15 resolved density tokens per tier (COMPACT, STANDARD, COMFORTABLE), the 48 minimum touch target floor, layout density overrides (SWISS_GRID, FRUTIGER_AERO, BOTTOM_TERMINAL), numeric tactile bevel alpha and rim-width tables, and the canonical top-level motionContracts object from docs/motion-contracts.v1.json.",
   "type": "object",
   "required": [
     "$schema",
@@ -11,6 +11,8 @@
     "sourceCommit",
     "contentHash",
     "desktopAdaptation",
+    "densityTokens",
+    "tactileBevel",
     "motionContracts",
     "layoutAliases",
     "paletteAliases",
@@ -26,7 +28,7 @@
     },
     "cornerRadiiDp": {
       "type": "object",
-      "description": "Explicit four-corner radius specification in dp preserving asymmetric corner radii.",
+      "description": "Explicit four-corner radius specification in dp/pt preserving asymmetric corner radii.",
       "required": ["topStart", "topEnd", "bottomEnd", "bottomStart"],
       "additionalProperties": false,
       "properties": {
@@ -46,6 +48,149 @@
           "type": "number",
           "minimum": 0
         }
+      }
+    },
+    "densityTokenTier": {
+      "type": "object",
+      "description": "All 15 concrete resolved density spacing and padding tokens in platform-neutral dp/pt units.",
+      "required": [
+        "controlHorizontalPadding",
+        "controlVerticalPadding",
+        "textButtonHorizontalPadding",
+        "menuItemHorizontalPadding",
+        "menuItemVerticalPadding",
+        "rowVerticalPadding",
+        "microSpacing",
+        "compactSpacing",
+        "listSpacing",
+        "screenPadding",
+        "cardPadding",
+        "sectionSpacing",
+        "minTouchTarget",
+        "hudChipHorizontalPadding",
+        "hudChipIconGap"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "controlHorizontalPadding": { "type": "number", "minimum": 0 },
+        "controlVerticalPadding": { "type": "number", "minimum": 0 },
+        "textButtonHorizontalPadding": { "type": "number", "minimum": 0 },
+        "menuItemHorizontalPadding": { "type": "number", "minimum": 0 },
+        "menuItemVerticalPadding": { "type": "number", "minimum": 0 },
+        "rowVerticalPadding": { "type": "number", "minimum": 0 },
+        "microSpacing": { "type": "number", "minimum": 0 },
+        "compactSpacing": { "type": "number", "minimum": 0 },
+        "listSpacing": { "type": "number", "minimum": 0 },
+        "screenPadding": { "type": "number", "minimum": 0 },
+        "cardPadding": { "type": "number", "minimum": 0 },
+        "sectionSpacing": { "type": "number", "minimum": 0 },
+        "minTouchTarget": { "type": "number", "minimum": 48 },
+        "hudChipHorizontalPadding": { "type": "number", "minimum": 0 },
+        "hudChipIconGap": { "type": "number", "minimum": 0 }
+      }
+    },
+    "densityLayoutOverride": {
+      "type": "object",
+      "description": "Per-NavChrome density token override values in platform-neutral dp/pt units.",
+      "additionalProperties": false,
+      "properties": {
+        "rowVerticalPadding": { "type": "number", "minimum": 0 },
+        "microSpacing": { "type": "number", "minimum": 0 },
+        "compactSpacing": { "type": "number", "minimum": 0 },
+        "listSpacing": { "type": "number", "minimum": 0 },
+        "screenPadding": { "type": "number", "minimum": 0 },
+        "cardPadding": { "type": "number", "minimum": 0 },
+        "sectionSpacing": { "type": "number", "minimum": 0 },
+        "inheritListSpacingFromGap": { "type": "boolean" },
+        "inheritScreenAndCardPaddingFromSpacingUnit": { "type": "boolean" }
+      }
+    },
+    "densityTokens": {
+      "type": "object",
+      "description": "Platform-neutral resolved density token tiers, WCAG touch-target floor, compact gap clamp, and NavChrome overrides.",
+      "required": [
+        "minTouchTarget",
+        "compactGapClamp",
+        "tiers",
+        "layoutOverrides"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "minTouchTarget": {
+          "type": "number",
+          "const": 48
+        },
+        "compactGapClamp": {
+          "type": "object",
+          "required": ["min", "max"],
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "number", "minimum": 0 },
+            "max": { "type": "number", "minimum": 0 }
+          }
+        },
+        "tiers": {
+          "type": "object",
+          "required": ["COMPACT", "STANDARD", "COMFORTABLE"],
+          "additionalProperties": false,
+          "properties": {
+            "COMPACT": { "$ref": "#/$defs/densityTokenTier" },
+            "STANDARD": { "$ref": "#/$defs/densityTokenTier" },
+            "COMFORTABLE": { "$ref": "#/$defs/densityTokenTier" }
+          }
+        },
+        "layoutOverrides": {
+          "type": "object",
+          "required": ["SWISS_GRID", "FRUTIGER_AERO", "BOTTOM_TERMINAL"],
+          "additionalProperties": false,
+          "properties": {
+            "SWISS_GRID": { "$ref": "#/$defs/densityLayoutOverride" },
+            "FRUTIGER_AERO": { "$ref": "#/$defs/densityLayoutOverride" },
+            "BOTTOM_TERMINAL": { "$ref": "#/$defs/densityLayoutOverride" }
+          }
+        }
+      }
+    },
+    "bevelAlphaSet": {
+      "type": "object",
+      "description": "Sheen and arc opacity values (0.0..1.0) for one tactile bevel polarity and theme brightness.",
+      "required": ["topSheen", "bottomSheen", "topArc", "bottomArc"],
+      "additionalProperties": false,
+      "properties": {
+        "topSheen": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bottomSheen": { "type": "number", "minimum": 0, "maximum": 1 },
+        "topArc": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bottomArc": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "bevelPolarityAlphas": {
+      "type": "object",
+      "required": ["light", "dark"],
+      "additionalProperties": false,
+      "properties": {
+        "light": { "$ref": "#/$defs/bevelAlphaSet" },
+        "dark": { "$ref": "#/$defs/bevelAlphaSet" }
+      }
+    },
+    "tactileBevel": {
+      "type": "object",
+      "description": "Numeric rounded tactile bevel sheen/arc alpha tables, disabled and high-contrast alpha scaling, and rim width floors.",
+      "required": [
+        "disabledAlphaScale",
+        "highContrastAlphaScale",
+        "normalRimWidth",
+        "highContrastRimWidthFloor",
+        "raised",
+        "sunken"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "disabledAlphaScale": { "type": "number", "minimum": 0, "maximum": 1 },
+        "highContrastAlphaScale": { "type": "number", "const": 0 },
+        "normalRimWidth": { "type": "number", "minimum": 0 },
+        "highContrastRimWidthFloor": { "type": "number", "minimum": 2 },
+        "raised": { "$ref": "#/$defs/bevelPolarityAlphas" },
+        "sunken": { "$ref": "#/$defs/bevelPolarityAlphas" }
       }
     },
     "desktopShadow": {
@@ -562,87 +707,33 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "bg": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surf": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surf2": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "ink": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "ink2": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "muted": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "pri": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onpri": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "priC": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onpriC": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "sec": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onsec": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "sec2": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "bdg": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onbdg": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "info": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "outv": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "ok": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onok": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "err": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onerr": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "warn": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onwarn": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "sky1": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "sky2": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "gnd": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "gnd2": {
-          "$ref": "#/$defs/hexColor"
-        }
+        "bg": { "$ref": "#/$defs/hexColor" },
+        "surf": { "$ref": "#/$defs/hexColor" },
+        "surf2": { "$ref": "#/$defs/hexColor" },
+        "ink": { "$ref": "#/$defs/hexColor" },
+        "ink2": { "$ref": "#/$defs/hexColor" },
+        "muted": { "$ref": "#/$defs/hexColor" },
+        "pri": { "$ref": "#/$defs/hexColor" },
+        "onpri": { "$ref": "#/$defs/hexColor" },
+        "priC": { "$ref": "#/$defs/hexColor" },
+        "onpriC": { "$ref": "#/$defs/hexColor" },
+        "sec": { "$ref": "#/$defs/hexColor" },
+        "onsec": { "$ref": "#/$defs/hexColor" },
+        "sec2": { "$ref": "#/$defs/hexColor" },
+        "bdg": { "$ref": "#/$defs/hexColor" },
+        "onbdg": { "$ref": "#/$defs/hexColor" },
+        "info": { "$ref": "#/$defs/hexColor" },
+        "outv": { "$ref": "#/$defs/hexColor" },
+        "ok": { "$ref": "#/$defs/hexColor" },
+        "onok": { "$ref": "#/$defs/hexColor" },
+        "err": { "$ref": "#/$defs/hexColor" },
+        "onerr": { "$ref": "#/$defs/hexColor" },
+        "warn": { "$ref": "#/$defs/hexColor" },
+        "onwarn": { "$ref": "#/$defs/hexColor" },
+        "sky1": { "$ref": "#/$defs/hexColor" },
+        "sky2": { "$ref": "#/$defs/hexColor" },
+        "gnd": { "$ref": "#/$defs/hexColor" },
+        "gnd2": { "$ref": "#/$defs/hexColor" }
       }
     },
     "surfaceTokens": {
@@ -659,27 +750,13 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "surfaceDim": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceContainerLowest": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceContainerLow": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceContainerHigh": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceContainerHighest": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceBright": {
-          "$ref": "#/$defs/hexColor"
-        }
+        "surfaceDim": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerLowest": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerLow": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainer": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerHigh": { "$ref": "#/$defs/hexColor" },
+        "surfaceContainerHighest": { "$ref": "#/$defs/hexColor" },
+        "surfaceBright": { "$ref": "#/$defs/hexColor" }
       }
     },
     "paletteColorScheme": {
@@ -687,30 +764,14 @@
       "description": "Optional canonical Material 3 colorScheme container, surfaceVariant, and outline role overrides.",
       "additionalProperties": false,
       "properties": {
-        "secondaryContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onSecondaryContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "tertiaryContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onTertiaryContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "errorContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "onErrorContainer": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "surfaceVariant": {
-          "$ref": "#/$defs/hexColor"
-        },
-        "outline": {
-          "$ref": "#/$defs/hexColor"
-        }
+        "secondaryContainer": { "$ref": "#/$defs/hexColor" },
+        "onSecondaryContainer": { "$ref": "#/$defs/hexColor" },
+        "tertiaryContainer": { "$ref": "#/$defs/hexColor" },
+        "onTertiaryContainer": { "$ref": "#/$defs/hexColor" },
+        "errorContainer": { "$ref": "#/$defs/hexColor" },
+        "onErrorContainer": { "$ref": "#/$defs/hexColor" },
+        "surfaceVariant": { "$ref": "#/$defs/hexColor" },
+        "outline": { "$ref": "#/$defs/hexColor" }
       }
     },
     "paletteEntry": {
@@ -729,25 +790,11 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "canonicalId": {
-          "type": "string",
-          "minLength": 1
-        },
-        "androidKey": {
-          "type": "string",
-          "minLength": 1
-        },
-        "name": {
-          "type": "string",
-          "minLength": 1
-        },
-        "light": {
-          "type": "boolean"
-        },
-        "note": {
-          "type": "string",
-          "minLength": 1
-        },
+        "canonicalId": { "type": "string", "minLength": 1 },
+        "androidKey": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "light": { "type": "boolean" },
+        "note": { "type": "string", "minLength": 1 },
         "family": {
           "type": "string",
           "enum": [
@@ -758,22 +805,11 @@
             "DAYLIGHT"
           ]
         },
-        "colors": {
-          "$ref": "#/$defs/paletteColors"
-        },
-        "surfaceTokens": {
-          "$ref": "#/$defs/surfaceTokens"
-        },
-        "colorScheme": {
-          "$ref": "#/$defs/paletteColorScheme"
-        },
-        "effects": {
-          "type": "object",
-          "additionalProperties": true
-        },
-        "desktopAdaptation": {
-          "$ref": "#/$defs/desktopAdaptation"
-        }
+        "colors": { "$ref": "#/$defs/paletteColors" },
+        "surfaceTokens": { "$ref": "#/$defs/surfaceTokens" },
+        "colorScheme": { "$ref": "#/$defs/paletteColorScheme" },
+        "effects": { "type": "object", "additionalProperties": true },
+        "desktopAdaptation": { "$ref": "#/$defs/desktopAdaptation" }
       }
     },
     "cubicBezier": {
@@ -1075,6 +1111,12 @@
     },
     "desktopAdaptation": {
       "$ref": "#/$defs/desktopAdaptation"
+    },
+    "densityTokens": {
+      "$ref": "#/$defs/densityTokens"
+    },
+    "tactileBevel": {
+      "$ref": "#/$defs/tactileBevel"
     },
     "motionContracts": {
       "$ref": "#/$defs/motionContracts"

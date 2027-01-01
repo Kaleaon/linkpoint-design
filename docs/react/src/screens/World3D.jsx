@@ -169,7 +169,6 @@ export default function World3D() {
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: V.rl + " " + V.rl + " 0 0",
     maxHeight: "62%",
     overflowY: "auto",
   };
@@ -1690,6 +1689,8 @@ export default function World3D() {
             data-testid="target-picker-sheet"
             pad="16px 16px 20px"
             accent={V.pri}
+            shape="sheet"
+            elevation="floating"
             style={sheetStyle}
             onClick={(e) => e.stopPropagation()}
           >
