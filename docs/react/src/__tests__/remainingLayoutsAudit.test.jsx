@@ -55,6 +55,7 @@ const EXCLUDED_JSON_FILES = new Set([
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
   "screen-catalog.json",
+  "android-overlay-allowlist.json",
   "navigation-taxonomy.v1.json",
 ]);
 

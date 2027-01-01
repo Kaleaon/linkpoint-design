@@ -39,7 +39,7 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/(.*-schema\.v\d+\.json|layout-variations\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|guardrail-contracts\.v\d+\.json|form-factor-tokens\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
+        exclude: ^docs/(.*-schema\.v\d+\.json|layout-variations\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|guardrail-contracts\.v\d+\.json|form-factor-tokens\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|android-overlay-allowlist\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
@@ -127,7 +127,7 @@ repos:
         entry: node scripts/validate-screen-catalog.mjs
         language: system
         pass_filenames: false
-        files: ^docs/(navigation-taxonomy\.v1\.json|screen-catalog\.json|shared/navigationTaxonomy\.js)$
+        files: ^docs/(navigation-taxonomy\.v1\.json|screen-catalog\.json|android-overlay-allowlist\.json|shared/navigationTaxonomy\.js)$
       - id: ci-guardrails-check
         name: ci-guardrails-check
         entry: node scripts/check-ci-guardrails.mjs
