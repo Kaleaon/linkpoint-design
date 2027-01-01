@@ -98,7 +98,7 @@ node --test scripts/sync-android-contracts-workflow.test.mjs
 
 ### 6. Versioned Design Release Bundles (`scripts/build-release-bundle.mjs` & `scripts/resolve-next-release-tag.mjs`)
 
-Versioned `v*.*.*` GitHub Releases are published by `.github/workflows/release-design-bundles.yml` on tag pushes, manual `workflow_dispatch`, and a daily 06:30 UTC schedule (cutting `v1.0.0` initially and bumping patch versions whenever bundle-affecting files change on `main`). Before modifying release scripts or workflows, run:
+Downstream mobile repositories (`Kaleaon/Linkpoint-Android` and `Kaleaon/Linkpoint-Apple`) treat published `v*.*.*` GitHub Releases from `Kaleaon/linkpoint-design` as the contract boundary for both drift detection and automated token sync. Releases are published by `.github/workflows/release-design-bundles.yml` on tag pushes, manual `workflow_dispatch` (`dry_run=false`), and a daily 06:30 UTC schedule (cutting `v1.0.0` initially and bumping patch versions whenever bundle-affecting files change on `main`). Before modifying release scripts or workflows, run:
 
 ```bash
 npm run test:release-bundle
