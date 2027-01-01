@@ -92,9 +92,6 @@ function manualChunks(id) {
   if (id.includes("/docs/shared/") || id.includes("/src/theme/")) {
     return "theme-data";
   }
-  if (id.includes("/src/screens/")) {
-    return "screens";
-  }
   return undefined;
 }
 
@@ -108,7 +105,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         entryFileNames: "assets/app.js",
-        chunkFileNames: "assets/[name].js",
+        chunkFileNames: "assets/[name]-[hash].js",
         assetFileNames: "assets/[name][extname]",
         manualChunks,
       },

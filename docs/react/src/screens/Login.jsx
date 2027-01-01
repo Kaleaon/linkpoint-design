@@ -15,7 +15,12 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
-import { loginHeaderStyle } from "../theme/look.js";
+import StargateChevronStrip from "../components/StargateChevronStrip.jsx";
+import {
+  isStargateChrome,
+  loginHeaderStyle,
+  stargateChamferStyle,
+} from "../theme/look.js";
 import StatusBanner from "../components/StatusBanner.jsx";
 import ToggleGroup, { ToggleButton } from "../components/ToggleGroup.jsx";
 import {
@@ -51,8 +56,10 @@ export default function Login() {
     headLook,
     isFloat,
     isConsole,
+    isStargate,
     isStargateConsole,
     LK = {},
+    layoutId,
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
@@ -95,6 +102,19 @@ export default function Login() {
     state.storedAccounts && state.storedAccounts.length > 0
   );
   const loginHeader = loginHeaderStyle(LK?.loginHeaderStyle, V, LK);
+  const isStargateLoginHeader =
+    Boolean(isStargate) ||
+    loginHeader.styleName === "STARGATE_CHEVRONS" ||
+    isStargateChrome(layoutId, LK, V);
+  const stargateHeaderChrome = isStargateLoginHeader
+    ? stargateChamferStyle(V, {
+        layoutId: layoutId || "stargate",
+        LK,
+        variant: "frame",
+        accentColor: V.pri,
+        withTopRule: true,
+      })
+    : null;
   const loginErrorId = "login-error-banner";
 
   const handleConnect = () => {
@@ -117,7 +137,7 @@ export default function Login() {
 
   return (
     <ScreenContainer padding={0} gap={0} style={{ position: "relative" }}>
-      {!loginHeader.hidden ? (
+      {!isStargateLoginHeader && !loginHeader.hidden ? (
         <div
           aria-hidden="true"
           data-testid="login-header-chrome"
@@ -125,7 +145,9 @@ export default function Login() {
           style={loginHeader.containerStyle}
         />
       ) : null}
-      {!loginHeader.hidden && loginHeader.fadeStyle ? (
+      {!isStargateLoginHeader &&
+      !loginHeader.hidden &&
+      loginHeader.fadeStyle ? (
         <div aria-hidden="true" style={loginHeader.fadeStyle} />
       ) : null}
 
@@ -138,6 +160,22 @@ export default function Login() {
           alignItems: "center",
         }}
       >
+        {isStargateLoginHeader ? (
+          <div
+            data-testid="login-header-chrome"
+            data-login-header-style="STARGATE_CHEVRONS"
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              marginBottom: "10px",
+              padding: `calc(${pad} * 0.6) calc(${pad} * 0.8)`,
+              background: V.surf,
+              ...stargateHeaderChrome,
+            }}
+          >
+            <StargateChevronStrip />
+          </div>
+        ) : null}
         {/* Pre-login header (PRE_LOGIN_HEADER_CONTRACT): no separate Sound button; at most one master mute control, full audio via Settings */}
         {showBareThemeTrigger ? (
           <div
