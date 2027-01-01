@@ -16,8 +16,12 @@ import {
   computeThemeRuntime,
 } from "../theme/computeTheme.js";
 import {
-  floaterWindowChromeStyle,
+  CHAMFER_MODES,
   STARGATE_CHAMFER_CLIPS,
+  actionButtonStyle,
+  cardLooks,
+  chamferClipPath,
+  floaterWindowChromeStyle,
   isStargateChrome,
   stargateChamferStyle,
   stargateSwitchStyle,
@@ -148,6 +152,22 @@ function renderDeviceFrame(stateOverrides = {}, actionOverrides = {}) {
   return { ...result, state, actions, tokens, runtime };
 }
 
+function countPolygonVertices(clipPath) {
+  const match =
+    typeof clipPath === "string" && clipPath.match(/^polygon\((.+)\)$/);
+  if (!match) return 0;
+  return match[1].split(",").filter((v) => v.trim().length > 0).length;
+}
+
+function expectEightVertexSymmetricChamfer(clipPath, expectedCut) {
+  expect(countPolygonVertices(clipPath)).toBe(8);
+  if (expectedCut) {
+    expect(clipPath).toBe(
+      chamferClipPath(expectedCut, CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+    );
+  }
+}
+
 function collectPillOrElbowViolations(root) {
   const violations = [];
   const all = [root, ...root.querySelectorAll("*")];
@@ -231,7 +251,7 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         layoutId: "stargate",
       });
       expect(expanded.borderRadius).toBe("0px");
-      expect(expanded.clipPath).toContain("polygon(");
+      expectEightVertexSymmetricChamfer(expanded.clipPath, "12px");
 
       const shaded = floaterWindowChromeStyle(tokens.V, tokens.LK, {
         isActive: false,
@@ -241,7 +261,53 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         layoutId: "stargate",
       });
       expect(shaded.borderRadius).toBe("0px");
-      expect(shaded.clipPath).toContain("polygon(");
+      expectEightVertexSymmetricChamfer(shaded.clipPath, "6px");
+
+      // Shared cardLooks and actionButtonStyle emit 8-vertex symmetric cuts for Stargate
+      // and preserve 6-vertex asymmetric cuts for Cyberpunk.
+      const stargateCards = cardLooks(
+        tokens.V,
+        tokens.pad,
+        "stargate",
+        tokens.LK
+      );
+      expectEightVertexSymmetricChamfer(stargateCards.chamfer.clipPath, "10px");
+
+      const stargateBtn = actionButtonStyle(
+        tokens.V,
+        tokens.t.font,
+        { label: "Engage" },
+        "chamfer",
+        "stargate"
+      );
+      expectEightVertexSymmetricChamfer(stargateBtn.clipPath, "6px");
+
+      const cyberTokens = computeThemeTokens(
+        buildTestState({ layout: "cyberpunk", palette: "ink", device: "desk" })
+      );
+      const cyberCards = cardLooks(
+        cyberTokens.V,
+        cyberTokens.pad,
+        "cyberpunk",
+        cyberTokens.LK
+      );
+      expect(countPolygonVertices(cyberCards.chamfer.clipPath)).toBe(6);
+      expect(cyberCards.chamfer.clipPath).toBe(
+        chamferClipPath("8px", CHAMFER_MODES.ASYMMETRIC_TWO_CORNER)
+      );
+      const cyberFloater = floaterWindowChromeStyle(
+        cyberTokens.V,
+        cyberTokens.LK,
+        {
+          isActive: true,
+          isShaded: false,
+          layoutId: "cyberpunk",
+        }
+      );
+      expect(countPolygonVertices(cyberFloater.clipPath)).toBe(6);
+      expect(cyberFloater.clipPath).toBe(
+        chamferClipPath("8px", CHAMFER_MODES.ASYMMETRIC_TWO_CORNER)
+      );
     });
 
     it("keeps 22px rounded LCARS corners intact when isSweepDesk is true", () => {
@@ -292,21 +358,43 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         expect(states).toContain("locked");
         expect(states).toContain("active");
 
-        // Chamfered frames on header, viewport, and dock
-        expect(
-          screen.getByTestId("stargate-telemetry-header").style.clipPath
-        ).toContain("polygon(");
-        expect(
-          screen.getByTestId("stargate-viewport").style.clipPath
-        ).toContain("polygon(");
-        expect(
-          screen.getByTestId("stargate-tactical-dock").style.clipPath
-        ).toContain("polygon(");
+        // 8-vertex symmetric chamfered frames and items on header, plate, Theme Studio, viewport, dock, chevrons, and status
+        expectEightVertexSymmetricChamfer(
+          screen.getByTestId("stargate-telemetry-header").style.clipPath,
+          "10px"
+        );
+        expectEightVertexSymmetricChamfer(
+          screen.getByTestId("stargate-plate").style.clipPath,
+          "6px"
+        );
+        expectEightVertexSymmetricChamfer(
+          screen.getByRole("button", { name: "Open Theme Studio" }).style
+            .clipPath,
+          "6px"
+        );
+        expectEightVertexSymmetricChamfer(
+          screen.getByTestId("stargate-viewport").style.clipPath,
+          "10px"
+        );
+        expectEightVertexSymmetricChamfer(
+          screen.getByTestId("stargate-tactical-dock").style.clipPath,
+          "10px"
+        );
+        for (const el of chevrons) {
+          expectEightVertexSymmetricChamfer(el.style.clipPath, "4px");
+        }
+        expectEightVertexSymmetricChamfer(
+          screen.getByTestId("stargate-chevron-status").style.clipPath,
+          "4px"
+        );
 
         // All primary navigation targets reachable in tactical sweep dock
         const dock = screen.getByTestId("stargate-tactical-dock");
         const dockButtons = dock.querySelectorAll("[data-dock-item]");
         expect(dockButtons).toHaveLength(NAV_ALL.length);
+        for (const btn of dockButtons) {
+          expectEightVertexSymmetricChamfer(btn.style.clipPath, "6px");
+        }
 
         fireEvent.click(dockButtons[dockButtons.length - 1]);
         expect(setScreen).toHaveBeenCalledWith(NAV_ALL[NAV_ALL.length - 1].id);
@@ -402,19 +490,64 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         expect.arrayContaining(["SGC", "CHEV"])
       );
 
-      // Floaters use chamfered polygon clip-path and 0px border-radius
+      // Floaters use 8-vertex symmetric chamfered polygon clip-path and 0px border-radius
       const chatFloater = container.querySelector('[data-floater-id="Chat"]');
       expect(chatFloater.style.borderRadius).toBe("0px");
-      expect(chatFloater.style.clipPath).toContain("polygon(");
+      expectEightVertexSymmetricChamfer(chatFloater.style.clipPath, "12px");
 
-      // Compact 7-chevron status strip in MenuBar
+      // Floater titlebar control buttons use 8-vertex symmetric 4px chamfers
+      const shadeBtn = chatFloater.querySelector(
+        'button[aria-label="Shade (Rollup)"]'
+      );
+      const minBtn = chatFloater.querySelector('button[aria-label="Minimize"]');
+      const closeBtn = chatFloater.querySelector('button[aria-label="Close"]');
+      expect(shadeBtn).toBeTruthy();
+      expect(minBtn).toBeTruthy();
+      expect(closeBtn).toBeTruthy();
+      for (const btn of [shadeBtn, minBtn, closeBtn]) {
+        expect(btn.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(btn.style.clipPath, "4px");
+      }
+
+      // Compact 7-chevron status strip in MenuBar uses 8-vertex 4px chamfers
       const compactStrip = screen.getByTestId("stargate-chevron-strip-compact");
-      expect(
-        compactStrip.querySelectorAll("[data-chevron-index]")
-      ).toHaveLength(7);
+      const compactChevrons = compactStrip.querySelectorAll(
+        "[data-chevron-index]"
+      );
+      expect(compactChevrons).toHaveLength(7);
+      for (const el of compactChevrons) {
+        expectEightVertexSymmetricChamfer(el.style.clipPath, "4px");
+      }
 
       // Zero 999px pill controls or quarter-ellipse elbows across entire desktop chrome
       expect(collectPillOrElbowViolations(container)).toEqual([]);
+    });
+
+    it("renders 8-vertex symmetric chamfers on Stargate desktop MenuBar dropdown, Camera HUD, and modal", () => {
+      const { unmount } = renderDeviceFrame({
+        layout: "stargate",
+        device: "desk",
+        screen: "Login",
+        menu: "File",
+      });
+
+      // MenuBar dropdown
+      const dropdown = screen.getByRole("menu", { name: "File" });
+      expect(dropdown.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(dropdown.style.clipPath, "8px");
+
+      // Desktop modal for overlay screen ("Login")
+      const overlayBackdrop = screen.getByTestId("desktop-screen-overlay");
+      const modalSurface = overlayBackdrop.firstElementChild;
+      expect(modalSurface.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(modalSurface.style.clipPath, "10px");
+
+      // Camera & Orbit HUD (open by default on desktop)
+      const camLabel = screen.getByText("CAMERA CONTROLS");
+      const camHud = camLabel.parentElement.parentElement;
+      expect(camHud.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(camHud.style.clipPath, "8px");
+      unmount();
     });
 
     it("preserves LCARS ConsoleFrame on mobile and LCARS badge + 999px pills on desktop", () => {

@@ -104,7 +104,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.icons.counts.androidDrawables, 16);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
-    assert.equal(result.skins.counts.chromeEnumValues, 44);
+    assert.equal(result.skins.counts.chromeEnumValues, 151);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
@@ -1182,6 +1182,33 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           e.includes('missing required dynamic-name slot "peerName"')
         ),
         `Expected missing peerName BiDi slot error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when COMPACT_DOCK sliderTrackStyle in v1 disagrees with v2 controlProfile.sliderTrackStyle", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const v1Path = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const v1 = JSON.parse(fs.readFileSync(v1Path, "utf8"));
+      const compactDock = v1.navChrome.find((n) => n.name === "COMPACT_DOCK");
+      compactDock.sliderTrackStyle = "SHARP";
+      fs.writeFileSync(v1Path, JSON.stringify(v1, null, 2));
+
+      const result = validateSkinContractsV2(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('NavChrome "COMPACT_DOCK"') &&
+            e.includes('controlProfile.sliderTrackStyle "ROUNDED"') &&
+            e.includes('sliderTrackStyle "SHARP"')
+        ),
+        `Expected COMPACT_DOCK cross-version sliderTrackStyle mismatch error, got: ${result.errors.join(
           "; "
         )}`
       );
