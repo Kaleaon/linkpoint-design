@@ -102,6 +102,9 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const SHADOW_KEYS = new Set(["shadow", "dropdownShadow"]);
+const NEUTRAL_BLACK_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?(?:\s+\d+(?:\.\d+)?(?:px)?)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
@@ -121,6 +124,13 @@ export function hasHardcodedColor(obj, pathPrefix = "") {
   if (typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
       if (PROSE_METADATA_KEYS.has(k)) continue;
+      if (
+        SHADOW_KEYS.has(k) &&
+        typeof v === "string" &&
+        NEUTRAL_BLACK_SHADOW_RE.test(v.trim())
+      ) {
+        continue;
+      }
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
       findings.push(...hasHardcodedColor(v, next));
     }
@@ -1572,6 +1582,50 @@ export function validateLayoutTupleUniqueness(
   ];
 }
 
+const RETRO_OS_NAVY_PRIMARIES = new Set(["#000080", "#0B2C8A"]);
+
+function splitCssShadowLayers(shadowStr) {
+  const layers = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of shadowStr) {
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      layers.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) layers.push(current.trim());
+  return layers;
+}
+
+function hasZeroBlurCssShadow(shadowValue) {
+  if (typeof shadowValue !== "string") return false;
+  const trimmed = shadowValue.trim();
+  if (!trimmed) return false;
+  if (trimmed.toLowerCase() === "none") return true;
+
+  const layers = splitCssShadowLayers(trimmed);
+  if (layers.length === 0) return false;
+
+  for (const layer of layers) {
+    const cleaned = layer
+      .replace(/(?:rgba?|hsla?)\([^)]*\)/gi, " ")
+      .replace(/#[0-9a-f]{3,8}\b/gi, " ")
+      .replace(/\binset\b/gi, " ");
+    const lengths = cleaned.match(/-?\d+(?:\.\d+)?(?:px|rem|em|dp)?/gi) || [];
+    if (lengths.length < 2) return false;
+    if (lengths.length >= 3) {
+      const blur = parseFloat(lengths[2]);
+      if (!Number.isFinite(blur) || blur !== 0) return false;
+    }
+  }
+  return true;
+}
+
 export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
   const checks = [];
   const css = impl?.indexCss || "";
@@ -1580,11 +1634,14 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
   for (const theme of pairedThemes) {
     const src = theme.source;
     const cs = theme.data?.colorScheme || {};
+    const effects = theme.data?.effects || {};
+    const typography = theme.data?.typography;
     const desktop = theme.data?.adaptation?.desktopAdaptation || {};
     const overrides = theme.data?.adaptation?.componentOverrides || [];
 
-    // Classic navy title bars (#000080 + #FFFFFF onPrimary)
-    const isNavyPrimary = normalizeHex(cs.primary) === "#000080";
+    // Classic navy title bars (#000080 or #0B2C8A + #FFFFFF onPrimary)
+    const normalizedPrimary = normalizeHex(cs.primary);
+    const isNavyPrimary = RETRO_OS_NAVY_PRIMARIES.has(normalizedPrimary);
     const isWhiteOnPrimary = normalizeHex(cs.onPrimary) === "#FFFFFF";
     const titleBarHeaderOk =
       desktop.windowChrome?.headerStyle !== "terminal-bar" &&
@@ -1596,12 +1653,106 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
         pass: isNavyPrimary && isWhiteOnPrimary && titleBarHeaderOk,
         message:
           isNavyPrimary && isWhiteOnPrimary && titleBarHeaderOk
-            ? `Retro OS uses classic navy title bar (#000080 / #FFFFFF, headerStyle=${desktop.windowChrome?.headerStyle})`
+            ? `Retro OS uses classic navy title bar (${normalizedPrimary} / #FFFFFF, headerStyle=${desktop.windowChrome?.headerStyle})`
             : `Retro OS title bar invariant violation (primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle})`,
         source: src,
         expected:
-          "primary=#000080, onPrimary=#FFFFFF, classic non-terminal headerStyle",
+          "primary in {#000080, #0B2C8A}, onPrimary=#FFFFFF, classic non-terminal headerStyle",
         actual: `primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle}`,
+      })
+    );
+
+    // Zero-blur effects.shadows.blur === 0
+    const shadowBlur = effects.shadows?.blur;
+    const zeroEffectBlur = typeof shadowBlur === "number" && shadowBlur === 0;
+    checks.push(
+      makeCheck({
+        id: "retro-os.zero-blur-effects-shadow",
+        category: "layout-invariant",
+        pass: zeroEffectBlur,
+        message: zeroEffectBlur
+          ? `${theme.id} enforces zero-blur effects.shadows (blur=0)`
+          : `${theme.id} violates Retro OS hard-shadow rule (effects.shadows.blur=${shadowBlur}, expected 0)`,
+        source: src,
+        expected: "effects.shadows.blur === 0",
+        actual: `effects.shadows.blur=${shadowBlur}`,
+      })
+    );
+
+    // Zero-blur desktopAdaptation shadow strings
+    const desktopShadowEntries = [
+      ["windowChrome.shadow", desktop.windowChrome?.shadow],
+      ["menuBar.dropdownShadow", desktop.menuBar?.dropdownShadow],
+      ["cameraHud.shadow", desktop.cameraHud?.shadow],
+    ];
+    const invalidDesktopShadows = desktopShadowEntries
+      .filter(([, value]) => !hasZeroBlurCssShadow(value))
+      .map(([label, value]) => `${label}=${JSON.stringify(value)}`);
+    const desktopShadowsZeroBlur = invalidDesktopShadows.length === 0;
+    checks.push(
+      makeCheck({
+        id: "retro-os.zero-blur-desktop-shadows",
+        category: "layout-invariant",
+        pass: desktopShadowsZeroBlur,
+        message: desktopShadowsZeroBlur
+          ? `${theme.id} enforces zero-blur desktopAdaptation shadow strings`
+          : `${
+              theme.id
+            } has missing or blurred desktopAdaptation shadow strings (${invalidDesktopShadows.join(
+              ", "
+            )})`,
+        source: src,
+        expected:
+          "zero-blur CSS shadows for windowChrome.shadow, menuBar.dropdownShadow, and cameraHud.shadow",
+        actual: desktopShadowsZeroBlur
+          ? "all zero-blur"
+          : invalidDesktopShadows.join(", "),
+      })
+    );
+
+    // Required typography tokens
+    const missingTypography = [];
+    if (
+      typeof typography?.fontFamily !== "string" ||
+      typography.fontFamily.trim().length === 0
+    ) {
+      missingTypography.push("typography.fontFamily");
+    }
+    for (const sizeKey of ["small", "medium", "large", "xlarge"]) {
+      if (typeof typography?.fontSize?.[sizeKey] !== "number") {
+        missingTypography.push(`typography.fontSize.${sizeKey}`);
+      }
+    }
+    for (const weightKey of ["light", "regular", "medium", "bold"]) {
+      if (typeof typography?.fontWeight?.[weightKey] !== "number") {
+        missingTypography.push(`typography.fontWeight.${weightKey}`);
+      }
+    }
+    if (typeof typography?.lineHeight !== "number") {
+      missingTypography.push("typography.lineHeight");
+    }
+    if (typeof typography?.letterSpacing !== "number") {
+      missingTypography.push("typography.letterSpacing");
+    }
+    const typographyComplete = missingTypography.length === 0;
+    checks.push(
+      makeCheck({
+        id: "retro-os.typography-tokens",
+        category: "layout-invariant",
+        pass: typographyComplete,
+        message: typographyComplete
+          ? `${theme.id} defines complete Retro OS typography tokens`
+          : `${
+              theme.id
+            } is missing required typography tokens: ${missingTypography.join(
+              ", "
+            )}`,
+        source: src,
+        expected:
+          "typography with fontFamily, fontSize.{small,medium,large,xlarge}, fontWeight.{light,regular,medium,bold}, lineHeight, letterSpacing",
+        actual: typographyComplete
+          ? "complete"
+          : `missing: ${missingTypography.join(", ")}`,
       })
     );
 
@@ -2019,6 +2170,159 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
 
     default:
       break;
+  }
+
+  return checks;
+}
+
+/**
+ * Explicit allowlist for paired themes that intentionally diverge from their
+ * layout's cornerProfile in desktopAdaptation (for example, frosted glass
+ * variants paired with a sharp or pilled layout).
+ */
+export const DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST = Object.freeze({
+  "aero-aurora": Object.freeze({
+    allowedCornerStyles: Object.freeze(["rounded"]),
+    allowedHeaderStyles: Object.freeze(["glass"]),
+    reason: "Frosted glass aurora variant paired with orbital layout",
+  }),
+});
+
+/**
+ * General cornerProfile -> desktopAdaptation coherence checks for all paired
+ * layouts. Ensures paired theme manifests do not export generic rounded
+ * desktop chrome that contradicts SHARP or PILLED layout geometry (or vice
+ * versa), unless explicitly allowlisted.
+ */
+export function validateDesktopAdaptationCoherence({
+  layoutDef,
+  pairedThemes = [],
+  allowlist = DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST,
+}) {
+  const checks = [];
+  if (!layoutDef || !layoutDef.cornerProfile) return checks;
+
+  const cornerProfile = String(layoutDef.cornerProfile).toUpperCase();
+
+  for (const theme of pairedThemes) {
+    const src = theme.source || `docs/${theme.id}.json`;
+    const desktop = theme.data?.adaptation?.desktopAdaptation;
+    if (!desktop || typeof desktop !== "object") continue;
+
+    const wc = desktop.windowChrome || {};
+    const mb = desktop.menuBar || {};
+    const tb = desktop.taskbar || {};
+    const hud = desktop.cameraHud || {};
+
+    const cornerStyle = String(wc.cornerStyle || "").toLowerCase();
+    const headerStyle = String(wc.headerStyle || "").toLowerCase();
+    const panelRadius = Number(wc.panelRadius);
+    const controlRadius = Number(wc.controlRadius);
+    const dropdownRadius = Number(mb.dropdownRadius);
+    const buttonRadius = Number(tb.buttonRadius);
+    const quickChatRadius = Number(tb.quickChatBorderRadius);
+    const hudPanelRadius = Number(hud.panelRadius);
+    const hudButtonRadius = Number(hud.buttonRadius);
+
+    const exception = allowlist?.[theme.id];
+    if (
+      exception &&
+      exception.allowedCornerStyles?.includes(cornerStyle) &&
+      (!exception.allowedHeaderStyles ||
+        exception.allowedHeaderStyles.includes(headerStyle))
+    ) {
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass: true,
+          message: `${theme.id} desktopAdaptation uses allowlisted exception (${exception.reason})`,
+          source: src,
+          expected: `allowlisted cornerStyle=${exception.allowedCornerStyles.join(
+            "/"
+          )}, headerStyle=${(exception.allowedHeaderStyles || []).join("/")}`,
+          actual: `cornerStyle=${cornerStyle}, headerStyle=${headerStyle}`,
+        })
+      );
+      continue;
+    }
+
+    if (cornerProfile === "SHARP") {
+      const styleOk = cornerStyle === "sharp" || cornerStyle === "quiet";
+      const radiiOk =
+        Number.isFinite(panelRadius) &&
+        panelRadius <= 6 &&
+        Number.isFinite(controlRadius) &&
+        controlRadius <= 4 &&
+        Number.isFinite(dropdownRadius) &&
+        dropdownRadius <= 6 &&
+        Number.isFinite(buttonRadius) &&
+        buttonRadius <= 4 &&
+        Number.isFinite(quickChatRadius) &&
+        quickChatRadius <= 4 &&
+        Number.isFinite(hudPanelRadius) &&
+        hudPanelRadius <= 6 &&
+        Number.isFinite(hudButtonRadius) &&
+        hudButtonRadius <= 4;
+      const pass = styleOk && radiiOk;
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass,
+          message: pass
+            ? `${theme.id} desktopAdaptation aligns with ${layoutDef.id} SHARP cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`
+            : `${theme.id} desktopAdaptation contradicts ${layoutDef.id} SHARP cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}, buttonRadius=${buttonRadius})`,
+          source: src,
+          expected:
+            "cornerStyle in [sharp, quiet], panel/dropdown/hudPanel <= 6, control/button/quickChat/hudButton <= 4",
+          actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}, dropdownRadius=${dropdownRadius}, buttonRadius=${buttonRadius}`,
+        })
+      );
+    } else if (cornerProfile === "PILLED") {
+      const styleOk = cornerStyle === "pill";
+      const radiiOk =
+        Number.isFinite(panelRadius) &&
+        panelRadius >= 16 &&
+        Number.isFinite(controlRadius) &&
+        controlRadius >= 12;
+      const pass = styleOk && radiiOk;
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass,
+          message: pass
+            ? `${theme.id} desktopAdaptation aligns with ${layoutDef.id} PILLED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`
+            : `${theme.id} desktopAdaptation contradicts ${layoutDef.id} PILLED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`,
+          source: src,
+          expected: "cornerStyle=pill, panelRadius >= 16, controlRadius >= 12",
+          actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}`,
+        })
+      );
+    } else if (cornerProfile === "ROUNDED") {
+      const styleOk = cornerStyle === "rounded" || cornerStyle === "pill";
+      const radiiOk =
+        Number.isFinite(panelRadius) &&
+        panelRadius >= 6 &&
+        Number.isFinite(controlRadius) &&
+        controlRadius >= 4;
+      const pass = styleOk && radiiOk;
+      checks.push(
+        makeCheck({
+          id: `desktop-adaptation.${layoutDef.id}.${theme.id}.corner-coherence`,
+          category: "layout-invariant",
+          pass,
+          message: pass
+            ? `${theme.id} desktopAdaptation aligns with ${layoutDef.id} ROUNDED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`
+            : `${theme.id} desktopAdaptation contradicts ${layoutDef.id} ROUNDED cornerProfile (cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius})`,
+          source: src,
+          expected:
+            "cornerStyle in [rounded, pill], panelRadius >= 6, controlRadius >= 4",
+          actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}`,
+        })
+      );
+    }
   }
 
   return checks;

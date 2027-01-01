@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -62,7 +62,8 @@ export const INITIAL_GESTURES = [
 ];
 
 export default function Gestures({ formFactor: formFactorProp }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK = {} } = useTheme();
   const gap = LK?.gap || "var(--ktheme-gap, 8px)";
   const formFactor = formFactorProp || state?.device || "phone";

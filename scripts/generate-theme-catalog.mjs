@@ -33,7 +33,9 @@ const NON_PALETTE_JSONS = new Set([
   "layout-variations.json",
   "layout-schema.v2.json",
   "layout-schema.v3.json",
+  "layout-schema.v4.json",
   "palette-schema.v2.json",
+  "palette-schema.v3.json",
   "icon-registry.v1.json",
   "icon-registry-schema.v1.json",
   "skin-contracts.v1.json",
@@ -42,9 +44,18 @@ const NON_PALETTE_JSONS = new Set([
   "skin-contracts-schema.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
+  "android-overlay-allowlist.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "declutter-contracts-schema.v1.json",
+  "motion-contracts.v1.json",
+  "motion-contracts-schema.v1.json",
+  "guardrail-contracts.v1.json",
+  "guardrail-contracts-schema.v1.json",
+  "form-factor-tokens.v1.json",
+  "form-factor-tokens-schema.v1.json",
+  "wearable-component-states.v1.json",
+  "wearable-component-states-schema.v1.json",
   "wearable-ergonomics.v1.json",
   "wearable-ergonomics-schema.v1.json",
   "wear-companion-tokens.v1.json",
@@ -83,6 +94,17 @@ const REQUIRED_COLOR_ROLES = [
 ];
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
+const VALID_ICON_STYLES = new Set(["line", "filled", "duotone"]);
+const VALID_ICON_CORNERS = new Set(["sharp", "rounded"]);
+
+const CANONICAL_FAMILIES = [
+  "TERMINAL & NEON",
+  "MODERN DARK",
+  "CONSOLE & AMBER",
+  "METAL & JEWEL",
+  "DAYLIGHT",
+];
+const CANONICAL_FAMILY_SET = new Set(CANONICAL_FAMILIES);
 
 function loadCanonicalThemes() {
   const files = fs
@@ -139,6 +161,35 @@ function loadCanonicalThemes() {
       errors.push(
         `docs/${file}: colorScheme.onBackground (${cs.onBackground}) !== colorScheme.onSurface (${cs.onSurface})`
       );
+    }
+
+    const family = data?.metadata?.family;
+    if (typeof family !== "string" || !CANONICAL_FAMILY_SET.has(family)) {
+      errors.push(
+        `docs/${file}: metadata.family must be one of ${CANONICAL_FAMILIES.join(
+          ", "
+        )} (got ${JSON.stringify(family)})`
+      );
+      continue;
+    }
+
+    if (typeof data.darkMode !== "boolean") {
+      errors.push(`docs/${file}: darkMode must be a boolean`);
+      continue;
+    }
+
+    if (family === "DAYLIGHT" && data.darkMode !== false) {
+      errors.push(
+        `docs/${file}: metadata.family "DAYLIGHT" requires darkMode: false (got ${data.darkMode})`
+      );
+      continue;
+    }
+
+    if (family !== "DAYLIGHT" && data.darkMode !== true) {
+      errors.push(
+        `docs/${file}: metadata.family "${family}" requires darkMode: true (got ${data.darkMode})`
+      );
+      continue;
     }
 
     themesById.set(id, { file, data });
@@ -235,12 +286,59 @@ function buildPaletteEntries(themesById, overlay) {
       }
     }
 
+    const rawIcons = canonical.data.adaptation?.icons;
+    let icons = null;
+    if (rawIcons !== undefined) {
+      if (!rawIcons || typeof rawIcons !== "object") {
+        errors.push(
+          `Palette "${key}" (docs/${id}.json): adaptation.icons must be an object`
+        );
+      } else {
+        if (!VALID_ICON_STYLES.has(rawIcons.style)) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.style must be one of line, filled, duotone (got "${rawIcons.style}")`
+          );
+        }
+        if (
+          typeof rawIcons.strokeWidth !== "number" ||
+          !Number.isFinite(rawIcons.strokeWidth) ||
+          rawIcons.strokeWidth < 0
+        ) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.strokeWidth must be a non-negative number (got "${rawIcons.strokeWidth}")`
+          );
+        }
+        if (
+          typeof rawIcons.sizeScale !== "number" ||
+          !Number.isFinite(rawIcons.sizeScale) ||
+          rawIcons.sizeScale <= 0
+        ) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.sizeScale must be a positive number (got "${rawIcons.sizeScale}")`
+          );
+        }
+        if (!VALID_ICON_CORNERS.has(rawIcons.cornerStyle)) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.cornerStyle must be one of sharp, rounded (got "${rawIcons.cornerStyle}")`
+          );
+        }
+        icons = {
+          style: rawIcons.style,
+          strokeWidth: rawIcons.strokeWidth,
+          sizeScale: rawIcons.sizeScale,
+          cornerStyle: rawIcons.cornerStyle,
+        };
+      }
+    }
+
     entries.push({
       key,
       id,
       name: displayName,
       note: fullNote,
       light: isLight,
+      family: canonical.data.metadata.family,
+      icons,
       htmlColors: { ...coreAndExtra, ...scene },
       reactColors: {
         ...coreAndExtra,
@@ -258,22 +356,30 @@ function buildPaletteEntries(themesById, overlay) {
     }
   }
 
-  const familyKeys = new Set();
-  for (const fam of overlay.families) {
-    for (const k of fam.keys) {
-      if (!seenKeys.has(k)) {
-        errors.push(`FAMILIES "${fam.name}" references unknown key "${k}"`);
-      }
-      familyKeys.add(k);
+  const keysByFamily = new Map(CANONICAL_FAMILIES.map((name) => [name, []]));
+  for (const entry of entries) {
+    const bucket = keysByFamily.get(entry.family);
+    if (!bucket) {
+      errors.push(
+        `Palette "${entry.key}" (docs/${entry.id}.json) declares unknown metadata.family "${entry.family}"`
+      );
+      continue;
     }
+    bucket.push(entry.key);
   }
-  for (const k of seenKeys) {
-    if (!familyKeys.has(k)) {
-      errors.push(`Palette key "${k}" is not listed in any FAMILIES group`);
+
+  const families = CANONICAL_FAMILIES.map((name) => ({
+    name,
+    keys: keysByFamily.get(name),
+  }));
+
+  for (const fam of families) {
+    if (fam.keys.length === 0) {
+      errors.push(`Canonical family "${fam.name}" has zero palettes`);
     }
   }
 
-  return { entries, errors };
+  return { entries, families, errors };
 }
 
 function formatSharedPalettes(existingSource, entries, families) {
@@ -299,12 +405,25 @@ function formatSharedPalettes(existingSource, entries, families) {
     const colorLines = Object.entries(entry.reactColors)
       .map(([k, v]) => `      ${k}: ${JSON.stringify(v)},`)
       .join("\n");
-    const lightArg = entry.light ? ",\n    true" : "";
+    let extraArgs = "";
+    if (entry.icons) {
+      const iconLines = [
+        `      style: ${JSON.stringify(entry.icons.style)},`,
+        `      strokeWidth: ${JSON.stringify(entry.icons.strokeWidth)},`,
+        `      sizeScale: ${JSON.stringify(entry.icons.sizeScale)},`,
+        `      cornerStyle: ${JSON.stringify(entry.icons.cornerStyle)},`,
+      ].join("\n");
+      extraArgs = `,\n    ${
+        entry.light ? "true" : "false"
+      },\n    {\n${iconLines}\n    }`;
+    } else if (entry.light) {
+      extraArgs = ",\n    true";
+    }
     return `  ${entry.key}: mkPal(\n    ${JSON.stringify(
       entry.name
     )},\n    {\n${colorLines}\n    },\n    ${JSON.stringify(
       entry.note
-    )}${lightArg}\n  ),`;
+    )}${extraArgs}\n  ),`;
   });
 
   const famBlocks = families.map((fam) => {
@@ -319,9 +438,8 @@ function formatSharedPalettes(existingSource, entries, families) {
   return (
     header +
     `export const PALETTES = {\n${palBlocks.join("\n")}\n};\n\n` +
-    `// Colour packs grouped by family — ${entries.length} packs derived from docs/*.json metadata:\n` +
-    `// DAYLIGHT (darkMode: false), METAL & JEWEL (dark + effects.metallic.enabled),\n` +
-    `// CONSOLE & AMBER (dark non-metallic console/sci-fi), TERMINAL & NEON (remaining dark non-metallic).\n` +
+    `// Colour packs grouped by family — ${entries.length} packs derived directly from docs/*.json metadata.family:\n` +
+    `// TERMINAL & NEON, MODERN DARK, CONSOLE & AMBER, METAL & JEWEL (darkMode: true), and DAYLIGHT (darkMode: false).\n` +
     `export const FAMILIES = [\n${famBlocks.join("\n")}\n];\n` +
     footer
   );
@@ -332,10 +450,11 @@ function main() {
 
   const overlay = JSON.parse(fs.readFileSync(OVERLAY_PATH, "utf8"));
   const { themesById, errors: schemaErrors } = loadCanonicalThemes();
-  const { entries, errors: mappingErrors } = buildPaletteEntries(
-    themesById,
-    overlay
-  );
+  const {
+    entries,
+    families,
+    errors: mappingErrors,
+  } = buildPaletteEntries(themesById, overlay);
 
   const allErrors = [...schemaErrors, ...mappingErrors];
   if (allErrors.length > 0) {
@@ -347,11 +466,7 @@ function main() {
   }
 
   const existingShared = fs.readFileSync(SHARED_PALETTES_PATH, "utf8");
-  const nextShared = formatSharedPalettes(
-    existingShared,
-    entries,
-    overlay.families
-  );
+  const nextShared = formatSharedPalettes(existingShared, entries, families);
 
   if (checkOnly) {
     if (existingShared !== nextShared) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
 import { navActive } from "../theme/look.js";
@@ -12,7 +12,8 @@ import KInteractive from "./KInteractive.jsx";
 // Replaces Metro TileNav for `psp_xmb` with rounded frosted icon medallions,
 // silk-wave backdrop, dot-axis indicator, and layout font (t.font).
 export default function XmbNav() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, nav } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const buttonRefs = useRef([]);

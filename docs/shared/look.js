@@ -35,6 +35,22 @@ export function noBorder() {
   return out;
 }
 
+export const CHAMFER_MODES = Object.freeze({
+  SYMMETRIC_FOUR_CORNER: "SYMMETRIC_FOUR_CORNER",
+  ASYMMETRIC_TWO_CORNER: "ASYMMETRIC_TWO_CORNER",
+});
+
+export function chamferClipPath(
+  cut = "8px",
+  mode = CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+) {
+  const size = typeof cut === "number" ? `${cut}px` : String(cut || "8px");
+  if (mode === CHAMFER_MODES.ASYMMETRIC_TWO_CORNER) {
+    return `polygon(0 0, calc(100% - ${size}) 0, 100% ${size}, 100% 100%, ${size} 100%, 0 calc(100% - ${size}))`;
+  }
+  return `polygon(${size} 0, calc(100% - ${size}) 0, 100% ${size}, 100% calc(100% - ${size}), calc(100% - ${size}) 100%, ${size} 100%, 0 calc(100% - ${size}), 0 ${size})`;
+}
+
 // High Contrast 2px (2dp) stroke floor across Cyberpunk overlays and themed chrome.
 export const HIGH_CONTRAST_STROKE_FLOOR_PX = 2;
 
@@ -225,6 +241,134 @@ export function resolveChromeProfile(layoutId, LK, V) {
   return "BOTTOM_TERMINAL";
 }
 
+export const STARGATE_CHAMFER_CLIPS = Object.freeze({
+  panel: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  sheet:
+    "polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px)",
+  frame: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  hud: chamferClipPath("8px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  control: chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  compact: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  chevron: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+});
+
+export function isStargateChrome(layoutId, LK, V) {
+  return resolveChromeProfile(layoutId, LK, V) === "STARGATE_COMMAND";
+}
+
+export function stargateChamferStyle(V = {}, options = {}) {
+  const {
+    layoutId,
+    LK,
+    variant = "control",
+    accentColor,
+    borderWidth = "1px",
+    borderStyle = "solid",
+    withTopRule = false,
+  } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.control;
+  const ruleColor = accentColor || V.pri || V.outv;
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(accentColor
+      ? { border: `${borderWidth} ${borderStyle} ${accentColor}` }
+      : null),
+    ...(withTopRule && ruleColor
+      ? { boxShadow: `inset 0 2px 0 ${ruleColor}` }
+      : null),
+  };
+}
+
+export function stargateSwitchStyle(V = {}, options = {}) {
+  const { layoutId, LK, isOn = false } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return { active: false, track: {}, thumb: {} };
+  }
+  const borderColor = isOn ? V.pri || V.outv : V.outv || V.pri;
+  return {
+    active: true,
+    track: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(borderColor ? { border: `1px solid ${borderColor}` } : null),
+      boxSizing: "border-box",
+    },
+    thumb: {
+      top: "2px",
+      left: "2px",
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+  };
+}
+
+export function stargateDialogStyle(V = {}, options = {}) {
+  const { layoutId, LK } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return { active: false, sheet: {}, meta: {}, input: {}, button: {} };
+  }
+  const pri = V.pri || V.outv;
+  return {
+    active: true,
+    sheet: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.sheet,
+      ...(pri
+        ? {
+            borderTop: `2px solid ${pri}`,
+            boxShadow: `inset 0 2px 0 ${pri}`,
+          }
+        : null),
+    },
+    meta: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(pri ? { border: `1px dashed ${pri}` } : null),
+    },
+    input: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+    },
+    button: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      textTransform: "uppercase",
+    },
+  };
+}
+
+export function stargateToastStyle(V = {}, options = {}) {
+  const { layoutId, LK } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const pri = V.pri || V.outv;
+  return {
+    borderRadius: "0px",
+    clipPath: STARGATE_CHAMFER_CLIPS.control,
+    ...(pri
+      ? {
+          border: `1px solid ${pri}`,
+          boxShadow: `inset 0 2px 0 ${pri}, 0 8px 20px rgba(0,0,0,.35)`,
+        }
+      : null),
+    letterSpacing: ".08em",
+  };
+}
+
+export function stargateTaskbarControlStyle(V = {}, options = {}) {
+  const { layoutId, LK, variant = "compact", active = false } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.compact;
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(active && (V.pri || V.outv) ? { borderColor: V.pri || V.outv } : null),
+  };
+}
+
 function compactPadValue(pad) {
   if (typeof pad === "number")
     return Math.max(0, Math.round(pad * 0.75)) + "px";
@@ -279,7 +423,6 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     backdropFilter: "blur(16px) saturate(160%)",
     WebkitBackdropFilter: "blur(16px) saturate(160%)",
   };
-
   const softBase = {
     ...fullBorder("1px", V.outv || "rgba(255,255,255,0.16)"),
     borderRadius: V.rp || "14px",
@@ -337,21 +480,21 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     ? {
         ...fullBorder("1px", V.outv),
         borderRadius: V.rs || "4px",
-        background: surfC,
+        backgroundColor: surfC,
         padding: compactPadValue(pad),
         boxShadow: "inset 2px 0 0 " + (V.pri || V.outv),
       }
     : {
         ...fullBorder("1px", V.outv),
         borderRadius: V.rs || V.rp,
-        background: surfC,
+        backgroundColor: surfC,
         padding: pad,
       };
 
   const bevel = isWinamp
     ? {
         ...fullBorder("1px", V.outv || "rgba(255,255,255,0.20)"),
-        borderRadius: "2px",
+        borderRadius: V.rp || V.rs || "0px",
         backgroundColor: surfLowest,
         backgroundImage:
           "linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(0,0,0,.16) 100%)",
@@ -363,7 +506,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
       ? {
           ...retroBevelRaised(),
           borderRadius: "0px",
-          background: surfC,
+          backgroundColor: surfC,
           padding: pad,
         }
       : {
@@ -385,17 +528,15 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         backgroundImage:
           "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.10) 100%)",
         padding: pad,
-        clipPath:
-          "polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)",
+        clipPath: STARGATE_CHAMFER_CLIPS.panel,
         boxShadow: "inset 0 2px 0 " + (V.pri || V.outv),
       }
     : {
         ...fullBorder(chamferBorderWidth, V.pri || V.outv),
         borderRadius: "0px",
-        background: surfC,
+        backgroundColor: surfC,
         padding: pad,
-        clipPath:
-          "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+        clipPath: chamferClipPath("8px", CHAMFER_MODES.ASYMMETRIC_TWO_CORNER),
       };
 
   return {
@@ -403,13 +544,13 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     crt: {
       ...fullBorder("1px", V.outv),
       borderRadius: V.rs || V.rp,
-      background: surfC,
+      backgroundColor: surfC,
       padding: pad,
     },
     flat: {
       ...sideBorder("Left", "4px", V.pri || "transparent"),
       borderRadius: "0px",
-      background: surfLow,
+      backgroundColor: surfLow,
       padding: pad,
     },
     bevel,
@@ -430,19 +571,19 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     rule: {
       ...sideBorder("Top", "1px", V.outv),
       borderRadius: "0px",
-      background: "transparent",
+      backgroundColor: "transparent",
       padding: pad + " 2px",
     },
     quiet: {
       ...sideBorder("Bottom", "1px", V.outv),
       borderRadius: "0px",
-      background: "transparent",
+      backgroundColor: "transparent",
       padding: "4px 0 " + pad,
     },
     cap: {
       ...sideBorder("Left", "10px", V.sec2 || V.pri),
       borderRadius: "0 " + (V.rp || "22px") + " " + (V.rp || "22px") + " 0",
-      background: surfC,
+      backgroundColor: surfC,
       padding: pad,
     },
     tonal: {
@@ -450,7 +591,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         ? { border: "none" }
         : fullBorder(tonalBorderWidth, V.outv)),
       borderRadius: V.rp || "16px",
-      background: V.surf2 || V.surf,
+      backgroundColor: V.surf2 || V.surf,
       padding: pad,
       boxShadow: "0 2px 8px rgba(0,0,0,.18)",
     },
@@ -552,24 +693,35 @@ export function cardAccentStyle(cardKind, V, accent, layoutId) {
   };
 }
 
-export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
-  const opts =
-    typeof layoutIdOrOptions === "string"
-      ? { layoutId: layoutIdOrOptions }
-      : layoutIdOrOptions || {};
+export function panelLook(V, LK, pad, accent, layoutIdOrOptions, maybeOptions) {
+  let layoutId;
+  let options = {};
+  if (layoutIdOrOptions && typeof layoutIdOrOptions === "object") {
+    options = layoutIdOrOptions;
+    layoutId = options.layoutId || LK?.layoutId || V?.layoutId;
+  } else {
+    layoutId = layoutIdOrOptions || LK?.layoutId || V?.layoutId;
+    if (maybeOptions && typeof maybeOptions === "object") {
+      options = maybeOptions;
+    }
+  }
+
   const {
-    layoutId = LK?.layoutId || V?.layoutId,
     highContrast = false,
     useDefaultBorder = true,
     allowBorderlessInBrutalist = false,
     allowOnTonal = false,
     hasExplicitBorder = false,
-  } = opts;
+    tone = "default",
+    elevation = "default",
+    shape = "default",
+    borderStyle = "default",
+  } = options;
   const cardKind = LK?.card || "box";
   const looks = cardLooks(V, pad, { layoutId, highContrast, allowOnTonal });
   const base = looks[cardKind] || looks.box;
   const acc = cardAccentStyle(cardKind, V, accent, layoutId);
-  const resolved = { ...base, ...acc };
+  const result = { ...base, ...acc };
   if (!useDefaultBorder) {
     const brutalistPolicy = resolveBrutalistBorderPolicy({
       layoutId,
@@ -578,13 +730,106 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
       hasExplicitBorder,
     });
     if (!brutalistPolicy.renderBorder) {
-      return { ...resolved, ...noBorder() };
+      Object.assign(result, noBorder());
     }
   }
-  return resolved;
+
+  const isTransparentCard = cardKind === "rule" || cardKind === "quiet";
+  const isFloating = elevation === "floating";
+
+  // 1. Semantic surface tone (preserves backgroundImage gradients and transparent rule/quiet rules)
+  if (tone === "primary") {
+    result.backgroundColor = V.priC || V.pri || result.backgroundColor;
+    if (V.onpriC || V.onpri) {
+      result.color = V.onpriC || V.onpri;
+    }
+  } else if (tone === "ghost") {
+    result.backgroundColor = "transparent";
+  } else if (tone === "recessed") {
+    if (!isTransparentCard || isFloating) {
+      result.backgroundColor =
+        V.bg || V.surfaceContainerLowest || V.surf || result.backgroundColor;
+    }
+  } else if (tone === "elevated") {
+    if (!isTransparentCard || isFloating) {
+      result.backgroundColor =
+        V.surfaceContainerHigh || V.surf2 || V.surf || result.backgroundColor;
+    }
+  } else if (isFloating && isTransparentCard) {
+    // Floating overlays on rule/quiet layouts need an opaque fill for legibility
+    result.backgroundColor =
+      V.surfaceContainer || V.surf || V.bg || result.backgroundColor;
+  }
+
+  // 2. Semantic elevation (respects shadowPolicy and composes cleanly with inset accent bars)
+  if (isFloating) {
+    const isSharpBevel =
+      cardKind === "bevel" && (V?.rp === "0px" || V?.rs === "0px");
+    const shadowPolicy =
+      LK?.shadowPolicy ||
+      (layoutId === "brutalist" || layoutId === "metro" || layoutId === "lcars"
+        ? "none"
+        : isSharpBevel
+          ? "bevel"
+          : "elevated");
+
+    if (shadowPolicy === "bevel") {
+      const bevelDrop = "3px 3px 0 rgba(0, 0, 0, 0.36)";
+      result.boxShadow =
+        result.boxShadow && result.boxShadow !== "none"
+          ? result.boxShadow + ", " + bevelDrop
+          : bevelDrop;
+    } else if (shadowPolicy !== "none") {
+      const floatingShadow =
+        V?.elevation?.[3] || "0 8px 24px rgba(0, 0, 0, 0.32)";
+      result.boxShadow =
+        result.boxShadow && result.boxShadow !== "none"
+          ? result.boxShadow + ", " + floatingShadow
+          : floatingShadow;
+    }
+  }
+
+  // 3. Semantic shape (flattens bottom corners only on rounded layouts; preserves sharp 0px and lcars cap)
+  if (shape === "sheet") {
+    const isSharpRadius =
+      result.borderRadius === "0px" ||
+      result.borderRadius === "0" ||
+      result.borderRadius === 0;
+    if (cardKind !== "cap" && !isSharpRadius) {
+      const topRadius = V.rl || result.borderRadius;
+      if (topRadius && topRadius !== "0px" && topRadius !== "0") {
+        result.borderRadius = topRadius + " " + topRadius + " 0 0";
+      }
+    }
+  }
+
+  // 4. Semantic borderStyle (updates only active border sides; preserves single-side & retro bevels)
+  if (borderStyle === "dashed") {
+    let updatedAnySide = false;
+    for (const side of SIDES) {
+      const styleKey = "border" + side + "Style";
+      if (result[styleKey] && result[styleKey] !== "none") {
+        result[styleKey] = "dashed";
+        updatedAnySide = true;
+      }
+    }
+    if (!updatedAnySide && cardKind === "tonal") {
+      result.outline = "1px dashed " + (accent || V.outv || "currentColor");
+      result.outlineOffset = "-1px";
+    }
+  }
+
+  return result;
 }
 
-export function actionButtonStyle(V, font, a, cardKind, layoutId) {
+export function actionButtonStyle(
+  V,
+  font,
+  a,
+  cardKind,
+  layoutId,
+  options = {}
+) {
   const resolvedLayoutId = layoutId || V?.layoutId;
   const profile = resolvedLayoutId ? CHROME_PROFILES[resolvedLayoutId] : null;
   const isWinamp = profile === "WINAMP_CLASSIC";
@@ -593,33 +838,46 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
   const isStargate = profile === "STARGATE_COMMAND";
   const isCompact = profile === "COMPACT_DOCK";
   const isPspXmb = profile === "PSP_XMB";
+  const isCyberpunk =
+    profile === "CYBERPUNK" || (!profile && cardKind === "chamfer");
+  const highContrast = Boolean(options?.highContrast || a?.highContrast);
   const isSharp = V.rs === "0px";
   const isSharpBevel = !isWinamp && cardKind === "bevel" && isSharp;
   const isBevel = !isWinamp && cardKind === "bevel" && !isSharp;
   const isGloss = cardKind === "gloss";
   const isPill = V.rs === "999px" || isMacAqua || isOrbital;
   const isFlat = cardKind === "flat";
+  const cyberpunkBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
   const borderStyle = isSharpBevel
     ? retroBevelRaised()
     : isFlat
       ? { borderWidth: 0, borderStyle: "none", borderColor: "transparent" }
-      : {
-          borderWidth: "1px",
-          borderStyle: "solid",
-          borderColor: isStargate ? V.pri || V.outv : V.outv,
-        };
+      : isCyberpunk
+        ? {
+            borderWidth: cyberpunkBorderWidth,
+            borderStyle: "solid",
+            borderColor: V.pri || V.outv,
+          }
+        : {
+            borderWidth: "1px",
+            borderStyle: "solid",
+            borderColor: isStargate ? V.pri || V.outv : V.outv,
+          };
   const base = {
     flex: 1,
     height: "44px",
     minHeight: "44px",
     ...borderStyle,
     borderRadius: isWinamp
-      ? "2px"
+      ? V.rControl || V.rs || "0px"
       : isMacAqua
         ? "999px"
         : isPspXmb
           ? V.rs || "12px"
-          : isSharpBevel
+          : isSharpBevel || isCyberpunk
             ? "0px"
             : V.rs,
     display: "flex",
@@ -632,13 +890,17 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
     fontFamily: font,
     letterSpacing: isCompact
       ? ".06em"
-      : isPill
-        ? ".18em"
-        : isSharp
-          ? ".08em"
-          : ".14em",
+      : isCyberpunk
+        ? ".16em"
+        : isPill
+          ? ".18em"
+          : isSharp
+            ? ".08em"
+            : ".14em",
     textTransform:
-      isPill || isSharp || isStargate || isWinamp ? "uppercase" : "none",
+      isPill || isSharp || isStargate || isWinamp || isCyberpunk
+        ? "uppercase"
+        : "none",
     color: V.ink,
     cursor: "pointer",
     ...(isWinamp
@@ -657,24 +919,30 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
           }
         : isStargate
           ? {
-              clipPath:
-                "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)",
+              clipPath: STARGATE_CHAMFER_CLIPS.control,
             }
-          : isBevel
+          : isCyberpunk
             ? {
-                backgroundImage:
-                  "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
-                boxShadow:
-                  "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+                clipPath: chamferClipPath(
+                  "6px",
+                  CHAMFER_MODES.ASYMMETRIC_TWO_CORNER
+                ),
               }
-            : isGloss
+            : isBevel
               ? {
                   backgroundImage:
-                    "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+                    "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
                   boxShadow:
-                    "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+                    "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
                 }
-              : null),
+              : isGloss
+                ? {
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+                    boxShadow:
+                      "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+                  }
+                : null),
   };
   if (a.primary)
     return {
@@ -1062,7 +1330,7 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
       ...base,
       minHeight: "56px",
       padding: "6px 4px",
-      borderRadius: "2px",
+      borderRadius: V.rNav || V.navr || V.rs || "0px",
       border: "1px solid " + (active ? V.pri : V.outv),
       backgroundColor: active ? V.priC : V.surf,
       backgroundImage: active
@@ -1170,6 +1438,37 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
   };
 }
 
+const TACTILE_BEVEL_TOKENS = Object.freeze({
+  disabledAlphaScale: 0.38,
+  highContrastAlphaScale: 0,
+  normalRimWidth: 1,
+  highContrastRimWidthFloor: 2,
+  raised: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.42,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.08,
+      bottomSheen: 0.12,
+      topArc: 0.22,
+      bottomArc: 0.34,
+    }),
+  }),
+});
+
+function isLightSurfaceColor(hex) {
+  if (typeof hex !== "string") return false;
+  const clean = hex.trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+}
+
 export function floaterWindowChromeStyle(V, LK, options = {}) {
   const {
     isActive = false,
@@ -1177,6 +1476,8 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isSweepDesk = false,
     isStargateDesk = false,
     layoutId,
+    highContrast = false,
+    disabled = false,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
   const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
@@ -1185,21 +1486,76 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
   const isLcarsSweep =
     !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
 
+  if (profile === "SKEUOMORPH") {
+    const isLight =
+      typeof V?.light === "boolean"
+        ? V.light
+        : isLightSurfaceColor(V?.surf || V?.bg);
+    const alphas = isLight
+      ? TACTILE_BEVEL_TOKENS.raised.light
+      : TACTILE_BEVEL_TOKENS.raised.dark;
+    const alphaScale = highContrast
+      ? TACTILE_BEVEL_TOKENS.highContrastAlphaScale
+      : disabled
+        ? TACTILE_BEVEL_TOKENS.disabledAlphaScale
+        : 1;
+    const rimWidth = highContrast
+      ? Math.max(
+          TACTILE_BEVEL_TOKENS.normalRimWidth,
+          TACTILE_BEVEL_TOKENS.highContrastRimWidthFloor
+        )
+      : TACTILE_BEVEL_TOKENS.normalRimWidth;
+    const topSheen = +(alphas.topSheen * alphaScale).toFixed(4);
+    const bottomSheen = +(alphas.bottomSheen * alphaScale).toFixed(4);
+    const topArc = +(alphas.topArc * alphaScale).toFixed(4);
+    const bottomArc = +(alphas.bottomArc * alphaScale).toFixed(4);
+    const elevationShadow = highContrast
+      ? null
+      : isActive
+        ? "0 14px 36px rgba(0,0,0,.44)"
+        : "0 6px 18px rgba(0,0,0,.28)";
+    const bevelArcs =
+      alphaScale > 0
+        ? `inset 0 1px 0 rgba(255,255,255,${topArc}), inset 0 -1px 0 rgba(0,0,0,${bottomArc})`
+        : null;
+    const boxShadow =
+      [elevationShadow, bevelArcs].filter(Boolean).join(", ") || "none";
+    return {
+      border: `${rimWidth}px solid ${isActive ? V.pri : V.outv}`,
+      borderRadius: isShaded ? V.rs || "10px" : V.rp || "12px",
+      backgroundImage:
+        alphaScale > 0
+          ? `linear-gradient(180deg, rgba(255,255,255,${topSheen}) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,${bottomSheen}) 100%)`
+          : "none",
+      boxShadow,
+    };
+  }
+
   if (isStargate) {
     const cut = isShaded ? "6px" : "12px";
     return {
       border: "2px solid " + (isActive ? V.pri : V.outv),
       borderRadius: "0px",
-      clipPath: `polygon(${cut} 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% calc(100% - ${cut}), calc(100% - ${cut}) 100%, ${cut} 100%, 0 calc(100% - ${cut}), 0 ${cut})`,
+      clipPath: chamferClipPath(cut, CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
       boxShadow: isActive
         ? "0 12px 32px rgba(0,0,0,.55), inset 0 2px 0 " + V.pri
         : "0 4px 14px rgba(0,0,0,.35)",
     };
   }
+  if (profile === "CYBERPUNK") {
+    const cut = isShaded ? "4px" : "8px";
+    const borderWidth = resolveHighContrastHairlineWidth(highContrast, 1);
+    return {
+      border: `${borderWidth}px solid ${isActive ? V.pri : V.outv}`,
+      borderRadius: "0px",
+      clipPath: chamferClipPath(cut, CHAMFER_MODES.ASYMMETRIC_TWO_CORNER),
+      boxShadow: isActive ? "inset 0 1px 0 " + (V.pri || V.outv) : "none",
+    };
+  }
   if (profile === "WINAMP_CLASSIC") {
     return {
       border: "2px solid " + (isActive ? V.pri : V.outv),
-      borderRadius: "2px",
+      borderRadius: isShaded ? V.rs || "0px" : V.rp || V.rs || "0px",
       boxShadow: isActive
         ? "0 10px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.70)"
         : "0 4px 14px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.60)",
@@ -1299,19 +1655,885 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
   };
 }
 
+export function menuDropdownChromeStyle(V, LK, options = {}) {
+  const { isSweepDesk = false, isStargateDesk = false, layoutId } = options;
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isStargate =
+    !isSweepDesk && (isStargateDesk || profile === "STARGATE_COMMAND");
+  const isLcarsSweep =
+    !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
+
+  const shadowPolicy =
+    LK?.shadowPolicy ||
+    (LK?.head === "titlebar"
+      ? "bevel"
+      : isLcarsSweep ||
+          resolvedLayoutId === "brutalist" ||
+          resolvedLayoutId === "metro" ||
+          resolvedLayoutId === "lcars"
+        ? "none"
+        : "elevated");
+
+  if (shadowPolicy === "bevel") {
+    return {
+      ...retroBevelRaised(),
+      borderRadius: "0px",
+      boxShadow:
+        "2px 2px 0 rgba(0, 0, 0, 0.45), inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(0, 0, 0, 0.28)",
+    };
+  }
+
+  return {
+    border: "1px solid " + V.pri,
+    borderRadius: isStargate ? "0px" : V.rp,
+    boxShadow:
+      isLcarsSweep || shadowPolicy === "none"
+        ? "none"
+        : "0 14px 34px rgba(0,0,0,.55)",
+    ...(isStargate
+      ? {
+          clipPath: STARGATE_CHAMFER_CLIPS.hud,
+        }
+      : null),
+  };
+}
+
 // Cache is reached from Settings and has no nav entry of its own, so it keeps the
 // Settings/MORE item lit rather than leaving the whole nav unhighlighted.
 export const navActive = (screen, id) =>
   screen === id || (id === "Settings" && screen === "Cache");
+
+function tokenOf(V, key, fallback) {
+  return (V && V[key]) || fallback;
+}
+
+// ---------------------------------------------------------------------------
+// Canonical Chrome Enum Style Builders (docs/skin-contracts.v1.json)
+//   - SliderTrackStyle:  7 values
+//   - LoginHeaderStyle: 22 values
+//   - PreviewCardChrome: 15 values
+// ---------------------------------------------------------------------------
+
+export const SLIDER_TRACK_STYLE_BUILDERS = Object.freeze({
+  ROUNDED: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "8px",
+    "--lp-slider-track-radius": "999px",
+    "--lp-slider-track-bg": tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)"),
+    "--lp-slider-track-border": `1px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    "--lp-slider-thumb-size": "20px",
+    "--lp-slider-thumb-radius": "999px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `2px solid ${tokenOf(
+      V,
+      "onpri",
+      "var(--ktheme-onpri, #0a1112)"
+    )}`,
+  }),
+  SHARP: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "6px",
+    "--lp-slider-track-radius": "0px",
+    "--lp-slider-track-bg": tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)"),
+    "--lp-slider-track-border": `1px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    "--lp-slider-thumb-size": "18px",
+    "--lp-slider-thumb-radius": "0px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `2px solid ${tokenOf(
+      V,
+      "ink",
+      "var(--ktheme-ink, #d7f5e6)"
+    )}`,
+  }),
+  HAIRLINE: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "2px",
+    "--lp-slider-track-radius": "0px",
+    "--lp-slider-track-bg": tokenOf(V, "outv", "var(--ktheme-outv, #365047)"),
+    "--lp-slider-track-border": "none",
+    "--lp-slider-thumb-size": "16px",
+    "--lp-slider-thumb-radius": "0px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `1px solid ${tokenOf(
+      V,
+      "bg",
+      "var(--ktheme-bg, #0a1112)"
+    )}`,
+  }),
+  TACTILE_GROOVE: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "10px",
+    "--lp-slider-track-radius": "2px",
+    "--lp-slider-track-bg": tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)"),
+    "--lp-slider-track-border": `2px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    "--lp-slider-thumb-size": "20px",
+    "--lp-slider-thumb-radius": "2px",
+    "--lp-slider-thumb-bg": tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    "--lp-slider-thumb-border": `2px solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #6cff9a)"
+    )}`,
+  }),
+  CHAMFERED: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "8px",
+    "--lp-slider-track-radius": "0px",
+    "--lp-slider-track-bg": tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)"),
+    "--lp-slider-track-border": `1px solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #6cff9a)"
+    )}`,
+    "--lp-slider-thumb-size": "20px",
+    "--lp-slider-thumb-radius": "0px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `1px solid ${tokenOf(
+      V,
+      "onpri",
+      "var(--ktheme-onpri, #0a1112)"
+    )}`,
+  }),
+  SEGMENTED_BLOCKS: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return {
+      accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+      "--lp-slider-track-height": "10px",
+      "--lp-slider-track-radius": "2px",
+      "--lp-slider-track-bg": `repeating-linear-gradient(90deg, ${surf2} 0 10px, ${outv} 10px 12px)`,
+      "--lp-slider-track-border": `1px solid ${outv}`,
+      "--lp-slider-thumb-size": "18px",
+      "--lp-slider-thumb-radius": "2px",
+      "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+      "--lp-slider-thumb-border": `2px solid ${tokenOf(
+        V,
+        "bg",
+        "var(--ktheme-bg, #0a1112)"
+      )}`,
+    };
+  },
+  SEGMENTED_PILLS: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return {
+      accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+      "--lp-slider-track-height": "10px",
+      "--lp-slider-track-radius": "999px",
+      "--lp-slider-track-bg": `repeating-linear-gradient(90deg, ${surf2} 0 14px, ${outv} 14px 16px)`,
+      "--lp-slider-track-border": `1px solid ${outv}`,
+      "--lp-slider-thumb-size": "20px",
+      "--lp-slider-thumb-radius": "999px",
+      "--lp-slider-thumb-bg": tokenOf(
+        V,
+        "sec2",
+        tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+      ),
+      "--lp-slider-thumb-border": `2px solid ${tokenOf(
+        V,
+        "bg",
+        "var(--ktheme-bg, #0a1112)"
+      )}`,
+    };
+  },
+});
+
+export function sliderTrackStyle(styleName, V = {}, options = {}) {
+  const key = Object.prototype.hasOwnProperty.call(
+    SLIDER_TRACK_STYLE_BUILDERS,
+    styleName
+  )
+    ? styleName
+    : "ROUNDED";
+  const minHeight = options.device === "desk" ? "24px" : "44px";
+  return {
+    ...SLIDER_TRACK_STYLE_BUILDERS[key](V),
+    minHeight,
+    cursor: "pointer",
+  };
+}
+
+function makeLoginHeader(containerStyle, fadeStyle) {
+  return {
+    hidden: false,
+    containerStyle: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: 0,
+      pointerEvents: "none",
+      ...containerStyle,
+    },
+    fadeStyle: fadeStyle || null,
+  };
+}
+
+export const LOGIN_HEADER_STYLE_BUILDERS = Object.freeze({
+  NONE: () => ({
+    hidden: true,
+    containerStyle: { display: "none" },
+    fadeStyle: null,
+  }),
+  LCARS_ELBOW: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #ff9900)");
+    const sec2 = tokenOf(V, "sec2", pri);
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #000000)");
+    return makeLoginHeader(
+      {
+        height: "52px",
+        background: `linear-gradient(90deg, ${pri} 0 42%, ${bg} 42% 45%, ${sec2} 45% 82%, ${bg} 82% 85%, ${pri} 85% 100%)`,
+        borderBottomLeftRadius: "28px",
+        borderBottom: `6px solid ${bg}`,
+      },
+      null
+    );
+  },
+  EDITORIAL_RULES: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    return makeLoginHeader(
+      {
+        height: "64px",
+        background: surf,
+        borderTop: `3px solid ${outv}`,
+        borderBottom: `1px solid ${outv}`,
+        boxShadow: `inset 0 -4px 0 ${tokenOf(
+          V,
+          "bg",
+          "var(--ktheme-bg, #0a1112)"
+        )}, inset 0 -5px 0 ${outv}`,
+      },
+      null
+    );
+  },
+  TERMINAL_BANNER: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    return makeLoginHeader(
+      {
+        height: "84px",
+        background: `repeating-linear-gradient(0deg, ${surf} 0 3px, ${surf2} 3px 6px)`,
+        borderBottom: `2px solid ${pri}`,
+      },
+      {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        height: "110px",
+        pointerEvents: "none",
+        background: `linear-gradient(180deg, transparent 0%, ${bg} 92%)`,
+      }
+    );
+  },
+  ORBITAL_BEACON: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    return makeLoginHeader(
+      {
+        height: "96px",
+        background: `radial-gradient(ellipse at 50% 0%, ${pri} 0%, ${surf} 48%, ${bg} 100%)`,
+        opacity: 0.45,
+      },
+      {
+        position: "absolute",
+        left: "24%",
+        right: "24%",
+        top: "10px",
+        height: "4px",
+        borderRadius: "999px",
+        pointerEvents: "none",
+        background: pri,
+      }
+    );
+  },
+  PIP_BOY_CONSOLE: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "72px",
+        background: `repeating-linear-gradient(0deg, ${surf} 0 2px, ${surf2} 2px 4px)`,
+        borderBottom: `2px solid ${pri}`,
+        boxShadow: `inset 0 0 0 2px ${outv}`,
+      },
+      null
+    );
+  },
+  STARGATE_CHEVRONS: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "68px",
+        background: `linear-gradient(90deg, ${surf2} 0%, ${pri} 50%, ${surf2} 100%)`,
+        opacity: 0.35,
+        clipPath: "polygon(0 0, 100% 0, 96% 100%, 4% 100%)",
+        borderBottom: `2px solid ${outv}`,
+      },
+      null
+    );
+  },
+  LIQUID_GLASS_PILL: (V) => {
+    const surfLow = tokenOf(
+      V,
+      "surfaceContainerLow",
+      tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)")
+    );
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        left: "16px",
+        right: "16px",
+        top: "12px",
+        height: "52px",
+        borderRadius: "999px",
+        backgroundColor: surfLow,
+        border: `1px solid ${outv}`,
+        boxShadow:
+          "0 6px 20px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+        backdropFilter: "blur(16px) saturate(160%)",
+        WebkitBackdropFilter: "blur(16px) saturate(160%)",
+      },
+      null
+    );
+  },
+  M3_EXPRESSIVE_PILL: (V) => {
+    const priC = tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)");
+    return makeLoginHeader(
+      {
+        left: "16px",
+        right: "16px",
+        top: "12px",
+        height: "56px",
+        borderRadius: "28px",
+        background: priC,
+        opacity: 0.55,
+      },
+      null
+    );
+  },
+  WINAMP_DECK: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    return makeLoginHeader(
+      {
+        height: "44px",
+        background: `repeating-linear-gradient(180deg, ${surf2} 0 2px, ${surf} 2px 4px)`,
+        ...retroBevelRaised(),
+        borderBottomColor: pri,
+      },
+      null
+    );
+  },
+  WIN95_TITLEBAR: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #000080)");
+    const priC = tokenOf(V, "priC", "var(--ktheme-priC, #1084d0)");
+    return makeLoginHeader(
+      {
+        height: "36px",
+        background: `linear-gradient(90deg, ${pri} 0%, ${priC} 100%)`,
+        borderBottom: `2px solid ${RETRO_BEVEL_DARK}`,
+        boxShadow: `inset 0 1px 0 ${RETRO_BEVEL_LIGHT}`,
+      },
+      null
+    );
+  },
+  FRUTIGER_AERO_GLOSS: (V) => {
+    const surfLow = tokenOf(
+      V,
+      "surfaceContainerLow",
+      tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)")
+    );
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "88px",
+        backgroundColor: surfLow,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,0) 50%, rgba(0,0,0,.05) 100%)",
+        borderBottom: `1px solid ${outv}`,
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,.55)",
+      },
+      null
+    );
+  },
+  PSP_XMB_DOT: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    return makeLoginHeader(
+      {
+        height: "80px",
+        background: `linear-gradient(180deg, ${surf} 0%, ${bg} 100%)`,
+      },
+      {
+        position: "absolute",
+        left: "20%",
+        right: "20%",
+        top: "26px",
+        height: "2px",
+        pointerEvents: "none",
+        background: `linear-gradient(90deg, transparent 0%, ${pri} 50%, transparent 100%)`,
+      }
+    );
+  },
+  MAC_AQUA_TITLEBAR: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #e8edf2)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #d4dde6)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #99a8b8)");
+    return makeLoginHeader(
+      {
+        height: "48px",
+        backgroundImage: `repeating-linear-gradient(180deg, ${surf} 0 2px, ${surf2} 2px 4px)`,
+        borderBottom: `1px solid ${outv}`,
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,.65)",
+      },
+      null
+    );
+  },
+  SWISS_GRID_RULE: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    return makeLoginHeader(
+      {
+        height: "48px",
+        background: "transparent",
+        borderBottom: `1px solid ${outv}`,
+      },
+      {
+        position: "absolute",
+        left: 0,
+        width: "34%",
+        top: 0,
+        height: "4px",
+        pointerEvents: "none",
+        background: pri,
+      }
+    );
+  },
+  BRUTALIST_BLOCK: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return makeLoginHeader(
+      {
+        height: "48px",
+        background: surf2,
+        borderBottom: `2px solid ${outv}`,
+        borderRadius: "0px",
+      },
+      null
+    );
+  },
+  SKEUOMORPH_BEZEL: (V) => {
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "64px",
+        backgroundColor: surf2,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(0,0,0,.14) 100%)",
+        borderBottom: `1px solid ${outv}`,
+        boxShadow:
+          "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.28)",
+      },
+      null
+    );
+  },
+  CYBERPUNK_HUD: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return makeLoginHeader(
+      {
+        height: "64px",
+        background: `linear-gradient(135deg, ${surf2} 0 70%, ${pri} 70% 100%)`,
+        opacity: 0.32,
+        borderBottom: `2px solid ${pri}`,
+        clipPath:
+          "polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%)",
+      },
+      null
+    );
+  },
+  DOCK_PILL: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        left: "20px",
+        right: "20px",
+        top: "10px",
+        height: "44px",
+        borderRadius: "22px",
+        background: surf,
+        border: `1px solid ${outv}`,
+        boxShadow: "0 4px 14px rgba(0,0,0,.18)",
+      },
+      null
+    );
+  },
+  COMPACT_STRIP: (V) => {
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "24px",
+        background: surf2,
+        borderBottom: `1px solid ${outv}`,
+      },
+      null
+    );
+  },
+  ART_DECO_RULE: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #d4af37)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "54px",
+        background: "transparent",
+        borderTop: `2px solid ${pri}`,
+        borderBottom: `1px solid ${outv}`,
+      },
+      {
+        position: "absolute",
+        left: "28%",
+        right: "28%",
+        top: "8px",
+        height: "2px",
+        pointerEvents: "none",
+        background: pri,
+      }
+    );
+  },
+  METRO_PIVOT: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    return makeLoginHeader(
+      {
+        height: "10px",
+        background: pri,
+        borderRadius: "0px",
+      },
+      null
+    );
+  },
+});
+
+export function loginHeaderStyle(styleName, V = {}, LK = {}) {
+  const key = Object.prototype.hasOwnProperty.call(
+    LOGIN_HEADER_STYLE_BUILDERS,
+    styleName
+  )
+    ? styleName
+    : "NONE";
+  return {
+    styleName: key,
+    ...LOGIN_HEADER_STYLE_BUILDERS[key](V, LK),
+  };
+}
+
+export const PREVIEW_CARD_CHROME_BUILDERS = Object.freeze({
+  STANDARD: (V, active) => ({
+    borderRadius: tokenOf(V, "rp", "var(--ktheme-rp, 12px)"),
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  LIQUID_GLASS: (V, active) => ({
+    borderRadius: "18px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(
+          V,
+          "surfaceContainerLow",
+          tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)")
+        ),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow:
+      "0 6px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+    backdropFilter: "blur(14px) saturate(150%)",
+    WebkitBackdropFilter: "blur(14px) saturate(150%)",
+  }),
+  BEVEL_3D: (V, active) => ({
+    ...(active ? retroBevelInset() : retroBevelRaised()),
+    borderRadius: "0px",
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  FRUTIGER_AERO_GLOSS: (V, active) => ({
+    borderRadius: "16px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 50%, rgba(0,0,0,.04) 100%)",
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow:
+      "0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.52)",
+  }),
+  SWISS_HAIRLINE: (V, active) => ({
+    borderRadius: "0px",
+    borderTop: `2px solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    borderRight: "none",
+    borderBottom: `1px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    borderLeft: "none",
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  ART_DECO_STEPPED: (V, active) => ({
+    borderRadius: "0px",
+    border: `${active ? "2px" : "1px"} solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #d4af37)"
+    )}`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: `inset 0 0 0 3px ${tokenOf(
+      V,
+      "bg",
+      "var(--ktheme-bg, #0a1112)"
+    )}, inset 0 0 0 4px ${tokenOf(V, "outv", "var(--ktheme-outv, #365047)")}`,
+  }),
+  BRUTALIST_FRAME: (V, active) => ({
+    borderRadius: "0px",
+    border: `2px solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)")
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: "none",
+  }),
+  SKEUOMORPH_TACTILE: (V, active) => ({
+    borderRadius: "12px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.10) 100%)",
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow:
+      "0 2px 6px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.22)",
+  }),
+  CYBERPUNK_CHAMFER: (V, active) => ({
+    borderRadius: "0px",
+    border: `${active ? "2px" : "1px"} solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #6cff9a)"
+    )}`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    clipPath:
+      "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
+  }),
+  STARGATE_COMMAND: (V, active) => ({
+    borderRadius: "2px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    borderLeftWidth: "4px",
+    borderLeftColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    clipPath: "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)",
+  }),
+  LCARS_CAP: (V, active) => ({
+    borderRadius: "0 20px 20px 0",
+    border: "none",
+    borderLeft: `10px solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #ff9900)")
+        : tokenOf(V, "sec2", tokenOf(V, "pri", "var(--ktheme-pri, #ff9900)"))
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  MAC_AQUA_PINSTRIPE: (V, active) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return {
+      borderRadius: "10px",
+      border: `${active ? "2px" : "1px"} solid ${
+        active
+          ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+          : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+      }`,
+      backgroundColor: active
+        ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+        : surf,
+      backgroundImage: active
+        ? undefined
+        : `repeating-linear-gradient(180deg, ${surf} 0 2px, ${surf2} 2px 4px)`,
+      color: active
+        ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+        : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,.45)",
+    };
+  },
+  CRT_TERMINAL: (V, active) => ({
+    borderRadius: "2px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: "inset 0 2px 6px rgba(0,0,0,.40)",
+  }),
+  METRO_FLAT: (V, active) => ({
+    borderRadius: "0px",
+    border: "none",
+    borderLeft: `4px solid ${tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")}`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: "none",
+  }),
+  PSP_XMB_FROSTED: (V, active) => ({
+    borderRadius: "14px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    backgroundImage:
+      "linear-gradient(135deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 55%, rgba(255,255,255,.08) 100%)",
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+  }),
+});
+
+export function previewCardChromeStyle(chromeName, V = {}, active = false) {
+  const key = Object.prototype.hasOwnProperty.call(
+    PREVIEW_CARD_CHROME_BUILDERS,
+    chromeName
+  )
+    ? chromeName
+    : "STANDARD";
+  return PREVIEW_CARD_CHROME_BUILDERS[key](V, active);
+}
 
 // Attach to globalThis for browser script tag / x-dc inclusion
 if (typeof globalThis !== "undefined") {
   const api = {
     CHROME_PROFILES,
     resolveChromeProfile,
+    STARGATE_CHAMFER_CLIPS,
+    isStargateChrome,
+    stargateChamferStyle,
+    stargateSwitchStyle,
+    stargateDialogStyle,
+    stargateToastStyle,
+    stargateTaskbarControlStyle,
     sideBorder,
     fullBorder,
     noBorder,
+    CHAMFER_MODES,
+    chamferClipPath,
     HIGH_CONTRAST_STROKE_FLOOR_PX,
     resolveHighContrastHairlineWidth,
     shouldSuppressTonalSurfaceBorder,
@@ -1330,7 +2552,14 @@ if (typeof globalThis !== "undefined") {
     bottomTabBarStyle,
     bottomTabItemStyle,
     floaterWindowChromeStyle,
+    menuDropdownChromeStyle,
     navActive,
+    SLIDER_TRACK_STYLE_BUILDERS,
+    sliderTrackStyle,
+    LOGIN_HEADER_STYLE_BUILDERS,
+    loginHeaderStyle,
+    PREVIEW_CARD_CHROME_BUILDERS,
+    previewCardChromeStyle,
   };
   globalThis.LinkpointLook = api;
   if (typeof window !== "undefined") {

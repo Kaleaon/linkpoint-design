@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import {
+  useAppActions,
+  useAppStateContext,
+  useSync,
+} from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { resolveLayout } from "../theme/layouts.js";
@@ -12,7 +16,12 @@ import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
 import XmbHeader from "./XmbHeader.jsx";
 import SoundSheet from "./SoundSheet.jsx";
-import { retroBevelRaised, resolveChromeProfile } from "../theme/look.js";
+import {
+  CHAMFER_MODES,
+  chamferClipPath,
+  retroBevelRaised,
+  resolveChromeProfile,
+} from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const HEADER_COLLAPSE_WIDTH_PX = 420;
@@ -118,8 +127,15 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
   const isRule = variant === "rule";
   const isEditorial = variant === "editorial";
 
+  const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
+    isRetro || isRule
+      ? "0px"
+      : isSweep
+        ? sweepRadius
+        : isEditorial
+          ? "2px"
+          : V.rs;
 
   const backStyle = isRetro
     ? {
@@ -144,7 +160,7 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
           height: targetMin,
           minWidth: targetMin,
           minHeight: targetMin,
-          borderRadius: "999px",
+          borderRadius: sweepRadius,
           background: V.sec,
           color: V.onsec || V.bg,
           display: "flex",
@@ -299,8 +315,15 @@ function HeaderActionSlots({
     state?.lindenBalance ?? 0
   ).toLocaleString()}`;
 
+  const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule ? "0px" : isSweep ? "999px" : isEditorial ? "2px" : V.rs;
+    isRetro || isRule
+      ? "0px"
+      : isSweep
+        ? sweepRadius
+        : isEditorial
+          ? "2px"
+          : V.rs;
 
   const soundBadgeColor =
     soundIndicator.indicatorTone === "error"
@@ -372,7 +395,7 @@ function HeaderActionSlots({
         height: targetMin,
         background: isPrimary ? V.pri : V.sec,
         color: isPrimary ? V.onpri || V.bg : V.onsec || V.bg,
-        borderRadius: "999px",
+        borderRadius: sweepRadius,
         cursor: "pointer",
       };
     }
@@ -444,7 +467,7 @@ function HeaderActionSlots({
             padding: "0 8px",
             background: V.ok,
             color: V.onok || V.bg,
-            borderRadius: "999px",
+            borderRadius: sweepRadius,
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -673,7 +696,8 @@ function HeaderActionSlots({
               right: "5px",
               width: "6px",
               height: "6px",
-              borderRadius: isRetro || isRule ? "0px" : "999px",
+              borderRadius:
+                isRetro || isRule ? "0px" : isSweep ? sweepRadius : "999px",
               background: soundBadgeColor,
             }}
           />
@@ -753,7 +777,8 @@ export default function Header({
   viewportWidth,
   fontScale,
 } = {}) {
-  const { state } = useApp();
+  const { state } = useAppStateContext();
+  const { lastSyncedAt } = useSync();
   const {
     headLook,
     condPack,
@@ -780,7 +805,7 @@ export default function Header({
     {
       lindenBalance: state.lindenBalance,
       exchangeRate: state.exchangeRate,
-      lastSyncedAt: state.lastSyncedAt,
+      lastSyncedAt,
     }
   );
   const [rawTitle, rawSubtitle] = headMap[scr] || ["", ""];
@@ -813,6 +838,11 @@ export default function Header({
     headLook === "stargate" ||
     (headLook === "sweep" && chromeProfile === "STARGATE_COMMAND")
   ) {
+    // StargateCommandFrame draws its own telemetry header on console viewports;
+    // suppress the redundant StargateHead while keeping FavoritesBar available.
+    if (isStargateConsole) {
+      return showFavorites ? <FavoritesBar headLook="stargate" /> : null;
+    }
     return (
       <>
         <StargateHead
@@ -930,9 +960,11 @@ export function FavoritesBar({
   landmarks: landmarksProp,
   onTeleport,
 }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const isTitlebarHead = headLook === "titlebar";
+  const isStargateHead = headLook === "stargate";
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
   const sourceLandmarks = Array.isArray(landmarksProp)
@@ -955,23 +987,30 @@ export function FavoritesBar({
 
   const containerPadding = isTitlebarHead
     ? "2px 8px 6px"
-    : headLook === "pivot"
-      ? "0 16px 10px 24px"
-      : headLook === "editorial"
-        ? "8px 18px"
-        : headLook === "sweep"
-          ? "0 12px 8px"
-          : "0 16px 8px";
-
-  const chipRadius = isTitlebarHead
-    ? "0px"
-    : headLook === "sweep"
-      ? "999px"
-      : headLook === "pivot" || headLook === "rule"
-        ? "0px"
+    : isStargateHead
+      ? "6px 10px"
+      : headLook === "pivot"
+        ? "0 16px 10px 24px"
         : headLook === "editorial"
-          ? "2px"
-          : V.rs || "4px";
+          ? "8px 18px"
+          : headLook === "sweep"
+            ? "0 12px 8px"
+            : "0 16px 8px";
+
+  const sweepRadius = V.rs ?? "999px";
+  const chipRadius =
+    isTitlebarHead || isStargateHead
+      ? "0px"
+      : headLook === "sweep"
+        ? sweepRadius
+        : headLook === "pivot" || headLook === "rule"
+          ? "0px"
+          : headLook === "editorial"
+            ? "2px"
+            : V.rs || "4px";
+  const stargateChipClipPath = isStargateHead
+    ? chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+    : undefined;
 
   return (
     <div
@@ -1011,13 +1050,18 @@ export function FavoritesBar({
               padding: state?.device === "desk" ? "0 10px" : "0 12px",
               borderRadius: chipRadius,
               background:
-                headLook === "sweep"
+                headLook === "sweep" || isStargateHead
                   ? V.surf2 || V.surf || "transparent"
                   : V.surf || "transparent",
               color: V.ink,
               border: isTitlebarHead
                 ? undefined
-                : "1px solid " + (V.outv || V.ink2),
+                : isStargateHead
+                  ? "1px solid " + (V.pri || V.outv)
+                  : "1px solid " + (V.outv || V.ink2),
+              ...(stargateChipClipPath
+                ? { clipPath: stargateChipClipPath }
+                : null),
               cursor: "pointer",
               overflow: "hidden",
               ...(isTitlebarHead ? retroBevelRaised() : null),
@@ -1061,7 +1105,8 @@ function TitlebarHead({
   collapseSecondary,
 }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
@@ -1156,7 +1201,8 @@ function StackHead({
   chromeProfile,
 }) {
   const { V, t, LK, layoutId } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const resolvedProfile =
@@ -1320,7 +1366,7 @@ function StackHead({
                   padding: "3px 6px",
                   background: V.bg,
                   border: "1px solid " + V.outv,
-                  borderRadius: "2px",
+                  borderRadius: V.rs || "0px",
                   boxShadow: "inset 0 1px 3px rgba(0,0,0,.6)",
                 }
               : null),
@@ -1341,7 +1387,8 @@ function StargateHead({
   collapseSecondary,
 }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
@@ -1444,9 +1491,11 @@ function StargateHead({
 
 function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
+  const sweepRadius = V.rs ?? "999px";
 
   return (
     <>
@@ -1466,7 +1515,7 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
             height: "18px",
             padding: "0 10px",
             background: V.sec2,
-            borderRadius: "999px 0 0 999px",
+            borderRadius: `${sweepRadius} 0 0 ${sweepRadius}`,
             flex: "none",
             ...createTypographyStyle({
               weight: "700",
@@ -1528,7 +1577,7 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
             width: "36px",
             height: "18px",
             background: V.pri,
-            borderRadius: "0 999px 999px 0",
+            borderRadius: `0 ${sweepRadius} ${sweepRadius} 0`,
             flex: "none",
           }}
         />
@@ -1555,7 +1604,8 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
 
 function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
@@ -1567,24 +1617,35 @@ function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
           gap: "8px",
           padding: "8px 0 8px",
         }}
       >
-        <SubScreenBackLeading
-          subScreenBack={subScreenBack}
-          V={V}
-          t={t}
-          targetMin={targetMin}
-          variant="rule"
-        />
+        <div
+          style={{
+            flex: "1 1 0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-start",
+          }}
+        >
+          <SubScreenBackLeading
+            subScreenBack={subScreenBack}
+            V={V}
+            t={t}
+            targetMin={targetMin}
+            variant="rule"
+          />
+        </div>
         <Heading
           level={1}
           style={{
-            flex: 1,
+            flex: "0 1 auto",
             minWidth: 0,
-            textAlign: "left",
+            textAlign: "center",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
             ...createTypographyStyle({
               weight: "600",
               size: "var(--ktheme-font-size-base, 15px)",
@@ -1597,17 +1658,26 @@ function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
         >
           {title}
         </Heading>
-        <HeaderActionSlots
-          scr={scr}
-          state={state}
-          actions={actions}
-          V={V}
-          t={t}
-          targetMin={targetMin}
-          openThemeStudio={openThemeStudio}
-          collapseSecondary={collapseSecondary}
-          variant="rule"
-        />
+        <div
+          style={{
+            flex: "1 1 0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+          }}
+        >
+          <HeaderActionSlots
+            scr={scr}
+            state={state}
+            actions={actions}
+            V={V}
+            t={t}
+            targetMin={targetMin}
+            openThemeStudio={openThemeStudio}
+            collapseSecondary={collapseSecondary}
+            variant="rule"
+          />
+        </div>
       </div>
       <div
         style={{
@@ -1637,7 +1707,8 @@ function EditorialHead({
   collapseSecondary,
 }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 

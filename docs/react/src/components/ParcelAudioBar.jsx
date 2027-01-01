@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../hooks/useAppState.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
+import FormInput from "./FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
 
@@ -43,7 +44,8 @@ export default function ParcelAudioBar({
   initialVolume = 70,
   initialExpanded = false,
 }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const audioRef = useRef(null);
@@ -505,7 +507,7 @@ export default function ParcelAudioBar({
             borderTop: "1px solid " + V.outv,
           }}
         >
-          <input
+          <FormInput
             type="range"
             min={0}
             max={100}
@@ -519,8 +521,6 @@ export default function ParcelAudioBar({
             data-testid="parcel-audio-volume-slider"
             style={{
               flex: 1,
-              accentColor: V.pri,
-              cursor: "pointer",
               margin: 0,
             }}
           />

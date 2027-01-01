@@ -19,7 +19,7 @@ To run the full CI pre-commit suite, ensure `pre-commit` and `check-jsonschema` 
 pre-commit run --all-files
 ```
 
-This runs formatting (`prettier`, whitespace/EOF checks), YAML/JSON syntax checks, local ESLint 9 (JS, JSX, TS, TSX, and MJS with React, React Hooks, and TypeScript rules), JSON Schema validation (theme presets and v2 meta-schemas), `theme-parity-check`, and `ktheme-style-lint`.
+This runs formatting (`prettier`, whitespace/EOF checks), YAML/JSON syntax checks, local ESLint 9 (JS, JSX, TS, TSX, and MJS with React, React Hooks, and TypeScript rules), JSON Schema validation (theme presets, layout variations, and v2 meta-schemas), `theme-parity-check`, `layout-parity-check`, `screen-catalog-parity-check`, `ci-guardrails-check`, and `ktheme-style-lint`.
 
 ### 2. React Unit Tests & Build
 
@@ -51,6 +51,8 @@ If an override variable is set and the target directory does not contain a valid
 Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, Android contract sync tests, Python tooling tests, contract tests, schema validator tests, and layout validation suite:
 
 ```bash
+npm run check:guardrails
+npm run test:guardrails
 npm run test:parity
 npm run check:catalog
 npm run test:catalog

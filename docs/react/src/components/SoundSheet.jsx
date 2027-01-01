@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
   DEFAULT_PARCEL_AUDIO_TITLE,
@@ -8,6 +8,7 @@ import {
 import { validateStreamUrl } from "./ParcelAudioBar.jsx";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
+import FormInput from "./FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const SECTION_LABEL_STYLE = (t, V) => ({
@@ -24,7 +25,8 @@ const SECTION_LABEL_STYLE = (t, V) => ({
 });
 
 export default function SoundSheet({ open, onClose, initialSection = null }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const [voiceExpanded, setVoiceExpanded] = useState(true);
 
@@ -273,7 +275,7 @@ export default function SoundSheet({ open, onClose, initialSection = null }) {
                 minWidth: 0,
               }}
             >
-              <input
+              <FormInput
                 type="range"
                 min={0}
                 max={100}
@@ -284,7 +286,7 @@ export default function SoundSheet({ open, onClose, initialSection = null }) {
                 }
                 aria-label="Master volume"
                 data-testid="sound-sheet-master-volume"
-                style={{ flex: 1, accentColor: V.pri, cursor: "pointer" }}
+                style={{ flex: 1 }}
               />
               <span
                 data-testid="sound-sheet-master-volume-label"
@@ -431,7 +433,7 @@ export default function SoundSheet({ open, onClose, initialSection = null }) {
                 size={15}
               />
             </KInteractive>
-            <input
+            <FormInput
               type="range"
               min={0}
               max={100}
@@ -442,7 +444,7 @@ export default function SoundSheet({ open, onClose, initialSection = null }) {
               }
               aria-label="Parcel music volume"
               data-testid="sound-sheet-music-volume"
-              style={{ flex: 1, minWidth: "80px", accentColor: V.pri }}
+              style={{ flex: 1, minWidth: "80px" }}
             />
           </div>
         </section>

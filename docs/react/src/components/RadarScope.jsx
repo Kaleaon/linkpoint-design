@@ -1,11 +1,20 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { RADAR_AVATARS, RADAR_OBJECTS } from "../data/content.js";
 import ElevationBadge from "./ElevationBadge.jsx";
 import KInteractive from "./KInteractive.jsx";
-import { panelLook } from "../theme/look.js";
+import {
+  isStargateChrome,
+  panelLook,
+  STARGATE_CHAMFER_CLIPS,
+} from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+
+const STARGATE_PERIMETER_ANGLES = Array.from(
+  { length: 7 },
+  (_, idx) => -90 + (idx * 360) / 7
+);
 
 const RINGS = [
   [10, "WHISPER 10m"],
@@ -29,9 +38,13 @@ const bandName = (dm) =>
 // the Radar screen and the persistent radar/map pane share one scope — the
 // rings, blips and range note cannot drift between their two homes.
 export default function RadarScope() {
-  const { state, actions } = useApp();
-  const { V, t, LK, bleed, layoutId } = useTheme();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
+  const { V, t, LK, bleed, layoutId, isStargate } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
+  const resolvedLayoutId = layoutId || state.layout;
+  const stargateActive =
+    Boolean(isStargate) || isStargateChrome(resolvedLayoutId, LK, V);
 
   const objMode = state.rMode === "OBJ";
   const rSrc = (objMode ? RADAR_OBJECTS : RADAR_AVATARS)
@@ -39,7 +52,7 @@ export default function RadarScope() {
     .sort((a, b) => a.distance - b.distance);
 
   const rScope = {
-    ...panelLook(V, LK, 0, undefined, layoutId || state.layout),
+    ...panelLook(V, LK, 0, undefined, resolvedLayoutId),
     flex: "none",
     margin: bleed ? "0 0 4px" : "0 16px 10px",
     position: "relative",
@@ -48,7 +61,10 @@ export default function RadarScope() {
   };
 
   return (
-    <div style={rScope}>
+    <div
+      style={rScope}
+      data-stargate-radar={stargateActive ? "true" : undefined}
+    >
       <div
         style={{
           position: "absolute",
@@ -82,6 +98,82 @@ export default function RadarScope() {
           />
         );
       })}
+      {stargateActive ? (
+        <>
+          <div
+            aria-hidden="true"
+            data-testid="radar-stargate-reticle"
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+            }}
+          >
+            <div
+              data-reticle-axis="horizontal"
+              style={{
+                position: "absolute",
+                left: "12px",
+                right: "12px",
+                top: "50%",
+                height: "1px",
+                background: V.pri,
+                opacity: 0.32,
+              }}
+            />
+            <div
+              data-reticle-axis="vertical"
+              style={{
+                position: "absolute",
+                top: "10px",
+                bottom: "10px",
+                left: "50%",
+                width: "1px",
+                background: V.pri,
+                opacity: 0.32,
+              }}
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            data-testid="radar-stargate-chevrons"
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+            }}
+          >
+            {STARGATE_PERIMETER_ANGLES.map((angleDeg, idx) => {
+              const rad = (angleDeg * Math.PI) / 180;
+              const ringRadius = rPix(100);
+              const cx = ringRadius * Math.cos(rad);
+              const cy = ringRadius * Math.sin(rad);
+              return (
+                <span
+                  key={idx}
+                  data-radar-chevron={String(idx + 1)}
+                  style={{
+                    position: "absolute",
+                    left: "calc(50% + " + cx.toFixed(1) + "px)",
+                    top: "calc(50% + " + cy.toFixed(1) + "px)",
+                    width: "8px",
+                    height: "6px",
+                    transform: `translate(-50%, -50%) rotate(${Math.round(
+                      angleDeg + 90
+                    )}deg)`,
+                    background: idx === 0 ? V.pri : V.sec || V.pri,
+                    border: "1px solid " + V.pri,
+                    borderRadius: "0px",
+                    clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+                    opacity: idx === 0 ? 0.95 : 0.72,
+                    transition: reducedMotion ? "none" : "opacity 180ms ease",
+                  }}
+                />
+              );
+            })}
+          </div>
+        </>
+      ) : null}
       <div
         style={{
           position: "absolute",
@@ -112,11 +204,17 @@ export default function RadarScope() {
             }}
           >
             <span
+              data-radar-legend-indicator={
+                stargateActive ? "stargate" : "standard"
+              }
               style={{
                 width: "7px",
                 height: "7px",
                 flex: "none",
-                borderRadius: "50%",
+                borderRadius: stargateActive ? "0px" : "50%",
+                ...(stargateActive
+                  ? { clipPath: STARGATE_CHAMFER_CLIPS.chevron }
+                  : null),
                 border: "1px solid " + (i === 2 ? V.outv : V.pri),
                 opacity: i === 2 ? 0.9 : i === 1 ? 0.7 : 0.5,
               }}

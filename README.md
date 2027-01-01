@@ -6,7 +6,7 @@ More hub) × 14+ layout packs × 45 colour packs × 6 form factors, plus 6 Secon
 Life system dialogs, 4 reusable overlay archetypes, and 22 mapped Android
 overlays.
 
-**Current Linkpoint release: [v2.0.0.11 (Android)](https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11)** · [All Android releases](https://github.com/Kaleaon/Linkpoint-Android/releases) · [linkpoint-design releases](https://github.com/Kaleaon/linkpoint-design/releases) (none yet — this repo is the design source, not an app)
+**Current Linkpoint release: [v2.0.0.11 (Android)](https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11)** · [All Android releases](https://github.com/Kaleaon/Linkpoint-Android/releases) · [linkpoint-design releases](https://github.com/Kaleaon/linkpoint-design/releases) (versioned contract bundles via `release-design-bundles.yml`)
 
 - **[`docs/react/src/`](docs/react/src/)** — the **single canonical UI design
   source** (React 18 + Vite). All screens, overlay archetypes, components,

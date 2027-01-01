@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { RADAR_AVATARS, RADAR_OBJECTS, COMPASS } from "../data/content.js";
 import Icon from "../components/Icon.jsx";
@@ -101,7 +101,8 @@ export function filterAndSortRadarAvatars(
 // Ported from the `isRadar` <sc-if> block: mode switch, scope (rings + blips),
 // and the sorted list with tap-to-open actions / long-press moderator menu.
 export default function Radar() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, bleed, pad = "var(--ktheme-pad, 12px)", LK = {} } = useTheme();
   const [overflowTarget, setOverflowTarget] = useState(null);
   const [filtersExpanded, setFiltersExpanded] = useState(() =>
@@ -241,7 +242,7 @@ export default function Radar() {
               >
                 <Icon name="search" size={14} style={{ color: V.ink2 }} />
                 <SearchCombobox
-                  controlsId="radar-avatar-results"
+                  clearable={false}
                   resultCount={rSrc.length}
                   itemLabel="avatars"
                   placeholder="Filter nearby avatars..."
@@ -575,7 +576,9 @@ export default function Radar() {
                         style={{
                           display: "flex",
                           flexWrap: "wrap",
-                          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                          gap: `calc(${
+                            LK?.gap || "var(--ktheme-gap, 8px)"
+                          } * 0.5)`,
                           marginTop: "4px",
                         }}
                       >

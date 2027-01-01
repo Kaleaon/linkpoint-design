@@ -31,6 +31,11 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+input.form-input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 button.k-interactive {
   font: inherit;
   color: inherit;
@@ -220,12 +225,12 @@ textarea:focus-visible {
 }
 
 /* D76: the worn-HUD panel close × exposes a real 24x24px DOM button in the
-   title bar and expands its touch halo to 44x44 via an asymmetric ::after
-   without spilling above or past the smallest panel's bottom edge. */
+   title bar and expands its vertical touch halo without spilling left over
+   the adjacent Move HUD button or past the smallest panel's bottom edge. */
 [aria-label="Close panel"]::after {
   content: "";
   position: absolute;
-  inset: -2px 0 -18px -20px;
+  inset: -2px 0 -18px 0;
 }
 
 /* Accessible skip navigation link */
@@ -316,13 +321,25 @@ textarea:focus-visible {
   scroll-margin-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
+/* Contracted by docs/motion-contracts.v1.json#reducedMotionPolicy:
+   - imperative / spatial / infinite motion collapses to 0ms / none
+   - overlays ([data-motion-role="overlay"]) use non-spatial 150ms opacity crossfade */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --ktheme-motion-duration: 0ms;
+    --ktheme-motion-duration-fast: 0ms;
+    --ktheme-motion-duration-slow: 0ms;
+  }
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+
+  [data-motion-role="overlay"] {
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
   }
 }
 
@@ -960,4 +977,90 @@ textarea:focus-visible {
   [data-card-look="crt"] [role="tab"][aria-selected="true"] {
     transform: none !important;
   }
+}
+
+/* =========================================================================
+   Canonical Chrome Enums: SliderTrackStyle (7 values)
+   ========================================================================= */
+.lp-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+}
+
+.lp-range-slider:focus-visible {
+  outline: 2px solid var(--k-focus-ring, var(--ktheme-pri, #6cff9a));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--k-focus-ring-shadow, rgba(0, 0, 0, 0.5));
+}
+
+.lp-range-slider::-webkit-slider-runnable-track {
+  height: var(--lp-slider-track-height, 8px);
+  border-radius: var(--lp-slider-track-radius, 999px);
+  background: var(--lp-slider-track-bg, var(--ktheme-surf2, #1b2a2d));
+  border: var(--lp-slider-track-border, 1px solid var(--ktheme-outv, #365047));
+}
+
+.lp-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--lp-slider-thumb-size, 20px);
+  height: var(--lp-slider-thumb-size, 20px);
+  margin-top: calc(
+    (var(--lp-slider-track-height, 8px) - var(--lp-slider-thumb-size, 20px)) / 2 -
+      1px
+  );
+  border-radius: var(--lp-slider-thumb-radius, 999px);
+  background: var(--lp-slider-thumb-bg, var(--ktheme-pri, #6cff9a));
+  border: var(--lp-slider-thumb-border, 2px solid var(--ktheme-onpri, #0a1112));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.lp-range-slider::-moz-range-track {
+  height: var(--lp-slider-track-height, 8px);
+  border-radius: var(--lp-slider-track-radius, 999px);
+  background: var(--lp-slider-track-bg, var(--ktheme-surf2, #1b2a2d));
+  border: var(--lp-slider-track-border, 1px solid var(--ktheme-outv, #365047));
+}
+
+.lp-range-slider::-moz-range-thumb {
+  width: var(--lp-slider-thumb-size, 20px);
+  height: var(--lp-slider-thumb-size, 20px);
+  border-radius: var(--lp-slider-thumb-radius, 999px);
+  background: var(--lp-slider-thumb-bg, var(--ktheme-pri, #6cff9a));
+  border: var(--lp-slider-thumb-border, 2px solid var(--ktheme-onpri, #0a1112));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.lp-range-slider[data-slider-track-style="TACTILE_GROOVE"]::-webkit-slider-runnable-track {
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.55),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.lp-range-slider[data-slider-track-style="CHAMFERED"]::-webkit-slider-thumb {
+  clip-path: polygon(25% 0%, 100% 0%, 100% 75%, 75% 100%, 0% 100%, 0% 25%);
+}
+
+/* =========================================================================
+   Canonical Chrome Enums: PreviewCardChrome (Theme Studio Layout Cards)
+   ========================================================================= */
+.theme-layout-grid button[data-preview-card-chrome] {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.theme-layout-grid button[data-preview-card-chrome]:focus-visible {
+  outline: 2px solid var(--k-focus-ring, var(--ktheme-pri, #6cff9a));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--k-focus-ring-shadow, rgba(0, 0, 0, 0.5));
+}
+
+.theme-layout-grid button.theme-layout-active[data-preview-card-chrome] span {
+  color: var(--ktheme-onpriC, #d7ffe4);
 }

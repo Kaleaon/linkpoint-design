@@ -29,7 +29,9 @@ import {
   INVENTORY_FOLDERS,
   INVENTORY_SOURCE,
   LANDMARKS_DATA,
+  SLURL_REGEX,
   checkRegionHealth,
+  parseSlurl,
 } from "../data/content.js";
 import {
   lookupGridInfoFixture,
@@ -51,7 +53,174 @@ import {
 } from "../theme/customTheme.js";
 import { DECLUTTER_CONTRACTS } from "../theme/declutterContracts.js";
 
+const VALID_START_LOCATIONS = new Set(["last", "home", "custom"]);
+
+function normalizeStartLocationChoice(value) {
+  return VALID_START_LOCATIONS.has(value) ? value : "last";
+}
+
+function clampRegionCoord(raw, fallback) {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(4096, Math.round(n)));
+}
+
+/**
+ * Normalizes login start location to match linkpoint-base LoginClient.normalizeStart:
+ * "last", "home", or "uri:<Region>&<x>&<y>&<z>".
+ */
+export function normalizeLoginStart(startLocation, customStart = "") {
+  const mode = normalizeStartLocationChoice(startLocation);
+  if (mode === "home" || mode === "last") {
+    return { ok: true, start: mode };
+  }
+
+  const trimmed = String(customStart || "").trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      error: "Enter a custom region name or SLURL to start at.",
+    };
+  }
+
+  if (/^uri:/i.test(trimmed)) {
+    const body = trimmed.slice(4).trim();
+    const parts = body.split("&");
+    const region = (parts[0] || "").trim();
+    if (!region || /[<>"']/.test(region)) {
+      return {
+        ok: false,
+        error: "Enter a valid region name or Second Life SLURL.",
+      };
+    }
+    if (parts.length > 4) {
+      return {
+        ok: false,
+        error: "Enter a valid region name or Second Life SLURL.",
+      };
+    }
+    for (let i = 1; i < parts.length; i += 1) {
+      if (parts[i].trim() !== "" && !/^\d+$/.test(parts[i].trim())) {
+        return {
+          ok: false,
+          error: "Enter a valid region name or Second Life SLURL.",
+        };
+      }
+    }
+    const x = clampRegionCoord(parts[1], 128);
+    const y = clampRegionCoord(parts[2], 128);
+    const z = clampRegionCoord(parts[3], 20);
+    return { ok: true, start: `uri:${region}&${x}&${y}&${z}` };
+  }
+
+  const parsedSlurl = parseSlurl(trimmed);
+  if (parsedSlurl && parsedSlurl.regionName) {
+    const slurlMatch = SLURL_REGEX.exec(trimmed);
+    let regionName = parsedSlurl.regionName.trim();
+    if (slurlMatch && slurlMatch[1]) {
+      try {
+        regionName = decodeURIComponent(slurlMatch[1])
+          .replace(/\+/g, " ")
+          .trim();
+      } catch {
+        regionName = slurlMatch[1].replace(/\+/g, " ").trim();
+      }
+    }
+    const x = clampRegionCoord(slurlMatch?.[2], 128);
+    const y = clampRegionCoord(slurlMatch?.[3], 128);
+    const z = clampRegionCoord(slurlMatch?.[4], 20);
+    return {
+      ok: true,
+      start: `uri:${regionName}&${x}&${y}&${z}`,
+    };
+  }
+
+  if (/^(?:secondlife:|https?:)/i.test(trimmed)) {
+    return {
+      ok: false,
+      error: "Enter a valid region name or Second Life SLURL.",
+    };
+  }
+
+  const slashParts = trimmed.split("/");
+  const region = (slashParts[0] || "").trim();
+  if (!region || /[<>"']/.test(region) || slashParts.length > 4) {
+    return {
+      ok: false,
+      error: "Enter a valid region name or Second Life SLURL.",
+    };
+  }
+  for (let i = 1; i < slashParts.length; i += 1) {
+    if (slashParts[i].trim() !== "" && !/^\d+$/.test(slashParts[i].trim())) {
+      return {
+        ok: false,
+        error: "Enter a valid region name or Second Life SLURL.",
+      };
+    }
+  }
+  const x = clampRegionCoord(slashParts[1], 128);
+  const y = clampRegionCoord(slashParts[2], 128);
+  const z = clampRegionCoord(slashParts[3], 20);
+  return { ok: true, start: `uri:${region}&${x}&${y}&${z}` };
+}
+
 const SYSTEM_INVENTORY_FOLDER_SET = new Set(INVENTORY_FOLDERS);
+
+export const FLOATER_MIN_W = 216;
+export const FLOATER_MIN_H = 96;
+export const FLOATER_TASKBAR_H = 40;
+export const FLOATER_MENUBAR_H = 32;
+
+export function getFloaterWorkspaceBoundsFromElement(container) {
+  if (container && container.clientWidth > 0 && container.clientHeight > 0) {
+    return {
+      w: Math.max(FLOATER_MIN_W, container.clientWidth),
+      h: Math.max(FLOATER_MIN_H, container.clientHeight - FLOATER_TASKBAR_H),
+    };
+  }
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+  return {
+    w: Math.max(FLOATER_MIN_W, vw),
+    h: Math.max(FLOATER_MIN_H, vh - FLOATER_MENUBAR_H - FLOATER_TASKBAR_H),
+  };
+}
+
+export function getFloaterWorkspaceBounds(targetEl) {
+  const container =
+    targetEl?.closest?.(
+      '[data-cf-wrap="true"], [data-floater-workspace="true"]'
+    ) ||
+    (typeof document !== "undefined"
+      ? document.querySelector(
+          '[data-cf-wrap="true"], [data-floater-workspace="true"]'
+        )
+      : null);
+  return getFloaterWorkspaceBoundsFromElement(container);
+}
+
+export function clampFloaterRectWithBounds(rect, bounds) {
+  const { w: wsW, h: wsH } = bounds;
+  const w = Math.max(FLOATER_MIN_W, Math.min(rect.w, wsW));
+  const h = Math.max(FLOATER_MIN_H, Math.min(rect.h, wsH));
+  const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - w)));
+  const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - h)));
+  return { x, y, w, h };
+}
+
+export function clampFloaterResizeWithBounds(rect, nextW, nextH, bounds) {
+  const { w: wsW, h: wsH } = bounds;
+  const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - FLOATER_MIN_W)));
+  const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - FLOATER_MIN_H)));
+  const maxW = Math.max(FLOATER_MIN_W, wsW - x);
+  const maxH = Math.max(FLOATER_MIN_H, wsH - y);
+  return {
+    x,
+    y,
+    w: Math.max(FLOATER_MIN_W, Math.min(nextW, maxW)),
+    h: Math.max(FLOATER_MIN_H, Math.min(nextH, maxH)),
+  };
+}
 
 export function isSystemInventoryFolder(name) {
   return SYSTEM_INVENTORY_FOLDER_SET.has(name);
@@ -346,20 +515,37 @@ export function useAppState() {
   const [invActiveFolder, setInvActiveFolder] = useState("Inventory");
   const [invSelectMode, setInvSelectMode] = useState(false);
   const [invSelected, setInvSelected] = useState([]);
+  const [invAssetTypes, setInvAssetTypes] = useState([]);
+  const [invRecentWindow, setInvRecentWindow] = useState("since_login");
   const [invMoveModal, setInvMoveModal] = useState(false);
   const [invPurgeModal, setInvPurgeModal] = useState(false);
   const [invNewFolderModal, setInvNewFolderModal] = useState(false);
-  const [invItems, setInvItems] = useState(() =>
-    INVENTORY_SOURCE.map(([name, icon, depth, parent, ver, tags]) => ({
-      name,
-      icon,
-      depth,
-      parent,
-      ver,
-      tags: tags || [],
-      isFolder: INVENTORY_FOLDERS.includes(name),
-    }))
-  );
+  const [invItems, setInvItems] = useState(() => {
+    const now = Date.now();
+    return INVENTORY_SOURCE.map(
+      ([name, icon, depth, parent, ver, tags, meta]) => {
+        const createdHoursAgo =
+          typeof meta?.createdHoursAgo === "number"
+            ? meta.createdHoursAgo
+            : null;
+        return {
+          name,
+          icon,
+          depth,
+          parent,
+          ver,
+          tags: tags || [],
+          assetType: meta?.assetType || null,
+          createdHoursAgo,
+          createdAt:
+            createdHoursAgo != null
+              ? now - createdHoursAgo * 3600 * 1000
+              : null,
+          isFolder: INVENTORY_FOLDERS.includes(name),
+        };
+      }
+    );
+  });
   const invItemsRef = useRef(invItems);
   invItemsRef.current = invItems;
   const [dismissed, setDismissed] = useState({});
@@ -487,6 +673,8 @@ export function useAppState() {
   const [cond, setCond] = useState("normal");
   const [hudOn, setHudOn] = useState({ ...HUD_DEFAULT });
   const [hudPos, setHudPos] = useState({});
+  const hudPosRef = useRef(hudPos);
+  hudPosRef.current = hudPos;
   const [hudPicker, setHudPicker] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
@@ -498,6 +686,8 @@ export function useAppState() {
   const [cHdg, setCHdg] = useState(214);
   const [cPitch, setCPitch] = useState(0);
   const [cDrag, setCDrag] = useState(false);
+  const cDragRef = useRef(cDrag);
+  cDragRef.current = cDrag;
   const [cEdit, setCEdit] = useState(false);
   const [cFlash, setCFlash] = useState("");
   const [cReason, setCReason] = useState("");
@@ -530,6 +720,8 @@ export function useAppState() {
   const [flMin, setFlMin] = useState({});
   const [flShade, setFlShade] = useState({});
   const [flRect, setFlRect] = useState({});
+  const flRectRef = useRef(flRect);
+  flRectRef.current = flRect;
   const [flZ, setFlZ] = useState([
     "Map",
     "Inventory",
@@ -567,6 +759,17 @@ export function useAppState() {
   });
   const [loginMode, setLoginModeState] = useState("grid");
   const [loginGrid, setLoginGridState] = useState("agni");
+  const [loginStartLocation, setLoginStartLocationState] = useState(() => {
+    return storedAccounts.length > 0
+      ? normalizeStartLocationChoice(storedAccounts[0].startLocation)
+      : "last";
+  });
+  const [loginCustomStart, setLoginCustomStartState] = useState(() => {
+    return storedAccounts.length > 0 &&
+      typeof storedAccounts[0].customStart === "string"
+      ? storedAccounts[0].customStart
+      : "";
+  });
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState(null);
   const [loginAuthPhase, setLoginAuthPhaseState] = useState(
@@ -642,7 +845,7 @@ export function useAppState() {
   teleportErrorRef.current = teleportError;
 
   // ---- Centralized Recovery State Machine & Async Queries ----------------
-  const [recoveryState, setRecoveryState] = useState("idle"); // "idle" | "detecting" | "reconnecting" | "recovered" | "failed"
+  const [recoveryState, setRecoveryState] = useState("idle"); // "idle" | "stopped" | "cancelled" | "detecting" | "reconnecting" | "recovered" | "failed"
   const [reconnectAttempts, setReconnectAttempts] = useState(0);
   const [nextRetryDelay, setNextRetryDelay] = useState(1000);
   const [asyncQueryState, setAsyncQueryState] = useState({
@@ -654,6 +857,7 @@ export function useAppState() {
   const recoveryTimerRef = useRef(null);
   const healthCheckTimerRef = useRef(null);
   const offlineRunningRef = useRef(offlineRunning);
+  const userStoppedOfflineRef = useRef(false);
 
   useEffect(() => {
     offlineRunningRef.current = offlineRunning;
@@ -764,19 +968,21 @@ export function useAppState() {
 
   const cancelRecovery = useCallback(() => {
     clearTimeout(recoveryTimerRef.current);
-    setRecoveryState("idle");
+    recoveryTimerRef.current = null;
+    setRecoveryState("cancelled");
     setReconnectAttempts(0);
     addDiagnosticLog(
       "INFO",
       "[RECOVERY SERVICE]",
       "Recovery sequence cancelled by resident."
     );
-    notify("[Recovery] Auto-reconnection cancelled.");
+    notify("Auto-reconnection cancelled.");
     emitRecoveryEvent({ type: "RECOVERY_CANCELLED" });
   }, [addDiagnosticLog, notify, emitRecoveryEvent]);
 
   const resetRecovery = useCallback(() => {
     clearTimeout(recoveryTimerRef.current);
+    recoveryTimerRef.current = null;
     setRecoveryState("idle");
     setReconnectAttempts(0);
     setNextRetryDelay(1000);
@@ -785,6 +991,8 @@ export function useAppState() {
 
   const attemptReconnection = useCallback(
     (attemptNum) => {
+      clearTimeout(recoveryTimerRef.current);
+      recoveryTimerRef.current = null;
       setReconnectAttempts(attemptNum);
       setRecoveryState("reconnecting");
       const delay = getBackoffDelay(attemptNum);
@@ -813,10 +1021,11 @@ export function useAppState() {
             attemptNum +
             ". Server 127.0.0.1:9000 reachable."
         );
-        notify("[Recovery] Reconnected to OpenSim local grid.");
+        notify("Reconnected to OpenSim local grid.");
         emitRecoveryEvent({ type: "RECOVERY_SUCCESS", attempt: attemptNum });
 
-        setTimeout(() => {
+        recoveryTimerRef.current = setTimeout(() => {
+          recoveryTimerRef.current = null;
           setRecoveryState("idle");
         }, 2000);
       } else {
@@ -829,13 +1038,6 @@ export function useAppState() {
               " failed (connection refused). Next retry in " +
               delay / 1000 +
               "s."
-          );
-          notify(
-            "[Recovery] Attempt #" +
-              attemptNum +
-              " failed. Retrying in " +
-              delay / 1000 +
-              "s..."
           );
 
           recoveryTimerRef.current = setTimeout(() => {
@@ -851,7 +1053,7 @@ export function useAppState() {
               ") reached. Local server offline."
           );
           notify(
-            "[Recovery Error] Server reconnect failed after " +
+            "Unable to reconnect to the local OpenSim server after " +
               attemptNum +
               " attempts."
           );
@@ -862,16 +1064,28 @@ export function useAppState() {
     [getBackoffDelay, addDiagnosticLog, notify, emitRecoveryEvent]
   );
 
+  const retryReconnection = useCallback(() => {
+    clearTimeout(recoveryTimerRef.current);
+    recoveryTimerRef.current = null;
+    userStoppedOfflineRef.current = false;
+    if (!offlineRunningRef.current) {
+      offlineRunningRef.current = true;
+      setOfflineRunning(true);
+    }
+    attemptReconnection(1);
+  }, [attemptReconnection]);
+
   const triggerRecovery = useCallback(
-    (reason = "Server disconnect detected") => {
+    (reason = "Local OpenSim server disconnected") => {
       clearTimeout(recoveryTimerRef.current);
+      recoveryTimerRef.current = null;
       setRecoveryState("detecting");
       addDiagnosticLog(
         "WARN",
         "[RECOVERY SERVICE]",
         reason + " - Initiating exponential backoff recovery."
       );
-      notify("[Recovery] " + reason + ". Reconnecting...");
+      notify(reason + ". Attempting to reconnect...");
       emitRecoveryEvent({ type: "RECOVERY_STARTED", reason });
 
       recoveryTimerRef.current = setTimeout(() => {
@@ -883,14 +1097,29 @@ export function useAppState() {
 
   // ---- background health check poller (Requirement 2) -------------------
   useEffect(() => {
+    if (recoveryState === "stopped" || recoveryState === "cancelled") {
+      clearInterval(healthCheckTimerRef.current);
+      healthCheckTimerRef.current = null;
+      return undefined;
+    }
+
     const healthPoller = setInterval(() => {
       const isOnline = offlineRunningRef.current;
-      if (!isOnline && recoveryState === "idle") {
+      if (
+        !isOnline &&
+        !userStoppedOfflineRef.current &&
+        recoveryState === "idle"
+      ) {
         triggerRecovery("OpenSim endpoint unreachable");
       }
     }, 3000);
     healthCheckTimerRef.current = healthPoller;
-    return () => clearInterval(healthPoller);
+    return () => {
+      clearInterval(healthPoller);
+      if (healthCheckTimerRef.current === healthPoller) {
+        healthCheckTimerRef.current = null;
+      }
+    };
   }, [recoveryState, triggerRecovery]);
 
   // ---- Centralized Async Query Manager (Requirement 4) ------------------
@@ -1532,6 +1761,13 @@ export function useAppState() {
         if (match.gridKey) {
           setLoginGridState(match.gridKey);
         }
+        setLoginStartLocationState(
+          normalizeStartLocationChoice(match.startLocation)
+        );
+        setLoginCustomStartState(
+          typeof match.customStart === "string" ? match.customStart : ""
+        );
+        setLoginError(null);
       }
     },
     [storedAccounts]
@@ -1542,6 +1778,9 @@ export function useAppState() {
       const avatarName = (loginAvatarName || "").trim();
       const password = loginPassword || "";
       const gridKey = loginGrid || "agni";
+      const startLocation = normalizeStartLocationChoice(loginStartLocation);
+      const customStart =
+        startLocation === "custom" ? (loginCustomStart || "").trim() : "";
 
       if (!avatarName) {
         notify("Avatar Name is required to save a profile.");
@@ -1570,6 +1809,8 @@ export function useAppState() {
           avatarName,
           gridKey,
           token: obscureToken(password),
+          startLocation,
+          customStart,
         };
         updatedAccounts = [...storedAccounts];
         updatedAccounts[existingIndex] = updatedAcc;
@@ -1581,6 +1822,8 @@ export function useAppState() {
           avatarName,
           gridKey,
           token: obscureToken(password),
+          startLocation,
+          customStart,
         };
         updatedAccounts = [...storedAccounts, newAcc];
       }
@@ -1604,6 +1847,8 @@ export function useAppState() {
       loginAvatarName,
       loginPassword,
       loginGrid,
+      loginStartLocation,
+      loginCustomStart,
       selectedAccountId,
       storedAccounts,
       customGrids,
@@ -1634,6 +1879,8 @@ export function useAppState() {
         setSelectedAccountId("");
         setLoginAvatarNameState("");
         setLoginPasswordState("");
+        setLoginStartLocationState("last");
+        setLoginCustomStartState("");
       }
 
       notify(`Removed profile: ${targetAcc?.profileLabel || targetId}`);
@@ -1671,6 +1918,14 @@ export function useAppState() {
   const setLoginMfaCode = useCallback((raw) => {
     setLoginMfaCodeState(filterMfaCode(raw));
     setLoginMfaError(null);
+  }, []);
+  const setLoginStartLocation = useCallback((loc) => {
+    setLoginStartLocationState(normalizeStartLocationChoice(loc));
+    setLoginError(null);
+  }, []);
+  const setLoginCustomStart = useCallback((val) => {
+    setLoginCustomStartState(val);
+    setLoginError(null);
   }, []);
   const setLoginMfaTrustDevice = useCallback((trusted) => {
     setLoginMfaTrustDeviceState(Boolean(trusted));
@@ -1753,129 +2008,6 @@ export function useAppState() {
       notify(`Prefilled login for ${username}`);
     },
     [notify]
-  );
-  const connectLogin = useCallback(
-    (options) => {
-      if (loginBusy) return;
-      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
-      const inMfaPhase =
-        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
-        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED;
-      const explicitOutcome =
-        options && typeof options === "object" && !("nativeEvent" in options)
-          ? options.simulateOutcome
-          : undefined;
-
-      if (loginMode === "grid" && inMfaPhase) {
-        if (!isMfaCodePresent(loginMfaCode)) {
-          setLoginMfaError("Enter your authenticator code to continue.");
-          return;
-        }
-        setLoginMfaError(null);
-        setLoginError(null);
-        setLoginBusy(true);
-        clearTimeout(loginTimerRef.current);
-        loginTimerRef.current = setTimeout(() => {
-          setLoginBusy(false);
-          const normalized = normalizeMfaCode(loginMfaCode);
-          const shouldFail =
-            explicitOutcome === LOGIN_AUTH_PHASES.MFA_FAILED ||
-            normalized.length < 6 ||
-            normalized === "000000";
-          if (shouldFail) {
-            setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_FAILED);
-            setLoginMfaError(
-              "Authenticator code was rejected. Check the code and try again."
-            );
-            setLoginStatusMessage(
-              `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
-            );
-            return;
-          }
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
-          setLoginMfaCodeState("");
-          setLoginMfaError(null);
-          setLoginError(null);
-          if (loginMfaTrustDevice) {
-            setLoginMfaHash(`mfa_hash_${grid.key}_trusted`);
-          }
-          const msg = loginMfaTrustDevice
-            ? `Verified MFA for ${grid.label} (device trusted).`
-            : `Verified MFA for ${grid.label}.`;
-          setLoginStatusMessage(msg);
-          notify(msg);
-        }, 900);
-        return;
-      }
-
-      setLoginError(null);
-      setLoginMfaError(null);
-      setLoginStatusMessage(null);
-      setLoginBusy(true);
-      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
-      clearTimeout(loginTimerRef.current);
-      loginTimerRef.current = setTimeout(() => {
-        setLoginBusy(false);
-        if (loginMode !== "grid") {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
-          setLoginError(null);
-          return;
-        }
-
-        const lowerName = (loginAvatarName || "").trim().toLowerCase();
-        const lowerPass = (loginPassword || "").trim().toLowerCase();
-        let outcome = explicitOutcome;
-        if (!outcome) {
-          if (lowerName.includes("mfa")) {
-            outcome = LOGIN_AUTH_PHASES.MFA_REQUIRED;
-          } else if (
-            !lowerPass ||
-            lowerPass === "wrong" ||
-            lowerPass === "invalid"
-          ) {
-            outcome = LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
-          } else {
-            outcome = LOGIN_AUTH_PHASES.ERROR;
-          }
-        }
-
-        if (outcome === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_REQUIRED);
-          setLoginStatusMessage(
-            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
-          );
-          setLoginError(null);
-        } else if (outcome === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.BAD_CREDENTIALS);
-          setLoginError(
-            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
-          );
-        } else if (outcome === "success") {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
-          setLoginError(null);
-          setLoginStatusMessage(`Connected to ${grid.label}.`);
-        } else {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.ERROR);
-          setLoginError(
-            "Unable to reach " +
-              grid.host +
-              " — check your connection and try again."
-          );
-        }
-      }, 900);
-    },
-    [
-      loginBusy,
-      loginMode,
-      loginGrid,
-      loginAuthPhase,
-      loginMfaCode,
-      loginMfaTrustDevice,
-      loginAvatarName,
-      loginPassword,
-      allGrids,
-      notify,
-    ]
   );
 
   // ---- login: add a custom grid ------------------------------------------
@@ -2031,70 +2163,16 @@ export function useAppState() {
   }, []);
 
   // ---- desktop floater window model (flR/flDrag/flFocus/flToggle/flClose) --
-  const FLOATER_MIN_W = 216;
-  const FLOATER_MIN_H = 96;
-  const FLOATER_TASKBAR_H = 40;
-  const FLOATER_MENUBAR_H = 32;
-
-  const getFloaterWorkspaceBounds = (targetEl) => {
-    const container =
-      targetEl?.closest?.(
-        '[data-cf-wrap="true"], [data-floater-workspace="true"]'
-      ) ||
-      (typeof document !== "undefined"
-        ? document.querySelector(
-            '[data-cf-wrap="true"], [data-floater-workspace="true"]'
-          )
-        : null);
-    if (container && container.clientWidth > 0 && container.clientHeight > 0) {
-      return {
-        w: Math.max(FLOATER_MIN_W, container.clientWidth),
-        h: Math.max(FLOATER_MIN_H, container.clientHeight - FLOATER_TASKBAR_H),
-      };
-    }
-    const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
-    const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-    return {
-      w: Math.max(FLOATER_MIN_W, vw),
-      h: Math.max(FLOATER_MIN_H, vh - FLOATER_MENUBAR_H - FLOATER_TASKBAR_H),
+  const flR = useCallback((id, boundsOverride) => {
+    const f = FLOATERS.find((x) => x.id === id) || {
+      x: 24,
+      y: 24,
+      w: 320,
+      h: 240,
     };
-  };
-
-  const clampFloaterRect = (rect, targetEl) => {
-    const { w: wsW, h: wsH } = getFloaterWorkspaceBounds(targetEl);
-    const w = Math.max(FLOATER_MIN_W, Math.min(rect.w, wsW));
-    const h = Math.max(FLOATER_MIN_H, Math.min(rect.h, wsH));
-    const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - w)));
-    const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - h)));
-    return { x, y, w, h };
-  };
-
-  const clampFloaterResize = (rect, nextW, nextH, targetEl) => {
-    const { w: wsW, h: wsH } = getFloaterWorkspaceBounds(targetEl);
-    const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - FLOATER_MIN_W)));
-    const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - FLOATER_MIN_H)));
-    const maxW = Math.max(FLOATER_MIN_W, wsW - x);
-    const maxH = Math.max(FLOATER_MIN_H, wsH - y);
-    return {
-      x,
-      y,
-      w: Math.max(FLOATER_MIN_W, Math.min(nextW, maxW)),
-      h: Math.max(FLOATER_MIN_H, Math.min(nextH, maxH)),
-    };
-  };
-
-  const flR = useCallback(
-    (id) => {
-      const f = FLOATERS.find((x) => x.id === id) || {
-        x: 24,
-        y: 24,
-        w: 320,
-        h: 240,
-      };
-      return clampFloaterRect(flRect[id] || f);
-    },
-    [flRect]
-  );
+    const bounds = boundsOverride || getFloaterWorkspaceBounds();
+    return clampFloaterRectWithBounds(flRectRef.current[id] || f, bounds);
+  }, []);
 
   // Focusing a window has to open it as well: only five floaters start open, so
   // navigating to Preferences/Groups/Notices/Teleport/Profile/Statistics on Desktop
@@ -2103,13 +2181,15 @@ export function useAppState() {
   const flFocus = useCallback((id) => {
     if (id !== "Inventory") {
       setInvSelectMode(false);
-      setInvSelected([]);
+      setInvSelected((prev) => (prev.length === 0 ? prev : []));
       setInvMoveModal(false);
     }
     setFlOpen((o) => (o[id] ? o : { ...o, [id]: true }));
-    setFlZ((z) => z.filter((x) => x !== id).concat(id));
+    setFlZ((z) =>
+      z[z.length - 1] === id ? z : z.filter((x) => x !== id).concat(id)
+    );
     setScreen(id);
-    setFlMin((m) => ({ ...m, [id]: false }));
+    setFlMin((m) => (m[id] === false ? m : { ...m, [id]: false }));
     setMenu(null);
   }, []);
 
@@ -2118,7 +2198,8 @@ export function useAppState() {
       e.preventDefault();
       e.stopPropagation();
       const targetEl = e.currentTarget;
-      const r = flR(id),
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      const r = flR(id, bounds),
         sx = e.clientX,
         sy = e.clientY;
       const move = (ev) => {
@@ -2126,15 +2207,15 @@ export function useAppState() {
           dy = ev.clientY - sy;
         const n =
           mode === "size"
-            ? clampFloaterResize(r, r.w + dx, r.h + dy, targetEl)
-            : clampFloaterRect(
+            ? clampFloaterResizeWithBounds(r, r.w + dx, r.h + dy, bounds)
+            : clampFloaterRectWithBounds(
                 {
                   x: r.x + dx,
                   y: r.y + dy,
                   w: r.w,
                   h: r.h,
                 },
-                targetEl
+                bounds
               );
         setFlRect((st) => ({ ...st, [id]: n }));
       };
@@ -2149,6 +2230,95 @@ export function useAppState() {
       flFocus(id);
     },
     [flR, flFocus]
+  );
+
+  // Shared single-pointer & keyboard floater step actions (WCAG 2.5.7 / G219).
+  const flMoveBy = useCallback(
+    (id, dx, dy, targetEl) => {
+      const def = FLOATERS.find((x) => x.id === id) || {
+        x: 24,
+        y: 24,
+        w: 320,
+        h: 240,
+      };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      setFlRect((st) => {
+        const cur = clampFloaterRectWithBounds(st[id] || def, bounds);
+        return {
+          ...st,
+          [id]: clampFloaterRectWithBounds(
+            {
+              x: cur.x + dx,
+              y: cur.y + dy,
+              w: cur.w,
+              h: cur.h,
+            },
+            bounds
+          ),
+        };
+      });
+      flFocus(id);
+      const dirParts = [];
+      if (dy < 0) dirParts.push("up");
+      else if (dy > 0) dirParts.push("down");
+      if (dx < 0) dirParts.push("left");
+      else if (dx > 0) dirParts.push("right");
+      announce(
+        `Moved ${def.title || id} window${
+          dirParts.length ? " " + dirParts.join(" ") : ""
+        }`
+      );
+    },
+    [flFocus, announce]
+  );
+
+  const flResizeBy = useCallback(
+    (id, dw, dh, targetEl) => {
+      const def = FLOATERS.find((x) => x.id === id) || {
+        x: 24,
+        y: 24,
+        w: 320,
+        h: 240,
+      };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      setFlRect((st) => {
+        const cur = clampFloaterRectWithBounds(st[id] || def, bounds);
+        return {
+          ...st,
+          [id]: clampFloaterResizeWithBounds(
+            cur,
+            cur.w + dw,
+            cur.h + dh,
+            bounds
+          ),
+        };
+      });
+      flFocus(id);
+      announce(`Resized ${def.title || id} window`);
+    },
+    [flFocus, announce]
+  );
+
+  const flReset = useCallback(
+    (id, targetEl) => {
+      const def = FLOATERS.find((x) => x.id === id) || {
+        x: 24,
+        y: 24,
+        w: 320,
+        h: 240,
+      };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      setFlRect((st) => ({
+        ...st,
+        [id]: clampFloaterRectWithBounds(
+          { x: def.x, y: def.y, w: def.w, h: def.h },
+          bounds
+        ),
+      }));
+      flFocus(id);
+      announce(`Reset ${def.title || id} window position and size`);
+    },
+    [flFocus, announce]
   );
 
   // Keyboard resize for a floater (D104): the 15x15 grip is mouse-only
@@ -2166,15 +2336,9 @@ export function useAppState() {
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
-      const targetEl = e.currentTarget;
-      const r = flR(id);
-      setFlRect((st) => ({
-        ...st,
-        [id]: clampFloaterResize(r, r.w + d[0], r.h + d[1], targetEl),
-      }));
-      flFocus(id);
+      flResizeBy(id, d[0], d[1], e.currentTarget);
     },
-    [flR, flFocus]
+    [flResizeBy]
   );
 
   const flToggle = useCallback(
@@ -2232,58 +2396,91 @@ export function useAppState() {
       : { x, y };
   // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
   // D216: clamped so the whole panel stays inside the scene.
-  const hudDrag = useCallback(
-    (id, e) => {
-      const start = hudPos[id] || {
-        x: (HUDS.find((h) => h.id === id) || {}).x || 12,
-        y: (HUDS.find((h) => h.id === id) || {}).y || 90,
-      };
-      const sx = e.clientX,
-        sy = e.clientY;
-      const b = hudClampBounds(e.currentTarget);
-      const move = (ev) =>
-        setHudPos((s) => ({
-          ...s,
-          [id]: hudClampPos(
-            start.x + (ev.clientX - sx),
-            start.y + (ev.clientY - sy),
-            b
-          ),
-        }));
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", up);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", up);
-      e.preventDefault();
+  const hudDrag = useCallback((id, e) => {
+    const start = hudPosRef.current[id] || {
+      x: (HUDS.find((h) => h.id === id) || {}).x || 12,
+      y: (HUDS.find((h) => h.id === id) || {}).y || 90,
+    };
+    const sx = e.clientX,
+      sy = e.clientY;
+    const b = hudClampBounds(e.currentTarget);
+    const move = (ev) =>
+      setHudPos((s) => ({
+        ...s,
+        [id]: hudClampPos(
+          start.x + (ev.clientX - sx),
+          start.y + (ev.clientY - sy),
+          b
+        ),
+      }));
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    e.preventDefault();
+  }, []);
+
+  // Shared single-pointer & keyboard HUD step actions (WCAG 2.5.7 / G219).
+  const hudMoveBy = useCallback(
+    (id, dx, dy, targetEl) => {
+      const def = HUDS.find((h) => h.id === id) || {};
+      const panelEl = targetEl?.closest?.("[data-hud-panel]") || targetEl;
+      const b = hudClampBounds(panelEl);
+      setHudPos((s) => {
+        const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
+        return { ...s, [id]: hudClampPos(cur.x + dx, cur.y + dy, b) };
+      });
+      const dirParts = [];
+      if (dy < 0) dirParts.push("up");
+      else if (dy > 0) dirParts.push("down");
+      if (dx < 0) dirParts.push("left");
+      else if (dx > 0) dirParts.push("right");
+      announce(
+        `Moved ${def.name || id} panel${
+          dirParts.length ? " " + dirParts.join(" ") : ""
+        }`
+      );
     },
-    [hudPos]
+    [announce]
+  );
+
+  const hudReset = useCallback(
+    (id, targetEl) => {
+      const def = HUDS.find((h) => h.id === id) || {};
+      const panelEl = targetEl?.closest?.("[data-hud-panel]") || targetEl;
+      const b = hudClampBounds(panelEl);
+      setHudPos((s) => ({
+        ...s,
+        [id]: hudClampPos(def.x || 12, def.y || 90, b),
+      }));
+      announce(`Reset ${def.name || id} panel position`);
+    },
+    [announce]
   );
   // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
   // D216: clamped the same as a pointer drag, so a keyboard nudge can
   // never push a panel off-screen either.
-  const hudNudge = useCallback((id, e) => {
-    const step = e.shiftKey ? 1 : 10;
-    const d = {
-      ArrowUp: [0, -step],
-      ArrowDown: [0, step],
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-    }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const def = HUDS.find((h) => h.id === id) || {};
-    const b = hudClampBounds(e.currentTarget);
-    setHudPos((s) => {
-      const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
-      return { ...s, [id]: hudClampPos(cur.x + d[0], cur.y + d[1], b) };
-    });
-  }, []);
+  const hudNudge = useCallback(
+    (id, e) => {
+      const step = e.shiftKey ? 1 : 10;
+      const d = {
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+      }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      hudMoveBy(id, d[0], d[1], e.currentTarget);
+    },
+    [hudMoveBy]
+  );
   const toggleHud = useCallback(
     (id) => setHudOn((s) => ({ ...s, [id]: !s[id] })),
     []
@@ -2305,23 +2502,9 @@ export function useAppState() {
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
-      const targetEl = e.currentTarget;
-      const r = flR(id);
-      setFlRect((st) => ({
-        ...st,
-        [id]: clampFloaterRect(
-          {
-            x: r.x + d[0],
-            y: r.y + d[1],
-            w: r.w,
-            h: r.h,
-          },
-          targetEl
-        ),
-      }));
-      flFocus(id);
+      flMoveBy(id, d[0], d[1], e.currentTarget);
     },
-    [flR, flFocus]
+    [flMoveBy]
   );
 
   // ---- console frame geometry (cf()) -------------------------------------
@@ -2395,21 +2578,22 @@ export function useAppState() {
   const sceneDown = useCallback((e) => {
     lxRef.current = e.clientX;
     lyRef.current = e.clientY;
+    cDragRef.current = true;
     setCDrag(true);
   }, []);
-  const sceneMove = useCallback(
-    (e) => {
-      if (!cDrag) return;
-      const dx = e.clientX - lxRef.current,
-        dy = e.clientY - lyRef.current;
-      lxRef.current = e.clientX;
-      lyRef.current = e.clientY;
-      setCHdg((h) => h + dx * 0.35);
-      setCPitch((p) => Math.max(-70, Math.min(70, p + dy * 0.5)));
-    },
-    [cDrag]
-  );
-  const sceneUp = useCallback(() => setCDrag((d) => (d ? false : d)), []);
+  const sceneMove = useCallback((e) => {
+    if (!cDragRef.current) return;
+    const dx = e.clientX - lxRef.current,
+      dy = e.clientY - lyRef.current;
+    lxRef.current = e.clientX;
+    lyRef.current = e.clientY;
+    setCHdg((h) => h + dx * 0.35);
+    setCPitch((p) => Math.max(-70, Math.min(70, p + dy * 0.5)));
+  }, []);
+  const sceneUp = useCallback(() => {
+    cDragRef.current = false;
+    setCDrag((d) => (d ? false : d));
+  }, []);
   const orbitCamera = useCallback((deltaHdg = 0, deltaPitch = 0) => {
     if (deltaHdg) {
       setCHdg((h) => h + deltaHdg);
@@ -2502,7 +2686,64 @@ export function useAppState() {
     );
   }, []);
 
+  const toggleInvAssetType = useCallback((assetType) => {
+    setInvAssetTypes((prev) =>
+      prev.includes(assetType)
+        ? prev.filter((type) => type !== assetType)
+        : [...prev, assetType]
+    );
+  }, []);
+
+  const clearInvAssetTypes = useCallback(() => {
+    setInvAssetTypes([]);
+  }, []);
+
   const invWearSelected = useCallback(() => {
+    setInvSelected((sel) => {
+      const count = sel.length;
+      if (count > 0) {
+        const selectedNames = new Set(sel);
+        setInvItems((items) => {
+          const replacedTypes = new Set(
+            items
+              .filter(
+                (item) =>
+                  selectedNames.has(item.name) &&
+                  !item.isFolder &&
+                  !isSystemInventoryFolder(item.name) &&
+                  item.assetType
+              )
+              .map((item) => item.assetType)
+          );
+          return items.map((item) => {
+            if (item.isFolder || isSystemInventoryFolder(item.name)) {
+              return item;
+            }
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            if (selectedNames.has(item.name)) {
+              if (tags.includes("worn")) {
+                return item;
+              }
+              return { ...item, tags: [...tags, "worn"] };
+            }
+            if (
+              item.assetType &&
+              replacedTypes.has(item.assetType) &&
+              tags.includes("worn")
+            ) {
+              return { ...item, tags: tags.filter((tag) => tag !== "worn") };
+            }
+            return item;
+          });
+        });
+        notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
+      }
+      return [];
+    });
+    setInvSelectMode(false);
+  }, [notify]);
+
+  const invAddSelected = useCallback(() => {
     setInvSelected((sel) => {
       const count = sel.length;
       if (count > 0) {
@@ -2523,12 +2764,166 @@ export function useAppState() {
             return { ...item, tags: [...tags, "worn"] };
           })
         );
-        notify("Equipped " + count + " selected item" + (count > 1 ? "s" : ""));
+        notify("Added " + count + " selected item" + (count > 1 ? "s" : ""));
       }
       return [];
     });
     setInvSelectMode(false);
   }, [notify]);
+
+  const invWearItem = useCallback(
+    (itemName) => {
+      if (!itemName || isSystemInventoryFolder(itemName)) return;
+      setInvItems((items) => {
+        const target = items.find(
+          (item) => item.name === itemName && !item.isFolder
+        );
+        if (!target) return items;
+        return items.map((item) => {
+          if (item.isFolder || isSystemInventoryFolder(item.name)) return item;
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          if (item.name === itemName) {
+            return tags.includes("worn")
+              ? item
+              : { ...item, tags: [...tags, "worn"] };
+          }
+          if (
+            target.assetType &&
+            item.assetType === target.assetType &&
+            tags.includes("worn")
+          ) {
+            return { ...item, tags: tags.filter((tag) => tag !== "worn") };
+          }
+          return item;
+        });
+      });
+      notify("Wearing " + itemName);
+    },
+    [notify]
+  );
+
+  const invAddItem = useCallback(
+    (itemName) => {
+      if (!itemName || isSystemInventoryFolder(itemName)) return;
+      setInvItems((items) =>
+        items.map((item) => {
+          if (
+            item.name !== itemName ||
+            item.isFolder ||
+            isSystemInventoryFolder(item.name)
+          ) {
+            return item;
+          }
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          return tags.includes("worn")
+            ? item
+            : { ...item, tags: [...tags, "worn"] };
+        })
+      );
+      notify("Added " + itemName);
+    },
+    [notify]
+  );
+
+  const invRenameItem = useCallback(
+    (itemName, nextName) => {
+      const trimmed = String(nextName || "").trim();
+      if (!trimmed) {
+        return { ok: false, error: "Item name cannot be empty." };
+      }
+      if (isSystemInventoryFolder(itemName)) {
+        return { ok: false, error: "System folders cannot be renamed." };
+      }
+      const currentItems = invItemsRef.current || [];
+      const duplicate = currentItems.some(
+        (item) =>
+          item.name !== itemName &&
+          item.name.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (duplicate) {
+        return {
+          ok: false,
+          error: `An item named "${trimmed}" already exists.`,
+        };
+      }
+      setInvItems((items) =>
+        items.map((item) =>
+          item.name === itemName ? { ...item, name: trimmed } : item
+        )
+      );
+      setInvSelected((sel) =>
+        sel.map((name) => (name === itemName ? trimmed : name))
+      );
+      notify("Renamed to " + trimmed);
+      return { ok: true, name: trimmed };
+    },
+    [notify]
+  );
+
+  const invMoveItem = useCallback(
+    (itemName, targetFolder) => {
+      if (!itemName || !targetFolder || isSystemInventoryFolder(itemName)) {
+        return;
+      }
+      setInvItems((items) => {
+        const targetNode = items.find((i) => i.name === targetFolder);
+        const nextDepth = (targetNode?.depth ?? 1) + 1;
+        const moved = [];
+        const remaining = [];
+        for (const item of items) {
+          if (item.name === itemName && !isSystemInventoryFolder(item.name)) {
+            moved.push({
+              ...item,
+              parent: targetFolder,
+              depth: nextDepth,
+            });
+          } else {
+            remaining.push(item);
+          }
+        }
+        return insertIntoFolderSubtree(remaining, targetFolder, moved);
+      });
+      setInvOpen((st) => ({ ...st, [targetFolder]: true }));
+      notify("Moved " + itemName + " to " + targetFolder);
+    },
+    [notify]
+  );
+
+  const invShareItem = useCallback(
+    (itemName) => {
+      if (!itemName) return;
+      notify("Shared " + itemName);
+    },
+    [notify]
+  );
+
+  const invDeleteItem = useCallback(
+    (itemName) => {
+      if (!itemName || isSystemInventoryFolder(itemName)) return;
+      setInvItems((items) => {
+        const trashNode = items.find((i) => i.name === "Trash");
+        const nextDepth = (trashNode?.depth ?? 1) + 1;
+        const trashed = [];
+        const remaining = [];
+        for (const item of items) {
+          if (item.name === itemName && !isSystemInventoryFolder(item.name)) {
+            trashed.push({
+              ...item,
+              parent: "Trash",
+              depth: nextDepth,
+            });
+          } else {
+            remaining.push(item);
+          }
+        }
+        return insertIntoFolderSubtree(remaining, "Trash", trashed);
+      });
+      setInvSelected((sel) => sel.filter((name) => name !== itemName));
+      setInvOpen((st) => ({ ...st, Trash: true }));
+      notify("Moved " + itemName + " to Trash");
+    },
+    [notify]
+  );
 
   const invOpenMoveModal = useCallback(() => {
     setInvMoveModal(true);
@@ -2714,16 +3109,28 @@ export function useAppState() {
   );
 
   const toggleOfflineGrid = useCallback(() => {
-    setOfflineRunning((r) => {
-      const next = !r;
-      notify(
-        next
-          ? "Local OpenSim Grid STARTED (127.0.0.1:9000)"
-          : "Local OpenSim Grid SHUTDOWN"
-      );
-      return next;
-    });
-  }, [notify]);
+    const next = !offlineRunningRef.current;
+    offlineRunningRef.current = next;
+    userStoppedOfflineRef.current = !next;
+    clearTimeout(recoveryTimerRef.current);
+    recoveryTimerRef.current = null;
+    setOfflineRunning(next);
+    setReconnectAttempts(0);
+    setNextRetryDelay(1000);
+    setRecoveryState(next ? "idle" : "stopped");
+    addDiagnosticLog(
+      "INFO",
+      "[RECOVERY SERVICE]",
+      next
+        ? "Local OpenSim server started by resident (127.0.0.1:9000)."
+        : "Local OpenSim server stopped by resident. Health checks paused."
+    );
+    notify(
+      next
+        ? "Local OpenSim server started (127.0.0.1:9000)."
+        : "Local OpenSim server stopped."
+    );
+  }, [addDiagnosticLog, notify]);
 
   const saveOfflineAccount = useCallback(() => {
     setOfflineUser({
@@ -2827,6 +3234,153 @@ export function useAppState() {
   const returnFromOverlay = useCallback(() => {
     screenPick(lastWorkspaceScreenRef.current || "Chat");
   }, [screenPick]);
+
+  // Declared after screenPick so offline login can route through screenPick
+  // (which focuses the Chat floater on desktop and switches screens elsewhere).
+  const connectLogin = useCallback(
+    (options) => {
+      if (loginBusy) return;
+      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      const inMfaPhase =
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED;
+      const explicitOutcome =
+        options && typeof options === "object" && !("nativeEvent" in options)
+          ? options.simulateOutcome
+          : undefined;
+
+      if (loginMode === "grid" && inMfaPhase) {
+        if (!isMfaCodePresent(loginMfaCode)) {
+          setLoginMfaError("Enter your authenticator code to continue.");
+          return;
+        }
+        setLoginMfaError(null);
+        setLoginError(null);
+        setLoginBusy(true);
+        clearTimeout(loginTimerRef.current);
+        loginTimerRef.current = setTimeout(() => {
+          setLoginBusy(false);
+          const normalized = normalizeMfaCode(loginMfaCode);
+          const shouldFail =
+            explicitOutcome === LOGIN_AUTH_PHASES.MFA_FAILED ||
+            normalized.length < 6 ||
+            normalized === "000000";
+          if (shouldFail) {
+            setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_FAILED);
+            setLoginMfaError(
+              "Authenticator code was rejected. Check the code and try again."
+            );
+            setLoginStatusMessage(
+              `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
+            );
+            return;
+          }
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaCodeState("");
+          setLoginMfaError(null);
+          setLoginError(null);
+          if (loginMfaTrustDevice) {
+            setLoginMfaHash(`mfa_hash_${grid.key}_trusted`);
+          }
+          const msg = loginMfaTrustDevice
+            ? `Verified MFA for ${grid.label} (device trusted).`
+            : `Verified MFA for ${grid.label}.`;
+          setLoginStatusMessage(msg);
+          notify(msg);
+        }, 900);
+        return;
+      }
+
+      if (loginMode === "grid" && loginStartLocation === "custom") {
+        const resolved = normalizeLoginStart(
+          loginStartLocation,
+          loginCustomStart
+        );
+        if (!resolved.ok) {
+          clearTimeout(loginTimerRef.current);
+          setLoginBusy(false);
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaError(null);
+          setLoginStatusMessage(null);
+          setLoginError(resolved.error);
+          return;
+        }
+      }
+
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginBusy(true);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
+      clearTimeout(loginTimerRef.current);
+      loginTimerRef.current = setTimeout(() => {
+        setLoginBusy(false);
+        if (loginMode !== "grid") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          screenPick("Chat");
+          notify("Offline mode active — chat stays local.");
+          return;
+        }
+
+        const lowerName = (loginAvatarName || "").trim().toLowerCase();
+        const lowerPass = (loginPassword || "").trim().toLowerCase();
+        let outcome = explicitOutcome;
+        if (!outcome) {
+          if (lowerName.includes("mfa")) {
+            outcome = LOGIN_AUTH_PHASES.MFA_REQUIRED;
+          } else if (
+            !lowerPass ||
+            lowerPass === "wrong" ||
+            lowerPass === "invalid"
+          ) {
+            outcome = LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
+          } else {
+            outcome = LOGIN_AUTH_PHASES.ERROR;
+          }
+        }
+
+        if (outcome === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_REQUIRED);
+          setLoginStatusMessage(
+            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
+          );
+          setLoginError(null);
+        } else if (outcome === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.BAD_CREDENTIALS);
+          setLoginError(
+            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
+          );
+        } else if (outcome === "success") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          setLoginStatusMessage(`Connected to ${grid.label}.`);
+        } else {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.ERROR);
+          setLoginError(
+            "Unable to reach " +
+              grid.host +
+              " — check your connection and try again."
+          );
+        }
+      }, 900);
+    },
+    [
+      loginBusy,
+      loginMode,
+      loginGrid,
+      loginStartLocation,
+      loginCustomStart,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginAvatarName,
+      loginPassword,
+      allGrids,
+      screenPick,
+      notify,
+    ]
+  );
 
   // ---- resident search (openSearch / startIm) -----------------------------
   // Routed through screenPick so Desktop opens & focuses the Search / Chat
@@ -3201,8 +3755,18 @@ export function useAppState() {
       setInvActiveFolder,
       toggleInvSelectMode,
       toggleInvSelectedItem,
+      toggleInvAssetType,
+      clearInvAssetTypes,
+      setInvRecentWindow,
       invLongPressItem,
       invWearSelected,
+      invAddSelected,
+      invWearItem,
+      invAddItem,
+      invRenameItem,
+      invMoveItem,
+      invShareItem,
+      invDeleteItem,
       invOpenMoveModal,
       invCloseMoveModal,
       invMoveSelected,
@@ -3234,6 +3798,9 @@ export function useAppState() {
       setMenu,
       flR,
       flDrag,
+      flMoveBy,
+      flResizeBy,
+      flReset,
       flResize,
       flMove,
       flFocus,
@@ -3241,6 +3808,8 @@ export function useAppState() {
       flToggleShade,
       flClose,
       hudDrag,
+      hudMoveBy,
+      hudReset,
       hudNudge,
       toggleHud,
       setHudPicker,
@@ -3277,6 +3846,8 @@ export function useAppState() {
       toggleSidePaneVisible,
       setLoginMode,
       setLoginGrid,
+      setLoginStartLocation,
+      setLoginCustomStart,
       setLoginMfaCode,
       setLoginMfaTrustDevice,
       cancelMfaChallenge,
@@ -3342,6 +3913,7 @@ export function useAppState() {
       getEventBus,
       triggerRecovery,
       attemptReconnection,
+      retryReconnection,
       cancelRecovery,
       resetRecovery,
       runAsyncQuery,
@@ -3374,8 +3946,17 @@ export function useAppState() {
       toggleInvFolder,
       toggleInvSelectMode,
       toggleInvSelectedItem,
+      toggleInvAssetType,
+      clearInvAssetTypes,
       invLongPressItem,
       invWearSelected,
+      invAddSelected,
+      invWearItem,
+      invAddItem,
+      invRenameItem,
+      invMoveItem,
+      invShareItem,
+      invDeleteItem,
       invOpenMoveModal,
       invCloseMoveModal,
       invMoveSelected,
@@ -3405,6 +3986,9 @@ export function useAppState() {
       cyclePalette,
       flR,
       flDrag,
+      flMoveBy,
+      flResizeBy,
+      flReset,
       flResize,
       flMove,
       flFocus,
@@ -3412,6 +3996,8 @@ export function useAppState() {
       flToggleShade,
       flClose,
       hudDrag,
+      hudMoveBy,
+      hudReset,
       hudNudge,
       toggleHud,
       cf,
@@ -3442,6 +4028,8 @@ export function useAppState() {
       toggleSidePaneVisible,
       setLoginMode,
       setLoginGrid,
+      setLoginStartLocation,
+      setLoginCustomStart,
       setLoginMfaCode,
       setLoginMfaTrustDevice,
       cancelMfaChallenge,
@@ -3487,6 +4075,7 @@ export function useAppState() {
       getEventBus,
       triggerRecovery,
       attemptReconnection,
+      retryReconnection,
       cancelRecovery,
       resetRecovery,
       runAsyncQuery,
@@ -3499,8 +4088,27 @@ export function useAppState() {
     ]
   );
 
-  return {
-    state: {
+  const interactionState = useMemo(
+    () => ({
+      flRect,
+      hudPos,
+      cHdg,
+      cPitch,
+      cDrag,
+      joystickVector,
+    }),
+    [flRect, hudPos, cHdg, cPitch, cDrag, joystickVector]
+  );
+
+  const syncState = useMemo(
+    () => ({
+      lastSyncedAt,
+    }),
+    [lastSyncedAt]
+  );
+
+  const appState = useMemo(
+    () => ({
       layout,
       palette,
       customTheme,
@@ -3517,6 +4125,8 @@ export function useAppState() {
       invActiveFolder,
       invSelectMode,
       invSelected,
+      invAssetTypes,
+      invRecentWindow,
       invMoveModal,
       invPurgeModal,
       invNewFolderModal,
@@ -3533,7 +4143,6 @@ export function useAppState() {
       telemetryPaused: Boolean(toggles.telemetryPaused),
       cond,
       hudOn,
-      hudPos,
       hudPicker,
       target,
       targetPicker,
@@ -3542,14 +4151,10 @@ export function useAppState() {
       cHeld,
       cRun,
       cCam,
-      cHdg,
-      cPitch,
-      cDrag,
       cEdit,
       cFlash,
       cReason,
       cTog,
-      joystickVector,
       rMode,
       paneMode,
       sidePaneVisible,
@@ -3559,7 +4164,6 @@ export function useAppState() {
       flOpen,
       flMin,
       flShade,
-      flRect,
       flZ,
       menu,
       storedAccounts,
@@ -3568,6 +4172,8 @@ export function useAppState() {
       loginPassword,
       loginMode,
       loginGrid,
+      loginStartLocation,
+      loginCustomStart,
       loginBusy,
       loginError,
       loginAuthPhase,
@@ -3620,7 +4226,6 @@ export function useAppState() {
       camPreset,
       lindenBalance,
       exchangeRate,
-      lastSyncedAt,
       recoveryState,
       reconnectAttempts,
       nextRetryDelay,
@@ -3630,7 +4235,148 @@ export function useAppState() {
       teleportError,
       title,
       screenTitle,
-    },
+    }),
+    [
+      layout,
+      palette,
+      customTheme,
+      device,
+      deviceOverride,
+      screen,
+      lastPrimaryTab,
+      dialog,
+      dense,
+      tabs,
+      chip,
+      tileOk,
+      invOpen,
+      invActiveFolder,
+      invSelectMode,
+      invSelected,
+      invAssetTypes,
+      invRecentWindow,
+      invMoveModal,
+      invPurgeModal,
+      invNewFolderModal,
+      invItems,
+      dismissed,
+      pinned,
+      landmarks,
+      lureState,
+      chatSent,
+      chatTyping,
+      chatTypingWho,
+      toggles,
+      cond,
+      hudOn,
+      hudPicker,
+      target,
+      targetPicker,
+      navPeek,
+      cPad,
+      cHeld,
+      cRun,
+      cCam,
+      cEdit,
+      cFlash,
+      cReason,
+      cTog,
+      rMode,
+      paneMode,
+      sidePaneVisible,
+      rOpen,
+      rMenu,
+      cDock,
+      flOpen,
+      flMin,
+      flShade,
+      flZ,
+      menu,
+      storedAccounts,
+      selectedAccountId,
+      loginAvatarName,
+      loginPassword,
+      loginMode,
+      loginGrid,
+      loginStartLocation,
+      loginCustomStart,
+      loginBusy,
+      loginError,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginMfaHash,
+      loginMfaError,
+      loginStatusMessage,
+      customGrids,
+      addGrid,
+      addGridName,
+      addGridHost,
+      addGridLookupStatus,
+      addGridLookupMessage,
+      addGridInfo,
+      searchFrom,
+      searchTab,
+      searchQuery,
+      searchState,
+      reconnecting,
+      toast,
+      announcement,
+      invFilterQuery,
+      offlineRunning,
+      offlineUser,
+      offlineAccountModal,
+      offlineAccountFirstName,
+      offlineAccountLastName,
+      offlineAccountPassword,
+      oarFile,
+      oarRegionName,
+      oarCoords,
+      oarPrims,
+      assetName,
+      assetType,
+      localAssets,
+      offlineCacheSize,
+      consoleLevel,
+      consoleQuery,
+      consoleAutoscroll,
+      consoleLogs,
+      prefs,
+      parcelAudio,
+      splitPaneVisible,
+      masterVolume,
+      voice,
+      soundSheetOpen,
+      cacheCleared,
+      camPreset,
+      lindenBalance,
+      exchangeRate,
+      recoveryState,
+      reconnectAttempts,
+      nextRetryDelay,
+      asyncQueryState,
+      currentRegion,
+      homeRegion,
+      teleportError,
+      title,
+      screenTitle,
+    ]
+  );
+
+  const state = useMemo(
+    () => ({
+      ...appState,
+      ...interactionState,
+      ...syncState,
+    }),
+    [appState, interactionState, syncState]
+  );
+
+  return {
+    state,
+    appState,
+    interactionState,
+    syncState,
     actions,
     T,
     D,

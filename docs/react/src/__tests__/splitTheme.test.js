@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import ReactDOMServer from "react-dom/server";
+import { render, cleanup } from "@testing-library/react";
 
 // Mock window for Node execution
 if (typeof globalThis.window === "undefined") {
@@ -77,9 +78,13 @@ describe("Split Theme Context Architecture", () => {
     expect(tokens.LK).toBeDefined();
     expect(typeof tokens.ink).toBe("function");
     expect(tokens.motion).toBeDefined();
-    expect(tokens.motion.duration).toBe("300ms");
-    expect(tokens.motion.durationFast).toBe("150ms");
-    expect(tokens.motion.easing).toBe("cubic-bezier(0.25, 0.1, 0.25, 1.0)");
+    expect(tokens.motion.profile).toBe("STANDARD");
+    expect(tokens.motion.duration).toBe("280ms");
+    expect(tokens.motion.durationFast).toBe("120ms");
+    expect(tokens.motion.durationReflow).toBe("200ms");
+    expect(tokens.motion.durationToggleSlide).toBe("180ms");
+    expect(tokens.motion.durationOverlay).toBe("200ms");
+    expect(tokens.motion.easing).toBe("cubic-bezier(0.1, 0.9, 0.2, 1)");
 
     // Elevation & Z-Index Tokens
     expect(tokens.V.z).toBeDefined();
@@ -531,7 +536,7 @@ describe("Split Theme Context Architecture", () => {
     expect(defaultStyle.fontSize).toContain("--ktheme-font-size-small");
     expect(defaultStyle.fontWeight).toContain("--ktheme-font-weight-medium");
     expect(defaultStyle.lineHeight).toBe("1");
-    expect(defaultStyle.font).toBeDefined();
+    expect(defaultStyle.font).toBeUndefined();
 
     const displayStyle = createTypographyStyle({
       family: pressTokens.typography.displayFontFamily,
@@ -539,6 +544,7 @@ describe("Split Theme Context Architecture", () => {
       weight: "var(--ktheme-font-weight-bold, 700)",
     });
     expect(displayStyle.fontFamily).toContain("--ktheme-display-font");
+    expect(displayStyle.font).toBeUndefined();
 
     const monoStyle = createTypographyStyle({
       family: pressTokens.typography.monoFontFamily,
@@ -546,6 +552,78 @@ describe("Split Theme Context Architecture", () => {
       weight: "var(--ktheme-font-weight-medium, 600)",
     });
     expect(monoStyle.fontFamily).toContain("--ktheme-mono-font");
+    expect(monoStyle.font).toBeUndefined();
+  });
+
+  it("emits only longhand font properties and causes zero React style-conflict warnings across rerenders", () => {
+    const partialStyle = createTypographyStyle({});
+    expect(partialStyle.font).toBeUndefined();
+    expect(partialStyle.fontFamily).toContain("--ktheme-font-family");
+    expect(partialStyle.lineHeight).toBe("1");
+    expect("fontSize" in partialStyle).toBe(false);
+    expect("fontWeight" in partialStyle).toBe(false);
+    expect("letterSpacing" in partialStyle).toBe(false);
+
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const Sample = ({ size, weight, lineHeight, overrideSize }) =>
+        React.createElement(
+          "span",
+          {
+            "data-testid": "typo-sample",
+            style: {
+              ...createTypographyStyle({
+                size,
+                weight,
+                lineHeight,
+              }),
+              fontVariantNumeric: "tabular-nums",
+              ...(overrideSize ? { fontSize: overrideSize } : {}),
+            },
+          },
+          "1234"
+        );
+
+      const { rerender, getByTestId } = render(
+        React.createElement(Sample, {
+          size: "12px",
+          weight: 500,
+          lineHeight: "1.2",
+        })
+      );
+
+      rerender(
+        React.createElement(Sample, {
+          size: "16px",
+          weight: 700,
+          lineHeight: "1.5",
+          overrideSize: "18px",
+        })
+      );
+
+      rerender(
+        React.createElement(Sample, {
+          size: "14px",
+          weight: 600,
+          lineHeight: "1.3",
+        })
+      );
+
+      const node = getByTestId("typo-sample");
+      expect(node.style.fontSize).toBe("14px");
+      expect(node.style.fontWeight).toBe("600");
+      expect(node.style.lineHeight).toBe("1.3");
+      expect(node.style.fontVariantNumeric).toBe("tabular-nums");
+
+      const styleConflictWarnings = errorSpy.mock.calls
+        .map((args) => args.map(String).join(" "))
+        .filter((msg) => msg.includes("shorthand"));
+      expect(styleConflictWarnings).toEqual([]);
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+      errorSpy.mockRestore();
+    }
   });
 
   it("attaches structured contrastAudit results to computed tokens", () => {

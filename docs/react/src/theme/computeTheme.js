@@ -7,8 +7,85 @@ import {
   TYPOGRAPHY_SCALES,
   buildTypographyCssVars,
 } from "../../../shared/typography.js";
+import { createThemeMotionTokens } from "../../../shared/motionContracts.js";
 
 export { TYPOGRAPHY_SCALES };
+
+const EXPRESSIVE_LAYOUT_IDS = new Set([
+  "modern_glass",
+  "liquid_glass",
+  "material3",
+  "m3_expressive",
+  "cyberpunk",
+  "orbital",
+  "stargate",
+  "psp_xmb",
+]);
+
+export const MOTION_PROFILES = {
+  STANDARD: {
+    ...createThemeMotionTokens("STANDARD"),
+    durationSlow: "500ms",
+  },
+  EXPRESSIVE: {
+    ...createThemeMotionTokens("EXPRESSIVE"),
+    durationSlow: "620ms",
+  },
+  REDUCED: {
+    ...createThemeMotionTokens("REDUCED", { reducedMotion: true }),
+    durationSlow: "0ms",
+  },
+};
+
+export const DEFAULT_ICON_STYLE = {
+  style: "line",
+  strokeWidth: 2,
+  sizeScale: 1,
+  cornerStyle: "rounded",
+};
+
+export function resolveMotionTokens(motionProfile) {
+  const key =
+    motionProfile === "EXPRESSIVE"
+      ? "EXPRESSIVE"
+      : motionProfile === "REDUCED"
+        ? "REDUCED"
+        : "STANDARD";
+  return {
+    ...MOTION_PROFILES[key],
+    spring: { ...MOTION_PROFILES[key].spring },
+  };
+}
+
+export function resolveIconTokens(rawIcons) {
+  if (!rawIcons || typeof rawIcons !== "object") {
+    return { ...DEFAULT_ICON_STYLE };
+  }
+  const style =
+    rawIcons.style === "filled" || rawIcons.style === "duotone"
+      ? rawIcons.style
+      : "line";
+  const strokeWidth =
+    typeof rawIcons.strokeWidth === "number" &&
+    Number.isFinite(rawIcons.strokeWidth) &&
+    rawIcons.strokeWidth >= 0
+      ? rawIcons.strokeWidth
+      : DEFAULT_ICON_STYLE.strokeWidth;
+  const sizeScale =
+    typeof rawIcons.sizeScale === "number" &&
+    Number.isFinite(rawIcons.sizeScale) &&
+    rawIcons.sizeScale > 0
+      ? rawIcons.sizeScale
+      : DEFAULT_ICON_STYLE.sizeScale;
+  const cornerStyle =
+    rawIcons.cornerStyle === "sharp" ? "sharp" : DEFAULT_ICON_STYLE.cornerStyle;
+  return {
+    style,
+    strokeWidth,
+    sizeScale,
+    cornerStyle,
+  };
+}
 
 function parseRadiusPx(value) {
   if (typeof value === "number" && Number.isFinite(value)) {
@@ -268,14 +345,11 @@ export function computeThemeTokens(state) {
   const pad = state.dense ? "8px" : V.pad;
   const LK = L.look;
   const ink = (bg, candidates) => pickInk(bg, candidates);
-  const motion = {
-    duration: "300ms",
-    durationFast: "150ms",
-    durationSlow: "500ms",
-    durationReduced: "0ms",
-    easing: "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
-    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
-  };
+  const motionProfile =
+    L.motionProfile ||
+    (EXPRESSIVE_LAYOUT_IDS.has(state.layout) ? "EXPRESSIVE" : "STANDARD");
+  const motion = resolveMotionTokens(motionProfile);
+  const icons = resolveIconTokens(P.icons);
 
   // Requirement 3 & 5: Audit critical theme pairs (primary vs background, surface vs text, outline vs surface)
   const priColor = V.pri || V.primary || "#D4AF37";
@@ -401,6 +475,7 @@ export function computeThemeTokens(state) {
     layoutId: L.id,
     ink,
     motion,
+    icons,
     typography,
     contrastAudit,
     largeType: isLargeType,
@@ -411,20 +486,41 @@ export function computeThemeTokens(state) {
  * Creates an inline style object utilizing CSS custom properties for typography
  * with fallback values for non-browser environments.
  */
-export function createTypographyStyle({
-  family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
-  size,
-  weight,
-  lineHeight = "1",
-  letterSpacing,
-  fallbackFamily = '"JetBrains Mono", monospace',
-} = {}) {
+export function createTypographyStyle(options = {}) {
+  const isInvalidArgs =
+    arguments.length > 1 ||
+    options === null ||
+    typeof options !== "object" ||
+    Array.isArray(options);
+
+  if (isInvalidArgs) {
+    const isDevOrTest =
+      (typeof process !== "undefined" &&
+        process.env &&
+        (process.env.NODE_ENV === "test" ||
+          process.env.NODE_ENV === "development" ||
+          Boolean(process.env.VITEST))) ||
+      (typeof import.meta !== "undefined" &&
+        import.meta.env &&
+        (Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test"));
+    if (isDevOrTest) {
+      throw new TypeError(
+        "createTypographyStyle() expects a single options object ({ family, size, weight, lineHeight, letterSpacing, fallbackFamily }), not positional or non-object arguments."
+      );
+    }
+  }
+
+  const {
+    family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
+    size,
+    weight,
+    lineHeight = "1",
+    letterSpacing,
+    fallbackFamily = '"JetBrains Mono", monospace',
+  } = isInvalidArgs ? {} : options;
   const resolvedFamily =
     family || `var(--ktheme-font-family, ${fallbackFamily})`;
   const style = {};
-  if (size !== undefined && weight !== undefined) {
-    style.font = `${weight} ${size}/${lineHeight} ${resolvedFamily}`;
-  }
   style.fontFamily = resolvedFamily;
   if (size !== undefined) style.fontSize = String(size);
   if (weight !== undefined) style.fontWeight = String(weight);

@@ -55,8 +55,9 @@ jobs:
           fi
 
       - name: Check out linkpoint-design
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Build the todo list from upstream commits
@@ -101,7 +102,9 @@ jobs:
           base: main
           branch: chore/sync-react-linkpoint-todos
           delete-branch: true
-          add-paths: docs/react-linkpoint-todo.md
+          add-paths: |
+            docs/react-linkpoint-todo.md
+            tools/sync-state.json
           commit-message: "chore(todo): schedule ${{ steps.sync.outputs.new_items }} upstream change(s) from React-Linkpoint"
           title: "chore(todo): sync React-Linkpoint upstream todos"
           body: |
@@ -110,6 +113,8 @@ jobs:
             - New items scheduled: **${{ steps.sync.outputs.new_items }}**
             - Open items in total: **${{ steps.sync.outputs.open_items }}**
             - Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Include `Upstream-SHA: <sha>` or `Closes-Upstream: <sha>` in porting commit messages to close items automatically on the next sync.
 
             This pull request was opened using a scoped GitHub App token so required CI (`ci.yml`, `pr-validation.yml`, and `validation.yml`) and `pre-commit` checks run automatically.
 

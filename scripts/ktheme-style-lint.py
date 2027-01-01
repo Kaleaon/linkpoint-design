@@ -20,6 +20,21 @@ RGBA_LITERAL_REGEX = re.compile(
     r"rgba\(\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,/]\s*([^)]+)\)"
 )
 CSS_VAR_DECL_REGEX = re.compile(r"""['"](--[a-zA-Z0-9_-]+)['"]\s*:""")
+SURFACE_PANEL_OPEN_REGEX = re.compile(r"<SurfacePanel\b")
+SURFACE_PANEL_STYLE_ATTR_REGEX = re.compile(r"\bstyle\s*=\s*\{")
+SURFACE_PANEL_FORBIDDEN_PROPS = (
+    "background",
+    "backgroundColor",
+    "border",
+    "borderColor",
+    "borderStyle",
+    "boxShadow",
+    "borderRadius",
+)
+SURFACE_PANEL_FORBIDDEN_PROP_REGEX = re.compile(
+    r"\b(" + "|".join(SURFACE_PANEL_FORBIDDEN_PROPS) + r")\s*:"
+)
+IDENT_ONLY_REGEX = re.compile(r"^\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*$")
 
 # Fallback canonical token set matching docs/react/src/context/ThemeContext.jsx:L23-L90
 # and docs/react/src/theme/computeTheme.js when run outside the repository layout.
@@ -96,21 +111,25 @@ FALLBACK_CANONICAL_TOKENS = {
     # Accessible focus ring tokens
     "--k-focus-ring",
     "--k-focus-ring-shadow",
+    # Motion profile tokens
+    "--ktheme-motion-duration",
+    "--ktheme-motion-duration-fast",
+    "--ktheme-motion-duration-slow",
+    "--ktheme-motion-easing",
 }
 
 # Established non-color layout, typography, motion, touch-target, and z-index
 # --ktheme-* tokens used with CSS fallbacks in docs/react/src/.
 ESTABLISHED_NON_COLOR_KTHEME_TOKENS = {
     "--ktheme-gap",
-    "--ktheme-font-size-2xs",
-    "--ktheme-font-size-xs",
-    "--ktheme-font-size-sm",
     "--ktheme-font-weight-light",
     "--ktheme-font-weight-regular",
     "--ktheme-font-weight-medium",
     "--ktheme-font-weight-bold",
     "--ktheme-letter-spacing",
+    "--ktheme-motion-duration",
     "--ktheme-motion-duration-fast",
+    "--ktheme-motion-duration-slow",
     "--ktheme-motion-easing",
     "--ktheme-touch-target-min-desktop",
     "--ktheme-touch-target-min-mobile",
@@ -129,6 +148,15 @@ ESTABLISHED_NON_COLOR_KTHEME_TOKENS = {
     "--ktheme-z-window",
     # Local component-scoped CSS custom property set inline by World3D.jsx for index.css
     "--pick-inset",
+    # Local component-scoped CSS custom properties set inline by docs/shared/look.js (sliderTrackStyle) for index.css
+    "--lp-slider-track-height",
+    "--lp-slider-track-radius",
+    "--lp-slider-track-bg",
+    "--lp-slider-track-border",
+    "--lp-slider-thumb-size",
+    "--lp-slider-thumb-radius",
+    "--lp-slider-thumb-bg",
+    "--lp-slider-thumb-border",
 }
 
 CANONICAL_PREFIXES = ("--ktheme-", "--md-sys-color-", "--k-focus-")
@@ -199,6 +227,329 @@ def is_neutral_rgba(r_str, g_str, b_str):
     return (r == 0 and g == 0 and b == 0) or (r == 255 and g == 255 and b == 255)
 
 
+def _has_ignore_comment(line):
+    return "ktheme-ignore" in line or "ktheme-style-lint-disable" in line
+
+
+def _find_matching_brace(text, open_idx):
+    """Return index of matching '}' for '{' at open_idx, skipping strings and comments."""
+    n = len(text)
+    depth = 0
+    i = open_idx
+    in_str = None
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            if nl == -1:
+                return n - 1
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end_c = text.find("*/", i + 2)
+            if end_c == -1:
+                return n - 1
+            i = end_c + 2
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def _find_jsx_tag_end(text, start_idx):
+    """Return index of closing '>' of a JSX opening tag starting at start_idx."""
+    n = len(text)
+    depth = 0
+    i = start_idx
+    in_str = None
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            if nl == -1:
+                return -1
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end_c = text.find("*/", i + 2)
+            if end_c == -1:
+                return -1
+            i = end_c + 2
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        elif ch == ">" and depth == 0:
+            return i
+        i += 1
+    return -1
+
+
+def _scan_style_block_for_overrides(
+    content, block_start, block_end, lines, tag_line_no, violations
+):
+    """Scan a JS style object slice for forbidden SurfacePanel surface-chrome keys."""
+    block = content[block_start:block_end]
+    for prop_match in SURFACE_PANEL_FORBIDDEN_PROP_REGEX.finditer(block):
+        abs_pos = block_start + prop_match.start()
+        line_no = content.count("\n", 0, abs_pos) + 1
+        line_text = lines[line_no - 1]
+        stripped = line_text.strip()
+        if stripped.startswith("//") or stripped.startswith("*"):
+            continue
+        if _has_ignore_comment(line_text) or _has_ignore_comment(
+            lines[tag_line_no - 1]
+        ):
+            continue
+        violations.append(
+            ("surface-panel-override", line_no, stripped, prop_match.group(1))
+        )
+
+
+def check_surface_panel_overrides(content, lines):
+    """Detect inline surface-chrome CSS overrides on <SurfacePanel> elements."""
+    violations = []
+    for m in SURFACE_PANEL_OPEN_REGEX.finditer(content):
+        tag_start = m.start()
+        tag_line_no = content.count("\n", 0, tag_start) + 1
+        tag_line = lines[tag_line_no - 1]
+        stripped_tag_line = tag_line.strip()
+        if stripped_tag_line.startswith("//") or stripped_tag_line.startswith("*"):
+            continue
+        if _has_ignore_comment(tag_line):
+            continue
+
+        tag_end = _find_jsx_tag_end(content, tag_start)
+        if tag_end == -1:
+            continue
+
+        tag_slice = content[tag_start : tag_end + 1]
+        style_match = SURFACE_PANEL_STYLE_ATTR_REGEX.search(tag_slice)
+        if not style_match:
+            continue
+
+        expr_open = tag_start + style_match.end() - 1
+        expr_close = _find_matching_brace(content, expr_open)
+        if expr_close == -1:
+            continue
+
+        inner = content[expr_open + 1 : expr_close]
+        ident_match = IDENT_ONLY_REGEX.match(inner)
+        if ident_match:
+            # Resolve local `const fooStyle = { ... }` declaration if present in file
+            var_name = ident_match.group(1)
+            decl_re = re.compile(
+                r"\b(?:const|let|var)\s+" + re.escape(var_name) + r"\s*=\s*\{"
+            )
+            for decl in decl_re.finditer(content):
+                obj_open = decl.end() - 1
+                obj_close = _find_matching_brace(content, obj_open)
+                if obj_close != -1:
+                    _scan_style_block_for_overrides(
+                        content, obj_open, obj_close + 1, lines, tag_line_no, violations
+                    )
+        else:
+            _scan_style_block_for_overrides(
+                content, expr_open, expr_close + 1, lines, tag_line_no, violations
+            )
+
+    return violations
+
+
+def find_invalid_typography_calls(lines):
+    """Detect positional or non-object createTypographyStyle(...) calls."""
+    violations = []
+    full_text = "".join(lines)
+    n = len(full_text)
+
+    # Precompute line start offsets for fast line-number lookup
+    line_starts = [0]
+    for line in lines:
+        line_starts.append(line_starts[-1] + len(line))
+
+    def offset_to_line(offset):
+        lo, hi = 0, len(lines) - 1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            if line_starts[mid] <= offset < line_starts[mid + 1]:
+                return mid + 1
+            if offset < line_starts[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        return len(lines)
+
+    # Mask comments so comment text doesn't trigger false positives while preserving offsets
+    masked = list(full_text)
+    i = 0
+    in_str = None
+    while i < n:
+        ch = full_text[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch in ("'", '"', "`"):
+            in_str = ch
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and full_text[i + 1] == "/":
+            while i < n and full_text[i] != "\n":
+                masked[i] = " "
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and full_text[i + 1] == "*":
+            masked[i] = " "
+            masked[i + 1] = " "
+            i += 2
+            while i < n:
+                if full_text[i] == "*" and i + 1 < n and full_text[i + 1] == "/":
+                    masked[i] = " "
+                    masked[i + 1] = " "
+                    i += 2
+                    break
+                if full_text[i] != "\n":
+                    masked[i] = " "
+                i += 1
+            continue
+        i += 1
+
+    clean_text = "".join(masked)
+    call_re = re.compile(r"\bcreateTypographyStyle\s*\(")
+
+    for match in call_re.finditer(clean_text):
+        start_idx = match.start()
+        line_no = offset_to_line(start_idx)
+        raw_line = lines[line_no - 1]
+        if "ktheme-ignore" in raw_line or "ktheme-style-lint-disable" in raw_line:
+            continue
+
+        # Ignore function declarations: e.g. `export function createTypographyStyle(`
+        prefix = clean_text[max(0, start_idx - 20) : start_idx]
+        if re.search(r"\bfunction\s+$", prefix):
+            continue
+
+        # Find matching closing parenthesis
+        open_paren = match.end() - 1
+        depth = 0
+        j = open_paren
+        in_str = None
+        while j < n:
+            ch = clean_text[j]
+            if in_str:
+                if ch == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if ch == in_str:
+                    in_str = None
+                j += 1
+                continue
+            if ch in ("'", '"', "`"):
+                in_str = ch
+                j += 1
+                continue
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+
+        if depth != 0:
+            continue
+
+        inner = clean_text[open_paren + 1 : j].strip()
+        if not inner:
+            # Zero-argument call createTypographyStyle() is valid
+            continue
+
+        # Split top-level arguments by comma at nesting depth 0
+        top_args = []
+        arg_buf = []
+        b_depth = 0
+        in_str = None
+        k = 0
+        while k < len(inner):
+            ch = inner[k]
+            if in_str:
+                arg_buf.append(ch)
+                if ch == "\\" and k + 1 < len(inner):
+                    k += 1
+                    arg_buf.append(inner[k])
+                elif ch == in_str:
+                    in_str = None
+                k += 1
+                continue
+            if ch in ("'", '"', "`"):
+                in_str = ch
+                arg_buf.append(ch)
+                k += 1
+                continue
+            if ch in "({[":
+                b_depth += 1
+                arg_buf.append(ch)
+            elif ch in ")}]":
+                b_depth -= 1
+                arg_buf.append(ch)
+            elif ch == "," and b_depth == 0:
+                piece = "".join(arg_buf).strip()
+                if piece:
+                    top_args.append(piece)
+                arg_buf = []
+            else:
+                arg_buf.append(ch)
+            k += 1
+        tail = "".join(arg_buf).strip()
+        if tail:
+            top_args.append(tail)
+
+        if len(top_args) > 1 or (len(top_args) == 1 and not top_args[0].startswith("{")):
+            snippet = " ".join(inner.split())
+            if len(snippet) > 80:
+                snippet = snippet[:77] + "..."
+            violations.append(
+                (
+                    "typography-call",
+                    line_no,
+                    raw_line.strip(),
+                    f"createTypographyStyle({snippet})",
+                )
+            )
+
+    return violations
+
+
 def check_file(filepath, canonical_tokens=None):
     if canonical_tokens is None:
         canonical_tokens = load_canonical_tokens()
@@ -259,6 +610,14 @@ def check_file(filepath, canonical_tokens=None):
             if not is_neutral_rgba(m.group(1), m.group(2), m.group(3)):
                 violations.append(("rgba", idx, stripped, m.group(0)))
 
+    # 4. Detect inline surface-chrome overrides on <SurfacePanel>
+    full_content = "".join(lines)
+    if "<SurfacePanel" in full_content:
+        violations.extend(check_surface_panel_overrides(full_content, lines))
+
+    # 5. Detect positional or non-object createTypographyStyle(...) calls
+    violations.extend(find_invalid_typography_calls(lines))
+
     return violations
 
 
@@ -297,6 +656,23 @@ def main():
                 print(
                     "  Fix:  Replace hardcoded rgba() fill/border with color-mix(in srgb, var(--ktheme-...) <pct>%, transparent) "
                     "or add a 'ktheme-ignore' comment if intentional.\n"
+                )
+            elif kind == "surface-panel-override":
+                print(
+                    f"[ktheme-style-lint] ERROR: Inline SurfacePanel surface-chrome override '{value}' found in {filepath}:{line_no}"
+                )
+                print(f"  Line: {line_content}")
+                print(
+                    "  Fix:  Use semantic SurfacePanel props (tone, elevation, shape, borderStyle, accent) instead of "
+                    "overriding layout-owned surface styles, or add a 'ktheme-ignore' comment if intentional.\n"
+                )
+            elif kind == "typography-call":
+                print(
+                    f"[ktheme-style-lint] ERROR: Positional or non-object createTypographyStyle() call '{value}' found in {filepath}:{line_no}"
+                )
+                print(f"  Line: {line_content}")
+                print(
+                    "  Fix:  Pass a single options object: createTypographyStyle({ size, weight, lineHeight, family }).\n"
                 )
             else:
                 print(

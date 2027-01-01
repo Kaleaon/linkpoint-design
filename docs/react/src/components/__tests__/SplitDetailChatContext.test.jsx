@@ -5,6 +5,7 @@ import SplitDetail from "../SplitDetail.jsx";
 import ScreenBody from "../ScreenBody.jsx";
 import { AppContext, AppProvider } from "../../context/AppContext.jsx";
 import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
+import { DETAIL } from "../../data/content.js";
 
 const splitThemeValue = {
   V: {
@@ -165,4 +166,40 @@ describe("SplitDetail Chat Thread Context", () => {
       screen.queryByTestId("chat-thread-context-pane")
     ).not.toBeInTheDocument();
   });
+
+  const nonChatDetailScreens = [
+    "Outfits",
+    "Objects",
+    "Parcel",
+    "Transactions",
+    "Mute List",
+    "Inventory",
+    "Radar",
+  ];
+
+  it.each(nonChatDetailScreens)(
+    "renders %s expanded detail pane without inert reply bar or send icon",
+    (screenName) => {
+      const { container } = render(
+        <AppProvider>
+          <ThemeContext.Provider
+            value={{ ...splitThemeValue, scr: screenName }}
+          >
+            <SplitDetail />
+          </ThemeContext.Provider>
+        </AppProvider>
+      );
+
+      fireEvent.click(screen.getByTestId("split-pane-toggle-btn"));
+
+      expect(
+        screen.getByRole("heading", {
+          level: 2,
+          name: DETAIL[screenName].title,
+        })
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/reply · ↩ sends/i)).not.toBeInTheDocument();
+      expect(container.querySelector("svg.lucide-send")).toBeNull();
+    }
+  );
 });

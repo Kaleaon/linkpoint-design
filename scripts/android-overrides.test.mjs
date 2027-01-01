@@ -77,9 +77,12 @@ describe("Android design token overrides", () => {
     );
   });
 
-  it("applies overrides keyed by canonicalId across reordered palettes and throws on unknown IDs", () => {
+  it("applies overrides keyed by canonicalId across reordered palettes and preserves v7 top-level blocks", () => {
     const payload = {
       desktopAdaptation: { windowChrome: { titleBarHeightDp: 26 } },
+      densityTokens: { minTouchTarget: 48 },
+      tactileBevel: { disabledAlphaScale: 0.38, highContrastRimWidthFloor: 2 },
+      motionContracts: { profiles: { STANDARD: { settleMs: 280 } } },
       layoutAliases: { sweep: "lcars" },
       paletteAliases: { pipboy: "pipboy_green" },
       layouts: [
@@ -101,6 +104,9 @@ describe("Android design token overrides", () => {
     // Apply overrides in reverse order relative to payload.palettes
     const overrides = {
       desktopAdaptation: { windowChrome: { titleBarHeightDp: 30 } },
+      densityTokens: { minTouchTarget: 52 },
+      tactileBevel: { disabledAlphaScale: 0.4 },
+      motionContracts: { profiles: { STANDARD: { settleMs: 300 } } },
       layoutAliases: { custom: "terminal" },
       paletteAliases: { custom_pal: "aero_aurora" },
       layouts: {
@@ -123,6 +129,10 @@ describe("Android design token overrides", () => {
       "Palette order from base payload must be preserved"
     );
     assert.equal(applied.desktopAdaptation.windowChrome.titleBarHeightDp, 30);
+    assert.equal(applied.densityTokens.minTouchTarget, 52);
+    assert.equal(applied.tactileBevel.disabledAlphaScale, 0.4);
+    assert.equal(applied.tactileBevel.highContrastRimWidthFloor, 2);
+    assert.equal(applied.motionContracts.profiles.STANDARD.settleMs, 300);
     assert.equal(applied.layoutAliases.custom, "terminal");
     assert.equal(applied.paletteAliases.custom_pal, "aero_aurora");
     assert.equal(applied.layouts[1].borderWidthDp, 2);
@@ -134,6 +144,14 @@ describe("Android design token overrides", () => {
       applied.palettes[1].desktopAdaptation.windowChrome.headerStyle,
       "GLASS"
     );
+
+    const recomputed = computeOverridesFromBundles(payload, applied);
+    assert.deepEqual(recomputed.densityTokens, { minTouchTarget: 52 });
+    assert.deepEqual(recomputed.tactileBevel, { disabledAlphaScale: 0.4 });
+    assert.deepEqual(recomputed.motionContracts, {
+      profiles: { STANDARD: { settleMs: 300 } },
+    });
+    assert.deepEqual(findRedundantOverrides(payload, recomputed), []);
 
     assert.throws(
       () =>
@@ -254,7 +272,7 @@ describe("Android design token overrides", () => {
     );
   });
 
-  it("pulls and checks all five mirrored contracts with Android-compatible canonical hashes", async () => {
+  it("pulls and checks all six mirrored contracts (including skin-contracts.v2.json) with Android-compatible canonical hashes", async () => {
     const tmpAndroidRoot = fs.mkdtempSync(
       path.join(os.tmpdir(), "linkpoint-sync-android-")
     );
@@ -262,14 +280,34 @@ describe("Android design token overrides", () => {
       const pullResult = await pullToAndroid(tmpAndroidRoot, REPO_ROOT);
       assert.match(pullResult.tokensHash, /^sha256:[0-9a-f]{64}$/);
       assert.match(pullResult.skinsHash, /^sha256:[0-9a-f]{64}$/);
+      assert.match(pullResult.skinsV2Hash, /^sha256:[0-9a-f]{64}$/);
       assert.match(pullResult.iconsHash, /^sha256:[0-9a-f]{64}$/);
       assert.match(pullResult.screenCatalogHash, /^sha256:[0-9a-f]{64}$/);
       assert.match(pullResult.navigationTaxonomyHash, /^sha256:[0-9a-f]{64}$/);
 
-      // Verify all four contract files have Android-compatible canonical hashes
+      // Verify all five contract files have Android-compatible canonical hashes
       for (const relPath of [
-        path.join("app", "src", "main", "design-tokens", "skin-contracts.v1.json"),
-        path.join("app", "src", "main", "design-tokens", "icon-registry.v1.json"),
+        path.join(
+          "app",
+          "src",
+          "main",
+          "design-tokens",
+          "skin-contracts.v1.json"
+        ),
+        path.join(
+          "app",
+          "src",
+          "main",
+          "design-tokens",
+          "skin-contracts.v2.json"
+        ),
+        path.join(
+          "app",
+          "src",
+          "main",
+          "design-tokens",
+          "icon-registry.v1.json"
+        ),
         path.join("app", "src", "test", "resources", "screen-catalog.json"),
         path.join(
           "app",
@@ -284,7 +322,11 @@ describe("Android design token overrides", () => {
           fs.readFileSync(path.join(tmpAndroidRoot, relPath), "utf8")
         );
         const expectedHash = computeSkinContractsHash(doc);
-        assert.equal(doc.contentHash, expectedHash, `contentHash mismatch for ${relPath}`);
+        assert.equal(
+          doc.contentHash,
+          expectedHash,
+          `contentHash mismatch for ${relPath}`
+        );
         assert.equal(
           doc.sourceContentHash,
           expectedHash,
@@ -306,7 +348,11 @@ describe("Android design token overrides", () => {
       }
 
       const okCheck = await checkAgainstAndroid(tmpAndroidRoot, REPO_ROOT);
-      assert.equal(okCheck.inSync, true, `Expected sync OK, got: ${okCheck.diffs.join("; ")}`);
+      assert.equal(
+        okCheck.inSync,
+        true,
+        `Expected sync OK, got: ${okCheck.diffs.join("; ")}`
+      );
 
       // Mutate navigation-taxonomy.v1.json and verify drift is detected
       const navPath = path.join(
@@ -326,7 +372,39 @@ describe("Android design token overrides", () => {
       assert.equal(driftCheck.inSync, false);
       assert.ok(
         driftCheck.diffs.some((d) => d.includes("navigation-taxonomy.v1.json")),
-        `Expected navigation-taxonomy drift, got: ${driftCheck.diffs.join("; ")}`
+        `Expected navigation-taxonomy drift, got: ${driftCheck.diffs.join(
+          "; "
+        )}`
+      );
+
+      // Mutate skin-contracts.v2.json (keeping it schema-valid) and verify drift is detected
+      const skinsV2Path = path.join(
+        tmpAndroidRoot,
+        "app",
+        "src",
+        "main",
+        "design-tokens",
+        "skin-contracts.v2.json"
+      );
+      const skinsV2Doc = JSON.parse(fs.readFileSync(skinsV2Path, "utf8"));
+      skinsV2Doc.metadata.description = "Drifted local skin contracts v2";
+      fs.writeFileSync(
+        skinsV2Path,
+        `${JSON.stringify(skinsV2Doc, null, 2)}\n`,
+        "utf8"
+      );
+      const skinsV2DriftCheck = await checkAgainstAndroid(
+        tmpAndroidRoot,
+        REPO_ROOT
+      );
+      assert.equal(skinsV2DriftCheck.inSync, false);
+      assert.ok(
+        skinsV2DriftCheck.diffs.some((d) =>
+          d.includes("skin-contracts.v2.json")
+        ),
+        `Expected skin-contracts.v2.json drift, got: ${skinsV2DriftCheck.diffs.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpAndroidRoot, { recursive: true, force: true });
@@ -466,7 +544,7 @@ describe("Android design token overrides", () => {
       overrides,
       "Expected docs/shared/android-overrides.json to exist"
     );
-    assert.equal(overrides.schemaVersion, 6);
+    assert.equal(overrides.schemaVersion, 7);
     assert.equal(
       Object.prototype.hasOwnProperty.call(overrides, "palettes"),
       false,
