@@ -64,6 +64,7 @@ function PreviewShell() {
   const sectionHeadingStyle = {
     fontSize: "var(--ktheme-font-size-micro, 10px)",
     fontWeight: 600,
+    lineHeight: 1,
     letterSpacing: "0.2em",
     textTransform: "uppercase",
     color: V.ink2,
