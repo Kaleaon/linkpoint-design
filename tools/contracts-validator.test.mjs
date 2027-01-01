@@ -344,6 +344,46 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
+  it("accepts optional provenance fields on declutter-contracts.v1.json and rejects buildStudio defaultExpanded mismatch", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.sourceCommit = "0123456789abcdef0123456789abcdef01234567";
+      declutter.contentHash = `sha256:${"a".repeat(64)}`;
+      declutter.sourceContentHash = `sha256:${"a".repeat(64)}`;
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const validResult = validateDeclutterContracts(tmpRoot);
+      assert.equal(
+        validResult.valid,
+        true,
+        `Expected provenance fields to validate, got: ${validResult.errors.join(
+          "; "
+        )}`
+      );
+
+      declutter.buildStudio.tabs[0].sections[1].defaultExpanded = true;
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+      const invalidResult = validateDeclutterContracts(tmpRoot);
+      assert.equal(invalidResult.valid, false);
+      assert.ok(
+        invalidResult.errors.some((e) =>
+          e.includes("exceeding maxDefaultExpandedSectionsPerTab")
+        ),
+        `Expected buildStudio maxDefaultExpandedSectionsPerTab error, got: ${invalidResult.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("fails when parcelEstateAdmin danger sections are expanded or overlap with defaultCollapsedSections", () => {
     const tmpRoot = makeTempContractsRepo();
     try {

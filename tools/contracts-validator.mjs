@@ -1720,6 +1720,65 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Build Studio: unique tab IDs, unique section IDs, and defaultExpandedSectionId must match defaultExpanded flags
+  const buildStudioCfg = data.buildStudio;
+  if (buildStudioCfg && Array.isArray(buildStudioCfg.tabs)) {
+    const seenTabIds = new Set();
+    const maxExpanded = buildStudioCfg.maxDefaultExpandedSectionsPerTab ?? 1;
+    for (const tab of buildStudioCfg.tabs) {
+      if (seenTabIds.has(tab.id)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: buildStudio duplicate tab id "${tab.id}"`
+        );
+      }
+      seenTabIds.add(tab.id);
+      const sections = Array.isArray(tab.sections) ? tab.sections : [];
+      const sectionIds = new Set();
+      const expandedSectionIds = [];
+      for (const sec of sections) {
+        if (sectionIds.has(sec.id)) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" duplicate section id "${sec.id}"`
+          );
+        }
+        sectionIds.add(sec.id);
+        if (sec.defaultExpanded) {
+          expandedSectionIds.push(sec.id);
+        }
+      }
+      if (expandedSectionIds.length > maxExpanded) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" has ${expandedSectionIds.length} defaultExpanded sections, exceeding maxDefaultExpandedSectionsPerTab (${maxExpanded})`
+        );
+      }
+      if (tab.defaultExpandedSectionId === null) {
+        if (expandedSectionIds.length > 0) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${
+              tab.id
+            }" has defaultExpandedSectionId=null but marks [${expandedSectionIds.join(
+              ", "
+            )}] as defaultExpanded`
+          );
+        }
+      } else {
+        if (!sectionIds.has(tab.defaultExpandedSectionId)) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" defaultExpandedSectionId "${tab.defaultExpandedSectionId}" does not match any section id`
+          );
+        }
+        if (
+          expandedSectionIds.length !== 1 ||
+          expandedSectionIds[0] !== tab.defaultExpandedSectionId
+        ) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" defaultExpandedSectionId "${tab.defaultExpandedSectionId}" must match the single defaultExpanded section`
+          );
+        }
+      }
+    }
+  }
+
   return {
     valid: errors.length === 0,
     errors,

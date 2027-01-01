@@ -44,6 +44,18 @@
       "type": "string",
       "minLength": 1
     },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "sourceContentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
     "parcelAudioBar": {
       "type": "object",
       "additionalProperties": false,
@@ -347,7 +359,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU", "SLT_CLOCK"]
           }
         },
         "defaultTransientOverlaysCollapsed": {

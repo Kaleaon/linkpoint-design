@@ -340,6 +340,7 @@ describe("Declutter Contracts v1 React Parity", () => {
         "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
+        "SLT_CLOCK",
       ]);
 
       render(withProviders(<World3D />));

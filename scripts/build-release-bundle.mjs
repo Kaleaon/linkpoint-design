@@ -30,6 +30,7 @@ import {
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 import {
+  validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
 } from "../tools/contracts-validator.mjs";
@@ -49,6 +50,7 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "skin-contracts.v1.json",
   "navigation-taxonomy.v1.json",
   "screen-catalog.json",
+  "declutter-contracts.v1.json",
 ]);
 
 export function sha256Hex(bufferOrString) {
@@ -132,6 +134,14 @@ export async function buildReleaseBundle({
       )}`
     );
   }
+  const declutterValidation = validateDeclutterContracts(repoRoot);
+  if (!declutterValidation.valid) {
+    throw new Error(
+      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
 
   // 2. Export canonical-tokens.json (schema v7, with promoted Android overrides).
   const canonicalTokens = await exportAndroidTokens({
@@ -179,6 +189,17 @@ export async function buildReleaseBundle({
   );
   const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
 
+  const declutterContractsRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  const declutterContracts = stampContractDocument(
+    declutterContractsRaw,
+    resolvedCommit
+  );
+
   fs.mkdirSync(outDir, { recursive: true });
 
   const bundles = {
@@ -211,6 +232,12 @@ export async function buildReleaseBundle({
       "screen-catalog.json",
       `${JSON.stringify(screenCatalog, null, 2)}\n`,
       screenCatalog
+    ),
+    "declutter-contracts.v1.json": writeDeterministicBundle(
+      outDir,
+      "declutter-contracts.v1.json",
+      `${JSON.stringify(declutterContracts, null, 2)}\n`,
+      declutterContracts
     ),
   };
 

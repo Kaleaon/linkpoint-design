@@ -1456,6 +1456,14 @@ export async function readCanonicalTokenSources({
       );
     }
 
+    const cornerSmallDp = parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`);
+    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
+    const cornerLargeDp = parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`);
+    const normalizedShadowPolicy = normalizeShadowPolicy(
+      profileDef.shadowPolicy,
+      `${canonicalId}.shadowPolicy`
+    );
+
     const layoutEntry = {
       canonicalId,
       key: meta.key,
