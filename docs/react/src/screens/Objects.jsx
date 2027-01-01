@@ -8,6 +8,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import FormInput from "../components/FormInput.jsx";
 import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import { validateCustomPaymentAmount } from "../components/SystemDialog.jsx";
@@ -566,49 +567,40 @@ export default function Objects() {
             </div>
 
             {/* Filter Chips */}
-            <div
-              style={{
-                display: "flex",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                overflowX: "auto",
-                paddingBottom: "2px",
-              }}
-            >
-              {["ALL", "SCRIPTED", "MINE", "PHYSICAL", "PHANTOM", "TEMP"].map(
-                (f) => {
-                  const active = filter === f;
-                  return (
-                    <ActionButton
-                      compact
-                      primary={active}
-                      key={f}
-                      onClick={() => setFilter(f)}
-                      style={{
-                        minHeight: "36px",
-                        padding: `0 ${pad}`,
-                        borderRadius: V.rs,
-                        background: active ? V.pri : V.surf2,
-                        color: active
-                          ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                          : V.ink2,
-                        border: "1px solid " + (active ? V.pri : V.outv),
-                        ...createTypographyStyle({
-                          weight: "700",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1",
-                          family: t.dfont,
-                        }),
-                        letterSpacing: ".08em",
-                        cursor: "pointer",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {f}
-                    </ActionButton>
-                  );
-                }
-              )}
-            </div>
+            <TogglePillGroup
+              ariaLabel="Filter nearby objects"
+              options={[
+                "ALL",
+                "SCRIPTED",
+                "MINE",
+                "PHYSICAL",
+                "PHANTOM",
+                "TEMP",
+              ]}
+              value={filter}
+              onChange={setFilter}
+              compact
+              wrap={false}
+              gap={LK?.gap || "var(--ktheme-gap, 8px)"}
+              style={{ paddingBottom: "2px" }}
+              buttonStyle={(_opt, active) => ({
+                minHeight: "36px",
+                padding: `0 ${pad}`,
+                borderRadius: V.rs,
+                background: active ? V.pri : V.surf2,
+                color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+                border: "1px solid " + (active ? V.pri : V.outv),
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".08em",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              })}
+            />
           </SurfacePanel>
 
           {/* Objects List */}
