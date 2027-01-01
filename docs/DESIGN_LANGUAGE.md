@@ -134,60 +134,11 @@ Interaction Guide v2.0, p. 40: avoid type smaller than 15 pt; 15 pt =
 20 px at the guide's 96-dpi logical scale; K12), restated as
 `typeScale.floor`.
 
-**Motion — settled.** Three settled tokens. Settle, 280 ms ease-out
-`cubic-bezier(0.1, 0.9, 0.2, 1)`, ~200 ms on a fast flick — implemented
-in the React pivot renderer (`PivotHeader.jsx`, `PIVOT_SETTLE_MS`),
-which cites `motion.tokens.settle` (D61); the vanilla mockup has no
-pivot renderer and cites no settle token, and the `themes/examples/
-iconic-previews.html` vanilla port this paragraph used to name is not
-in this repo (no such file, never in its git history). No bounce or
-fade on settle. Press settled as the 80–150 ms ease range (K23) — the
-range is the token: the press durations in code (100/120/150 ms — no 80 ms duration exists in
-either renderer, D132) are all legitimate per-control feedback, no single
-value is the consensus and no published source gives one, so every duration
-in the range is in-token; the React console frame cites
-`motion.tokens.press` (`ConsoleFrame.jsx`, D61) and the vanilla rail
-durations sit at 150 ms (D61) but cite no token. The toggle slide runs at
-180 ms in both renderers (vanilla `knobStyle`, React `FormSwitch.jsx`) — a
-state-transition slide, not per-control press feedback, so the press range
-does not govern it; 180 ms is an observed value, not a contract rung (D132); the knob slides on `transform` (translateX 18 px), not `left` (D136). Reflow settled as the single 200 ms ease value
-(K23) — the one observed reflow duration — but it is implemented in
-neither renderer and cited nowhere: no 200 ms reflow transition exists
-in vanilla or React (the only `.2s` durations are meter-fill width
-transitions), so wiring reflow is open work, not a K23 fact. Profiles:
-`STANDARD` / `EXPRESSIVE` — the two motion profiles named per layout
-variation in `layout-variations.json`. Reduced motion: respect-system
-(the system setting disables or shortens motion).
-
-**Motion — downstream record (D135).** The React registry also carries a
-`motion` object (`computeTheme`,
-`docs/react/src/theme/computeTheme.js:128–135`): `duration` 300 ms,
-`durationFast` 150 ms, `durationSlow` 500 ms, `durationReduced` 0 ms,
-`easing` cubic-bezier(0.25, 0.1, 0.25, 1.0), `easingReduced` linear —
-three of them pinned by `splitTheme.test.js:74–77` (duration,
-durationFast, easing). These are observed values, not contract rungs:
-the contract's `motion` table names settle/press/reflow only, and
-whether it adopts this object is open. What is live:
-`duration`/`easing` feed the console nav transition as the fallbacks of
-`--ktheme-motion-duration-fast` / `--ktheme-motion-easing`
-(`ConsoleFrame.jsx:694–703`, via `motion.transition`), and reduced motion
-disables transitions outright (`none`, D69); `durationFast` 150 ms is the
-top of the settled press range, though the 150 ms in the `ConsoleFrame`
-comment is the undefined-fallback — the live nav duration is 300 ms,
-since `motion.duration` is defined. What is dormant: `durationSlow` has
-no consumer anywhere, and `durationReduced`/`easingReduced` are read by
-nothing — the fallback's `transition()` short-circuits to `none` before
-touching its local 0 ms / linear copies — and
-`--ktheme-motion-duration` is set nowhere in this repo, so the 300 ms
-fallback is the live general value. Against the motion-principles bands
-for a productivity shell, 150 ms fast feedback sits inside the press
-range, 300 ms general sits at the top edge of the under-300 ms band, and
-500 ms slow sits at the top edge of the 200–500 ms polish band — and
-vanilla carries no motion object at all; its durations are literals.
+**Motion — settled (canonical contract: `docs/motion-contracts.v1.json`).** All cross-platform motion durations, cubic-bezier curves, spring physics parameters, and reduced-motion rules are authoritatively defined in `docs/motion-contracts.v1.json` (validated by `docs/motion-contracts-schema.v1.json`, mirrored to `docs/shared/motionContracts.js` for Web React, and exported in schema v7 `schemas/android-canonical-tokens.schema.v7.json` for Android and `MotionTokenPolicy.swift` for Apple). Three profiles are contracted: `STANDARD` (`settleMs: 280` with `cubic-bezier(0.1, 0.9, 0.2, 1)`, `pressMs: 120` within `[80, 150]`, `reflowMs: 200`, `toggleSlideMs: 180`, `overlayMs: 200`), `EXPRESSIVE` (`settleMs: 340`, `pressMs: 100`, `reflowMs: 240`, `toggleSlideMs: 220`, `overlayMs: 240`, spring `dampingRatio: 0.75`, `stiffness: 400.0`, SwiftUI `responseSec: 0.32`, `dampingFraction: 0.75`), and `REDUCED` (`0ms` collapse for all spatial, imperative, and infinite animations). Under `reducedMotionPolicy` (WCAG 2.2 C39 / SCR40), `imperative` (`INSTANT`, `0ms`), `spatial` (`INSTANT`, `0ms`), and `infinite` (`DISABLED`, `0ms`) collapse immediately, while `overlay` uses a non-spatial `CROSSFADE` (`150ms`, `cubic-bezier(0.4, 0, 0.2, 1)`). React (`computeTheme.js`, `ConsoleFrame.jsx`, `PivotHeader.jsx`, `FormSwitch.jsx`) consumes `docs/shared/motionContracts.js` directly with zero legacy `300ms` duration literals.
 
 **Motion — not minted.** Screen transitions: do not mint — built-in
 screen transitions are system-reserved (WP7 Guide v2.0, p. 64), so the
-standard defines no screen-transition duration token.
+standard defines no screen-transition duration token (`systemReserved.screenTransitions: "PLATFORM_RESERVED"` in `docs/motion-contracts.v1.json`).
 
 **What the K21 adoption audit settled.** The preview renderers'
 hardcoded 10–13 px labels: scale does NOT exempt them — the preview
