@@ -36,7 +36,7 @@
     "test:android-contracts": "node --test scripts/sync-android-contracts.test.mjs",
     "test:python": "python3 -m unittest discover -s tools -p 'test_*.py' -v",
     "release:bundle": "node scripts/build-release-bundle.mjs",
-    "test:release-bundle": "node --test scripts/build-release-bundle.test.mjs",
+    "test:release-bundle": "node --test scripts/build-release-bundle.test.mjs scripts/resolve-next-release-tag.test.mjs",
     "lint": "eslint .",
     "build": "node scripts/build-hosted-app.mjs"
   },

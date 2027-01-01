@@ -95,3 +95,13 @@ npm run check:catalog
 npm run validate:android-tokens
 node --test scripts/sync-android-contracts-workflow.test.mjs
 ```
+
+### 6. Versioned Design Release Bundles (`scripts/build-release-bundle.mjs` & `scripts/resolve-next-release-tag.mjs`)
+
+Versioned `v*.*.*` GitHub Releases are published by `.github/workflows/release-design-bundles.yml` on tag pushes, manual `workflow_dispatch`, and a daily 06:30 UTC schedule (cutting `v1.0.0` initially and bumping patch versions whenever bundle-affecting files change on `main`). Before modifying release scripts or workflows, run:
+
+```bash
+npm run test:release-bundle
+npm run check:guardrails
+node scripts/build-release-bundle.mjs --tag v1.0.0 --out /tmp/linkpoint-design-release --verify
+```
