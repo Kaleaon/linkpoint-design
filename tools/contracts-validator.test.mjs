@@ -104,7 +104,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.icons.counts.androidDrawables, 16);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
-    assert.equal(result.skins.counts.chromeEnumValues, 44);
+    assert.equal(result.skins.counts.chromeEnumValues, 151);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);

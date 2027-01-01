@@ -257,6 +257,7 @@
                 "LCARS_ELBOW",
                 "RULE",
                 "STANDARD",
+                "STARGATE_TACTICAL",
                 "TERMINAL_BAR"
               ]
             },
@@ -390,6 +391,118 @@
             }
           }
         }
+      }
+    },
+    "stargateTelemetry": {
+      "type": "object",
+      "description": "All 38 numeric telemetry geometry, chevron, notch, and responsive breakpoint tokens for the Stargate Command layout.",
+      "required": [
+        "chevronCount",
+        "chevronNarrowWidthThresholdDp",
+        "chevronFullPreferredGapDp",
+        "chevronNarrowMinGapDp",
+        "chevronNarrowMaxGapDp",
+        "chevronTipMaxWidthRatio",
+        "chevronTipMaxHeightRatio",
+        "chevronMaxTipDp",
+        "chevronMinStripHeightDp",
+        "chevronAccentPreferredGapDp",
+        "chevronAccentMaxTipDp",
+        "chevronAccentTipMaxWidthRatio",
+        "notchCount",
+        "notchMinSurfaceWidthDp",
+        "notchMinSurfaceHeightDp",
+        "notchWidthDp",
+        "notchHeightDp",
+        "notchGapDp",
+        "notchTipInsetDp",
+        "notchCenterAlpha",
+        "notchSideAlpha",
+        "headerCompactInlineMinWidthDp",
+        "headerCompactInlineWideWidthDp",
+        "headerCompactInlineStripWideWidthDp",
+        "headerCompactInlineStripCompactWidthDp",
+        "headerCompactInlineStripHeightDp",
+        "headerCompactInlineReadoutMaxWidthDp",
+        "headerCompactHairlineStripMaxWidthDp",
+        "headerCompactHairlineStripHeightDp",
+        "headerFullStripMaxWidthDp",
+        "headerFullStripHeightDp",
+        "desktopMenuStripWideWidthDp",
+        "desktopMenuReadoutBreakpointDp",
+        "desktopMenuMediumBreakpointDp",
+        "desktopMenuStripMinBreakpointDp",
+        "desktopMenuStripMediumWidthDp",
+        "desktopMenuStripCompactWidthDp",
+        "desktopMenuReadoutMaxWidthDp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chevronCount": { "type": "integer", "minimum": 1 },
+        "chevronNarrowWidthThresholdDp": { "type": "number", "minimum": 0 },
+        "chevronFullPreferredGapDp": { "type": "number", "minimum": 0 },
+        "chevronNarrowMinGapDp": { "type": "number", "minimum": 0 },
+        "chevronNarrowMaxGapDp": { "type": "number", "minimum": 0 },
+        "chevronTipMaxWidthRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "chevronTipMaxHeightRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "chevronMaxTipDp": { "type": "number", "minimum": 0 },
+        "chevronMinStripHeightDp": { "type": "number", "minimum": 0 },
+        "chevronAccentPreferredGapDp": { "type": "number", "minimum": 0 },
+        "chevronAccentMaxTipDp": { "type": "number", "minimum": 0 },
+        "chevronAccentTipMaxWidthRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notchCount": { "type": "integer", "minimum": 1 },
+        "notchMinSurfaceWidthDp": { "type": "number", "minimum": 0 },
+        "notchMinSurfaceHeightDp": { "type": "number", "minimum": 0 },
+        "notchWidthDp": { "type": "number", "minimum": 0 },
+        "notchHeightDp": { "type": "number", "minimum": 0 },
+        "notchGapDp": { "type": "number", "minimum": 0 },
+        "notchTipInsetDp": { "type": "number", "minimum": 0 },
+        "notchCenterAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+        "notchSideAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+        "headerCompactInlineMinWidthDp": { "type": "number", "minimum": 0 },
+        "headerCompactInlineWideWidthDp": { "type": "number", "minimum": 0 },
+        "headerCompactInlineStripWideWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineStripCompactWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactInlineStripHeightDp": { "type": "number", "minimum": 0 },
+        "headerCompactInlineReadoutMaxWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactHairlineStripMaxWidthDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerCompactHairlineStripHeightDp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "headerFullStripMaxWidthDp": { "type": "number", "minimum": 0 },
+        "headerFullStripHeightDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripWideWidthDp": { "type": "number", "minimum": 0 },
+        "desktopMenuReadoutBreakpointDp": { "type": "number", "minimum": 0 },
+        "desktopMenuMediumBreakpointDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripMinBreakpointDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripMediumWidthDp": { "type": "number", "minimum": 0 },
+        "desktopMenuStripCompactWidthDp": { "type": "number", "minimum": 0 },
+        "desktopMenuReadoutMaxWidthDp": { "type": "number", "minimum": 0 }
       }
     },
     "layoutLook": {
@@ -670,6 +783,12 @@
         "shadowPolicy": {
           "type": "string",
           "enum": ["BEVEL", "ELEVATED", "NONE"]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
+        },
+        "stargateTelemetry": {
+          "$ref": "#/$defs/stargateTelemetry"
         }
       }
     },

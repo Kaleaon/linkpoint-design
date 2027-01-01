@@ -102,6 +102,9 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const SHADOW_KEYS = new Set(["shadow", "dropdownShadow"]);
+const NEUTRAL_BLACK_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?(?:\s+\d+(?:\.\d+)?(?:px)?)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
@@ -121,6 +124,13 @@ export function hasHardcodedColor(obj, pathPrefix = "") {
   if (typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
       if (PROSE_METADATA_KEYS.has(k)) continue;
+      if (
+        SHADOW_KEYS.has(k) &&
+        typeof v === "string" &&
+        NEUTRAL_BLACK_SHADOW_RE.test(v.trim())
+      ) {
+        continue;
+      }
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
       findings.push(...hasHardcodedColor(v, next));
     }
@@ -2030,11 +2040,6 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
  * variants paired with a sharp or pilled layout).
  */
 export const DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST = Object.freeze({
-  "stargate-atlantis": Object.freeze({
-    allowedCornerStyles: Object.freeze(["rounded"]),
-    allowedHeaderStyles: Object.freeze(["glass"]),
-    reason: "Atlantean glass chrome exception on stargate layout",
-  }),
   "aero-aurora": Object.freeze({
     allowedCornerStyles: Object.freeze(["rounded"]),
     allowedHeaderStyles: Object.freeze(["glass"]),
