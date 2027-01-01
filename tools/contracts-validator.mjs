@@ -391,9 +391,27 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
 
   const seenKeys = new Set();
   const seenLucide = new Set();
+  let appleSfSymbolCount = 0;
+  const validSfSymbolName = /^[a-z0-9]+(\.[a-z0-9]+)*$/;
+  const validMinIosVersion = /^[0-9]+\.[0-9]+$/;
+  const validRenderingModes = new Set([
+    "monochrome",
+    "hierarchical",
+    "palette",
+    "multicolor",
+  ]);
   const drawableNames = new Set(
     (data.androidSystemDrawables || []).map((d) => d.resourceName)
   );
+
+  if (
+    typeof data.metadata?.source?.appleIconRegistry !== "string" ||
+    data.metadata.source.appleIconRegistry.length === 0
+  ) {
+    errors.push(
+      "docs/icon-registry.v1.json: metadata.source.appleIconRegistry must be a non-empty string"
+    );
+  }
 
   const wearableDefaults = data.defaults?.wearable;
   if (!wearableDefaults) {
@@ -463,21 +481,44 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       }
     }
 
-    if (
-      !entry.appleSfSymbol ||
-      typeof entry.appleSfSymbol.name !== "string" ||
-      entry.appleSfSymbol.name.length === 0
-    ) {
+    const sf = entry.appleSfSymbol;
+    if (!sf || typeof sf !== "object") {
       errors.push(
-        `docs/icon-registry.v1.json: icon "${entry.key}" is missing required appleSfSymbol.name`
+        `docs/icon-registry.v1.json: icon "${entry.key}" is missing appleSfSymbol mapping`
       );
-    } else if (
-      entry.strokeGuidance?.mirrorInRtl === false &&
-      entry.appleSfSymbol.requiresExplicitRtlFlip === true
-    ) {
-      errors.push(
-        `docs/icon-registry.v1.json: icon "${entry.key}" sets appleSfSymbol.requiresExplicitRtlFlip=true while strokeGuidance.mirrorInRtl=false`
-      );
+    } else {
+      appleSfSymbolCount += 1;
+      if (typeof sf.name !== "string" || !validSfSymbolName.test(sf.name)) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has invalid appleSfSymbol.name "${sf.name}"`
+        );
+      }
+      if (
+        entry.strokeGuidance?.mirrorInRtl === false &&
+        sf.requiresExplicitRtlFlip === true
+      ) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" sets appleSfSymbol.requiresExplicitRtlFlip=true while strokeGuidance.mirrorInRtl=false`
+        );
+      }
+      if (
+        typeof sf.minIosVersion !== "string" ||
+        !validMinIosVersion.test(sf.minIosVersion)
+      ) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has invalid appleSfSymbol.minIosVersion "${sf.minIosVersion}"`
+        );
+      }
+      if (!validRenderingModes.has(sf.renderingMode)) {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has invalid appleSfSymbol.renderingMode "${sf.renderingMode}"`
+        );
+      }
+      if (typeof sf.mirrorsInRtl !== "boolean") {
+        errors.push(
+          `docs/icon-registry.v1.json: icon "${entry.key}" has non-boolean appleSfSymbol.mirrorsInRtl`
+        );
+      }
     }
   }
 
@@ -526,6 +567,7 @@ export function validateIconRegistry(repoRoot = DEFAULT_REPO_ROOT) {
       directReactIcons: direct.size,
       wearableIcons: wearableIconCount,
       androidDrawables: (data.androidSystemDrawables || []).length,
+      appleSfSymbols: appleSfSymbolCount,
     },
   };
 }
@@ -836,11 +878,109 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Parcel/Estate admin expanded and collapsed sections must be disjoint, and danger sections must default collapsed
+  const expandedParcelEstate = new Set(
+    data.parcelEstateAdmin?.defaultExpandedSections || []
+  );
+  const collapsedParcelEstate = new Set(
+    data.parcelEstateAdmin?.defaultCollapsedSections || []
+  );
+  const dangerParcelEstate = new Set(
+    data.parcelEstateAdmin?.dangerSections || []
+  );
+  for (const sectionId of collapsedParcelEstate) {
+    if (expandedParcelEstate.has(sectionId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: parcelEstateAdmin section "${sectionId}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  if (data.parcelEstateAdmin?.dangerSectionsDefaultCollapsed) {
+    for (const dangerId of dangerParcelEstate) {
+      if (expandedParcelEstate.has(dangerId)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: parcelEstateAdmin danger section "${dangerId}" cannot be in defaultExpandedSections`
+        );
+      }
+      if (!collapsedParcelEstate.has(dangerId)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: parcelEstateAdmin danger section "${dangerId}" must be in defaultCollapsedSections`
+        );
+      }
+    }
+  }
+
+  // Area Search expanded + collapsed sections must partition all 9 canonical sections
+  const expandedArea = new Set(
+    data.areaSearchFilters?.defaultExpandedSections || []
+  );
+  const collapsedArea = new Set(
+    data.areaSearchFilters?.defaultCollapsedSections || []
+  );
+  for (const sec of collapsedArea) {
+    if (expandedArea.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: areaSearchFilters section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allArea = new Set([...expandedArea, ...collapsedArea]);
+  for (const canonical of [
+    "display",
+    "range",
+    "sort",
+    "objectFlags",
+    "clickAction",
+    "distance",
+    "exclude",
+    "permissions",
+    "forSale",
+  ]) {
+    if (!allArea.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: areaSearchFilters missing canonical section "${canonical}"`
+      );
+    }
+  }
+
+  // Appearance editors: expanded vs collapsed sections and primary vs overflow actions must be disjoint
+  const appearanceCfg = data.appearanceEditors || {};
+  const expandedAppearance = new Set(
+    appearanceCfg.defaultExpandedSections || []
+  );
+  for (const sec of appearanceCfg.defaultCollapsedSections || []) {
+    if (expandedAppearance.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: appearanceEditors section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const primaryBodyShape = new Set(
+    appearanceCfg.bodyShapePrimaryHeaderActions || []
+  );
+  for (const act of appearanceCfg.bodyShapeOverflowActions || []) {
+    if (primaryBodyShape.has(act)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: appearanceEditors bodyShape action "${act}" cannot be both primary and overflow`
+      );
+    }
+  }
+  const primaryInspector = new Set(
+    appearanceCfg.outfitsInspectorPrimaryActions || []
+  );
+  for (const act of appearanceCfg.outfitsInspectorOverflowActions || []) {
+    if (primaryInspector.has(act)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: appearanceEditors outfitsInspector action "${act}" cannot be both primary and overflow`
+      );
+    }
+  }
+
   return {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 6,
+      contracts: 12,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -848,6 +988,13 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       chatOverflowActions: (data.chatChrome?.overflowMenuActions || []).length,
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
+      ).length,
+      parcelEstateAdminSections:
+        expandedParcelEstate.size + collapsedParcelEstate.size,
+      parcelEstateDangerSections: dangerParcelEstate.size,
+      areaSearchSections: allArea.size,
+      appearanceEditorOverflowActions: (
+        appearanceCfg.bodyShapeOverflowActions || []
       ).length,
     },
   };

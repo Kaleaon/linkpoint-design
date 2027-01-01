@@ -3,9 +3,10 @@ import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider, useTheme } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
+import SkipLink from "../components/SkipLink.jsx";
 import LiveRegionAnnouncer from "../components/LiveRegionAnnouncer.jsx";
 import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
-import WorldHudDrawer from "../components/WorldHudDrawer.jsx";
+import { PhototoolsDrawer } from "../components/WorldHudDrawerShell.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
@@ -138,6 +139,7 @@ function PreviewShell() {
         overflow: "hidden",
       }}
     >
+      <SkipLink />
       <header
         aria-label="Linkpoint Design Reference Header"
         style={{
@@ -165,20 +167,34 @@ function PreviewShell() {
           <span style={{ fontWeight: 700, color: V.ink }}>
             Linkpoint Design Reference
           </span>
-          <span style={{ color: V.ink2 }}>·</span>
-          <a
-            href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
-            style={{ color: V.pri, textDecoration: "underline" }}
+          <span aria-hidden="true" style={{ color: V.ink2 }}>
+            ·
+          </span>
+          <nav
+            aria-label="Release links"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
           >
-            v2.0.0.11 (Android)
-          </a>
-          <span style={{ color: V.ink2 }}>·</span>
-          <a
-            href="https://github.com/Kaleaon/Linkpoint-Android/releases"
-            style={{ color: V.pri, textDecoration: "underline" }}
-          >
-            All releases
-          </a>
+            <a
+              href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
+              style={{ color: V.pri, textDecoration: "underline" }}
+            >
+              v2.0.0.11 (Android)
+            </a>
+            <span aria-hidden="true" style={{ color: V.ink2 }}>
+              ·
+            </span>
+            <a
+              href="https://github.com/Kaleaon/Linkpoint-Android/releases"
+              style={{ color: V.pri, textDecoration: "underline" }}
+            >
+              All releases
+            </a>
+          </nav>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <button
@@ -215,7 +231,7 @@ function PreviewShell() {
             <WearableStatePreview />
           ) : (
             <div style={frameBoxStyle}>
-              <DeviceFrame />
+              <DeviceFrame showSkipLink={false} />
             </div>
           )}
         </div>
@@ -387,9 +403,8 @@ function PreviewShell() {
       </div>
 
       {activeArchetype === "world-hud-drawer" ? (
-        <WorldHudDrawer
+        <PhototoolsDrawer
           isOpen={true}
-          formFactor={formFactor}
           onClose={() => setActiveArchetype(null)}
         />
       ) : null}
