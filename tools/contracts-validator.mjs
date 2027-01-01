@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import {
   validateJsonAgainstSchema,
   validateWearablePaletteContracts,
@@ -324,8 +325,281 @@ export function pascalCase(name) {
   );
 }
 
+const LUCIDE_ICON_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function getScriptKindForFile(filePath) {
+  if (filePath.endsWith(".tsx")) return ts.ScriptKind.TSX;
+  if (filePath.endsWith(".ts")) return ts.ScriptKind.TS;
+  return ts.ScriptKind.JSX;
+}
+
+function getPropertyNameText(nameNode) {
+  if (!nameNode) return null;
+  if (
+    ts.isIdentifier(nameNode) ||
+    ts.isStringLiteral(nameNode) ||
+    ts.isNoSubstitutionTemplateLiteral(nameNode)
+  ) {
+    return nameNode.text;
+  }
+  return null;
+}
+
+function addMapEntry(map, key, value) {
+  if (!key || !value) return;
+  let list = map.get(key);
+  if (!list) {
+    list = [];
+    map.set(key, list);
+  }
+  list.push(value);
+}
+
+function collectFunctionReturnExprs(fnNode, targetName, fnReturnExprs) {
+  if (!fnNode.body) return;
+  if (!ts.isBlock(fnNode.body)) {
+    addMapEntry(fnReturnExprs, targetName, fnNode.body);
+    return;
+  }
+  function walkBody(node) {
+    if (ts.isFunctionLike(node) && node !== fnNode) return;
+    if (ts.isReturnStatement(node) && node.expression) {
+      addMapEntry(fnReturnExprs, targetName, node.expression);
+    }
+    ts.forEachChild(node, walkBody);
+  }
+  walkBody(fnNode.body);
+}
+
+function extractReactIconsFromSourceFile(filePath, text, direct, dynamic) {
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    getScriptKindForFile(filePath)
+  );
+
+  const varExprs = new Map();
+  const propExprs = new Map();
+  const fnReturnExprs = new Map();
+  const iconNameExprs = [];
+  const dataIconExprs = [];
+
+  function indexNode(node) {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer
+    ) {
+      addMapEntry(varExprs, node.name.text, node.initializer);
+      if (
+        ts.isArrowFunction(node.initializer) ||
+        ts.isFunctionExpression(node.initializer)
+      ) {
+        collectFunctionReturnExprs(
+          node.initializer,
+          node.name.text,
+          fnReturnExprs
+        );
+      }
+    } else if (ts.isFunctionDeclaration(node) && node.name) {
+      collectFunctionReturnExprs(node, node.name.text, fnReturnExprs);
+    } else if (
+      ts.isBindingElement(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer
+    ) {
+      addMapEntry(varExprs, node.name.text, node.initializer);
+    } else if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+    ) {
+      if (ts.isIdentifier(node.left)) {
+        addMapEntry(varExprs, node.left.text, node.right);
+      } else if (ts.isPropertyAccessExpression(node.left)) {
+        addMapEntry(propExprs, node.left.name.text, node.right);
+      }
+    } else if (ts.isPropertyAssignment(node)) {
+      const propName = getPropertyNameText(node.name);
+      if (propName) {
+        addMapEntry(propExprs, propName, node.initializer);
+        if (propName === "icon" || propName === "iconName") {
+          dataIconExprs.push(node.initializer);
+        }
+      }
+    } else if (ts.isShorthandPropertyAssignment(node)) {
+      const propName = node.name.text;
+      addMapEntry(propExprs, propName, node.name);
+      if (propName === "icon" || propName === "iconName") {
+        dataIconExprs.push(node.name);
+      }
+    } else if (
+      ts.isJsxOpeningElement(node) ||
+      ts.isJsxSelfClosingElement(node)
+    ) {
+      const tagName = ts.isIdentifier(node.tagName) ? node.tagName.text : null;
+      for (const prop of node.attributes.properties) {
+        if (!ts.isJsxAttribute(prop) || !prop.initializer) continue;
+        const attrName = prop.name.text;
+        if (tagName === "Icon" && attrName === "name") {
+          if (ts.isStringLiteral(prop.initializer)) {
+            if (LUCIDE_ICON_NAME_RE.test(prop.initializer.text)) {
+              direct.add(prop.initializer.text);
+            }
+          } else if (
+            ts.isJsxExpression(prop.initializer) &&
+            prop.initializer.expression
+          ) {
+            iconNameExprs.push(prop.initializer.expression);
+          }
+        } else if (attrName === "icon" || attrName === "iconName") {
+          if (ts.isStringLiteral(prop.initializer)) {
+            if (LUCIDE_ICON_NAME_RE.test(prop.initializer.text)) {
+              dynamic.add(prop.initializer.text);
+            }
+          } else if (
+            ts.isJsxExpression(prop.initializer) &&
+            prop.initializer.expression
+          ) {
+            dataIconExprs.push(prop.initializer.expression);
+          }
+        }
+      }
+    }
+
+    ts.forEachChild(node, indexNode);
+  }
+
+  function extractContainerValues(expr, targetSet, visited) {
+    if (!expr) return;
+    if (
+      ts.isParenthesizedExpression(expr) ||
+      ts.isAsExpression(expr) ||
+      ts.isSatisfiesExpression(expr) ||
+      ts.isNonNullExpression(expr) ||
+      ts.isTypeAssertionExpression(expr)
+    ) {
+      extractContainerValues(expr.expression, targetSet, visited);
+      return;
+    }
+    if (
+      ts.isCallExpression(expr) &&
+      ts.isPropertyAccessExpression(expr.expression) &&
+      ts.isIdentifier(expr.expression.expression) &&
+      expr.expression.expression.text === "Object" &&
+      expr.expression.name.text === "freeze" &&
+      expr.arguments.length > 0
+    ) {
+      extractContainerValues(expr.arguments[0], targetSet, visited);
+      return;
+    }
+    if (ts.isObjectLiteralExpression(expr)) {
+      for (const prop of expr.properties) {
+        if (ts.isPropertyAssignment(prop)) {
+          extractExpr(prop.initializer, targetSet, visited);
+        } else if (ts.isShorthandPropertyAssignment(prop)) {
+          extractExpr(prop.name, targetSet, visited);
+        }
+      }
+    } else if (ts.isArrayLiteralExpression(expr)) {
+      for (const element of expr.elements) {
+        extractExpr(element, targetSet, visited);
+      }
+    }
+  }
+
+  function extractExpr(expr, targetSet, visited) {
+    if (!expr || visited.has(expr)) return;
+    visited.add(expr);
+
+    if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+      if (LUCIDE_ICON_NAME_RE.test(expr.text)) {
+        targetSet.add(expr.text);
+      }
+      return;
+    }
+    if (
+      ts.isParenthesizedExpression(expr) ||
+      ts.isAsExpression(expr) ||
+      ts.isSatisfiesExpression(expr) ||
+      ts.isNonNullExpression(expr) ||
+      ts.isTypeAssertionExpression(expr)
+    ) {
+      extractExpr(expr.expression, targetSet, visited);
+      return;
+    }
+    if (ts.isConditionalExpression(expr)) {
+      extractExpr(expr.whenTrue, targetSet, visited);
+      extractExpr(expr.whenFalse, targetSet, visited);
+      return;
+    }
+    if (ts.isBinaryExpression(expr)) {
+      const op = expr.operatorToken.kind;
+      if (
+        op === ts.SyntaxKind.BarBarToken ||
+        op === ts.SyntaxKind.QuestionQuestionToken
+      ) {
+        extractExpr(expr.left, targetSet, visited);
+        extractExpr(expr.right, targetSet, visited);
+      } else if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+        extractExpr(expr.right, targetSet, visited);
+      }
+      return;
+    }
+    if (ts.isIdentifier(expr)) {
+      const key = `var:${expr.text}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      for (const init of varExprs.get(expr.text) || []) {
+        extractExpr(init, targetSet, visited);
+      }
+      return;
+    }
+    if (ts.isPropertyAccessExpression(expr)) {
+      const propName = expr.name.text;
+      const key = `prop:${propName}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      for (const init of propExprs.get(propName) || []) {
+        extractExpr(init, targetSet, visited);
+      }
+      return;
+    }
+    if (ts.isElementAccessExpression(expr)) {
+      if (ts.isIdentifier(expr.expression)) {
+        const key = `elem:${expr.expression.text}`;
+        if (visited.has(key)) return;
+        visited.add(key);
+        for (const init of varExprs.get(expr.expression.text) || []) {
+          extractContainerValues(init, targetSet, visited);
+        }
+      }
+      return;
+    }
+    if (ts.isCallExpression(expr) && ts.isIdentifier(expr.expression)) {
+      const key = `call:${expr.expression.text}`;
+      if (visited.has(key)) return;
+      visited.add(key);
+      for (const ret of fnReturnExprs.get(expr.expression.text) || []) {
+        extractExpr(ret, targetSet, visited);
+      }
+    }
+  }
+
+  indexNode(sourceFile);
+
+  for (const expr of iconNameExprs) {
+    extractExpr(expr, dynamic, new Set());
+  }
+  for (const expr of dataIconExprs) {
+    extractExpr(expr, dynamic, new Set());
+  }
+}
+
 /**
- * Extracts all Lucide icon names referenced in docs/react/src (excluding tests).
+ * Extracts all Lucide icon names referenced in docs/react/src (excluding tests)
+ * by parsing JS/JSX/TS/TSX source files with the TypeScript compiler API.
  */
 export function collectReactIconNames(reactSrcDir) {
   const direct = new Set();
@@ -349,17 +623,7 @@ export function collectReactIconNames(reactSrcDir) {
         !/\.test\./.test(entry.name)
       ) {
         const text = fs.readFileSync(full, "utf8");
-        for (const m of text.matchAll(
-          /<Icon\b[^>]*\bname=["']([a-z0-9-]+)["']/g
-        )) {
-          direct.add(m[1]);
-        }
-        for (const m of text.matchAll(/\bicon:\s*["']([a-z0-9-]+)["']/g)) {
-          dynamic.add(m[1]);
-        }
-        for (const m of text.matchAll(/\biconName:\s*["']([a-z0-9-]+)["']/g)) {
-          dynamic.add(m[1]);
-        }
+        extractReactIconsFromSourceFile(full, text, direct, dynamic);
       }
     }
   }
