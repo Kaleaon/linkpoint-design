@@ -1,4 +1,9 @@
-import { useApp } from "../context/AppContext.jsx";
+import { memo } from "react";
+import {
+  useAppActions,
+  useAppStateContext,
+  useInteraction,
+} from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
@@ -127,13 +132,171 @@ export function fitRailHeights(availH, armH, navHs, subH, subCount, gap) {
   return { gapPx, armH: arm, navHs: hs, subH: sh };
 }
 
+const ConsoleTopTelemetryBar = memo(function ConsoleTopTelemetryBar({
+  consoleScene,
+  isAdvanced,
+  paused,
+  V,
+  t,
+  C,
+  ink,
+}) {
+  const tick = useTelemetryTick({ paused });
+  const cfNetWrap = {
+    position: "absolute",
+    left: C.rail + C.gap * 3 + "px",
+    right: (C.wide ? 104 : 66) + C.gap * 3 + "px",
+    top: (C.wide ? 10 : 6) + "px",
+    height: (C.wide ? 22 : 16) + "px",
+    display: "flex",
+    overflow: "hidden",
+    zIndex: 3,
+  };
+  const items = consoleScene
+    ? isAdvanced
+      ? [
+          { label: "LOC", value: SIM_COORD.x + "," + SIM_COORD.y },
+          { label: "HEIGHT", value: SIM_COORD.z + "M" },
+          { label: "PING", value: 24 + (tick % 19) + "MS" },
+        ]
+      : [
+          { label: "POSITION", value: SIM_COORD.x + "," + SIM_COORD.y },
+          { label: "ALTITUDE", value: SIM_COORD.z + "m" },
+          { label: "RESPONSE", value: "Good" },
+        ]
+    : isAdvanced
+      ? [
+          { label: "PING", value: 24 + (tick % 19) + "MS" },
+          {
+            label: "SPEED",
+            value: (1.1 + (tick % 8) * 0.15).toFixed(1) + "MB/S",
+          },
+          { label: "LAG", value: ((tick % 6) * 0.08).toFixed(2) + "S" },
+        ]
+      : [
+          { label: "RESPONSE", value: "Good" },
+          {
+            label: "SPEED",
+            value: (1.1 + (tick % 8) * 0.15).toFixed(1) + " MB/s",
+          },
+          { label: "DELAY", value: ((tick % 6) * 0.08).toFixed(2) + "s" },
+        ];
+  const last = items.length - 1;
+  const cfNet = items.map((n, i) => {
+    const bg = [V.sec2, V.surf2, V.sec][i % 3];
+    return {
+      ...n,
+      style: {
+        flex: "0 1 auto",
+        minWidth: "0",
+        overflow: "hidden",
+        display: "flex",
+        alignItems: "baseline",
+        gap: "5px",
+        height: (C.wide ? 22 : 16) + "px",
+        padding: "0 " + (C.wide ? 10 : 7) + "px",
+        background: bg,
+        marginLeft: i === 0 ? 0 : "2px",
+        borderRadius:
+          i === 0 ? "999px 0 0 999px" : i === last ? "0 999px 999px 0" : "0",
+        color: ink(bg, [V.bg, V.onsec, V.ink]),
+      },
+      labelStyle: {
+        flex: "0 1 auto",
+        minWidth: "0",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.dfont,
+        letterSpacing: ".14em",
+        textTransform: "uppercase",
+      },
+      valStyle: {
+        minWidth: "0",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont,
+        letterSpacing: ".02em",
+        textTransform: "uppercase",
+      },
+    };
+  });
+
+  return (
+    <div style={cfNetWrap}>
+      {cfNet.map((n, i) => (
+        <div key={i} style={n.style}>
+          <span style={n.labelStyle}>{n.label}</span>
+          <span style={n.valStyle}>{n.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+});
+
+const ConsoleFooterTelemetry = memo(function ConsoleFooterTelemetry({
+  cReason,
+  isAdvanced,
+  paused,
+  V,
+  t,
+  C,
+}) {
+  const tick = useTelemetryTick({ paused });
+  return (
+    <span
+      style={{
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "10px",
+        padding: "0 12px",
+        background: V.surf,
+        color: V.ink2,
+        borderRadius: "0 999px 999px 0",
+        font: "600 " + (C.wide ? 12 : 10) + "px/1 " + t.dfont,
+        letterSpacing: ".08em",
+        textTransform: "uppercase",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span>
+        {cReason ||
+          (isAdvanced
+            ? "SIM " +
+              (21.4 + (tick % 13) * 0.1).toFixed(1) +
+              "ms · PKT " +
+              ((tick % 7) * 0.1).toFixed(1) +
+              "% · FPS " +
+              (58 - (tick % 5))
+            : "Server: " +
+              (21.4 + (tick % 13) * 0.1).toFixed(1) +
+              "ms · Loss: " +
+              ((tick % 7) * 0.1).toFixed(1) +
+              "% · FPS: " +
+              (58 - (tick % 5)))}
+      </span>
+      <span>
+        {isAdvanced
+          ? "AGENTS " + (11 + (tick % 4))
+          : "Avatars: " + (11 + (tick % 4))}
+      </span>
+    </span>
+  );
+});
+
 // Ported from the `isConsole` block (lines ~140-222 of the source template)
 // plus the matching `cf*`/`consoleNav`/`cdock`/`cfPad`/`cfFly` computations in
 // renderVals(). This is the LCARS-manifesto "sweep console" frame: the swept
 // elbow IS the chrome (bar -> curve -> rail), rail segments ARE the nav
 // buttons, and every screen (not just 3D View) renders inside the elbow.
 export default function ConsoleFrame() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, C, ink, consoleScene } = useTheme();
   const { openThemeStudio } = useShell();
   const motion = useMotionTokens();
@@ -142,7 +305,6 @@ export default function ConsoleFrame() {
   const telemetryPaused = Boolean(
     state.telemetryPaused ?? state.toggles?.telemetryPaused
   );
-  const tick = useTelemetryTick({ paused: telemetryPaused });
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const railSubCount = NAV_ALL.some((n) =>
     navActive(state.screen, n.id, NAV_ALL_IDS)
@@ -257,91 +419,6 @@ export default function ConsoleFrame() {
   // square joints between segments — sitting in the extra headroom
   // `cf().bar` reserves above the (bottom-anchored) title so it can never
   // collide with a long screen name.
-  const cfNetWrap = {
-    position: "absolute",
-    left: C.rail + C.gap * 3 + "px",
-    right: (C.wide ? 104 : 66) + C.gap * 3 + "px",
-    top: (C.wide ? 10 : 6) + "px",
-    height: (C.wide ? 22 : 16) + "px",
-    display: "flex",
-    overflow: "hidden",
-    zIndex: 3,
-  };
-  const cfNet = (() => {
-    // On 3D View the sim name is already the big title above, so this row
-    // carries the supporting world telemetry (location, height, ping)
-    // instead of the generic grid-link stats every other screen shows here.
-    const items = consoleScene
-      ? isAdvanced
-        ? [
-            { label: "LOC", value: SIM_COORD.x + "," + SIM_COORD.y },
-            { label: "HEIGHT", value: SIM_COORD.z + "M" },
-            { label: "PING", value: 24 + (tick % 19) + "MS" },
-          ]
-        : [
-            { label: "POSITION", value: SIM_COORD.x + "," + SIM_COORD.y },
-            { label: "ALTITUDE", value: SIM_COORD.z + "m" },
-            { label: "RESPONSE", value: "Good" },
-          ]
-      : isAdvanced
-        ? [
-            { label: "PING", value: 24 + (tick % 19) + "MS" },
-            {
-              label: "SPEED",
-              value: (1.1 + (tick % 8) * 0.15).toFixed(1) + "MB/S",
-            },
-            { label: "LAG", value: ((tick % 6) * 0.08).toFixed(2) + "S" },
-          ]
-        : [
-            { label: "RESPONSE", value: "Good" },
-            {
-              label: "SPEED",
-              value: (1.1 + (tick % 8) * 0.15).toFixed(1) + " MB/s",
-            },
-            { label: "DELAY", value: ((tick % 6) * 0.08).toFixed(2) + "s" },
-          ];
-    const last = items.length - 1;
-    return items.map((n, i) => {
-      const bg = [V.sec2, V.surf2, V.sec][i % 3];
-      return {
-        ...n,
-        style: {
-          flex: "0 1 auto",
-          minWidth: "0",
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "baseline",
-          gap: "5px",
-          height: (C.wide ? 22 : 16) + "px",
-          padding: "0 " + (C.wide ? 10 : 7) + "px",
-          background: bg,
-          marginLeft: i === 0 ? 0 : "2px",
-          borderRadius:
-            i === 0 ? "999px 0 0 999px" : i === last ? "0 999px 999px 0" : "0",
-          color: ink(bg, [V.bg, V.onsec, V.ink]),
-        },
-        labelStyle: {
-          flex: "0 1 auto",
-          minWidth: "0",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-          font: "700 " + (C.wide ? 9 : 7.5) + "px/1 " + t.dfont,
-          letterSpacing: ".14em",
-          textTransform: "uppercase",
-        },
-        valStyle: {
-          minWidth: "0",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-          font: "700 " + (C.wide ? 11 : 9) + "px/1 " + t.dfont,
-          letterSpacing: ".02em",
-          textTransform: "uppercase",
-        },
-      };
-    });
-  })();
   const cfCurveFill = {
     position: "absolute",
     left: C.rail + "px",
@@ -456,14 +533,15 @@ export default function ConsoleFrame() {
         <div style={cfBar} />
         <div style={cfBarEnd} />
         <div style={cfBarGap} />
-        <div style={cfNetWrap}>
-          {cfNet.map((n, i) => (
-            <div key={i} style={n.style}>
-              <span style={n.labelStyle}>{n.label}</span>
-              <span style={n.valStyle}>{n.value}</span>
-            </div>
-          ))}
-        </div>
+        <ConsoleTopTelemetryBar
+          consoleScene={consoleScene}
+          isAdvanced={isAdvanced}
+          paused={telemetryPaused}
+          V={V}
+          t={t}
+          C={C}
+          ink={ink}
+        />
         <Heading level={1} style={cfTitle}>
           {cfTitleText || state.screen || "Linkpoint"}
         </Heading>
@@ -735,47 +813,14 @@ export default function ConsoleFrame() {
           />
           <span>{telemetryPaused ? "RESUME" : "PAUSE"}</span>
         </KInteractive>
-        <span
-          style={{
-            flex: 1,
-            minWidth: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "10px",
-            padding: "0 12px",
-            background: V.surf,
-            color: V.ink2,
-            borderRadius: "0 999px 999px 0",
-            font: "600 " + (C.wide ? 12 : 10) + "px/1 " + t.dfont,
-            letterSpacing: ".08em",
-            textTransform: "uppercase",
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span>
-            {state.cReason ||
-              (isAdvanced
-                ? "SIM " +
-                  (21.4 + (tick % 13) * 0.1).toFixed(1) +
-                  "ms · PKT " +
-                  ((tick % 7) * 0.1).toFixed(1) +
-                  "% · FPS " +
-                  (58 - (tick % 5))
-                : "Server: " +
-                  (21.4 + (tick % 13) * 0.1).toFixed(1) +
-                  "ms · Loss: " +
-                  ((tick % 7) * 0.1).toFixed(1) +
-                  "% · FPS: " +
-                  (58 - (tick % 5)))}
-          </span>
-          <span>
-            {isAdvanced
-              ? "AGENTS " + (11 + (tick % 4))
-              : "Avatars: " + (11 + (tick % 4))}
-          </span>
-        </span>
+        <ConsoleFooterTelemetry
+          cReason={state.cReason}
+          isAdvanced={isAdvanced}
+          paused={telemetryPaused}
+          V={V}
+          t={t}
+          C={C}
+        />
       </footer>
 
       {state.cEdit ? (
@@ -998,8 +1043,10 @@ function buildConsoleNav({
 // Ported from the `consoleScene` block: the parallax world view, region
 // readout, movement pad and fly controls that only appear on the Sweep
 // Console pack's 3D View screen (cond === "normal").
-function ConsoleScene() {
-  const { state, actions } = useApp();
+const ConsoleScene = memo(function ConsoleScene() {
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
+  const { cHdg, cPitch, cDrag } = useInteraction();
   const { V, t, C, ink } = useTheme();
   const motion = useMotionTokens();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -1034,15 +1081,13 @@ function ConsoleScene() {
   // snapped instantly on pitch changes. ease-out IS the token easing
   // (cubic-bezier(0, 0, 0.58, 1)), so only duration + coverage change.
   const parallaxTransition =
-    reducedMotion || state.cDrag
+    reducedMotion || cDrag
       ? "none"
       : "left .35s ease-out, transform .35s ease-out";
   // Two hill layers at two rates = real parallax, offsets bounded by
   // parShift to inside each layer's overhang (far 140% wide at -20%,
   // near 120% at -10%), so the scene can never expose a flat edge.
-  const par = reducedMotion
-    ? { x: 0, y: 0 }
-    : parShift(state.cHdg, state.cPitch);
+  const par = reducedMotion ? { x: 0, y: 0 } : parShift(cHdg, cPitch);
   const cfHillFar = {
     position: "absolute",
     left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
@@ -1102,12 +1147,9 @@ function ConsoleScene() {
           "," +
           SIM_COORD.z +
           " · HDG " +
-          String(Math.round(((state.cHdg % 360) + 360) % 360)).padStart(
-            3,
-            "0"
-          ) +
+          String(Math.round(((cHdg % 360) + 360) % 360)).padStart(3, "0") +
           "° " +
-          (state.cPitch > 2 ? "DN" : state.cPitch < -2 ? "UP" : "LVL")
+          (cPitch > 2 ? "DN" : cPitch < -2 ? "UP" : "LVL")
         : SIM_NAME +
           " · Location: <" +
           SIM_COORD.x +
@@ -1116,12 +1158,9 @@ function ConsoleScene() {
           ", " +
           SIM_COORD.z +
           "> · Facing: " +
-          String(Math.round(((state.cHdg % 360) + 360) % 360)).padStart(
-            3,
-            "0"
-          ) +
+          String(Math.round(((cHdg % 360) + 360) % 360)).padStart(3, "0") +
           "° (" +
-          (state.cPitch > 2 ? "Down" : state.cPitch < -2 ? "Up" : "Level") +
+          (cPitch > 2 ? "Down" : cPitch < -2 ? "Up" : "Level") +
           ")";
 
   return (
@@ -1449,4 +1488,4 @@ function ConsoleScene() {
       </div>
     </div>
   );
-}
+});

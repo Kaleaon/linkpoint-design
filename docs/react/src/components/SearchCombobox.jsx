@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import FormInput from "./FormInput.jsx";
 import Icon from "./Icon.jsx";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions } from "../context/AppContext.jsx";
 
 /**
  * Reusable SearchFilter (aliased as SearchCombobox for backwards compatibility)
@@ -34,7 +34,7 @@ export function SearchFilter({
   containerStyle,
   ...props
 }) {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const inputRef = useRef(null);
   const initialRef = useRef(true);
   const stringValue = value ?? "";

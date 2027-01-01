@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
   EXTENDED_SCREEN_REGISTRY,
@@ -26,7 +26,8 @@ const DEVELOPER_MORE_HUB_SET = new Set(DEVELOPER_MORE_HUB_IDS);
 // Categorized More hub exposing all secondary and system workflows under
 // plain-language headings while inheriting active theme tokens (V, t, LK).
 export default function MoreHub() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const isRetroOs = state.layout === "retro_os";
   const isSharp = V.rs === "0px";
