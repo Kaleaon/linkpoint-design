@@ -264,7 +264,9 @@ export default function OfflineGrid() {
         }}
         message={
           state.recoveryState === "reconnecting"
-            ? `Attempt ${state.reconnectAttempts || 1} of 5 to reach 127.0.0.1:9000. Next retry in ${Math.round(
+            ? `Attempt ${
+                state.reconnectAttempts || 1
+              } of 5 to reach 127.0.0.1:9000. Next retry in ${Math.round(
                 (state.nextRetryDelay || 1000) / 1000
               )}s...`
             : state.recoveryState === "detecting"
