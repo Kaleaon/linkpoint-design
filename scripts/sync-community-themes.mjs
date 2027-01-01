@@ -227,6 +227,8 @@ export function runSync({
         f !== "navigation-taxonomy.v1.json" &&
         f !== "declutter-contracts.v1.json" &&
         f !== "motion-contracts.v1.json" &&
+        f !== "guardrail-contracts.v1.json" &&
+        f !== "form-factor-tokens.v1.json" &&
         f !== "wearable-component-states.v1.json" &&
         f !== "wearable-ergonomics.v1.json" &&
         f !== "wear-companion-tokens.v1.json"

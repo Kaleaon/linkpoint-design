@@ -24,6 +24,8 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "motion-contracts.v1.json",
+  "guardrail-contracts.v1.json",
+  "form-factor-tokens.v1.json",
   "wearable-component-states.v1.json",
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
