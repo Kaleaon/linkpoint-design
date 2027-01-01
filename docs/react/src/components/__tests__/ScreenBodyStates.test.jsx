@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import React from "react";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";
@@ -61,27 +61,31 @@ describe("ScreenBody shell skeleton fallbacks & Search error gating", () => {
     }
   );
 
-  it("renders SkeletonTree on Inventory during loading without shell SkeletonCardList", () => {
+  it("renders SkeletonTree on Inventory during loading without shell SkeletonCardList", async () => {
     renderScreenBody("Inventory", "loading");
 
-    expect(screen.getByTestId("skeleton-tree")).toBeInTheDocument();
+    expect(await screen.findByTestId("skeleton-tree")).toBeInTheDocument();
     expect(screen.queryByTestId("skeleton-card-list")).not.toBeInTheDocument();
     expect(screen.queryByTestId("state-block")).not.toBeInTheDocument();
   });
 
-  it("renders SkeletonCardList inside #search-results-list on Search during loading", () => {
+  it("renders SkeletonCardList inside #search-results-list on Search during loading", async () => {
     const { container } = renderScreenBody("Search", "loading");
 
-    const resultsList = container.querySelector("#search-results-list");
-    expect(resultsList).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        container.querySelector("#search-results-list")
+      ).toBeInTheDocument();
+    });
 
+    const resultsList = container.querySelector("#search-results-list");
     const skeletons = screen.getAllByTestId("skeleton-card-list");
     expect(skeletons).toHaveLength(1);
     expect(resultsList).toContainElement(skeletons[0]);
     expect(screen.queryByTestId("state-block")).not.toBeInTheDocument();
   });
 
-  it("renders StateBlock with a working RECONNECT recovery button on Search during error", () => {
+  it("renders StateBlock with a working RECONNECT recovery button on Search during error", async () => {
     const { container } = renderScreenBody("Search", "error");
 
     const stateBlock = screen.getByTestId("state-block");
@@ -96,7 +100,11 @@ describe("ScreenBody shell skeleton fallbacks & Search error gating", () => {
     fireEvent.click(reconnectBtn);
 
     expect(screen.queryByTestId("state-block")).not.toBeInTheDocument();
-    expect(container.querySelector("#search-results-list")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        container.querySelector("#search-results-list")
+      ).toBeInTheDocument();
+    });
   });
 
   it("keeps Login, Settings, and Cache excluded from stateBlockActive during error", () => {
