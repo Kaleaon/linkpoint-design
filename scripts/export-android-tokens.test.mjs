@@ -584,6 +584,22 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(parsed.tactileBevel.highContrastAlphaScale, 0);
       assert.equal(parsed.tactileBevel.normalRimWidth, 1);
       assert.equal(parsed.tactileBevel.highContrastRimWidthFloor, 2);
+      assert.equal(parsed.motionContracts.id, "linkpoint-motion-contracts-v1");
+      assert.equal(parsed.motionContracts.profiles.STANDARD.settleMs, 280);
+      assert.equal(parsed.motionContracts.profiles.EXPRESSIVE.settleMs, 340);
+      assert.equal(parsed.motionContracts.profiles.REDUCED.settleMs, 0);
+      assert.equal(
+        parsed.motionContracts.reducedMotionPolicy.overlay.mode,
+        "CROSSFADE"
+      );
+
+      const missingMotion = structuredClone(parsed);
+      delete missingMotion.motionContracts;
+      assert.equal(
+        validateAndroidTokenBundle(missingMotion).valid,
+        false,
+        "Missing motionContracts must fail schema v7 validation"
+      );
 
       const skinV2 = JSON.parse(fs.readFileSync(skinV2OutFile, "utf8"));
       assert.equal(skinV2.schemaVersion, 2);

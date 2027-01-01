@@ -10,6 +10,7 @@ import {
   validateFormFactorTokens,
   validateGuardrailContracts,
   validateIconRegistry,
+  validateMotionContracts,
   validateSkinContracts,
   validateSkinContractsV2,
   validateWearableComponentStates,
@@ -49,6 +50,8 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v2.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "motion-contracts.v1.json",
+    "motion-contracts-schema.v1.json",
     "guardrail-contracts.v1.json",
     "guardrail-contracts-schema.v1.json",
     "form-factor-tokens.v1.json",
@@ -68,6 +71,10 @@ function makeTempContractsRepo() {
     );
   }
   fs.mkdirSync(path.join(docsDest, "shared"), { recursive: true });
+  fs.copyFileSync(
+    path.join(REPO_ROOT, "docs", "shared", "motionContracts.js"),
+    path.join(docsDest, "shared", "motionContracts.js")
+  );
   fs.copyFileSync(
     path.join(REPO_ROOT, "docs", "shared", "look.js"),
     path.join(docsDest, "shared", "look.js")
@@ -104,6 +111,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.chamferModes, 3);
     assert.equal(result.declutter.counts.contracts, 14);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.motion.counts.profiles, 3);
+    assert.equal(result.motion.counts.reducedMotionRules, 4);
     assert.equal(result.declutter.counts.eepEditorGroups, 6);
     assert.equal(result.skinsV2.counts.bannerTones, 5);
     assert.equal(result.skinsV2.counts.bevelSurfaces, 5);
@@ -430,6 +439,60 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
+  it("fails when docs/shared/motionContracts.js drifts from docs/motion-contracts.v1.json", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const esmPath = path.join(
+        tmpRoot,
+        "docs",
+        "shared",
+        "motionContracts.js"
+      );
+      const content = fs.readFileSync(esmPath, "utf8");
+      fs.writeFileSync(
+        esmPath,
+        content.replace("settleMs: 280", "settleMs: 300")
+      );
+
+      const result = validateMotionContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("ESM mirror drifted")),
+        `Expected ESM drift error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when REDUCED motion profile has non-zero duration or spring outside bounds", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const jsonPath = path.join(tmpRoot, "docs", "motion-contracts.v1.json");
+      const data = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+      data.profiles.REDUCED.settleMs = 50;
+      data.profiles.EXPRESSIVE.spring.swiftUiResponseSec = 0.9;
+      fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
+
+      const result = validateMotionContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("REDUCED profile settleMs must be 0")
+        ),
+        `Expected REDUCED settleMs error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("swiftUiResponseSec")),
+        `Expected swiftUiResponseSec bounds error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("fails when a Wear OS foreground token drops below 4.5:1 WCAG AA contrast against #171A21 or #000000", () => {
     const tmpRoot = makeTempContractsRepo();
     try {
@@ -513,7 +576,6 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
-
   it("fails when a shader uniform references an undefined palette colorRole", () => {
     const tmpRoot = makeTempContractsRepo();
     try {

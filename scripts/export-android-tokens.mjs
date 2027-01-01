@@ -4,8 +4,8 @@
  *
  * Delegates canonical source reading, parsing, and validation to
  * `scripts/export-canonical-tokens.mjs`, then adapts the payload for
- * `Kaleaon/Linkpoint-Android` (`androidKey`, `android-canonical-tokens.schema.v7.json`,
- * canonical density & tactile bevel tables, and optional
+ * `Kaleaon/Linkpoint-Android` (`androidKey`, `densityTokens`, `tactileBevel`,
+ * `motionContracts`, `android-canonical-tokens.schema.v7.json`, and optional
  * `docs/shared/android-overrides.json` layering).
  *
  * Usage:
@@ -81,7 +81,6 @@ export {
 export const SCHEMA_VERSION = 7;
 export const SCHEMA_ID =
   "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v7.json";
-
 export const CANONICAL_DENSITY_TOKENS = Object.freeze({
   minTouchTarget: 48,
   compactGapClamp: Object.freeze({
@@ -344,6 +343,15 @@ export async function exportAndroidTokens({
       ? sourceCommit.trim()
       : resolveSourceCommit(repoRoot);
 
+  const motionContractsPath = path.join(docsDir, "motion-contracts.v1.json");
+  if (!fs.existsSync(motionContractsPath)) {
+    throw new Error(
+      `Missing canonical motion contracts file: ${motionContractsPath}`
+    );
+  }
+  const motionContracts = JSON.parse(
+    fs.readFileSync(motionContractsPath, "utf8")
+  );
   let payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
@@ -351,6 +359,7 @@ export async function exportAndroidTokens({
     desktopAdaptation,
     densityTokens: structuredClone(CANONICAL_DENSITY_TOKENS),
     tactileBevel: structuredClone(CANONICAL_TACTILE_BEVEL),
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -379,6 +388,7 @@ export async function exportAndroidTokens({
     desktopAdaptation: payloadCore.desktopAdaptation,
     densityTokens: payloadCore.densityTokens,
     tactileBevel: payloadCore.tactileBevel,
+    motionContracts: payloadCore.motionContracts,
     layoutAliases: payloadCore.layoutAliases,
     paletteAliases: payloadCore.paletteAliases,
     layouts: payloadCore.layouts,

@@ -702,9 +702,9 @@ export default function Inventory() {
         <SurfacePanel
           accent={V.err || "#FF6C6C"}
           pad="10px 12px"
+          tone="elevated"
           style={{
             margin: bleed ? "8px 10px 4px" : "8px 16px 4px",
-            background: V.surf2,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -760,10 +760,10 @@ export default function Inventory() {
         <SurfacePanel
           accent={V.pri}
           pad="10px"
+          tone="elevated"
+          elevation="floating"
           style={{
             margin: bleed ? "8px 10px 10px" : "8px 16px 12px",
-            background: V.surf2,
-            boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -863,9 +863,9 @@ export default function Inventory() {
         <SurfacePanel
           accent={V.pri}
           pad="12px"
+          tone="elevated"
           style={{
             margin: bleed ? "8px 10px 10px" : "8px 16px 12px",
-            background: V.surf2,
             display: "flex",
             flexDirection: "column",
             gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -977,10 +977,10 @@ export default function Inventory() {
           <SurfacePanel
             accent={V.err || "#FF6C6C"}
             pad="18px 16px"
+            elevation="floating"
             style={{
               width: "100%",
               maxWidth: "360px",
-              background: V.surf,
               display: "flex",
               flexDirection: "column",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -1086,10 +1086,10 @@ export default function Inventory() {
           <SurfacePanel
             accent={V.pri}
             pad="18px 16px"
+            elevation="floating"
             style={{
               width: "100%",
               maxWidth: "360px",
-              background: V.surf,
               display: "flex",
               flexDirection: "column",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
