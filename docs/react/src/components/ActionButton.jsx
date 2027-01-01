@@ -40,12 +40,15 @@ export const ActionButton = React.forwardRef(function ActionButton(
   const V = ctx?.V || FALLBACK_V;
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
   const LK = ctx?.LK || { card: "box" };
+  const layoutId = ctx?.layoutId || V?.layoutId;
   const isToggle = typeof pressed === "boolean";
   const isPressed = pressed === true;
   const resolvedVariant =
     primary || isPressed ? "primary" : danger ? "danger" : variant;
   const isSharpBevel =
-    LK?.card === "bevel" && (LK?.head === "titlebar" || V?.rs === "0px");
+    layoutId !== "winamp" &&
+    LK?.card === "bevel" &&
+    (LK?.head === "titlebar" || V?.rs === "0px");
   const isColumnLayout = style?.flexDirection === "column";
 
   const baseStyle = actionButtonStyle(
@@ -55,7 +58,8 @@ export const ActionButton = React.forwardRef(function ActionButton(
       primary: resolvedVariant === "primary",
       dim: resolvedVariant === "danger",
     },
-    LK?.card
+    LK?.card,
+    layoutId
   );
 
   const buttonStyle = {

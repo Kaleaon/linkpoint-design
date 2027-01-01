@@ -12,11 +12,18 @@
     "description",
     "parcelAudioBar",
     "voiceBar",
+    "activeAudioBarArbitration",
     "splitPane",
     "moreHub",
     "settingsPanels",
     "chatChrome",
-    "worldHud"
+    "worldHud",
+    "buildStudio",
+    "peopleRadar",
+    "peopleFriends",
+    "areaSearchFilters",
+    "appearanceEditors",
+    "parcelEstateAdmin"
   ],
   "properties": {
     "$schema": {
@@ -51,11 +58,11 @@
         },
         "showWhen": {
           "type": "array",
-          "minItems": 4,
+          "minItems": 3,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["configuredUrl", "activeStream", "meteredPaused", "error"]
+            "enum": ["activeStream", "meteredPaused", "error"]
           }
         },
         "hideOnConstrainedIme": {
@@ -116,6 +123,29 @@
         },
         "visibleWhenPttActive": {
           "type": "boolean"
+        }
+      }
+    },
+    "activeAudioBarArbitration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSimultaneousBarsOnChat",
+        "voiceBarSuppressesParcelAudioBarOnChat",
+        "parcelAudioBarVisibleOnOtherNonWorldScreens"
+      ],
+      "properties": {
+        "maxSimultaneousBarsOnChat": {
+          "type": "integer",
+          "const": 1
+        },
+        "voiceBarSuppressesParcelAudioBarOnChat": {
+          "type": "boolean",
+          "const": true
+        },
+        "parcelAudioBarVisibleOnOtherNonWorldScreens": {
+          "type": "boolean",
+          "const": true
         }
       }
     },
@@ -292,7 +322,8 @@
         "defaultTopEssentialsCompact",
         "defaultTopEssentialsTablet",
         "defaultTransientOverlaysCollapsed",
-        "transientOverlayDefaults"
+        "transientOverlayDefaults",
+        "poserDrawer"
       ],
       "properties": {
         "progressiveDisclosureClusters": {
@@ -305,7 +336,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTopEssentialsTablet": {
@@ -314,7 +345,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["AUDIO_MUTE", "VOICE", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
           }
         },
         "defaultTransientOverlaysCollapsed": {
@@ -353,6 +384,416 @@
               "const": false
             }
           }
+        },
+        "poserDrawer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alwaysVisibleSections",
+            "defaultCollapsedSections",
+            "showActiveOverrideBadges"
+          ],
+          "properties": {
+            "alwaysVisibleSections": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["quick_presets", "body_group_joint"]
+              }
+            },
+            "defaultCollapsedSections": {
+              "type": "array",
+              "minItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "publish_capture",
+                  "timeline",
+                  "spatial_alignment",
+                  "group_presets"
+                ]
+              }
+            },
+            "showActiveOverrideBadges": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "buildStudio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxDefaultExpandedSectionsPerTab",
+        "showActiveBadgeWhenCollapsed",
+        "preserveExpandedStateAcrossTabSwitches",
+        "resetExpandedStateOnSheetClose",
+        "tabs"
+      ],
+      "properties": {
+        "maxDefaultExpandedSectionsPerTab": {
+          "type": "integer",
+          "const": 1
+        },
+        "showActiveBadgeWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "preserveExpandedStateAcrossTabSwitches": {
+          "type": "boolean",
+          "const": true
+        },
+        "resetExpandedStateOnSheetClose": {
+          "type": "boolean",
+          "const": true
+        },
+        "tabs": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "defaultExpandedSectionId", "sections"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "object",
+                  "permissions",
+                  "shape",
+                  "texture",
+                  "contents",
+                  "features",
+                  "align"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "defaultExpandedSectionId": {
+                "type": ["string", "null"]
+              },
+              "sections": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "defaultExpanded",
+                    "activeBadgeRule"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "defaultExpanded": {
+                      "type": "boolean"
+                    },
+                    "activeBadgeRule": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "peopleRadar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultFilterStripExpanded",
+        "showActiveFilterBadgeWhenCollapsed",
+        "overflowSecondaryExpandedByDefault",
+        "overflowModerationExpandedByDefault",
+        "overflowModerationDangerStyle"
+      ],
+      "properties": {
+        "defaultFilterStripExpanded": {
+          "type": "boolean",
+          "const": false
+        },
+        "showActiveFilterBadgeWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "overflowSecondaryExpandedByDefault": {
+          "type": "boolean",
+          "const": true
+        },
+        "overflowModerationExpandedByDefault": {
+          "type": "boolean",
+          "const": false
+        },
+        "overflowModerationDangerStyle": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "peopleFriends": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultCardDisclosureExpanded",
+        "primaryImAlwaysVisible",
+        "collapsedCardSections",
+        "preserveConferenceSelectMode"
+      ],
+      "properties": {
+        "defaultCardDisclosureExpanded": {
+          "type": "boolean",
+          "const": false
+        },
+        "primaryImAlwaysVisible": {
+          "type": "boolean",
+          "const": true
+        },
+        "collapsedCardSections": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["permissions", "secondaryActions"]
+          }
+        },
+        "preserveConferenceSelectMode": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "areaSearchFilters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "autoExpandCollapsedWithActiveFilter",
+        "manualToggleOverridesAutoExpand",
+        "showActiveCountBadge"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "display",
+              "range",
+              "sort",
+              "objectFlags",
+              "clickAction",
+              "distance",
+              "exclude",
+              "permissions",
+              "forSale"
+            ]
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "display",
+              "range",
+              "sort",
+              "objectFlags",
+              "clickAction",
+              "distance",
+              "exclude",
+              "permissions",
+              "forSale"
+            ]
+          }
+        },
+        "autoExpandCollapsedWithActiveFilter": {
+          "type": "boolean",
+          "const": true
+        },
+        "manualToggleOverridesAutoExpand": {
+          "type": "boolean",
+          "const": true
+        },
+        "showActiveCountBadge": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "appearanceEditors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "hoverHeightExpandedByDefaultWhenZero",
+        "autoExpandOnSearchQuery",
+        "manualToggleOverridesSearchAutoExpand",
+        "bodyShapePrimaryHeaderActions",
+        "bodyShapeOverflowActions",
+        "outfitsInspectorPrimaryActions",
+        "outfitsInspectorOverflowActions",
+        "showCountBadges",
+        "showModifiedBadges"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "hoverHeightExpandedByDefaultWhenZero": {
+          "type": "boolean",
+          "const": false
+        },
+        "autoExpandOnSearchQuery": {
+          "type": "boolean",
+          "const": true
+        },
+        "manualToggleOverridesSearchAutoExpand": {
+          "type": "boolean",
+          "const": true
+        },
+        "bodyShapePrimaryHeaderActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bodyShapeOverflowActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outfitsInspectorPrimaryActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outfitsInspectorOverflowActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "showCountBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "showModifiedBadges": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "parcelEstateAdmin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "dangerSections",
+        "dangerSectionsDefaultCollapsed",
+        "showCountBadges",
+        "showActiveOverrideBadges",
+        "keepApplyActionPairedWithSection"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dangerSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dangerSectionsDefaultCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "showCountBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "showActiveOverrideBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "keepApplyActionPairedWithSection": {
+          "type": "boolean",
+          "const": true
         }
       }
     }
