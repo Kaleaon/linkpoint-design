@@ -1209,4 +1209,64 @@ describe("Android schema v6 token exporter", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("exports schema v7 stargate.desktopAdaptation (5 keys) and stargate.stargateTelemetry (38 keys) and rejects schema drift", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.ok(stargate, "Missing stargate layout in exported bundle");
+
+    assert.ok(
+      stargate.desktopAdaptation,
+      "Expected stargate.desktopAdaptation to be exported"
+    );
+    assert.deepEqual(Object.keys(stargate.desktopAdaptation), [
+      "windowChrome",
+      "menuBar",
+      "taskbar",
+      "cameraHud",
+      "sweep",
+    ]);
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.titleBarHeightDp, 26);
+    assert.equal(stargate.desktopAdaptation.menuBar.letterSpacingEm, 0.08);
+    assert.equal(stargate.desktopAdaptation.sweep.titleCapRadiusDp, 4);
+
+    assert.ok(
+      stargate.stargateTelemetry,
+      "Expected stargate.stargateTelemetry to be exported"
+    );
+    assert.equal(Object.keys(stargate.stargateTelemetry).length, 38);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
+    assert.equal(stargate.stargateTelemetry.desktopMenuReadoutMaxWidthDp, 224);
+
+    for (const layout of bundle.layouts) {
+      if (layout.canonicalId !== "stargate") {
+        assert.equal(
+          "stargateTelemetry" in layout,
+          false,
+          `Unexpected stargateTelemetry on layout "${layout.canonicalId}"`
+        );
+      }
+    }
+
+    const tampered = structuredClone(bundle);
+    const tamperedStargate = tampered.layouts.find(
+      (l) => l.canonicalId === "stargate"
+    );
+    delete tamperedStargate.stargateTelemetry.desktopMenuReadoutMaxWidthDp;
+    const tamperedResult = validateAndroidTokenBundle(tampered);
+    assert.equal(tamperedResult.valid, false);
+    assert.ok(
+      tamperedResult.errors.some((e) =>
+        e.includes("desktopMenuReadoutMaxWidthDp")
+      ),
+      `Expected missing stargateTelemetry key error, got: ${tamperedResult.errors.join(
+        "; "
+      )}`
+    );
+  });
 });

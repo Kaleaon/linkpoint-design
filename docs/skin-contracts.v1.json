@@ -4,7 +4,7 @@
   "metadata": {
     "id": "linkpoint-skin-contracts",
     "name": "Linkpoint Canonical Skin-Control & AGSL Shader Contracts",
-    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders (with explicit wearable shader-disable policies), all 21 NavChrome values, and all 44 chrome enum values across SliderTrackStyle, LoginHeaderStyle, and PreviewCardChrome, paired with docs/layout-schema.v4.json and docs/shared/look.js.",
+    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders (with explicit wearable shader-disable policies), all 21 NavChrome values, and all 146 chrome enum values across 15 chrome enums (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums), paired with docs/layout-schema.v4.json and docs/shared/look.js.",
     "version": "1.1.0",
     "references": {
       "layoutSchema": "docs/layout-schema.v4.json",

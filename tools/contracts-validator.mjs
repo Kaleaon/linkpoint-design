@@ -1354,7 +1354,7 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // Validate all 44 chrome enum values (7 + 22 + 15)
+  // Validate all 146 chrome enum values across 15 chrome enums
   let chromeEnumTotal = 0;
   const declaredChromeEnums = new Map();
   for (const [enumName, requiredValues] of Object.entries(

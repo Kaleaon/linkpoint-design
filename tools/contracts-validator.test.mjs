@@ -258,6 +258,39 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
+  it("fails when any of the 12 Android chrome enum values is removed", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.chromeEnums.RadarRingStyle = skin.chromeEnums.RadarRingStyle.filter(
+        (c) => c.name !== "STARGATE_TACTICAL"
+      );
+      skin.chromeEnums.WorldChatBarChromeStyle =
+        skin.chromeEnums.WorldChatBarChromeStyle.filter(
+          (c) => c.name !== "STARGATE_FRAME"
+        );
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("STARGATE_TACTICAL")),
+        `Expected missing STARGATE_TACTICAL error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("STARGATE_FRAME")),
+        `Expected missing STARGATE_FRAME error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("fails when declutter-contracts.v1.json violates schema or category partition invariants", () => {
     const tmpRoot = makeTempContractsRepo();
     try {
