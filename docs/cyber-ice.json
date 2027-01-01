@@ -52,36 +52,36 @@
   "adaptation": {
     "desktopAdaptation": {
       "windowChrome": {
-        "titleBarHeight": 28,
-        "headerStyle": "standard",
-        "cornerStyle": "rounded",
-        "panelRadius": 10,
-        "controlRadius": 8,
+        "titleBarHeight": 26,
+        "headerStyle": "glass",
+        "cornerStyle": "pill",
+        "panelRadius": 20,
+        "controlRadius": 14,
         "borderWidth": 1,
         "shadow": "0 12px 32px rgba(0, 0, 0, 0.35)"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.06em",
+        "letterSpacing": "0.08em",
         "textTransform": "uppercase",
-        "dropdownRadius": 10,
+        "dropdownRadius": 20,
         "dropdownShadow": "0 10px 24px rgba(0, 0, 0, 0.3)"
       },
       "taskbar": {
         "height": 40,
-        "buttonRadius": 8,
+        "buttonRadius": 14,
         "dockAlignment": "left",
-        "quickChatBorderRadius": 8
+        "quickChatBorderRadius": 14
       },
       "cameraHud": {
-        "panelRadius": 10,
-        "buttonRadius": 8,
+        "panelRadius": 20,
+        "buttonRadius": 14,
         "shadow": "0 8px 20px rgba(0, 0, 0, 0.25)"
       },
       "sweep": {
         "elbowWidth": 30,
-        "titleCapRadius": "10px",
+        "titleCapRadius": "20px",
         "accentBand": "primary",
         "showElbowBar": false
       }

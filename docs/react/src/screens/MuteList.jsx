@@ -116,7 +116,7 @@ export default function MuteList() {
     pad = "var(--ktheme-pad, 12px)",
     layoutId = V?.layoutId,
   } = useTheme();
-  const curSub = subView(state, "Mute List") || "AVATARS";
+  const curSub = subView(state, "Mute List") || "ALL";
 
   const [avatars, setAvatars] = useState(INITIAL_MUTED_AVATARS);
   const [objects, setObjects] = useState(INITIAL_MUTED_OBJECTS);
@@ -155,7 +155,7 @@ export default function MuteList() {
       icon: "shield-alert",
       kind: "BLOCK ENTITY",
       title: `Block New ${
-        type === "AVATARS"
+        type === "AVATARS" || type === "RESIDENTS" || type === "ALL"
           ? "Resident"
           : type === "OBJECTS"
             ? "Object"
@@ -259,7 +259,9 @@ export default function MuteList() {
             <Icon name="plus" size={14} />
             <span>
               BLOCK{" "}
-              {curSub === "AVATARS"
+              {curSub === "AVATARS" ||
+              curSub === "RESIDENTS" ||
+              curSub === "ALL"
                 ? "RESIDENT..."
                 : curSub === "OBJECTS"
                   ? "OBJECT..."
@@ -317,8 +319,8 @@ export default function MuteList() {
         )}
       </SurfacePanel>
 
-      {/* AVATARS SUB-VIEW */}
-      {curSub === "AVATARS" && (
+      {/* AVATARS / RESIDENTS SUB-VIEW */}
+      {(curSub === "ALL" || curSub === "RESIDENTS" || curSub === "AVATARS") && (
         <div
           style={{
             display: "flex",
@@ -485,7 +487,7 @@ export default function MuteList() {
       )}
 
       {/* OBJECTS SUB-VIEW */}
-      {curSub === "OBJECTS" && (
+      {(curSub === "ALL" || curSub === "OBJECTS") && (
         <div
           style={{
             display: "flex",
@@ -607,7 +609,7 @@ export default function MuteList() {
       )}
 
       {/* SOUNDS SUB-VIEW */}
-      {curSub === "SOUNDS" && (
+      {(curSub === "ALL" || curSub === "SOUNDS") && (
         <div
           style={{
             display: "flex",
