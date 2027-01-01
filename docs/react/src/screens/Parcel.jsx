@@ -149,7 +149,9 @@ export default function Parcel() {
       kind: "PARCEL PURCHASE",
       title: `Buy Land for L$ ${PARCEL_SALE_PRICE.toLocaleString()}`,
       body: "Confirm purchase of this 4,096 m² parcel (Land Only). Estate covenant applies upon transfer.",
-      meta: `Available Balance: L$ ${balance.toLocaleString()} · After Purchase: L$ ${(balance - PARCEL_SALE_PRICE).toLocaleString()}`,
+      meta: `Available Balance: L$ ${balance.toLocaleString()} · After Purchase: L$ ${(
+        balance - PARCEL_SALE_PRICE
+      ).toLocaleString()}`,
       buttons: [
         {
           label: `CONFIRM BUY LAND (L$ ${PARCEL_SALE_PRICE.toLocaleString()})`,
@@ -193,7 +195,9 @@ export default function Parcel() {
       kind: "PARCEL ACCESS PASS",
       title: `Buy Access Pass (L$ ${PARCEL_PASS_PRICE.toLocaleString()})`,
       body: `Grant temporary parcel entry for ${PARCEL_PASS_HOURS} hours via ParcelBuyPass.`,
-      meta: `Available Balance: L$ ${balance.toLocaleString()} · After Purchase: L$ ${(balance - PARCEL_PASS_PRICE).toLocaleString()}`,
+      meta: `Available Balance: L$ ${balance.toLocaleString()} · After Purchase: L$ ${(
+        balance - PARCEL_PASS_PRICE
+      ).toLocaleString()}`,
       buttons: [
         {
           label: `CONFIRM BUY PASS (L$ ${PARCEL_PASS_PRICE.toLocaleString()})`,
@@ -557,8 +561,7 @@ export default function Parcel() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fit, minmax(130px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     marginTop: "4px",
                   }}
@@ -673,8 +676,7 @@ export default function Parcel() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fit, minmax(160px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
                   }}
                 >
