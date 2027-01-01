@@ -757,50 +757,129 @@ export default function Login() {
           </FormField>
 
           {isGrid ? (
-            <FormField
-              label="PASSWORD"
-              autoComplete="current-password"
-              required
-              error={fieldErrors.password || undefined}
-            >
-              <FormInput
-                type="password"
-                value={state.loginPassword || ""}
-                onChange={(e) => {
-                  if (fieldErrors.password) {
-                    setFieldErrors((prev) => ({ ...prev, password: "" }));
+            <>
+              <FormField
+                label="PASSWORD"
+                autoComplete="current-password"
+                required
+                error={fieldErrors.password || undefined}
+              >
+                <FormInput
+                  type="password"
+                  value={state.loginPassword || ""}
+                  onChange={(e) => {
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: "" }));
+                    }
+                    actions.setLoginPassword(e.target.value);
+                  }}
+                  placeholder="••••••••"
+                  aria-label="Password"
+                  aria-invalid={
+                    Boolean(fieldErrors.password || state.loginError) ||
+                    undefined
                   }
-                  actions.setLoginPassword(e.target.value);
-                }}
-                placeholder="••••••••"
-                aria-label="Password"
-                aria-invalid={
-                  Boolean(fieldErrors.password || state.loginError) || undefined
-                }
-                aria-describedby={state.loginError ? loginErrorId : undefined}
-                style={{
-                  minHeight: "44px",
-                  height: "44px",
-                  width: "100%",
-                  boxSizing: "border-box",
-                  display: "flex",
-                  alignItems: "center",
-                  padding: `0 ${pad}`,
-                  border:
-                    "1px solid " +
-                    (fieldErrors.password || state.loginError ? V.err : V.outv),
-                  borderRadius: V.rs,
-                  background: V.bg,
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink,
-                }}
-              />
-            </FormField>
+                  aria-describedby={state.loginError ? loginErrorId : undefined}
+                  style={{
+                    minHeight: "44px",
+                    height: "44px",
+                    width: "100%",
+                    boxSizing: "border-box",
+                    display: "flex",
+                    alignItems: "center",
+                    padding: `0 ${pad}`,
+                    border:
+                      "1px solid " +
+                      (fieldErrors.password || state.loginError
+                        ? V.err
+                        : V.outv),
+                    borderRadius: V.rs,
+                    background: V.bg,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                />
+              </FormField>
+
+              <FormField
+                label="START AT"
+                description="Choose where to spawn on login"
+                id="login-start-location"
+              >
+                <FormSelect
+                  id="login-start-location"
+                  aria-describedby="login-start-location-desc"
+                  value={state.loginStartLocation || "last"}
+                  onChange={(e) =>
+                    actions.setLoginStartLocation(e.target.value)
+                  }
+                  style={{
+                    width: "100%",
+                    minHeight: "44px",
+                    height: "44px",
+                    boxSizing: "border-box",
+                    padding: `0 ${pad}`,
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: V.bg,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                    cursor: "pointer",
+                  }}
+                >
+                  <option value="last">Last location</option>
+                  <option value="home">Home</option>
+                  <option value="custom">Custom region or SLURL</option>
+                </FormSelect>
+              </FormField>
+
+              {state.loginStartLocation === "custom" ? (
+                <FormField
+                  label="CUSTOM REGION OR SLURL"
+                  description="Region name or secondlife:// SLURL"
+                  id="login-custom-start"
+                >
+                  <FormInput
+                    id="login-custom-start"
+                    value={state.loginCustomStart || ""}
+                    onChange={(e) =>
+                      actions.setLoginCustomStart(e.target.value)
+                    }
+                    placeholder="e.g. Da Boom or secondlife://Ahern/128/128/24"
+                    aria-label="Custom region or SLURL"
+                    style={{
+                      minHeight: "44px",
+                      height: "44px",
+                      width: "100%",
+                      boxSizing: "border-box",
+                      display: "flex",
+                      alignItems: "center",
+                      padding: `0 ${pad}`,
+                      border: "1px solid " + V.outv,
+                      borderRadius: V.rs,
+                      background: V.bg,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                    }}
+                  />
+                </FormField>
+              ) : null}
+            </>
           ) : null}
 
           {isMfaActive ? (
