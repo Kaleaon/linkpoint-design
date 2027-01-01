@@ -212,8 +212,17 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
       } else if (layout === "winamp") {
         expect(nav.getAttribute("data-chrome-profile")).toBe("WINAMP_CLASSIC");
         expect(expectedBar.borderTop).toContain("2px solid");
-        expect(expectedActive.borderRadius).toBe("2px");
+        expect(expectedActive.borderRadius).toBe("0px");
+        expect(activeTab.style.borderRadius).toBe("0px");
         expect(expectedActive.boxShadow).toContain("inset 0 3px 0");
+        const fallbackTab = bottomTabItemStyle(
+          { ...tokens.V, rNav: undefined },
+          tokens.LK,
+          true,
+          tokens.t.font,
+          layout
+        );
+        expect(fallbackTab.borderRadius).toBe("0px");
       } else if (layout === "pipboy") {
         expect(expectedBar.borderTop).toContain("3px solid");
         expect(expectedActive.border).toContain("2px solid");
@@ -374,8 +383,29 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         expect(win.style.backdropFilter).toContain("blur(12px)");
         expect(win.style.boxShadow).not.toBe("none");
       } else if (layout === "winamp") {
-        expect(win.style.borderRadius).toBe("2px");
+        expect(win.style.borderRadius).toBe("1px");
         expect(win.style.boxShadow).toContain("0 10px 26px");
+        const titlebarButtons = container.querySelectorAll(
+          '[data-floater-titlebar="true"] button'
+        );
+        expect(titlebarButtons.length).toBeGreaterThan(0);
+        for (const btn of titlebarButtons) {
+          expect(btn.style.borderRadius).toBe("0px");
+        }
+        const winampTokens = computeThemeTokens({
+          layout: "winamp",
+          palette: "ink",
+          screen: "Chat",
+          device: "dsk",
+          dense: false,
+          largeType: false,
+        });
+        const shadedChrome = floaterWindowChromeStyle(
+          winampTokens.V,
+          winampTokens.LK,
+          { isActive: true, isShaded: true, layoutId: "winamp" }
+        );
+        expect(shadedChrome.borderRadius).toBe("0px");
       } else if (layout === "mac_aqua") {
         const titlebar = container.querySelector(
           '[data-floater-titlebar="true"]'

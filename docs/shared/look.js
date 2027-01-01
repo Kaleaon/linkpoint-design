@@ -351,7 +351,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
   const bevel = isWinamp
     ? {
         ...fullBorder("1px", V.outv || "rgba(255,255,255,0.20)"),
-        borderRadius: "2px",
+        borderRadius: V.rp || V.rs || "0px",
         backgroundColor: surfLowest,
         backgroundImage:
           "linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(0,0,0,.16) 100%)",
@@ -614,7 +614,7 @@ export function actionButtonStyle(V, font, a, cardKind, layoutId) {
     minHeight: "44px",
     ...borderStyle,
     borderRadius: isWinamp
-      ? "2px"
+      ? V.rControl || V.rs || "0px"
       : isMacAqua
         ? "999px"
         : isPspXmb
@@ -1062,7 +1062,7 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
       ...base,
       minHeight: "56px",
       padding: "6px 4px",
-      borderRadius: "2px",
+      borderRadius: V.rNav || V.navr || V.rs || "0px",
       border: "1px solid " + (active ? V.pri : V.outv),
       backgroundColor: active ? V.priC : V.surf,
       backgroundImage: active
@@ -1199,7 +1199,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
   if (profile === "WINAMP_CLASSIC") {
     return {
       border: "2px solid " + (isActive ? V.pri : V.outv),
-      borderRadius: "2px",
+      borderRadius: isShaded ? V.rs || "0px" : V.rp || V.rs || "0px",
       boxShadow: isActive
         ? "0 10px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.70)"
         : "0 4px 14px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.60)",
