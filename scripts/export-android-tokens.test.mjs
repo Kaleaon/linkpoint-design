@@ -1220,7 +1220,9 @@ describe("Android schema v6 token exporter", () => {
     assert.ok(
       decoSurfaceLum <=
         deco.wearableAdaptation.surfaceElevationBounds.maxLuminance,
-      `Art Deco wearable surface luminance ${decoSurfaceLum.toFixed(4)} exceeds 0.06`
+      `Art Deco wearable surface luminance ${decoSurfaceLum.toFixed(
+        4
+      )} exceeds 0.06`
     );
     const decoOutlineContrast = contrastRatio(
       deco.wearableAdaptation.derivedDarkTokens.outline,
@@ -1228,7 +1230,9 @@ describe("Android schema v6 token exporter", () => {
     );
     assert.ok(
       decoOutlineContrast >= 3.0,
-      `Art Deco wearable outline contrast ${decoOutlineContrast.toFixed(2)}:1 < 3.0:1`
+      `Art Deco wearable outline contrast ${decoOutlineContrast.toFixed(
+        2
+      )}:1 < 3.0:1`
     );
     const decoAodTextContrast = contrastRatio(
       deco.wearableAdaptation.ambientAod.textHex,
@@ -1236,7 +1240,9 @@ describe("Android schema v6 token exporter", () => {
     );
     assert.ok(
       decoAodTextContrast >= 4.5,
-      `Art Deco AOD textHex contrast ${decoAodTextContrast.toFixed(2)}:1 < 4.5:1`
+      `Art Deco AOD textHex contrast ${decoAodTextContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
     );
     const decoAodAccentContrast = contrastRatio(
       deco.wearableAdaptation.ambientAod.accentHex,
@@ -1244,7 +1250,9 @@ describe("Android schema v6 token exporter", () => {
     );
     assert.ok(
       decoAodAccentContrast >= 4.5,
-      `Art Deco AOD accentHex contrast ${decoAodAccentContrast.toFixed(2)}:1 < 4.5:1`
+      `Art Deco AOD accentHex contrast ${decoAodAccentContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
     );
 
     // Verify paired light palette preserves darkCounterpartId and null derivedDarkTokens
@@ -1264,8 +1272,7 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(validateAndroidTokenBundle(missingWearable).valid, false);
 
     const badAodRatio = structuredClone(bundle);
-    badAodRatio.palettes[0].wearableAdaptation.ambientAod.maxOnPixelRatio =
-      0.25;
+    badAodRatio.palettes[0].wearableAdaptation.ambientAod.maxOnPixelRatio = 0.25;
     assert.equal(validateAndroidTokenBundle(badAodRatio).valid, false);
 
     const nonBlackCanvas = structuredClone(bundle);

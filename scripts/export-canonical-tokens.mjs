@@ -1014,7 +1014,9 @@ function requireNumberInRange(
 ) {
   const num = requireFiniteNumber(rawValue, label);
   if (integer && !Number.isInteger(num)) {
-    throw new Error(`Expected integer for ${label}: ${JSON.stringify(rawValue)}`);
+    throw new Error(
+      `Expected integer for ${label}: ${JSON.stringify(rawValue)}`
+    );
   }
   if (num < min || num > max) {
     throw new Error(
@@ -1133,7 +1135,9 @@ export function convertWearableAdaptation(
     const surfLum = lum(derivedDarkTokens.surface);
     if (surfLum > maxLuminance) {
       throw new Error(
-        `Invalid ${label}.derivedDarkTokens.surface (${derivedDarkTokens.surface}): luminance ${surfLum.toFixed(
+        `Invalid ${label}.derivedDarkTokens.surface (${
+          derivedDarkTokens.surface
+        }): luminance ${surfLum.toFixed(
           4
         )} exceeds surfaceElevationBounds.maxLuminance (${maxLuminance})`
       );
