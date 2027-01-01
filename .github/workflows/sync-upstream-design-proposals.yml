@@ -88,9 +88,11 @@ jobs:
             BRANCH="sync/upstream-${TARGET}"
             if [ "$TARGET" = "linkpoint-android" ]; then
               OUTPUT_FILE="docs/upstream-android-design-todo.md"
+              STATE_FILE="tools/sync-state-android.json"
               LABEL="Linkpoint-Android"
             else
               OUTPUT_FILE="docs/upstream-apple-design-todo.md"
+              STATE_FILE="tools/sync-state-apple.json"
               LABEL="Linkpoint-Apple"
             fi
 
@@ -101,13 +103,13 @@ jobs:
 
             python3 tools/sync_todos.py "${ARGS[@]}"
 
-            if git diff --quiet -- "$OUTPUT_FILE" && [ -z "$(git ls-files --others --exclude-standard -- "$OUTPUT_FILE")" ]; then
+            if git diff --quiet -- "$OUTPUT_FILE" "$STATE_FILE" && [ -z "$(git ls-files --others --exclude-standard -- "$OUTPUT_FILE" "$STATE_FILE")" ]; then
               echo "No new upstream design proposals for ${TARGET}."
               continue
             fi
 
             git checkout -B "$BRANCH"
-            git add "$OUTPUT_FILE"
+            git add "$OUTPUT_FILE" "$STATE_FILE"
             git commit -m "chore(design): capture upstream design proposals from ${LABEL}" \
               -m "Design-Sync-Origin: linkpoint-design" \
               -m "Design-Sync-Direction: upstream" \
