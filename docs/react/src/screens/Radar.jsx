@@ -575,7 +575,9 @@ export default function Radar() {
                         style={{
                           display: "flex",
                           flexWrap: "wrap",
-                          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                          gap: `calc(${
+                            LK?.gap || "var(--ktheme-gap, 8px)"
+                          } * 0.5)`,
                           marginTop: "4px",
                         }}
                       >

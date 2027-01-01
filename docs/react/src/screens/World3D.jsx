@@ -7,6 +7,7 @@ import { navActive } from "../theme/look.js";
 import { HUDS, TARGETS, CSUB, subView, setSub } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import DirectionalPad from "../components/DirectionalPad.jsx";
 import RadialPieMenu, {
   RADIAL_PIE_GEOMETRY,
 } from "../components/RadialPieMenu.jsx";
@@ -122,6 +123,16 @@ export default function World3D() {
   );
   const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
+  const [openHudPadId, setOpenHudPadId] = useState(null);
+  const hudToggleRefs = useRef(new Map());
+  const closeHudPad = (id, restoreFocus = false) => {
+    setOpenHudPadId(null);
+    if (restoreFocus && id) {
+      requestAnimationFrame(() => {
+        hudToggleRefs.current.get(id)?.focus();
+      });
+    }
+  };
   const isTabletViewport =
     state.device === "tab" ||
     state.device === "desk" ||
@@ -1148,9 +1159,11 @@ export default function World3D() {
       {hudPanels.map((h) => {
         const p = state.hudPos[h.id] || { x: h.x, y: h.y };
         const n = HUD_CELLS[h.kind] || 4;
+        const isPadOpen = openHudPadId === h.id;
         return (
           <div
             key={h.id}
+            data-hud-panel={h.id}
             onPointerDown={(e) => actions.hudDrag(h.id, e)}
             onKeyDown={(e) => actions.hudNudge(h.id, e)}
             tabIndex={0}
@@ -1161,7 +1174,7 @@ export default function World3D() {
               left: p.x + "px",
               top: p.y + "px",
               width: h.w + "px",
-              zIndex: 6,
+              zIndex: isPadOpen ? 20 : 6,
               background: "rgba(0, 0, 0, .34)",
               border: "1px solid " + V.pri,
               borderRadius: V.rs,
@@ -1200,17 +1213,60 @@ export default function World3D() {
                 {h.name}
               </span>
               <KInteractive
+                ref={(el) => {
+                  if (el) {
+                    hudToggleRefs.current.set(h.id, el);
+                  } else {
+                    hudToggleRefs.current.delete(h.id);
+                  }
+                }}
+                as="button"
+                data-testid={`hud-move-toggle-${h.id}`}
+                aria-expanded={isPadOpen}
+                aria-haspopup="dialog"
+                label={`Move ${h.name} panel`}
+                aria-label={`Move ${h.name} panel`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenHudPadId((cur) => (cur === h.id ? null : h.id));
+                }}
+                style={{
+                  width:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  height:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  flex: "none",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  position: "relative",
+                  borderRadius: V.rs,
+                }}
+              >
+                <Icon name="move" size={12} />
+              </KInteractive>
+              <KInteractive
                 as="button"
                 label={`Close ${h.name}`}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (openHudPadId === h.id) {
+                    setOpenHudPadId(null);
+                  }
                   actions.toggleHud(h.id);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     e.stopPropagation();
+                    if (openHudPadId === h.id) {
+                      setOpenHudPadId(null);
+                    }
                     actions.toggleHud(h.id);
                   }
                 }}
@@ -1233,6 +1289,111 @@ export default function World3D() {
                 <Icon name="x" size={12} />
               </KInteractive>
             </div>
+            {isPadOpen && (
+              <div
+                role="dialog"
+                aria-label={`${h.name} position controls`}
+                data-testid={`hud-move-popover-${h.id}`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeHudPad(h.id, true);
+                  }
+                }}
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  right: 0,
+                  marginTop: `calc(${
+                    LK?.gap || "var(--ktheme-gap, 8px)"
+                  } * 0.5)`,
+                  zIndex: 25,
+                  padding: `calc(${pad} * 0.5)`,
+                  background: V.surf,
+                  color: V.ink,
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  boxShadow: "0 6px 18px rgba(0, 0, 0, .5)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                  }}
+                >
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
+                      letterSpacing: ".08em",
+                      color: V.ink2,
+                    }}
+                  >
+                    MOVE HUD
+                  </span>
+                  <KInteractive
+                    as="button"
+                    label={`Close ${h.name} move controls`}
+                    aria-label={`Close ${h.name} move controls`}
+                    onClick={() => closeHudPad(h.id, true)}
+                    style={{
+                      width:
+                        V.touchTargetMinDesktop ||
+                        "var(--ktheme-touch-target-min-desktop, 24px)",
+                      height:
+                        V.touchTargetMinDesktop ||
+                        "var(--ktheme-touch-target-min-desktop, 24px)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      color: V.ink2,
+                      borderRadius: V.rs,
+                    }}
+                  >
+                    <Icon name="x" size={11} />
+                  </KInteractive>
+                </div>
+                <DirectionalPad
+                  groupLabel={`Move ${h.name} panel`}
+                  testIdPrefix={`hud-pad-${h.id}`}
+                  gap={`calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`}
+                  onUp={(e) =>
+                    actions.hudMoveBy?.(h.id, 0, -20, e.currentTarget)
+                  }
+                  onDown={(e) =>
+                    actions.hudMoveBy?.(h.id, 0, 20, e.currentTarget)
+                  }
+                  onLeft={(e) =>
+                    actions.hudMoveBy?.(h.id, -20, 0, e.currentTarget)
+                  }
+                  onRight={(e) =>
+                    actions.hudMoveBy?.(h.id, 20, 0, e.currentTarget)
+                  }
+                  onReset={(e) => actions.hudReset?.(h.id, e.currentTarget)}
+                  labels={{
+                    up: `Move ${h.name} up`,
+                    down: `Move ${h.name} down`,
+                    left: `Move ${h.name} left`,
+                    right: `Move ${h.name} right`,
+                    reset: `Reset ${h.name} position`,
+                  }}
+                />
+              </div>
+            )}
             <div
               style={{
                 display: "grid",
