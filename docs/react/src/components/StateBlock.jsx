@@ -32,6 +32,8 @@ export class GlobalErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
+          role="alert"
+          aria-atomic="true"
           style={{
             flex: 1,
             minHeight: 0,
@@ -45,6 +47,7 @@ export class GlobalErrorBoundary extends Component {
           }}
         >
           <div
+            aria-hidden="true"
             style={{
               width: "62px",
               height: "62px",
@@ -60,6 +63,20 @@ export class GlobalErrorBoundary extends Component {
             }}
           >
             <Icon name="alert-triangle" size={28} />
+          </div>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "sans-serif",
+              }),
+              letterSpacing: ".18em",
+              color: "var(--ktheme-err, #FF6C6C)",
+            }}
+          >
+            Error:
           </div>
           <div
             style={{
@@ -157,6 +174,8 @@ export default function StateBlock() {
   return (
     <div
       data-testid="state-block"
+      role={isError ? "alert" : "status"}
+      aria-atomic="true"
       style={{
         flex: 1,
         minHeight: "320px",
@@ -177,6 +196,7 @@ export default function StateBlock() {
         <CrystalLoader />
       ) : (
         <div
+          aria-hidden="true"
           style={{
             width: "62px",
             height: "62px",
@@ -193,6 +213,22 @@ export default function StateBlock() {
           <Icon name={condPack.icon} size={26} />
         </div>
       )}
+      {isError ? (
+        <div
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".18em",
+            color: V.err,
+          }}
+        >
+          Error:
+        </div>
+      ) : null}
       <div
         style={{
           ...createTypographyStyle({

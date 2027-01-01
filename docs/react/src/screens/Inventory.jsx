@@ -15,6 +15,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import FormInput from "../components/FormInput.jsx";
 import { getTrashDescendantNames } from "../hooks/useAppState.js";
@@ -41,6 +42,10 @@ export default function Inventory() {
   const isGrid = viewMode === "grid";
 
   const isLoading = state?.cond === "loading";
+  const isInventoryError =
+    !isLoading &&
+    (state.asyncQueryState?.inventory?.status === "timeout" ||
+      state.asyncQueryState?.inventory?.status === "error");
 
   const invToolStyle = {
     flex: "none",
@@ -409,68 +414,16 @@ export default function Inventory() {
           background: bleed ? V.bg : "transparent",
         }}
       >
-        {isLoading || state.asyncQueryState?.inventory?.status === "loading" ? (
-          <SkeletonTree style={{ minHeight: "320px" }} />
-        ) : state.asyncQueryState?.inventory?.status === "timeout" ||
-          state.asyncQueryState?.inventory?.status === "error" ? (
-          <SurfacePanel
-            accent={V.err || "#FF6C6C"}
-            pad="20px 16px"
-            style={{
-              margin: "16px",
-              background: V.surf2,
-              textAlign: "center",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            }}
-          >
-            <div
-              style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: V.rs,
-                border: "1px solid " + (V.err || "#FF6C6C"),
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: V.err || "#FF6C6C",
-              }}
-            >
-              <Icon name="package-x" size={22} />
-            </div>
-            <div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-medium, 14px)",
-                    lineHeight: "1.3",
-                    family: t.dfont,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                INVENTORY FETCH TIMEOUT
-              </div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.5",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  marginTop: "4px",
-                  maxWidth: "280px",
-                }}
-              >
-                Asset server timeout while loading resident inventory. Managed
-                async query recovery injected.
-              </div>
-            </div>
+        <StatusBanner
+          id="inventory-error-banner"
+          variant="panel"
+          severity="error"
+          active={isInventoryError}
+          icon="package-x"
+          title="INVENTORY FETCH TIMEOUT"
+          message="Asset server timeout while loading resident inventory. Managed async query recovery injected."
+          panelStyle={{ margin: "16px" }}
+          actions={
             <ActionButton
               variant="primary"
               label="Retry Inventory Fetch"
@@ -489,8 +442,11 @@ export default function Inventory() {
               <Icon name="refresh-cw" size={14} />
               RETRY INVENTORY FETCH
             </ActionButton>
-          </SurfacePanel>
-        ) : nodes.length === 0 && q ? (
+          }
+        />
+        {isLoading || state.asyncQueryState?.inventory?.status === "loading" ? (
+          <SkeletonTree style={{ minHeight: "320px" }} />
+        ) : isInventoryError ? null : nodes.length === 0 && q ? (
           <div
             style={{
               padding: `calc(${pad} * 2) calc(${pad} * 1.35)`,
