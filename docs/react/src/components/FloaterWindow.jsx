@@ -227,7 +227,15 @@ function FloaterWindow({
             "repeating-linear-gradient(180deg, rgba(255,255,255,.14) 0 1px, rgba(0,0,0,.05) 1px 2px)",
           boxShadow: "inset 0 1px 0 rgba(255,255,255,.50)",
         }
-      : isWinamp
+      : isTitlebarChrome
+        ? effectiveHighContrast
+          ? null
+          : {
+              backgroundImage: isActive
+                ? "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.15) 100%)"
+                : "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.12) 100%)",
+            }
+        : isWinamp
         ? {
             backgroundImage:
               "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.28) 100%)",

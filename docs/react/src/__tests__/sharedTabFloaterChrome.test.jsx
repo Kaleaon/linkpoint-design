@@ -335,7 +335,65 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
       '[data-floater-id="Chat"]'
     );
     expect(retroWin.style.boxShadow).toContain("3px 3px 0");
+    const retroActiveTitlebar = retroActive.container.querySelector(
+      '[data-floater-titlebar="true"]'
+    );
+    expect(retroActiveTitlebar.style.backgroundImage).toContain(
+      "linear-gradient(90deg,"
+    );
     retroActive.unmount();
+
+    const retroInactive = renderFloaterWithLayout("retro_os", false);
+    const retroInactiveTitlebar = retroInactive.container.querySelector(
+      '[data-floater-titlebar="true"]'
+    );
+    expect(retroInactiveTitlebar.style.backgroundImage).toContain(
+      "linear-gradient(90deg,"
+    );
+    retroInactive.unmount();
+
+    const retroHcTokens = computeThemeTokens({
+      layout: "retro_os",
+      palette: "ink",
+      screen: "Chat",
+      device: "desk",
+      dense: false,
+      largeType: false,
+    });
+    const retroHc = render(
+      <FloaterWindow
+        floater={{ id: "Chat", title: "CHAT", icon: "message-square" }}
+        rect={{ x: 20, y: 24, w: 424, h: 296 }}
+        isActive={true}
+        isTopZ={true}
+        isShaded={false}
+        zIndexOffset={1}
+        rows={null}
+        titleBarHeight={32}
+        isTitlebarChrome={true}
+        isSweepDesk={false}
+        layoutId="retro_os"
+        highContrast={true}
+        V={retroHcTokens.V}
+        t={retroHcTokens.t}
+        LK={retroHcTokens.LK}
+        ink={retroHcTokens.ink}
+        actions={{
+          flFocus: vi.fn(),
+          flMove: vi.fn(),
+          flDrag: vi.fn(),
+          flResize: vi.fn(),
+          dispatchIntent: vi.fn(),
+        }}
+      />
+    );
+    const retroHcTitlebar = retroHc.container.querySelector(
+      '[data-floater-titlebar="true"]'
+    );
+    expect(retroHcTitlebar.style.backgroundImage).not.toContain(
+      "linear-gradient"
+    );
+    retroHc.unmount();
 
     const termActive = renderFloaterWithLayout("terminal", true);
     const termWin = termActive.container.querySelector(
