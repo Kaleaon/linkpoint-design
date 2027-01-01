@@ -56,7 +56,9 @@ describe("Firestorm 6-tab Directory Search", () => {
       screen.getByRole("tab", { name: "PEOPLE" }).getAttribute("aria-selected")
     ).toBe("true");
     expect(
-      screen.getByRole("button", { name: "FRIENDS" }).getAttribute("aria-pressed")
+      screen
+        .getByRole("button", { name: "FRIENDS" })
+        .getAttribute("aria-pressed")
     ).toBe("true");
     expect(screen.getByRole("button", { name: "NEARBY" })).toBeDefined();
     expect(screen.getByRole("button", { name: "GRID" })).toBeDefined();
@@ -126,7 +128,12 @@ describe("Firestorm 6-tab Directory Search", () => {
     const runAsyncQuery = vi.fn();
     const { unmount } = render(
       <AppProvider
-        initialState={{ layout: "terminal", palette: "ink", device: "and", screen: "Search" }}
+        initialState={{
+          layout: "terminal",
+          palette: "ink",
+          device: "and",
+          screen: "Search",
+        }}
       >
         <OverrideApp statePatch={{ searchTab: "PLACES", cond: "loading" }}>
           <ThemeProvider>
@@ -140,7 +147,12 @@ describe("Firestorm 6-tab Directory Search", () => {
 
     render(
       <AppProvider
-        initialState={{ layout: "terminal", palette: "ink", device: "and", screen: "Search" }}
+        initialState={{
+          layout: "terminal",
+          palette: "ink",
+          device: "and",
+          screen: "Search",
+        }}
       >
         <OverrideApp
           statePatch={{
