@@ -23,7 +23,8 @@
     "peopleFriends",
     "areaSearchFilters",
     "appearanceEditors",
-    "eepEditor"
+    "eepEditor",
+    "parcelEstateAdmin"
   ],
   "properties": {
     "$schema": {
@@ -833,6 +834,64 @@
           "const": true
         },
         "showModifiedBadges": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "parcelEstateAdmin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "dangerSections",
+        "dangerSectionsDefaultCollapsed",
+        "showCountBadges",
+        "showActiveOverrideBadges",
+        "keepApplyActionPairedWithSection"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dangerSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dangerSectionsDefaultCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "showCountBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "showActiveOverrideBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "keepApplyActionPairedWithSection": {
           "type": "boolean",
           "const": true
         }

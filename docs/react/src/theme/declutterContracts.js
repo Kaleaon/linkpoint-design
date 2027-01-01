@@ -158,6 +158,32 @@ export function isEepSectionDefaultExpanded(groupId) {
 }
 
 /**
+ * Default expanded state for a Parcel or Estate admin accordion section.
+ * Primary summary sections stay expanded; secondary and danger sections start collapsed.
+ */
+export function isParcelEstateSectionDefaultExpanded(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.parcelEstateAdmin;
+  if (!cfg) return false;
+  if (
+    (cfg.dangerSections || []).includes(sectionId) &&
+    cfg.dangerSectionsDefaultCollapsed
+  ) {
+    return false;
+  }
+  if ((cfg.defaultCollapsedSections || []).includes(sectionId)) return false;
+  if ((cfg.defaultExpandedSections || []).includes(sectionId)) return true;
+  return false;
+}
+
+/**
+ * Whether a Parcel or Estate admin section is classified as a danger zone.
+ */
+export function isParcelEstateDangerSection(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.parcelEstateAdmin;
+  return Boolean((cfg?.dangerSections || []).includes(sectionId));
+}
+
+/**
  * Always-visible primary section IDs for the World 3D Poser drawer.
  */
 export function getPoserDrawerAlwaysVisibleSections() {
