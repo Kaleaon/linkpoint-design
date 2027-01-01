@@ -522,6 +522,6 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
       "RecentPeopleScreen",
     ]);
     expect(catalogJson.overlayArchetypes).toHaveLength(5);
-    expect(catalogJson.androidOverlays).toHaveLength(22);
+    expect(catalogJson.androidOverlays).toHaveLength(38);
   });
 });
