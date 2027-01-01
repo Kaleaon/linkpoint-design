@@ -243,7 +243,7 @@
           "panelRadius": 4,
           "controlRadius": 4,
           "borderWidth": 1,
-          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+          "shadow": "0 12px 32px rgba(0,0,0,0.6)"
         },
         "menuBar": {
           "height": 28,
@@ -251,7 +251,7 @@
           "letterSpacing": "0.1em",
           "textTransform": "uppercase",
           "dropdownRadius": 4,
-          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+          "dropdownShadow": "0 12px 30px rgba(0,0,0,0.6)"
         },
         "taskbar": {
           "height": 40,
@@ -262,7 +262,7 @@
         "cameraHud": {
           "panelRadius": 4,
           "buttonRadius": 4,
-          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+          "shadow": "0 8px 20px rgba(0,0,0,0.5)"
         },
         "sweep": {
           "elbowWidth": 28,
@@ -403,7 +403,7 @@
           "headerStyle": "geometric-stepped",
           "cornerStyle": "sharp",
           "panelRadius": 0,
-          "controlRadius": 4,
+          "controlRadius": 0,
           "borderWidth": 1,
           "shadow": "0 14px 36px rgba(0,0,0,0.5)"
         },
@@ -412,23 +412,23 @@
           "fontSize": 11,
           "letterSpacing": "0.08em",
           "textTransform": "uppercase",
-          "dropdownRadius": 6,
+          "dropdownRadius": 0,
           "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
         },
         "taskbar": {
           "height": 40,
-          "buttonRadius": 4,
+          "buttonRadius": 0,
           "dockAlignment": "left",
-          "quickChatBorderRadius": 4
+          "quickChatBorderRadius": 0
         },
         "cameraHud": {
-          "panelRadius": 6,
-          "buttonRadius": 4,
+          "panelRadius": 0,
+          "buttonRadius": 0,
           "shadow": "0 8px 20px rgba(0,0,0,0.3)"
         },
         "sweep": {
           "elbowWidth": 30,
-          "titleCapRadius": "4px",
+          "titleCapRadius": "0px",
           "accentBand": "primary",
           "showElbowBar": false
         }
@@ -514,7 +514,7 @@
           "panelRadius": 2,
           "controlRadius": 2,
           "borderWidth": 1.5,
-          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+          "shadow": "0 12px 32px rgba(0,0,0,0.6)"
         },
         "menuBar": {
           "height": 28,
@@ -522,7 +522,7 @@
           "letterSpacing": "0.1em",
           "textTransform": "uppercase",
           "dropdownRadius": 2,
-          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+          "dropdownShadow": "0 12px 30px rgba(0,0,0,0.6)"
         },
         "taskbar": {
           "height": 40,
@@ -533,7 +533,7 @@
         "cameraHud": {
           "panelRadius": 2,
           "buttonRadius": 2,
-          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+          "shadow": "0 8px 20px rgba(0,0,0,0.5)"
         },
         "sweep": {
           "elbowWidth": 28,
@@ -881,7 +881,7 @@
       "headLook": "stack",
       "segLook": "fill",
       "shadowPolicy": "elevated",
-      "sliderTrackStyle": "SHARP",
+      "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "COMPACT_STRIP",
       "previewCardChrome": "STANDARD",
       "description": "Ultra-slim spatial dock and rail with tight chrome and compact spacing to maximize world area.",
@@ -947,7 +947,7 @@
           "panelRadius": 6,
           "controlRadius": 4,
           "borderWidth": 1,
-          "shadow": "0 14px 36px rgba(0,0,0,0.5)"
+          "shadow": "0 14px 36px rgba(0, 0, 0, 0.5)"
         },
         "menuBar": {
           "height": 28,
@@ -955,7 +955,7 @@
           "letterSpacing": "0.08em",
           "textTransform": "uppercase",
           "dropdownRadius": 6,
-          "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
+          "dropdownShadow": "0 12px 28px rgba(0, 0, 0, 0.4)"
         },
         "taskbar": {
           "height": 40,
@@ -966,7 +966,7 @@
         "cameraHud": {
           "panelRadius": 6,
           "buttonRadius": 4,
-          "shadow": "0 8px 20px rgba(0,0,0,0.3)"
+          "shadow": "0 8px 20px rgba(0, 0, 0, 0.3)"
         },
         "sweep": {
           "elbowWidth": 30,
@@ -974,6 +974,46 @@
           "accentBand": "primary",
           "showElbowBar": false
         }
+      },
+      "stargateTelemetry": {
+        "chevronCount": 7,
+        "chevronNarrowWidthThresholdDp": 140,
+        "chevronFullPreferredGapDp": 6,
+        "chevronNarrowMinGapDp": 2,
+        "chevronNarrowMaxGapDp": 3,
+        "chevronTipMaxWidthRatio": 0.22,
+        "chevronTipMaxHeightRatio": 0.4,
+        "chevronMaxTipDp": 4,
+        "chevronMinStripHeightDp": 10,
+        "chevronAccentPreferredGapDp": 4,
+        "chevronAccentMaxTipDp": 2.5,
+        "chevronAccentTipMaxWidthRatio": 0.25,
+        "notchCount": 3,
+        "notchMinSurfaceWidthDp": 64,
+        "notchMinSurfaceHeightDp": 20,
+        "notchWidthDp": 8,
+        "notchHeightDp": 2.5,
+        "notchGapDp": 4,
+        "notchTipInsetDp": 2,
+        "notchCenterAlpha": 1.0,
+        "notchSideAlpha": 0.72,
+        "headerCompactInlineMinWidthDp": 480,
+        "headerCompactInlineWideWidthDp": 600,
+        "headerCompactInlineStripWideWidthDp": 112,
+        "headerCompactInlineStripCompactWidthDp": 92,
+        "headerCompactInlineStripHeightDp": 10,
+        "headerCompactInlineReadoutMaxWidthDp": 56,
+        "headerCompactHairlineStripMaxWidthDp": 112,
+        "headerCompactHairlineStripHeightDp": 6,
+        "headerFullStripMaxWidthDp": 168,
+        "headerFullStripHeightDp": 10,
+        "desktopMenuStripWideWidthDp": 96,
+        "desktopMenuReadoutBreakpointDp": 960,
+        "desktopMenuMediumBreakpointDp": 700,
+        "desktopMenuStripMinBreakpointDp": 560,
+        "desktopMenuStripMediumWidthDp": 76,
+        "desktopMenuStripCompactWidthDp": 64,
+        "desktopMenuReadoutMaxWidthDp": 224
       }
     },
     {
@@ -1222,10 +1262,7 @@
     "description": "Auto-migrated schema v2 theme object",
     "author": "Ktheme Migration",
     "version": "1.0.0",
-    "tags": [
-      "migrated",
-      "minimum-metadata:20"
-    ],
+    "tags": ["migrated", "minimum-metadata:20"],
     "createdAt": "2026-10-04T19:40:09.623Z",
     "updatedAt": "2026-10-04T19:40:09.623Z"
   },

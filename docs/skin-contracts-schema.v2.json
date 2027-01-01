@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v2.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical skin-control, chamfer, contrast, adaptive layout, and AGSL shader contracts schema (v2)",
-  "description": "Schema for docs/skin-contracts.v2.json: extends v1 with all 6 SkinControlProfile axes (96 variants), per-pack NavChrome controlProfile mappings (including LIQUID_GLASS high-contrast frosted downgrade), ChamferMode geometry and cut/tick stroke bounds, controlBorderFloorPolicy, searchInputPreset, inlineStatusBanner, tactileBevelSurfaces, themeContrastPolicies, controlSemantics, and adaptiveLayouts.",
+  "description": "Schema for docs/skin-contracts.v2.json: extends v1 with all 6 SkinControlProfile axes (97 variants), per-pack NavChrome controlProfile mappings (including LIQUID_GLASS high-contrast frosted downgrade), ChamferMode geometry and cut/tick stroke bounds, controlBorderFloorPolicy, searchInputPreset, inlineStatusBanner, tactileBevelSurfaces, themeContrastPolicies, controlSemantics, and adaptiveLayouts.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -431,6 +431,21 @@
       "type": "integer",
       "const": 2
     },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|unknown)$",
+      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA stamped on exported/synced bundles."
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional deterministic SHA-256 digest of the canonical contract payload (excluding provenance fields)."
+    },
+    "sourceContentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional upstream SHA-256 content hash stamped on exported/synced bundles."
+    },
     "metadata": {
       "type": "object",
       "additionalProperties": false,
@@ -658,7 +673,7 @@
         },
         "SkinProgressStyle": {
           "type": "array",
-          "minItems": 10,
+          "minItems": 11,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/chromeEnumEntry"
