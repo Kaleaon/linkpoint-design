@@ -1366,7 +1366,7 @@ function StackHead({
                   padding: "3px 6px",
                   background: V.bg,
                   border: "1px solid " + V.outv,
-                  borderRadius: "2px",
+                  borderRadius: V.rs || "0px",
                   boxShadow: "inset 0 1px 3px rgba(0,0,0,.6)",
                 }
               : null),

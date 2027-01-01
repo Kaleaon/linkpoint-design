@@ -12,7 +12,11 @@ import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
 import { ratio } from "../theme/color.js";
-import { panelLook, resolveChromeProfile } from "../theme/look.js";
+import {
+  actionButtonStyle,
+  panelLook,
+  resolveChromeProfile,
+} from "../theme/look.js";
 import DeviceFrame from "../components/DeviceFrame.jsx";
 import Header from "../components/Header.jsx";
 import RailNav from "../components/RailNav.jsx";
@@ -550,9 +554,26 @@ describe("Shared layout surface primitives contract", () => {
       expect(resolveChromeProfile("winamp", winamp.LK, winamp.V)).toBe(
         "WINAMP_CLASSIC"
       );
-      expect(winampPanel.borderRadius).toBe("2px");
+      expect(winampPanel.borderRadius).toBe(winamp.V.rp);
+      expect(winampPanel.borderRadius).toBe("1px");
       expect(winampPanel).not.toEqual(retroPanel);
       expect(winampPanel.boxShadow).toContain("inset 0 2px 4px");
+
+      const winampAction = actionButtonStyle(
+        winamp.V,
+        winamp.LK,
+        winamp.t.font,
+        { primary: true, layoutId: "winamp" }
+      );
+      expect(winampAction.borderRadius).toBe("0px");
+
+      const winampActionFallback = actionButtonStyle(
+        { ...winamp.V, rControl: undefined },
+        winamp.LK,
+        winamp.t.font,
+        { primary: false, layoutId: "winamp" }
+      );
+      expect(winampActionFallback.borderRadius).toBe("0px");
 
       const compact = getTokens("compact");
       const compactPanel = panelLook(
@@ -687,6 +708,13 @@ describe("Shared layout surface primitives contract", () => {
           headerEl,
           `${layoutId} should render header with data-header-profile=${profile}`
         ).toBeTruthy();
+        if (layoutId === "winamp") {
+          const ledReadout = Array.from(headerEl.querySelectorAll("div")).find(
+            (el) => el.style.boxShadow.includes("inset 0 1px 3px")
+          );
+          expect(ledReadout).toBeTruthy();
+          expect(ledReadout.style.borderRadius).toBe("0px");
+        }
         unmount();
       }
     });
