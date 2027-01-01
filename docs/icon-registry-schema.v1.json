@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/icon-registry-schema.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical semantic icon registry schema (v1)",
-  "description": "Schema for docs/icon-registry.v1.json: maps web Lucide icon names used via docs/react/src/components/Icon.jsx to canonical semantic keys, stroke guidance, Android Material ImageVector equivalents, and Android system vector drawables.",
+  "description": "Schema for docs/icon-registry.v1.json: maps web Lucide icon names used via docs/react/src/components/Icon.jsx to canonical semantic keys, stroke guidance, Android Material ImageVector equivalents, Android system vector drawables, and Apple SF Symbol mappings.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -41,7 +41,8 @@
           "required": ["webIconComponent", "androidDrawablesDir"],
           "properties": {
             "webIconComponent": { "type": "string", "minLength": 1 },
-            "androidDrawablesDir": { "type": "string", "minLength": 1 }
+            "androidDrawablesDir": { "type": "string", "minLength": 1 },
+            "appleIconRegistry": { "type": "string", "minLength": 1 }
           }
         }
       }
@@ -69,6 +70,49 @@
         "strokeLineJoin": {
           "type": "string",
           "enum": ["round", "miter", "bevel"]
+        },
+        "wearable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minOpticalSizeDp",
+            "maxOpticalSizeDp",
+            "complicationSizeDp",
+            "tileIconSizeDp",
+            "monochromeStrokeWidth",
+            "minTouchTargetDp"
+          ],
+          "properties": {
+            "minOpticalSizeDp": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 24
+            },
+            "maxOpticalSizeDp": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 24
+            },
+            "complicationSizeDp": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 20
+            },
+            "tileIconSizeDp": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 20
+            },
+            "monochromeStrokeWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.5
+            },
+            "minTouchTargetDp": {
+              "type": "number",
+              "minimum": 48
+            }
+          }
         }
       }
     },
@@ -173,10 +217,47 @@
             "type": ["string", "null"],
             "pattern": "^ic_[a-z0-9_]+$"
           },
+          "wearable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "opticalSizeDp",
+              "monochrome",
+              "complicationEligible",
+              "tileEligible",
+              "sfSymbol"
+            ],
+            "properties": {
+              "opticalSizeDp": {
+                "type": "integer",
+                "minimum": 16,
+                "maximum": 20
+              },
+              "monochrome": {
+                "type": "boolean"
+              },
+              "complicationEligible": {
+                "type": "boolean"
+              },
+              "tileEligible": {
+                "type": "boolean"
+              },
+              "sfSymbol": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.]*$"
+              }
+            }
+          },
           "appleSfSymbol": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "requiresExplicitRtlFlip"],
+            "required": [
+              "name",
+              "requiresExplicitRtlFlip",
+              "minIosVersion",
+              "renderingMode",
+              "mirrorsInRtl"
+            ],
             "properties": {
               "name": {
                 "type": "string",
@@ -191,7 +272,17 @@
                 "type": "string",
                 "pattern": "^[A-Za-z]+ [0-9]+(\\.[0-9]+)*$",
                 "description": "Optional minimum Apple OS version annotation (e.g. 'iOS 17.0')."
-              }
+              },
+              "minIosVersion": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+$",
+                "description": "Minimum iOS version where this SF Symbol is available (e.g. '13.0', '14.0', '15.0', '16.0', '17.0')."
+              },
+              "renderingMode": {
+                "type": "string",
+                "enum": ["monochrome", "hierarchical", "palette", "multicolor"]
+              },
+              "mirrorsInRtl": { "type": "boolean" }
             }
           }
         }
@@ -224,7 +315,14 @@
           },
           "semanticRole": {
             "type": "string",
-            "enum": ["brand", "pip", "quick_settings", "shortcut"]
+            "enum": [
+              "brand",
+              "pip",
+              "quick_settings",
+              "shortcut",
+              "complication",
+              "tile"
+            ]
           },
           "viewportDp": {
             "type": "integer",

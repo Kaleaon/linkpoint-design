@@ -87,8 +87,16 @@ describe("MenuBar Component Accessibility & Keyboard Navigation", () => {
     const menubar = screen.getByRole("menubar", { name: "Desktop Menu Bar" });
     const headers = within(menubar).getAllByRole("menuitem");
 
-    expect(headers).toHaveLength(6);
-    const expectedLabels = ["File", "Edit", "View", "World", "Build", "Help"];
+    expect(headers).toHaveLength(7);
+    const expectedLabels = [
+      "File",
+      "Edit",
+      "View",
+      "World",
+      "Avatar",
+      "Build",
+      "Help",
+    ];
 
     headers.forEach((header, i) => {
       expect(header).toHaveTextContent(expectedLabels[i]);
@@ -110,7 +118,7 @@ describe("MenuBar Component Accessibility & Keyboard Navigation", () => {
 
     const menubar = screen.getByRole("menubar", { name: "Desktop Menu Bar" });
     const headers = within(menubar).getAllByRole("menuitem");
-    const [fileH, editH, , , , helpH] = headers;
+    const [fileH, editH, , , , , helpH] = headers;
 
     fileH.focus();
     expect(document.activeElement).toBe(fileH);
@@ -328,6 +336,28 @@ describe("MenuBar Component Accessibility & Keyboard Navigation", () => {
 
     expect(flToggleMock).toHaveBeenCalledWith("Chat");
     expect(document.activeElement).toBe(viewH);
+  });
+
+  it("exposes Avatar > Force Appearance Update (Rebake) with Ctrl+Alt+R shortcut and notifies on activation", () => {
+    const notifyMock = vi.fn();
+    render(<StatefulMenuBarWrapper customActions={{ notify: notifyMock }} />);
+
+    const avatarH = screen.getByText("Avatar");
+    fireEvent.keyDown(avatarH, { key: "ArrowDown" });
+
+    const dropdown = screen.getByRole("menu", { name: "Avatar" });
+    const rebakeText = within(dropdown).getByText(
+      "Force Appearance Update (Rebake)"
+    );
+    const rebakeItem = rebakeText.closest('[role="menuitem"]');
+    expect(rebakeItem).toHaveTextContent("Ctrl+Alt+R");
+
+    fireEvent.keyDown(rebakeItem, { key: "Enter" });
+
+    expect(notifyMock).toHaveBeenCalledWith("Requested avatar texture rebake");
+    expect(
+      screen.queryByRole("menu", { name: "Avatar" })
+    ).not.toBeInTheDocument();
   });
 
   it("returns null when isFloat is false", () => {

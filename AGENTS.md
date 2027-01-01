@@ -48,7 +48,7 @@ If an override variable is set and the target directory does not contain a valid
 
 ### 3. Parity, Catalog, Tokens & Layout Validation
 
-Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, and layout validation suite:
+Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, schema validator tests, and layout validation suite:
 
 ```bash
 npm run test:parity
@@ -62,5 +62,18 @@ check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v6.j
 node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
 check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v6.json /tmp/canonical-tokens.json
 npm run test:layouts
+npm run test:schema-validator
 node tools/validate-layouts.mjs --no-color --json-out layout-audit-report.json
+```
+
+### 4. Upstream Todo Sync (`tools/sync_todos.py`)
+
+Automated todo updates from `Kaleaon/React-Linkpoint` run via `.github/workflows/sync-react-linkpoint-todos.yml`, which opens or updates a pull request from `chore/sync-react-linkpoint-todos` into `main` using a repository-scoped GitHub App token (`TODO_SYNC_APP_CLIENT_ID` and `TODO_SYNC_APP_PRIVATE_KEY` with `contents: write` and `pull-requests: write` on `Kaleaon/linkpoint-design`) so `ci.yml`, `pr-validation.yml`, and `validation.yml` run automatically.
+
+To verify todo sync changes locally before opening or updating a pull request:
+
+```bash
+python3 tools/sync_todos.py
+pre-commit run --files docs/react-linkpoint-todo.md
+python3 -m unittest discover -s tools -p 'test_*.py' -v
 ```

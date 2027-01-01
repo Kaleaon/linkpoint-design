@@ -307,10 +307,18 @@ async function runTestSuite() {
       Objects: ["NEARBY", "INSPECT"],
       Parcel: ["GENERAL", "MEDIA"],
       Transactions: ["ALL", "PAYMENTS"],
-      "Mute List": ["AVATARS", "OBJECTS"],
+      "Mute List": ["ALL", "RESIDENTS", "OBJECTS", "SOUNDS"],
       "Offline Grid": ["STATUS", "ACCOUNT", "OAR", "ASSETS", "CACHE"],
       "Grid Console": ["ALL", "ERRORS"],
-      Search: ["FRIENDS", "NEARBY", "SEARCH"],
+      Search: [
+        "DESTINATIONS",
+        "PLACES",
+        "LAND SALES",
+        "EVENTS",
+        "GROUPS",
+        "PEOPLE",
+        "CLASSIFIEDS",
+      ],
     };
 
     for (const [screenKey, tabs] of Object.entries(expectedSubs)) {
@@ -362,7 +370,14 @@ async function runTestSuite() {
       "Parcel",
       "Transactions",
       "Mute List",
+      "Search",
     ];
+
+    assert.strictEqual(
+      FLOATERS.length,
+      20,
+      `FLOATERS must contain all 20 floater windows (including Search), found ${FLOATERS.length}`
+    );
 
     const floaterIds = FLOATERS.map((f) => f.id);
     for (const fid of requiredFloaters) {
@@ -393,7 +408,7 @@ async function runTestSuite() {
     }
     pass(
       "Desktop Floaters Model",
-      `All 19 floater windows configured with valid bounds and FBAR=26px`
+      `All ${FLOATERS.length} floater windows (including Search) configured with valid bounds and FBAR=26px`
     );
   } catch (err) {
     fail("Floaters Verification", err);
@@ -564,6 +579,10 @@ async function runTestSuite() {
       "navigation-taxonomy.v1.json",
       "declutter-contracts.v1.json",
       "declutter-contracts-schema.v1.json",
+      "wearable-component-states.v1.json",
+      "wearable-component-states-schema.v1.json",
+      "wearable-ergonomics.v1.json",
+      "wearable-ergonomics-schema.v1.json",
       "wear-companion-tokens.v1.json",
       "wear-companion-tokens-schema.v1.json",
     ]);
@@ -668,6 +687,80 @@ async function runTestSuite() {
         sharedLook[fnName],
         reactLook[fnName],
         `React look.js must re-export canonical ${fnName} from docs/shared/look.js`
+      );
+    }
+
+    // Verify shared constants and React re-exports
+    const sharedConstants = await import(toFileUrl("docs/shared/constants.js"));
+    const reactConstants = await import(
+      toFileUrl("docs/react/src/theme/constants.js")
+    );
+    const reactDialogs = await import(
+      toFileUrl("docs/react/src/theme/dialogs.js")
+    );
+    for (const symName of [
+      "DEVICES",
+      "FBAR",
+      "FLOATERS",
+      "FMENU",
+      "SCREENS",
+      "GRIDS",
+      "CBTN",
+      "CSUB",
+      "CPAD",
+      "CPADR",
+      "HUDS",
+      "HUD_DEFAULT",
+      "TARGETS",
+      "STATES",
+    ]) {
+      assert.strictEqual(
+        sharedConstants[symName],
+        reactConstants[symName],
+        `React constants.js must re-export canonical ${symName} from docs/shared/constants.js`
+      );
+    }
+    assert.strictEqual(
+      sharedConstants.DIALOGS,
+      reactDialogs.DIALOGS,
+      "React dialogs.js must re-export canonical DIALOGS from docs/shared/constants.js"
+    );
+    assert(
+      typeof sharedConstants.DIALOG_FOCUSABLE_SELECTOR === "string" &&
+        sharedConstants.DIALOG_FOCUSABLE_SELECTOR.length > 0,
+      "docs/shared/constants.js must export non-empty DIALOG_FOCUSABLE_SELECTOR"
+    );
+    assert.deepStrictEqual(
+      sharedConstants.SCREENS,
+      reactConstants.SCREEN_REGISTRY.map((s) => s.id),
+      "docs/shared/constants.js SCREENS must match SCREEN_REGISTRY order"
+    );
+    assert(
+      sharedConstants.FLOATERS.some((f) => f.id === "Search"),
+      "docs/shared/constants.js FLOATERS must include Search"
+    );
+
+    // Verify shared color helpers and React re-exports
+    const sharedColor = await import(toFileUrl("docs/shared/color.js"));
+    for (const fnName of [
+      "lumCache",
+      "lumFromRgb",
+      "lum",
+      "ratio",
+      "pickInk",
+      "parseHexRgb",
+      "rgbToHex",
+      "mixHex",
+      "hexToRgba",
+      "hexToRgb",
+      "rgbToHsl",
+      "hslToHex",
+      "ensureHuePreservingContrast",
+    ]) {
+      assert.strictEqual(
+        sharedColor[fnName],
+        colorModule[fnName],
+        `React color.js must re-export canonical ${fnName} from docs/shared/color.js`
       );
     }
 

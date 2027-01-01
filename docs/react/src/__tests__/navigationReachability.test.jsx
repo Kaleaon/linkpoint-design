@@ -354,13 +354,16 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     });
     fireEvent.click(allContactsBtn);
 
-    // Search floater is focused and renders interactive ScreenBody content
+    // Search floater is focused inside the single top-level main landmark and renders interactive ScreenBody content
+    const mainLandmark = screen.getByRole("main", { name: "Main Content" });
     const searchRegion = screen.getByRole("region", {
       name: "Search",
     });
     expect(searchRegion).toBeInTheDocument();
+    expect(mainLandmark).toContainElement(searchRegion);
+    expect(within(searchRegion).queryByRole("main")).not.toBeInTheDocument();
     expect(
-      within(searchRegion).getByRole("main", { name: "Main Content" })
+      within(searchRegion).getByRole("tablist", { name: "View Filters" })
     ).toBeInTheDocument();
   });
 
@@ -441,7 +444,7 @@ describe("Unified Screen Registry & Navigation Reachability", () => {
     // DESTINATIONS is an extended screen (tiered catalog) but no longer a
     // More hub destination after the People/Radar/Places/Map consolidation.
     expect(sharedWithDesign).toHaveLength(26);
-    expect(crossPlatformMobile).toHaveLength(19);
+    expect(crossPlatformMobile).toHaveLength(26);
     expect(designOnly.map((d) => d.id)).toEqual(["Login"]);
 
     // Runtime arrays match navigation-taxonomy.v1.json exactly

@@ -424,7 +424,11 @@ describe("Screen Integration: Search.jsx, Inventory.jsx, Friends.jsx", () => {
     const list = within(region).getByRole("list");
     expect(within(list).getAllByRole("listitem").length).toBeGreaterThan(0);
 
-    // Nested permission toggle buttons remain accessible
+    // Primary IM button in card header and nested permission toggle buttons remain accessible
+    expect(
+      within(list).getAllByRole("button", { name: /^Instant Message / }).length
+    ).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId("friend-card-toggle-fr-1"));
     expect(
       within(list).getAllByRole("button", { name: "Toggle see online right" })
         .length

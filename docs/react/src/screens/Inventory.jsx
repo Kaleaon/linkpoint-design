@@ -580,12 +580,12 @@ export default function Inventory() {
                     ) : n.ver ? (
                       <span
                         style={{
-                          ...createTypographyStyle(
-                            400,
-                            "var(--ktheme-font-size-2xs)",
-                            1,
-                            t.font
-                          ),
+                          ...createTypographyStyle({
+                            weight: 400,
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: 1,
+                            family: t.font,
+                          }),
                           color: n.isSelected ? V.onpriC : V.ink2,
                         }}
                       >
@@ -596,12 +596,12 @@ export default function Inventory() {
                   <span
                     style={{
                       width: "100%",
-                      ...createTypographyStyle(
-                        500,
-                        "var(--ktheme-font-size-sm)",
-                        1.25,
-                        t.font
-                      ),
+                      ...createTypographyStyle({
+                        weight: 500,
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: 1.25,
+                        family: t.font,
+                      }),
                       color: n.isSelected ? V.onpriC : V.ink,
                       overflow: "hidden",
                       whiteSpace: "nowrap",

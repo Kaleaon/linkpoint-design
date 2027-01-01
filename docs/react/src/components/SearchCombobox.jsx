@@ -23,8 +23,11 @@ export function SearchFilter({
   placeholder,
   ariaLabel,
   landmarkLabel,
-  clearable = true,
+  clearable,
   clearLabel = "Clear search",
+  controlsId,
+  activeDescendantId,
+  expanded,
   resultCount = 0,
   itemLabel = "results",
   style,
@@ -62,13 +65,26 @@ export function SearchFilter({
     return () => clearTimeout(timer);
   }, [stringValue, resultCount, itemLabel, actions]);
 
+  const isCombobox = expanded !== undefined || activeDescendantId !== undefined;
+  const isClearable =
+    clearable !== undefined ? Boolean(clearable) : !isCombobox;
+
   const restInputProps = { ...props };
   const targetAriaLabel = ariaLabel || restInputProps["aria-label"];
+  const targetControlsId = controlsId || restInputProps["aria-controls"];
+  const targetActiveDescendant =
+    activeDescendantId !== undefined
+      ? activeDescendantId
+      : restInputProps["aria-activedescendant"];
+
   delete restInputProps.controlsId;
+  delete restInputProps.activeDescendantId;
+  delete restInputProps.expanded;
   delete restInputProps["aria-label"];
   delete restInputProps["aria-controls"];
   delete restInputProps["aria-autocomplete"];
   delete restInputProps["aria-expanded"];
+  delete restInputProps["aria-activedescendant"];
   delete restInputProps.role;
 
   const candidateLandmarkLabel = itemLabel ? `Search ${itemLabel}` : "Search";
@@ -90,11 +106,21 @@ export function SearchFilter({
 
   const handleKeyDown = (e) => {
     onKeyDown?.(e);
-    if (!e.defaultPrevented && clearable && e.key === "Escape" && hasValue) {
+    if (!e.defaultPrevented && isClearable && e.key === "Escape" && hasValue) {
       e.preventDefault();
       handleClear();
     }
   };
+
+  const comboboxAriaProps = isCombobox
+    ? {
+        role: "combobox",
+        "aria-autocomplete": "list",
+        "aria-expanded": Boolean(expanded),
+        "aria-controls": targetControlsId,
+        "aria-activedescendant": targetActiveDescendant || undefined,
+      }
+    : {};
 
   return (
     <search
@@ -123,9 +149,10 @@ export function SearchFilter({
           minWidth: 0,
           ...style,
         }}
+        {...comboboxAriaProps}
         {...restInputProps}
       />
-      {clearable && hasValue ? (
+      {isClearable && hasValue ? (
         <button
           type="button"
           onClick={handleClear}
