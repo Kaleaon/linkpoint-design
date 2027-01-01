@@ -305,6 +305,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       declutter.voiceBar.hiddenSessionStates.push("connected");
       declutter.eepEditor.defaultExpandedGroups.push("sunlight_horizon");
       declutter.areaSearchFilters.defaultExpandedSections.push("objectFlags");
+      declutter.settingsPanels.subSections.controls.defaultExpandedSections.push(
+        "controls_action_wheel"
+      );
       fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
 
       const result = validateDeclutterContracts(tmpRoot);
@@ -336,6 +339,16 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           e.includes('areaSearchFilters section "objectFlags"')
         ),
         `Expected areaSearchFilters overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes(
+            'settingsPanels.subSections.controls section "controls_action_wheel"'
+          )
+        ),
+        `Expected settingsPanels.subSections.controls overlap error, got: ${result.errors.join(
           "; "
         )}`
       );
