@@ -76,12 +76,16 @@ export const PALETTE_COLOR_KEYS = [
 export const COLOR_SCHEME_OVERRIDE_KEYS = [
   "secondaryContainer",
   "onSecondaryContainer",
+  "onTertiary",
   "tertiaryContainer",
   "onTertiaryContainer",
   "errorContainer",
   "onErrorContainer",
   "surfaceVariant",
   "outline",
+  "inverseSurface",
+  "inverseOnSurface",
+  "inversePrimary",
 ];
 
 export const SURFACE_TOKEN_KEYS = [
