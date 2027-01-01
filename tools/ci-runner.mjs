@@ -265,12 +265,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -1505,9 +1502,9 @@ async function taskPaletteCheck() {
               if (!LEGACY_SEC_RAW_ALLOWLIST.has(key)) {
                 totalErrors++;
                 log(
-                  `Palette "${key}" (${
-                    p.name
-                  }): secondary token "sec" (${c.sec}) vs raw surface (${bgVal}) contrast is ${rawR.toFixed(
+                  `Palette "${key}" (${p.name}): secondary token "sec" (${
+                    c.sec
+                  }) vs raw surface (${bgVal}) contrast is ${rawR.toFixed(
                     2
                   )}:1 (required >= 4.5:1)`,
                   "error"
@@ -1524,9 +1521,9 @@ async function taskPaletteCheck() {
                 if (!LEGACY_SEC_GLOSS_ALLOWLIST.has(key)) {
                   totalErrors++;
                   log(
-                    `Palette "${key}" (${
-                      p.name
-                    }): secondary token "sec" (${c.sec}) vs gloss-composited surface (${bgVal} -> ${glossBg}) contrast is ${glossR.toFixed(
+                    `Palette "${key}" (${p.name}): secondary token "sec" (${
+                      c.sec
+                    }) vs gloss-composited surface (${bgVal} -> ${glossBg}) contrast is ${glossR.toFixed(
                       2
                     )}:1 (required >= 4.5:1)`,
                     "error"
