@@ -5,8 +5,10 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  CHECKSUMS_FILENAME,
   MANIFEST_SCHEMA_VERSION,
   REQUIRED_BUNDLE_FILES,
+  REQUIRED_CHECKSUM_FILES,
   SOURCE_REPOSITORY,
   buildReleaseBundle,
   validateReleaseTag,
@@ -46,13 +48,32 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
     assert.equal(resA.manifest.sourceRepository, SOURCE_REPOSITORY);
     assert.equal(resA.manifest.sourceCommit, FIXED_COMMIT);
 
-    for (const file of [...REQUIRED_BUNDLE_FILES, "manifest.json"]) {
+    for (const file of [
+      ...REQUIRED_BUNDLE_FILES,
+      "manifest.json",
+      CHECKSUMS_FILENAME,
+    ]) {
       const contentA = fs.readFileSync(path.join(dirA, file), "utf8");
       const contentB = fs.readFileSync(path.join(dirB, file), "utf8");
       assert.equal(
         contentA,
         contentB,
         `${file} must be deterministic byte-for-byte`
+      );
+    }
+
+    assert.equal(resA.checksumsPath, path.join(dirA, CHECKSUMS_FILENAME));
+    const checksumLines = fs
+      .readFileSync(resA.checksumsPath, "utf8")
+      .trim()
+      .split("\n");
+    assert.equal(checksumLines.length, REQUIRED_CHECKSUM_FILES.length);
+    for (let i = 0; i < REQUIRED_CHECKSUM_FILES.length; i += 1) {
+      assert.match(
+        checksumLines[i],
+        new RegExp(
+          `^[0-9a-f]{64}  ${REQUIRED_CHECKSUM_FILES[i].replace(/\./g, "\\.")}$`
+        )
       );
     }
 
@@ -111,6 +132,49 @@ test("verifyReleaseBundle detects tampered bundle files", async () => {
         e.includes("SHA-256 mismatch for screen-catalog.json")
       )
     );
+    assert.ok(
+      verify.errors.some((e) =>
+        e.includes(
+          `SHA-256 mismatch in ${CHECKSUMS_FILENAME} for screen-catalog.json`
+        )
+      )
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("verifyReleaseBundle detects missing or tampered SHA256SUMS.txt and manifest.json", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lp-release-sums-"));
+  try {
+    const { checksumsPath, manifestPath } = await buildReleaseBundle({
+      outDir: dir,
+      releaseTag: "v1.0.0",
+      sourceCommit: FIXED_COMMIT,
+      timestamp: FIXED_TIMESTAMP,
+    });
+
+    // Tampering manifest.json must be caught by SHA256SUMS.txt verification.
+    fs.appendFileSync(manifestPath, "\n");
+    const manifestTamper = verifyReleaseBundle(dir);
+    assert.equal(manifestTamper.valid, false);
+    assert.ok(
+      manifestTamper.errors.some((e) =>
+        e.includes(
+          `SHA-256 mismatch in ${CHECKSUMS_FILENAME} for manifest.json`
+        )
+      )
+    );
+
+    // Deleting SHA256SUMS.txt must fail verification.
+    fs.rmSync(checksumsPath);
+    const missingSums = verifyReleaseBundle(dir);
+    assert.equal(missingSums.valid, false);
+    assert.ok(
+      missingSums.errors.some((e) =>
+        e.includes(`Missing ${CHECKSUMS_FILENAME}`)
+      )
+    );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -132,4 +196,61 @@ test("release-design-bundles.yml configures scheduled and manual semantic releas
   assert.match(workflow, /scripts\/resolve-next-release-tag\.mjs/);
   assert.match(workflow, /--target "\$SOURCE_COMMIT"/);
   assert.match(workflow, /^permissions:\n {2}contents: read$/m);
+});
+
+test("release-design-bundles.yml splits read-only build from isolated publish with provenance and branch guards", () => {
+  const workflowPath = path.resolve(
+    path.dirname(new URL(import.meta.url).pathname),
+    "..",
+    ".github",
+    "workflows",
+    "release-design-bundles.yml"
+  );
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+
+  const buildJobStart = workflow.indexOf("  validate-and-build:");
+  const publishJobStart = workflow.indexOf("  publish:");
+  assert.ok(buildJobStart !== -1, "validate-and-build job must exist");
+  assert.ok(publishJobStart !== -1, "publish job must exist");
+  assert.ok(
+    publishJobStart > buildJobStart,
+    "publish job must follow validate-and-build"
+  );
+
+  const buildJob = workflow.slice(buildJobStart, publishJobStart);
+  const publishJob = workflow.slice(publishJobStart);
+
+  // validate-and-build must remain read-only with persist-credentials: false and branch guard
+  assert.match(buildJob, /permissions:\n {6}contents: read/);
+  assert.doesNotMatch(buildJob, /contents:\s*write/);
+  assert.match(buildJob, /persist-credentials:\s*false/);
+  assert.match(buildJob, /timeout-minutes:\s*\d+/);
+  assert.match(buildJob, /refs\/heads\/main/);
+  assert.match(buildJob, /workflow_dispatch/);
+
+  // publish must be isolated behind environment: release without checkout or npm ci
+  assert.match(publishJob, /needs:\s*\[validate-and-build\]/);
+  assert.match(publishJob, /environment:\s*release/);
+  assert.match(publishJob, /timeout-minutes:\s*\d+/);
+  assert.match(publishJob, /contents:\s*write/);
+  assert.match(publishJob, /id-token:\s*write/);
+  assert.match(publishJob, /attestations:\s*write/);
+  assert.doesNotMatch(publishJob, /actions\/checkout/);
+  assert.doesNotMatch(publishJob, /\bnpm ci\b/);
+  assert.match(
+    publishJob,
+    /uses:\s*actions\/download-artifact@[0-9a-f]{40}\s+#\s+\S+/
+  );
+  assert.match(publishJob, /sha256sum -c SHA256SUMS\.txt/);
+  assert.match(
+    publishJob,
+    /uses:\s*actions\/attest-build-provenance@[0-9a-f]{40}\s+#\s+\S+/
+  );
+  assert.match(publishJob, /dist\/release\/SHA256SUMS\.txt/);
+  assert.match(publishJob, /--verify-tag/);
+  assert.match(
+    publishJob,
+    /gh release upload "\$RELEASE_TAG" "\$\{FILES\[@\]\}" --clobber/
+  );
+  assert.match(publishJob, /secrets\.DESIGN_SYNC_DISPATCH_TOKEN/);
 });
