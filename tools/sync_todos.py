@@ -803,10 +803,15 @@ def main(argv=None):
     open_count = sum(1 for i in items if not i["done"])
     ds_open_count = sum(1 for i in items if not i["done"] and i["area"] == "design_system")
     changed = (
-        not output.exists()
-        or not state_path.exists()
-        or substance(output.read_text(encoding="utf-8")) != substance(text)
-        or substance(state_path.read_text(encoding="utf-8")) != substance(state_text)
+        (bool(items) and (not output.exists() or not state_path.exists()))
+        or (
+            output.exists()
+            and substance(output.read_text(encoding="utf-8")) != substance(text)
+        )
+        or (
+            state_path.exists()
+            and substance(state_path.read_text(encoding="utf-8")) != substance(state_text)
+        )
     )
 
     if args.dry_run:

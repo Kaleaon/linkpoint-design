@@ -389,6 +389,7 @@ export const REQUIRED_SKIN_CONTROL_ENUMS = {
     "SEGMENTED_BLOCKS",
     "SEGMENTED_PILLS",
     "CHAMFERED_HUD",
+    "STARGATE_CHEVRONS",
     "HAIRLINE_RULE",
     "SHARP_BLOCK",
     "GLASS_SPECULAR",
@@ -1553,6 +1554,27 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Settings sub-sections: expanded and collapsed sections must be disjoint for every area
+  const subSections = data.settingsPanels?.subSections || {};
+  for (const area of [
+    "graphics",
+    "hudOverlay",
+    "controls",
+    "developer",
+    "chatAndPrivacy",
+  ]) {
+    const areaCfg = subSections[area];
+    if (!areaCfg) continue;
+    const expandedSub = new Set(areaCfg.defaultExpandedSections || []);
+    for (const sec of areaCfg.defaultCollapsedSections || []) {
+      if (expandedSub.has(sec)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: settingsPanels.subSections.${area} section "${sec}" cannot be both expanded and collapsed`
+        );
+      }
+    }
+  }
+
   // EEP Editor expanded + collapsed groups must partition all 6 canonical groups
   const expandedEep = new Set(data.eepEditor?.defaultExpandedGroups || []);
   const collapsedEep = new Set(data.eepEditor?.defaultCollapsedGroups || []);
@@ -1720,6 +1742,122 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Build Studio: unique tab IDs, unique section IDs, and defaultExpandedSectionId must match defaultExpanded flags
+  const buildStudioCfg = data.buildStudio;
+  if (buildStudioCfg && Array.isArray(buildStudioCfg.tabs)) {
+    const seenTabIds = new Set();
+    const maxExpanded = buildStudioCfg.maxDefaultExpandedSectionsPerTab ?? 1;
+    for (const tab of buildStudioCfg.tabs) {
+      if (seenTabIds.has(tab.id)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: buildStudio duplicate tab id "${tab.id}"`
+        );
+      }
+      seenTabIds.add(tab.id);
+      const sections = Array.isArray(tab.sections) ? tab.sections : [];
+      const sectionIds = new Set();
+      const expandedSectionIds = [];
+      for (const sec of sections) {
+        if (sectionIds.has(sec.id)) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" duplicate section id "${sec.id}"`
+          );
+        }
+        sectionIds.add(sec.id);
+        if (sec.defaultExpanded) {
+          expandedSectionIds.push(sec.id);
+        }
+      }
+      if (expandedSectionIds.length > maxExpanded) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" has ${expandedSectionIds.length} defaultExpanded sections, exceeding maxDefaultExpandedSectionsPerTab (${maxExpanded})`
+        );
+      }
+      if (tab.defaultExpandedSectionId === null) {
+        if (expandedSectionIds.length > 0) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${
+              tab.id
+            }" has defaultExpandedSectionId=null but marks [${expandedSectionIds.join(
+              ", "
+            )}] as defaultExpanded`
+          );
+        }
+      } else {
+        if (!sectionIds.has(tab.defaultExpandedSectionId)) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" defaultExpandedSectionId "${tab.defaultExpandedSectionId}" does not match any section id`
+          );
+        }
+        if (
+          expandedSectionIds.length !== 1 ||
+          expandedSectionIds[0] !== tab.defaultExpandedSectionId
+        ) {
+          errors.push(
+            `docs/declutter-contracts.v1.json: buildStudio tab "${tab.id}" defaultExpandedSectionId "${tab.defaultExpandedSectionId}" must match the single defaultExpanded section`
+          );
+        }
+      }
+    }
+  }
+
+  // Sound controls: expanded and collapsed sections must be disjoint
+  const expandedSound = new Set(
+    data.soundControls?.defaultExpandedSections || []
+  );
+  for (const sec of data.soundControls?.defaultCollapsedSections || []) {
+    if (expandedSound.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: soundControls section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+
+  // World AO: alwaysVisibleSections and defaultCollapsedSections must be disjoint
+  const visibleAo = new Set(data.worldAo?.alwaysVisibleSections || []);
+  for (const sec of data.worldAo?.defaultCollapsedSections || []) {
+    if (visibleAo.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: worldAo section "${sec}" cannot be both always visible and default collapsed`
+      );
+    }
+  }
+
+  // Routines and Rules: expanded and collapsed sections must be disjoint
+  const expandedRoutines = new Set(
+    data.routinesAndRules?.defaultExpandedSections || []
+  );
+  for (const sec of data.routinesAndRules?.defaultCollapsedSections || []) {
+    if (expandedRoutines.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: routinesAndRules section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+
+  // Phototools sub-panels: expanded and collapsed sections must be disjoint
+  const expandedPhototools = new Set(
+    data.phototoolsSubPanels?.defaultExpandedSections || []
+  );
+  for (const sec of data.phototoolsSubPanels?.defaultCollapsedSections || []) {
+    if (expandedPhototools.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: phototoolsSubPanels section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+
+  // Vehicle HUD: compactMinWidthDp must not exceed compactMaxWidthDp
+  if (
+    typeof data.vehicleHud?.compactMinWidthDp === "number" &&
+    typeof data.vehicleHud?.compactMaxWidthDp === "number" &&
+    data.vehicleHud.compactMinWidthDp > data.vehicleHud.compactMaxWidthDp
+  ) {
+    errors.push(
+      `docs/declutter-contracts.v1.json: vehicleHud.compactMinWidthDp (${data.vehicleHud.compactMinWidthDp}) cannot exceed compactMaxWidthDp (${data.vehicleHud.compactMaxWidthDp})`
+    );
+  }
+
   // Profile quick actions: primary and overflow/moderation actions must be disjoint
   const profileQaCfg = data.profileQuickActions || {};
   const primaryProfileQa = new Set(profileQaCfg.visiblePrimaryActions || []);
@@ -1834,12 +1972,11 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
   }
 
   const merchantTemplatesCfg = data.merchantReplyTemplates || {};
-
   return {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 19,
+      contracts: 25,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -1861,6 +1998,22 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
       ).length,
+      soundControlsCollapsedSections: (
+        data.soundControls?.defaultCollapsedSections || []
+      ).length,
+      worldAoCollapsedSections: (data.worldAo?.defaultCollapsedSections || [])
+        .length,
+      routinesCollapsedSections: (
+        data.routinesAndRules?.defaultCollapsedSections || []
+      ).length,
+      phototoolsCollapsedSections: (
+        data.phototoolsSubPanels?.defaultCollapsedSections || []
+      ).length,
+      quickPrefsDeveloperOnlyKeys: (
+        data.quickPrefsGating?.developerOnlyPrefKeys || []
+      ).length,
+      vehicleHudWrappingRows: (data.vehicleHud?.wrappingActionRows || [])
+        .length,
       profileQuickActionsOverflow:
         (profileQaCfg.overflowActions || []).length +
         (profileQaCfg.overflowModerationActions || []).length,
@@ -1890,6 +2043,7 @@ const NON_PALETTE_CONTRACT_FILES = new Set([
   "skin-contracts-schema.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
+  "android-overlay-allowlist.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "declutter-contracts-schema.v1.json",
@@ -2637,7 +2791,7 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // Validate all 6 SkinControlProfile enums (96 variants) + ChamferMode (3) + v1 chromeEnums
+  // Validate all 6 SkinControlProfile enums (97 variants) + ChamferMode (3) + v1 chromeEnums
   const allRequiredV2Enums = {
     ChamferMode: REQUIRED_CHAMFER_MODES,
     ...REQUIRED_SKIN_CONTROL_ENUMS,
@@ -2671,9 +2825,9 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  if (controlVariantTotal !== 96) {
+  if (controlVariantTotal !== 97) {
     errors.push(
-      `docs/skin-contracts.v2.json: expected 96 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
+      `docs/skin-contracts.v2.json: expected 97 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
     );
   }
 

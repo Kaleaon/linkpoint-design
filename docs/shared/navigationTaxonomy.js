@@ -192,7 +192,7 @@ export const NAVIGATION_TAXONOMY = {
     {
       id: "PERFORMANCE_DECK",
       label: "Performance Deck",
-      category: "World and Assets",
+      category: "System and Account",
       platforms: ["android"],
       requiresDeveloperMode: false,
     },

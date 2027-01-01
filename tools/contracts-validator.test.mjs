@@ -107,9 +107,15 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.chromeEnumValues, 151);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.skinsV2.counts.navChrome, 21);
-    assert.equal(result.skinsV2.counts.controlVariants, 96);
+    assert.equal(result.skinsV2.counts.controlVariants, 97);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
-    assert.equal(result.declutter.counts.contracts, 19);
+    assert.equal(result.declutter.counts.contracts, 25);
+    assert.equal(result.declutter.counts.soundControlsCollapsedSections, 8);
+    assert.equal(result.declutter.counts.worldAoCollapsedSections, 4);
+    assert.equal(result.declutter.counts.routinesCollapsedSections, 4);
+    assert.equal(result.declutter.counts.phototoolsCollapsedSections, 4);
+    assert.equal(result.declutter.counts.quickPrefsDeveloperOnlyKeys, 4);
+    assert.equal(result.declutter.counts.vehicleHudWrappingRows, 2);
     assert.equal(result.declutter.counts.friendDetailSections, 6);
     assert.equal(result.declutter.counts.groupNotificationRuleSections, 4);
     assert.equal(result.declutter.counts.eventDetailOverflowActions, 4);
@@ -312,6 +318,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       declutter.voiceBar.hiddenSessionStates.push("connected");
       declutter.eepEditor.defaultExpandedGroups.push("sunlight_horizon");
       declutter.areaSearchFilters.defaultExpandedSections.push("objectFlags");
+      declutter.settingsPanels.subSections.controls.defaultExpandedSections.push(
+        "controls_action_wheel"
+      );
       fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
 
       const result = validateDeclutterContracts(tmpRoot);
@@ -343,6 +352,56 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           e.includes('areaSearchFilters section "objectFlags"')
         ),
         `Expected areaSearchFilters overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes(
+            'settingsPanels.subSections.controls section "controls_action_wheel"'
+          )
+        ),
+        `Expected settingsPanels.subSections.controls overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts optional provenance fields on declutter-contracts.v1.json and rejects buildStudio defaultExpanded mismatch", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.sourceCommit = "0123456789abcdef0123456789abcdef01234567";
+      declutter.contentHash = `sha256:${"a".repeat(64)}`;
+      declutter.sourceContentHash = `sha256:${"a".repeat(64)}`;
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const validResult = validateDeclutterContracts(tmpRoot);
+      assert.equal(
+        validResult.valid,
+        true,
+        `Expected provenance fields to validate, got: ${validResult.errors.join(
+          "; "
+        )}`
+      );
+
+      declutter.buildStudio.tabs[0].sections[1].defaultExpanded = true;
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+      const invalidResult = validateDeclutterContracts(tmpRoot);
+      assert.equal(invalidResult.valid, false);
+      assert.ok(
+        invalidResult.errors.some((e) =>
+          e.includes("exceeding maxDefaultExpandedSectionsPerTab")
+        ),
+        `Expected buildStudio maxDefaultExpandedSectionsPerTab error, got: ${invalidResult.errors.join(
           "; "
         )}`
       );
@@ -382,6 +441,70 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           )
         ),
         `Expected parcelEstateAdmin danger error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when soundControls, worldAo, routinesAndRules, phototoolsSubPanels, or vehicleHud invariants are violated", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.soundControls.defaultExpandedSections.push(
+        "ui_sounds_categories"
+      );
+      declutter.worldAo.alwaysVisibleSections.push("ao_set_management");
+      declutter.routinesAndRules.defaultExpandedSections.push(
+        "rule_guard_conditions"
+      );
+      declutter.phototoolsSubPanels.defaultExpandedSections.push(
+        "dof_rack_focus"
+      );
+      declutter.vehicleHud.compactMinWidthDp = 320;
+      declutter.vehicleHud.compactMaxWidthDp = 280;
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('soundControls section "ui_sounds_categories"')
+        ),
+        `Expected soundControls overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('worldAo section "ao_set_management"')
+        ),
+        `Expected worldAo overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('routinesAndRules section "rule_guard_conditions"')
+        ),
+        `Expected routinesAndRules overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('phototoolsSubPanels section "dof_rack_focus"')
+        ),
+        `Expected phototoolsSubPanels overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("vehicleHud.compactMinWidthDp")),
+        `Expected vehicleHud width bounds error, got: ${result.errors.join(
           "; "
         )}`
       );
@@ -919,7 +1042,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
-  it("validates live docs/skin-contracts.v2.json with all 96 control variants and 21 packs", () => {
+  it("validates live docs/skin-contracts.v2.json with all 97 control variants and 21 packs", () => {
     const result = validateSkinContractsV2(REPO_ROOT);
     assert.equal(
       result.valid,
@@ -927,7 +1050,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       `Unexpected v2 errors:\n${result.errors.join("\n")}`
     );
     assert.equal(result.counts.navChrome, 21);
-    assert.equal(result.counts.controlVariants, 96);
+    assert.equal(result.counts.controlVariants, 97);
     assert.equal(result.counts.chamferModes, 3);
     assert.equal(result.counts.shaders, 2);
     assert.equal(result.counts.surfaceTreatments, 5);
