@@ -403,4 +403,93 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     ).toBe("LCARS");
     lcarsActive.unmount();
   });
+
+  it("renders CYBERPUNK desktop floater chrome with asymmetric 8px/4px chamfers, tactical titlebar controls, SVG overlay, and 2px High Contrast floor", () => {
+    const tokens = computeThemeTokens({
+      layout: "cyberpunk",
+      palette: "cyber_ice",
+      screen: "Chat",
+      device: "desk",
+    });
+
+    const activeNormal = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: true,
+      isShaded: false,
+      layoutId: "cyberpunk",
+      highContrast: false,
+    });
+    expect(activeNormal.border).toBe(`1px solid ${tokens.V.pri}`);
+    expect(activeNormal.borderRadius).toBe("0px");
+    expect(activeNormal.clipPath).toBe(
+      "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))"
+    );
+    expect(activeNormal.boxShadow).not.toContain("0 18px 48px");
+    expect(activeNormal.boxShadow).toContain("inset 0 1px 0");
+
+    const shadedHc = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: false,
+      isShaded: true,
+      layoutId: "cyberpunk",
+      highContrast: true,
+    });
+    expect(shadedHc.border).toBe(`2px solid ${tokens.V.outv}`);
+    expect(shadedHc.borderRadius).toBe("0px");
+    expect(shadedHc.clipPath).toBe(
+      "polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))"
+    );
+    expect(shadedHc.boxShadow).toBe("none");
+
+    const actions = {
+      flFocus: vi.fn(),
+      flMove: vi.fn(),
+      flDrag: vi.fn(),
+      flResize: vi.fn(),
+      dispatchIntent: vi.fn(),
+    };
+
+    const { container, unmount } = render(
+      <FloaterWindow
+        floater={{ id: "Chat", title: "CHAT", icon: "message-square" }}
+        rect={{ x: 20, y: 24, w: 424, h: 296 }}
+        isActive={true}
+        isTopZ={true}
+        isShaded={false}
+        zIndexOffset={1}
+        rows={null}
+        titleBarHeight={26}
+        isTitlebarChrome={false}
+        isSweepDesk={false}
+        layoutId="cyberpunk"
+        highContrast={true}
+        V={tokens.V}
+        t={tokens.t}
+        LK={tokens.LK}
+        ink={tokens.ink}
+        actions={actions}
+      />
+    );
+
+    const win = container.querySelector('[data-floater-id="Chat"]');
+    expect(win.getAttribute("data-chrome-profile")).toBe("CYBERPUNK");
+    expect(win.style.clipPath).toContain("calc(100% - 8px)");
+    expect(win.style.border).toContain("2px solid");
+
+    const overlay = win.querySelector('[data-cyberpunk-tactical-frame="true"]');
+    expect(overlay).toBeTruthy();
+    expect(overlay.getAttribute("aria-hidden")).toBe("true");
+    expect(overlay.style.pointerEvents).toBe("none");
+    expect(overlay.getAttribute("data-cut-size")).toBe("8");
+    expect(overlay.getAttribute("data-stroke-width")).toBe("2");
+    expect(overlay.getAttribute("data-high-contrast")).toBe("true");
+
+    const shadeBtn = screen.getByRole("button", { name: /Shade/i });
+    const closeBtn = screen.getByRole("button", { name: /Close/i });
+    for (const btn of [shadeBtn, closeBtn]) {
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.clipPath).toContain("calc(100% - 4px)");
+      expect(btn.style.border).toContain("2px solid");
+    }
+
+    unmount();
+  });
 });
