@@ -236,7 +236,8 @@ export default function Outfits() {
   const [poseStandEnabled, setPoseStandEnabled] = useState(false);
   const [comparingBaseline, setComparingBaseline] = useState(false);
   const [hoverHeight, setHoverHeight] = useState(0);
-  const [tintHex, setTintHex] = useState("#ffffff");
+  const DEFAULT_WEARABLE_TINT_HEX = "#ffffff"; // ktheme-ignore
+  const [tintHex, setTintHex] = useState(DEFAULT_WEARABLE_TINT_HEX);
   const [sliderValues, setSliderValues] = useState(() => {
     const initial = {};
     for (const grp of APPEARANCE_SLIDER_GROUPS) {
@@ -1337,7 +1338,9 @@ export default function Outfits() {
                           style={{
                             display: "flex",
                             flexDirection: "column",
-                            gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                            gap: `calc(${
+                              LK?.gap || "var(--ktheme-gap, 8px)"
+                            } * 0.5)`,
                           }}
                         >
                           <div
@@ -1417,7 +1420,9 @@ export default function Outfits() {
                   title="HOVER HEIGHT"
                   icon="arrow-up-down"
                   hasActiveOverride={hoverNonZero}
-                  activeBadgeText={`${hoverHeight >= 0 ? "+" : ""}${hoverHeight.toFixed(2)}m`}
+                  activeBadgeText={`${
+                    hoverHeight >= 0 ? "+" : ""
+                  }${hoverHeight.toFixed(2)}m`}
                   expanded={hoverExpanded}
                   testIdPrefix="appearance-section"
                   onToggle={() =>
@@ -1476,7 +1481,9 @@ export default function Outfits() {
                   id="wearable-tint"
                   title="WEARABLE TINT"
                   icon="palette"
-                  hasActiveOverride={tintHex.toLowerCase() !== "#ffffff"}
+                  hasActiveOverride={
+                    tintHex.toLowerCase() !== DEFAULT_WEARABLE_TINT_HEX
+                  }
                   activeBadgeText={tintHex.toUpperCase()}
                   expanded={tintExpanded}
                   testIdPrefix="appearance-section"
@@ -1511,8 +1518,10 @@ export default function Outfits() {
                     </span>
                     <ActionButton
                       label="Reset wearable tint"
-                      disabled={tintHex.toLowerCase() === "#ffffff"}
-                      onClick={() => setTintHex("#ffffff")}
+                      disabled={
+                        tintHex.toLowerCase() === DEFAULT_WEARABLE_TINT_HEX
+                      }
+                      onClick={() => setTintHex(DEFAULT_WEARABLE_TINT_HEX)}
                       style={{ minHeight: "44px" }}
                     >
                       RESET
