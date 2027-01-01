@@ -210,9 +210,9 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       const overlay = screen.getByTestId("pipboy-crt-overlay");
       expect(overlay.style.backgroundImage).toContain("rgba(0, 0, 0, 0.08)");
       expect(overlay.style.pointerEvents).toBe("none");
-      const appRoot = document.getElementById("app-root");
-      expect(appRoot.getAttribute("data-card-look")).toBe("crt");
-      expect(appRoot.getAttribute("data-head-look")).toBe("stack");
+      const deviceFrame = document.querySelector(".device-frame");
+      expect(deviceFrame.getAttribute("data-card-look")).toBe("crt");
+      expect(deviceFrame.getAttribute("data-head-look")).toBe("stack");
 
       const bottomNav = screen.getByRole("navigation", {
         name: "Bottom Tabs Navigation",

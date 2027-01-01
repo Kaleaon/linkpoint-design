@@ -61,7 +61,6 @@ export default function DeviceFrame({ showSkipLink = true } = {}) {
     <ShellContext.Provider value={shellValue}>
       <div
         className="device-frame"
-        id="app-root"
         data-layout={state.layout}
         data-card-look={LK?.card}
         data-head-look={LK?.head}

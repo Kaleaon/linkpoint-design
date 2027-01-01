@@ -26,6 +26,7 @@ export function SearchFilter({
   clearable,
   clearLabel = "Clear search",
   controlsId,
+  popupRole = "listbox",
   activeDescendantId,
   expanded,
   resultCount = 0,
@@ -116,6 +117,7 @@ export function SearchFilter({
     ? {
         role: "combobox",
         "aria-autocomplete": "list",
+        "aria-haspopup": popupRole,
         "aria-expanded": Boolean(expanded),
         "aria-controls": targetControlsId,
         "aria-activedescendant": targetActiveDescendant || undefined,
