@@ -14,6 +14,7 @@ import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import Parcel from "../screens/Parcel.jsx";
 import Radar from "../screens/Radar.jsx";
 import Friends from "../screens/Friends.jsx";
+import Groups from "../screens/Groups.jsx";
 import Outfits from "../screens/Outfits.jsx";
 import { PoserDrawer } from "../components/WorldHudDrawerShell.jsx";
 import {
@@ -40,6 +41,12 @@ import {
   isOutfitsWornGroupDefaultExpanded,
   getBodyShapeHeaderActions,
   getOutfitsInspectorActions,
+  getProfileQuickActionsContract,
+  isFriendDetailSectionDefaultExpanded,
+  isFriendDetailDangerSection,
+  isGroupNotificationRuleSectionDefaultExpanded,
+  getEventDetailDialogFooterActions,
+  getMerchantReplyTemplateRowActions,
 } from "../theme/declutterContracts.js";
 
 function withProviders(ui) {
@@ -942,6 +949,109 @@ describe("Declutter Contracts v1 React Parity", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Kick resident from estate" })
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("11. Social, event, and merchant progressive-disclosure contracts", () => {
+    it("enforces overflow and accordion defaults for profile quick actions, friend detail sheet, event dialog, and merchant reply templates", () => {
+      const profileQa = getProfileQuickActionsContract();
+      expect(profileQa.maxPrimaryResidentActions).toBe(2);
+      expect(profileQa.primary).toEqual(["im", "offerTeleport"]);
+      expect(profileQa.moderationInOverflowMenu).toBe(true);
+      expect(profileQa.moderationOverflow).toEqual([
+        "blockToggle",
+        "reportAbuse",
+      ]);
+
+      expect(isFriendDetailSectionDefaultExpanded("social")).toBe(true);
+      expect(isFriendDetailSectionDefaultExpanded("utilities")).toBe(false);
+      expect(isFriendDetailSectionDefaultExpanded("moderation")).toBe(false);
+      expect(isFriendDetailSectionDefaultExpanded("permissions")).toBe(false);
+      expect(isFriendDetailSectionDefaultExpanded("aliasAndSets")).toBe(false);
+      expect(
+        isFriendDetailSectionDefaultExpanded("identityLinksAndNotes")
+      ).toBe(false);
+      expect(isFriendDetailDangerSection("moderation")).toBe(true);
+      expect(isFriendDetailDangerSection("social")).toBe(false);
+
+      const eventFooter = getEventDetailDialogFooterActions();
+      expect(eventFooter.singlePrimaryFooterRow).toBe(true);
+      expect(eventFooter.maxPrimaryFooterActions).toBe(2);
+      expect(eventFooter.primary).toEqual(["teleport", "remindMe"]);
+      expect(eventFooter.overflow).toEqual([
+        "createLandmark",
+        "saveToCalendar",
+        "showOnMap",
+        "hostProfile",
+      ]);
+
+      const merchantTemplates = getMerchantReplyTemplateRowActions();
+      expect(merchantTemplates.maxInlineRowActionButtons).toBe(1);
+      expect(merchantTemplates.rowActionTrigger).toBe("overflowMenu");
+      expect(merchantTemplates.overflow).toEqual([
+        "moveUp",
+        "moveDown",
+        "edit",
+        "delete",
+      ]);
+      expect(merchantTemplates.minTouchTargetDp).toBe(48);
+    });
+
+    it("renders Groups.jsx notification rules sheet with Delivery Mode expanded and Quiet Hours / keyword accordions collapsed by default", () => {
+      expect(
+        isGroupNotificationRuleSectionDefaultExpanded("deliveryMode")
+      ).toBe(true);
+      expect(isGroupNotificationRuleSectionDefaultExpanded("quietHours")).toBe(
+        false
+      );
+      expect(
+        isGroupNotificationRuleSectionDefaultExpanded("mutedSpamKeywords")
+      ).toBe(false);
+      expect(
+        isGroupNotificationRuleSectionDefaultExpanded("watchedKeywords")
+      ).toBe(false);
+
+      render(withProviders(<Groups />));
+
+      expect(
+        screen.queryByTestId("group-notification-rules-sheet")
+      ).not.toBeInTheDocument();
+
+      // Open rules sheet for first group
+      const rulesButtons = screen.getAllByRole("button", {
+        name: /Configure notification rules for/i,
+      });
+      expect(rulesButtons.length).toBeGreaterThan(0);
+      fireEvent.click(rulesButtons[0]);
+
+      expect(
+        screen.getByTestId("group-notification-rules-sheet")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("group-rules-section-deliveryMode")
+      ).toBeInTheDocument();
+
+      const quietToggle = screen.getByTestId("group-rules-toggle-quietHours");
+      const spamToggle = screen.getByTestId(
+        "group-rules-toggle-mutedSpamKeywords"
+      );
+      const watchedToggle = screen.getByTestId(
+        "group-rules-toggle-watchedKeywords"
+      );
+
+      expect(quietToggle).toHaveAttribute("aria-expanded", "false");
+      expect(spamToggle).toHaveAttribute("aria-expanded", "false");
+      expect(watchedToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("group-rules-active-quietHours")
+      ).toHaveTextContent("22:00 - 08:00");
+
+      // Expanding Quiet Hours reveals the schedule toggle
+      fireEvent.click(quietToggle);
+      expect(quietToggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("group-rules-quiet-hours-switch")
       ).toBeInTheDocument();
     });
   });
