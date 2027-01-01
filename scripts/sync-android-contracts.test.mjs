@@ -65,7 +65,7 @@ async function createTempRepos() {
     path.join(designRoot, "scripts", "theme-catalog-overlay.json")
   );
 
-  // Seed Android repo with exact in-sync copies of all 5 contracts
+  // Seed Android repo with exact in-sync copies of all 7 contracts
   const exportedTokens = await exportAndroidTokens({
     repoRoot: designRoot,
     includeAndroidOverrides: true,
@@ -117,7 +117,7 @@ async function createTempRepos() {
     {
       ...designSkinsV2,
       sourceCommit: "0123456789abcdef0123456789abcdef01234567",
-      contentHash: computeJsonContentHash(designSkinsV2),
+      contentHash: computeSkinContractsHash(designSkinsV2),
     }
   );
 
@@ -145,6 +145,21 @@ async function createTempRepos() {
       ...designNav,
       sourceCommit: "0123456789abcdef0123456789abcdef01234567",
       contentHash: computeJsonContentHash(designNav),
+    }
+  );
+
+  const designDeclutter = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.declutterContracts),
+    {
+      ...designDeclutter,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeSkinContractsHash(designDeclutter),
     }
   );
 
@@ -184,7 +199,7 @@ describe("sync-android-contracts", () => {
     );
   });
 
-  it("reports zero drift when all five contracts match", async () => {
+  it("reports zero drift when all seven contracts match", async () => {
     const { tmpRoot, designRoot, androidRoot } = await createTempRepos();
     try {
       const diff = await diffAndroidContracts(androidRoot, designRoot);
