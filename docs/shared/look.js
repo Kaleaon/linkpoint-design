@@ -1578,6 +1578,51 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
   };
 }
 
+export function menuDropdownChromeStyle(V, LK, options = {}) {
+  const { isSweepDesk = false, isStargateDesk = false, layoutId } = options;
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isStargate =
+    !isSweepDesk && (isStargateDesk || profile === "STARGATE_COMMAND");
+  const isLcarsSweep =
+    !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
+
+  const shadowPolicy =
+    LK?.shadowPolicy ||
+    (LK?.head === "titlebar"
+      ? "bevel"
+      : isLcarsSweep ||
+          resolvedLayoutId === "brutalist" ||
+          resolvedLayoutId === "metro" ||
+          resolvedLayoutId === "lcars"
+        ? "none"
+        : "elevated");
+
+  if (shadowPolicy === "bevel") {
+    return {
+      ...retroBevelRaised(),
+      borderRadius: "0px",
+      boxShadow:
+        "2px 2px 0 rgba(0, 0, 0, 0.45), inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(0, 0, 0, 0.28)",
+    };
+  }
+
+  return {
+    border: "1px solid " + V.pri,
+    borderRadius: isStargate ? "0px" : V.rp,
+    boxShadow:
+      isLcarsSweep || shadowPolicy === "none"
+        ? "none"
+        : "0 14px 34px rgba(0,0,0,.55)",
+    ...(isStargate
+      ? {
+          clipPath:
+            "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+        }
+      : null),
+  };
+}
+
 // Cache is reached from Settings and has no nav entry of its own, so it keeps the
 // Settings/MORE item lit rather than leaving the whole nav unhighlighted.
 export const navActive = (screen, id) =>
@@ -2431,6 +2476,7 @@ if (typeof globalThis !== "undefined") {
     bottomTabBarStyle,
     bottomTabItemStyle,
     floaterWindowChromeStyle,
+    menuDropdownChromeStyle,
     navActive,
     SLIDER_TRACK_STYLE_BUILDERS,
     sliderTrackStyle,
