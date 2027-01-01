@@ -109,7 +109,13 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
-    assert.equal(result.declutter.counts.contracts, 14);
+    assert.equal(result.declutter.counts.contracts, 20);
+    assert.equal(result.declutter.counts.soundControlsCollapsedSections, 8);
+    assert.equal(result.declutter.counts.worldAoCollapsedSections, 4);
+    assert.equal(result.declutter.counts.routinesCollapsedSections, 4);
+    assert.equal(result.declutter.counts.phototoolsCollapsedSections, 4);
+    assert.equal(result.declutter.counts.quickPrefsDeveloperOnlyKeys, 4);
+    assert.equal(result.declutter.counts.vehicleHudWrappingRows, 2);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
     assert.equal(result.motion.counts.profiles, 3);
     assert.equal(result.motion.counts.reducedMotionRules, 4);
@@ -388,6 +394,70 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           )
         ),
         `Expected parcelEstateAdmin danger error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when soundControls, worldAo, routinesAndRules, phototoolsSubPanels, or vehicleHud invariants are violated", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.soundControls.defaultExpandedSections.push(
+        "ui_sounds_categories"
+      );
+      declutter.worldAo.alwaysVisibleSections.push("ao_set_management");
+      declutter.routinesAndRules.defaultExpandedSections.push(
+        "rule_guard_conditions"
+      );
+      declutter.phototoolsSubPanels.defaultExpandedSections.push(
+        "dof_rack_focus"
+      );
+      declutter.vehicleHud.compactMinWidthDp = 320;
+      declutter.vehicleHud.compactMaxWidthDp = 280;
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('soundControls section "ui_sounds_categories"')
+        ),
+        `Expected soundControls overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('worldAo section "ao_set_management"')
+        ),
+        `Expected worldAo overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('routinesAndRules section "rule_guard_conditions"')
+        ),
+        `Expected routinesAndRules overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('phototoolsSubPanels section "dof_rack_focus"')
+        ),
+        `Expected phototoolsSubPanels overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("vehicleHud.compactMinWidthDp")),
+        `Expected vehicleHud width bounds error, got: ${result.errors.join(
           "; "
         )}`
       );
