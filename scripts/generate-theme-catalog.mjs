@@ -93,6 +93,8 @@ const REQUIRED_COLOR_ROLES = [
 ];
 
 const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
+const VALID_ICON_STYLES = new Set(["line", "filled", "duotone"]);
+const VALID_ICON_CORNERS = new Set(["sharp", "rounded"]);
 
 const CANONICAL_FAMILIES = [
   "TERMINAL & NEON",
@@ -283,6 +285,51 @@ function buildPaletteEntries(themesById, overlay) {
       }
     }
 
+    const rawIcons = canonical.data.adaptation?.icons;
+    let icons = null;
+    if (rawIcons !== undefined) {
+      if (!rawIcons || typeof rawIcons !== "object") {
+        errors.push(
+          `Palette "${key}" (docs/${id}.json): adaptation.icons must be an object`
+        );
+      } else {
+        if (!VALID_ICON_STYLES.has(rawIcons.style)) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.style must be one of line, filled, duotone (got "${rawIcons.style}")`
+          );
+        }
+        if (
+          typeof rawIcons.strokeWidth !== "number" ||
+          !Number.isFinite(rawIcons.strokeWidth) ||
+          rawIcons.strokeWidth < 0
+        ) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.strokeWidth must be a non-negative number (got "${rawIcons.strokeWidth}")`
+          );
+        }
+        if (
+          typeof rawIcons.sizeScale !== "number" ||
+          !Number.isFinite(rawIcons.sizeScale) ||
+          rawIcons.sizeScale <= 0
+        ) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.sizeScale must be a positive number (got "${rawIcons.sizeScale}")`
+          );
+        }
+        if (!VALID_ICON_CORNERS.has(rawIcons.cornerStyle)) {
+          errors.push(
+            `Palette "${key}" (docs/${id}.json): adaptation.icons.cornerStyle must be one of sharp, rounded (got "${rawIcons.cornerStyle}")`
+          );
+        }
+        icons = {
+          style: rawIcons.style,
+          strokeWidth: rawIcons.strokeWidth,
+          sizeScale: rawIcons.sizeScale,
+          cornerStyle: rawIcons.cornerStyle,
+        };
+      }
+    }
+
     entries.push({
       key,
       id,
@@ -290,6 +337,7 @@ function buildPaletteEntries(themesById, overlay) {
       note: fullNote,
       light: isLight,
       family: canonical.data.metadata.family,
+      icons,
       htmlColors: { ...coreAndExtra, ...scene },
       reactColors: {
         ...coreAndExtra,
@@ -356,12 +404,25 @@ function formatSharedPalettes(existingSource, entries, families) {
     const colorLines = Object.entries(entry.reactColors)
       .map(([k, v]) => `      ${k}: ${JSON.stringify(v)},`)
       .join("\n");
-    const lightArg = entry.light ? ",\n    true" : "";
+    let extraArgs = "";
+    if (entry.icons) {
+      const iconLines = [
+        `      style: ${JSON.stringify(entry.icons.style)},`,
+        `      strokeWidth: ${JSON.stringify(entry.icons.strokeWidth)},`,
+        `      sizeScale: ${JSON.stringify(entry.icons.sizeScale)},`,
+        `      cornerStyle: ${JSON.stringify(entry.icons.cornerStyle)},`,
+      ].join("\n");
+      extraArgs = `,\n    ${
+        entry.light ? "true" : "false"
+      },\n    {\n${iconLines}\n    }`;
+    } else if (entry.light) {
+      extraArgs = ",\n    true";
+    }
     return `  ${entry.key}: mkPal(\n    ${JSON.stringify(
       entry.name
     )},\n    {\n${colorLines}\n    },\n    ${JSON.stringify(
       entry.note
-    )}${lightArg}\n  ),`;
+    )}${extraArgs}\n  ),`;
   });
 
   const famBlocks = families.map((fam) => {

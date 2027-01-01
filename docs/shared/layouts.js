@@ -16,6 +16,7 @@ export const LAYOUTS = {
     id: "terminal",
     name: "Terminal",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"JetBrains Mono",monospace',
     mfont: '"JetBrains Mono","IBM Plex Mono",monospace',
@@ -45,6 +46,7 @@ export const LAYOUTS = {
     id: "pipboy",
     name: "Pip-Boy",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"Share Tech Mono","JetBrains Mono",monospace',
     mfont: '"Share Tech Mono","JetBrains Mono","IBM Plex Mono",monospace',
@@ -74,6 +76,7 @@ export const LAYOUTS = {
     id: "retro_os",
     name: "Retro OS",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Tahoma","Segoe UI",sans-serif',
     dfont: '"Tahoma","Segoe UI",sans-serif',
     s: {
@@ -102,6 +105,7 @@ export const LAYOUTS = {
     id: "swiss",
     name: "Swiss Grid",
     nav: "RAIL",
+    motionProfile: "STANDARD",
     font: '"Helvetica Neue",Helvetica,Arial,sans-serif',
     dfont: '"Helvetica Neue",Helvetica,Arial,sans-serif',
     s: {
@@ -130,6 +134,7 @@ export const LAYOUTS = {
     id: "brutalist",
     name: "Brutalist",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: 'Arial,"Helvetica Neue",sans-serif',
     dfont: '"Courier New",monospace',
     mfont: '"Courier New",monospace',
@@ -159,6 +164,7 @@ export const LAYOUTS = {
     id: "skeuomorph",
     name: "Skeuomorph",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Helvetica Neue",Helvetica,Arial,sans-serif',
     dfont: '"Helvetica Neue",Helvetica,Arial,sans-serif',
     s: {
@@ -187,6 +193,7 @@ export const LAYOUTS = {
     id: "lcars",
     name: "LCARS",
     nav: "SWEEP",
+    motionProfile: "STANDARD",
     font: '"Nunito Sans",sans-serif',
     dfont: '"Antonio",sans-serif',
     s: {
@@ -215,6 +222,7 @@ export const LAYOUTS = {
     id: "metro",
     name: "Metro",
     nav: "TILES",
+    motionProfile: "STANDARD",
     font: '"Segoe UI","Open Sans",sans-serif',
     dfont: '"Segoe UI","Open Sans",sans-serif',
     s: {
@@ -243,6 +251,7 @@ export const LAYOUTS = {
     id: "frutiger_aero",
     name: "Frutiger Aero",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Nunito Sans",sans-serif',
     dfont: '"Nunito Sans",sans-serif',
     s: {
@@ -271,6 +280,7 @@ export const LAYOUTS = {
     id: "art_deco",
     name: "Art Deco",
     nav: "RAIL",
+    motionProfile: "STANDARD",
     font: '"Jost",system-ui,sans-serif',
     dfont: '"Jost",sans-serif',
     s: {
@@ -299,6 +309,7 @@ export const LAYOUTS = {
     id: "press",
     name: "Press",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Source Serif 4",Georgia,serif',
     dfont: '"Jost",sans-serif',
     s: {
@@ -327,6 +338,7 @@ export const LAYOUTS = {
     id: "modern_glass",
     name: "Modern Glass",
     nav: "TABS",
+    motionProfile: "EXPRESSIVE",
     font: '"SF Pro",-apple-system,system-ui,sans-serif',
     dfont: '"SF Pro",-apple-system,system-ui,sans-serif',
     s: {
@@ -355,6 +367,7 @@ export const LAYOUTS = {
     id: "material3",
     name: "Material3",
     nav: "TABS",
+    motionProfile: "EXPRESSIVE",
     font: '"Roboto",system-ui,sans-serif',
     dfont: '"Roboto",system-ui,sans-serif',
     s: {
@@ -383,6 +396,7 @@ export const LAYOUTS = {
     id: "cyberpunk",
     name: "Cyberpunk",
     nav: "RAIL",
+    motionProfile: "EXPRESSIVE",
     font: '"JetBrains Mono",monospace',
     dfont: '"JetBrains Mono",monospace',
     s: {
@@ -411,6 +425,7 @@ export const LAYOUTS = {
     id: "polished",
     name: "Polished / Glass",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Inter",system-ui,sans-serif',
     dfont: '"Inter",system-ui,sans-serif',
     s: {
@@ -439,6 +454,7 @@ export const LAYOUTS = {
     id: "orbital",
     name: "Orbital HUD",
     nav: "TABS",
+    motionProfile: "EXPRESSIVE",
     font: '"Inter",system-ui,sans-serif',
     dfont: '"Inter",system-ui,sans-serif',
     s: {
@@ -467,6 +483,7 @@ export const LAYOUTS = {
     id: "compact",
     name: "Compact Dock",
     nav: "RAIL",
+    motionProfile: "STANDARD",
     font: '"Inter",system-ui,sans-serif',
     dfont: '"Inter",system-ui,sans-serif',
     s: {
@@ -495,6 +512,7 @@ export const LAYOUTS = {
     id: "stargate",
     name: "Stargate Command",
     nav: "SWEEP",
+    motionProfile: "EXPRESSIVE",
     font: '"Inter",system-ui,sans-serif',
     dfont: '"Inter",system-ui,sans-serif',
     s: {
@@ -523,6 +541,7 @@ export const LAYOUTS = {
     id: "winamp",
     name: "Winamp Classic",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"JetBrains Mono","IBM Plex Mono",monospace',
     dfont: '"JetBrains Mono",monospace',
     mfont: '"JetBrains Mono","IBM Plex Mono",monospace',
@@ -552,6 +571,7 @@ export const LAYOUTS = {
     id: "psp_xmb",
     name: "PSP XMB",
     nav: "TILES",
+    motionProfile: "EXPRESSIVE",
     font: '"Inter",system-ui,sans-serif',
     dfont: '"Inter",system-ui,sans-serif',
     s: {
@@ -580,6 +600,7 @@ export const LAYOUTS = {
     id: "mac_aqua",
     name: "Mac OS Aqua",
     nav: "TABS",
+    motionProfile: "STANDARD",
     font: '"Lucida Grande","SF Pro",-apple-system,system-ui,sans-serif',
     dfont: '"Lucida Grande","SF Pro",-apple-system,system-ui,sans-serif',
     s: {
