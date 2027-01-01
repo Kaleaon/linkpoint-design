@@ -242,30 +242,30 @@ function FloaterWindow({
                 : "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.12) 100%)",
             }
         : isWinamp
-        ? {
-            backgroundImage:
-              "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.28) 100%)",
-            borderBottom: "1px solid " + V.outv,
-          }
-        : isPspXmb
           ? {
               backgroundImage:
-                "linear-gradient(135deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.12) 100%)",
+                "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.28) 100%)",
+              borderBottom: "1px solid " + V.outv,
             }
-          : isOrbital
+          : isPspXmb
             ? {
-                borderBottom: "1px solid " + (isActive ? V.pri : V.outv),
+                backgroundImage:
+                  "linear-gradient(135deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.12) 100%)",
               }
-            : isPolished
+            : isOrbital
               ? {
-                  backgroundImage:
-                    "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.04) 100%)",
+                  borderBottom: "1px solid " + (isActive ? V.pri : V.outv),
                 }
-              : isCyberpunk && cyberpunkFrameColors
+              : isPolished
                 ? {
-                    borderBottom: `${cyberpunkBorderWidth}px solid ${cyberpunkFrameColors.topBorderColor}`,
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.04) 100%)",
                   }
-                : null),
+                : isCyberpunk && cyberpunkFrameColors
+                  ? {
+                      borderBottom: `${cyberpunkBorderWidth}px solid ${cyberpunkFrameColors.topBorderColor}`,
+                    }
+                  : null),
   };
 
   return (
