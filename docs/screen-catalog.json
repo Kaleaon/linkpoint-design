@@ -7,7 +7,13 @@
       "label": "Chat",
       "tier": "core",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Chat.jsx",
       "inScreenRegistry": true,
       "inTabs": true,
@@ -28,14 +34,21 @@
           "code": "· 03"
         }
       ],
-      "appleSource": "ChatScreenView.swift"
+      "appleSource": "ChatScreenView.swift",
+      "androidSource": "ChatScreen.kt"
     },
     {
       "id": "Friends",
       "label": "Friends",
       "tier": "core",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Friends.jsx",
       "inScreenRegistry": true,
       "inTabs": true,
@@ -56,14 +69,21 @@
           "code": "· 03"
         }
       ],
-      "appleSource": "FriendsScreenView.swift"
+      "appleSource": "FriendsScreenView.swift",
+      "androidSource": "PeopleScreens.kt"
     },
     {
       "id": "Radar",
       "label": "Radar",
       "tier": "core",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Radar.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -80,14 +100,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "RadarParity.swift"
+      "appleSource": "RadarParity.swift",
+      "androidSource": "PeopleScreens.kt"
     },
     {
       "id": "Map",
       "label": "World Map",
       "tier": "core",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Map.jsx",
       "inScreenRegistry": true,
       "inTabs": true,
@@ -104,14 +131,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "WorldMapView.swift"
+      "appleSource": "WorldMapView.swift",
+      "androidSource": "MapScreen.kt"
     },
     {
       "id": "3D View",
       "label": "3D World",
       "tier": "core",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/World3D.jsx",
       "inScreenRegistry": true,
       "inTabs": true,
@@ -128,14 +162,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "WorldViewportHostView.swift"
+      "appleSource": "WorldViewportHostView.swift",
+      "androidSource": "WorldScreen.kt"
     },
     {
       "id": "Inventory",
       "label": "Inventory",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Inventory.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -168,14 +209,21 @@
           "code": "· 06"
         }
       ],
-      "appleSource": "InventoryView.swift"
+      "appleSource": "InventoryView.swift",
+      "androidSource": "InventoryScreen.kt"
     },
     {
       "id": "Profile",
       "label": "Profile",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Profile.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -192,14 +240,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "ResidentProfileSheet.swift"
+      "appleSource": "ResidentProfileSheet.swift",
+      "androidSource": "ProfileScreen.kt"
     },
     {
       "id": "Groups",
       "label": "Groups",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Groups.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -212,22 +267,33 @@
           "code": "· 01"
         },
         {
-          "label": "ROLES",
+          "label": "TITLES",
           "code": "· 02"
         },
         {
-          "label": "NOTICES",
+          "label": "ROLES",
           "code": "· 03"
+        },
+        {
+          "label": "NOTICES",
+          "code": "· 04"
         }
       ],
-      "appleSource": "GroupInfoHubView.swift"
+      "appleSource": "GroupInfoHubView.swift",
+      "androidSource": "GroupsScreen.kt"
     },
     {
       "id": "Notices",
       "label": "Notices",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Notices.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -244,14 +310,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "NotificationCenterViews.swift"
+      "appleSource": "NotificationCenterViews.swift",
+      "androidSource": "NotificationCenterUi.kt"
     },
     {
       "id": "Teleport",
       "label": "Places",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Teleport.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -268,16 +341,23 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "PlacesDrawerView.swift"
+      "appleSource": "PlacesDrawerView.swift",
+      "androidSource": "TeleportScreen.kt"
     },
     {
       "id": "Outfits",
       "label": "Outfits",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Outfits.jsx",
-      "androidSource": "OutfitsTab.kt, AppearanceEditorTab.kt, OutfitsDetailInspector.kt",
+      "androidSource": "OutfitsAppearanceScreen.kt, AppearanceEditorTab.kt, OutfitsDetailInspector.kt",
       "inScreenRegistry": true,
       "inTabs": false,
       "inRail": false,
@@ -320,7 +400,13 @@
       "label": "Objects",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Objects.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -337,14 +423,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "ObjectContentsWorkspaceView.swift"
+      "appleSource": "ObjectContentsWorkspaceView.swift",
+      "androidSource": "PeopleScreens.kt"
     },
     {
       "id": "Parcel",
       "label": "Parcel",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Parcel.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -383,16 +476,27 @@
         {
           "label": "EXPERIENCES",
           "code": "· 08"
+        },
+        {
+          "label": "ENVIRONMENT",
+          "code": "· 09"
         }
       ],
-      "appleSource": "ParcelInfoView.swift"
+      "appleSource": "ParcelInfoView.swift",
+      "androidSource": "ParcelAdminScreen.kt"
     },
     {
       "id": "Transactions",
       "label": "Transactions",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Transactions.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -413,14 +517,21 @@
           "code": "· 03"
         }
       ],
-      "appleSource": "LindenPaymentModal.swift"
+      "appleSource": "LindenPaymentModal.swift",
+      "androidSource": "DestinationScreens.kt"
     },
     {
       "id": "Mute List",
       "label": "Mute List",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/MuteList.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -445,14 +556,21 @@
           "code": "· 04"
         }
       ],
-      "appleSource": "MuteAndBlacklistView.swift"
+      "appleSource": "MuteAndBlacklistView.swift",
+      "androidSource": "BlockedListScreen.kt"
     },
     {
       "id": "Settings",
       "label": "Settings",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Settings.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -469,14 +587,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "AppearanceViews.swift"
+      "appleSource": "AppearanceViews.swift",
+      "androidSource": "SettingsScreen.kt"
     },
     {
       "id": "Cache",
       "label": "Cache",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Cache.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -493,14 +618,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "CacheSettingsView.swift"
+      "appleSource": "CacheSettingsView.swift",
+      "androidSource": "MoreUtilityScreens.kt"
     },
     {
       "id": "Diagnostics",
       "label": "Diagnostics",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Diagnostics.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -517,14 +649,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "DiagnosticsViews.swift"
+      "appleSource": "DiagnosticsViews.swift",
+      "androidSource": "MoreUtilityScreens.kt"
     },
     {
       "id": "Offline Grid",
       "label": "Offline Grid",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/OfflineGrid.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -553,14 +692,21 @@
           "code": "· 05"
         }
       ],
-      "appleSource": "OfflineCompanionHubView.swift"
+      "appleSource": "OfflineCompanionHubView.swift",
+      "androidSource": "OfflineGridScreen.kt"
     },
     {
       "id": "Grid Console",
       "label": "Grid Console",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/GridConsole.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -577,14 +723,21 @@
           "code": "· 02"
         }
       ],
-      "appleSource": "ScriptDebugConsoleView.swift"
+      "appleSource": "ScriptDebugConsoleView.swift",
+      "androidSource": "GridConsoleScreen.kt"
     },
     {
       "id": "Login",
       "label": "Login",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Login.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -592,14 +745,21 @@
       "inMoreHub": true,
       "desktopMode": "overlay",
       "subViews": [],
-      "appleSource": "LoginView.swift"
+      "appleSource": "LoginView.swift",
+      "androidSource": "LoginScreen.kt"
     },
     {
       "id": "Search",
       "label": "Search",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/Search.jsx",
       "inScreenRegistry": true,
       "inTabs": false,
@@ -636,14 +796,21 @@
           "code": "· 07"
         }
       ],
-      "appleSource": "GridSearchView.swift"
+      "appleSource": "GridSearchView.swift",
+      "androidSource": "GridSearchScreen.kt"
     },
     {
       "id": "More",
       "label": "More",
       "tier": "core",
       "category": "System and Account",
-      "platforms": ["android", "apple", "web", "desktop", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "web",
+        "desktop",
+        "design"
+      ],
       "reactComponent": "docs/react/src/screens/MoreHub.jsx",
       "inScreenRegistry": false,
       "inTabs": true,
@@ -652,7 +819,8 @@
       "desktopMode": "hub",
       "subViews": [],
       "notes": "Canonical 23rd route rendered by MoreHub.jsx; exported via MORE_HUB_ID / MORE_HUB_ENTRY / CANONICAL_ROUTES in constants.js while SCREEN_REGISTRY preserves the 22 resident and tooling screen IDs.",
-      "appleSource": "MoreHubStyle.swift"
+      "appleSource": "MoreHubStyle.swift",
+      "androidSource": "MoreScreens.kt"
     }
   ],
   "extendedScreens": [
@@ -664,7 +832,11 @@
       "appleSource": "ContactsView.swift",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/ContactsScreen.jsx",
       "inIndexHtml": false,
@@ -700,7 +872,11 @@
       "appleSource": "MuteAndBlacklistView.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/AssetBlacklist.jsx",
       "inIndexHtml": false,
@@ -736,7 +912,11 @@
       "appleSource": "WorldMapView.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/Destinations.jsx",
       "inIndexHtml": false,
@@ -767,7 +947,11 @@
       "appleSource": "RoutinesAndRulesView.swift",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/RoutinesAndRules.jsx",
       "inIndexHtml": false,
@@ -799,7 +983,11 @@
       "appleSource": "GesturesSheet.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/Gestures.jsx",
       "inIndexHtml": false,
@@ -830,7 +1018,11 @@
       "appleSource": "AssetUploadViews.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/AssetUpload.jsx",
       "inIndexHtml": false,
@@ -852,7 +1044,11 @@
       "appleSource": "LinkpointApp.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/Controls.jsx",
       "inIndexHtml": false,
@@ -874,7 +1070,11 @@
       "appleSource": "SoundSettingsView.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/Sound.jsx",
       "referenceComponent": "docs/react/src/components/SoundMixerReference.jsx",
@@ -910,7 +1110,11 @@
       "appleSource": "CalendarEventComposerView.swift",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/Calendar.jsx",
       "inIndexHtml": false,
@@ -941,7 +1145,11 @@
       "appleSource": "McpControlCenterView.swift",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/McpAgent.jsx",
       "inIndexHtml": false,
@@ -963,7 +1171,11 @@
       "appleSource": "HelpAndAboutView.swift",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/HelpGridStatus.jsx",
       "inIndexHtml": false,
@@ -985,7 +1197,11 @@
       "appleSource": "AbuseReportSheetView.swift",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/ReportAbuse.jsx",
       "inIndexHtml": false,
@@ -1007,7 +1223,11 @@
       "appleSource": "DeveloperSettingsView.swift",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android", "apple", "design"],
+      "platforms": [
+        "android",
+        "apple",
+        "design"
+      ],
       "status": "cross-platform",
       "reactComponent": "docs/react/src/screens/DeveloperSettings.jsx",
       "inIndexHtml": false,
@@ -1030,7 +1250,9 @@
       "appleSource": null,
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "spec-registered",
       "subViews": [],
       "summary": "Interactive 3D globe and macro-region overview for cross-grid exploration.",
@@ -1044,7 +1266,9 @@
       "androidSource": "MyLandScreen.kt",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "android-only",
       "subViews": [],
       "summary": "View owned mainland and estate parcels, tier usage, and quick teleport actions."
@@ -1057,7 +1281,9 @@
       "androidSource": "PerformanceDeckScreen.kt",
       "tier": "tooling",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "android-only",
       "subViews": [],
       "summary": "Monitor frame timing, thermal headroom, draw-call budgets, and quick graphics presets."
@@ -1070,7 +1296,9 @@
       "androidSource": "AvatarRenderSettingsScreen.kt",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "android-only",
       "subViews": [],
       "summary": "Configure avatar complexity limits, impostor thresholds, and per-resident render overrides."
@@ -1083,7 +1311,9 @@
       "androidSource": "ExperiencesScreen.kt",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "android-only",
       "subViews": [],
       "summary": "Inspect allowed, blocked, and admin-owned Second Life experiences and permissions."
@@ -1096,7 +1326,9 @@
       "androidSource": "DebugSettingsScreen.kt",
       "tier": "tooling",
       "category": "System and Account",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "android-only",
       "subViews": [],
       "summary": "Search, inspect, and override runtime viewer debug settings and feature flags."
@@ -1108,7 +1340,9 @@
       "androidSource": "AutoReplaceSettingsScreen.kt",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "spec-registered",
       "subViews": [],
       "summary": "Manage chat text auto-replacement lists, keyword expansions, and import/export."
@@ -1120,7 +1354,9 @@
       "androidSource": "OfflineBuildStudioScreen.kt",
       "tier": "tooling",
       "category": "World and Assets",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "spec-registered",
       "subViews": [],
       "summary": "Author, preview, and export primitive linksets and COLLADA meshes offline."
@@ -1132,7 +1368,9 @@
       "androidSource": "OfflineCompanionHubScreen.kt",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "spec-registered",
       "subViews": [],
       "summary": "Access offline inventory, travel journal, build studio, and local companion tools without a live grid session."
@@ -1144,7 +1382,9 @@
       "androidSource": "RecentPeopleScreen.kt",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "status": "spec-registered",
       "subViews": [],
       "summary": "Browse recently encountered nearby residents with quick profile, IM, and friend actions."
@@ -1433,7 +1673,9 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "header-title",
         "live-viewport-peek",
@@ -1454,8 +1696,14 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android"],
-      "slots": ["header-title", "control-strip", "preset-footer"],
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "header-title",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet for landmarks and favorites",
@@ -1470,7 +1718,9 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "header-title",
         "live-viewport-peek",
@@ -1491,8 +1741,14 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android"],
-      "slots": ["header-title", "control-strip", "preset-footer"],
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "header-title",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet for draw distance, LOD, and windlight",
@@ -1507,8 +1763,14 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android"],
-      "slots": ["header-title", "control-strip", "preset-footer"],
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "header-title",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet for animation overrider toggles",
@@ -1523,7 +1785,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Objects",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -1546,7 +1810,11 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Outfits",
       "tier": "secondary",
-      "platforms": ["android", "web", "design"],
+      "platforms": [
+        "android",
+        "web",
+        "design"
+      ],
       "slots": [
         "studio-header",
         "header-overflow-menu",
@@ -1572,7 +1840,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Outfits",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -1593,7 +1863,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Objects",
       "tier": "tooling",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -1614,7 +1886,10 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["android", "design"],
+      "platforms": [
+        "android",
+        "design"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -1636,7 +1911,10 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Settings",
       "tier": "secondary",
-      "platforms": ["android", "design"],
+      "platforms": [
+        "android",
+        "design"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -1658,7 +1936,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Parcel",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -1679,7 +1959,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Parcel",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -1700,7 +1982,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Transactions",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -1721,7 +2005,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Objects",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -1742,7 +2028,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1763,7 +2051,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1784,7 +2074,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Teleport",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1805,7 +2097,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "tooling",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1826,7 +2120,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1847,7 +2143,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Notices",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1868,7 +2166,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Parcel",
       "tier": "secondary",
-      "platforms": ["android"],
+      "platforms": [
+        "android"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -1878,6 +2178,373 @@
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Expandable 88vh bottom sheet with covenant and media stream URL",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "command-palette-sheet",
+      "label": "Command Palette Sheet",
+      "androidSource": "CommandPaletteSheet.kt",
+      "archetype": "world-hud-drawer",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "header-title",
+        "live-viewport-peek",
+        "control-strip",
+        "preset-footer"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Half-height bottom sheet over 3D viewport",
+        "tablet": "340px trailing HUD drawer preserving 3D canvas",
+        "desktop": "Floating non-modal HUD panel"
+      }
+    },
+    {
+      "id": "contact-sheet-studio-sheet",
+      "label": "Contact Sheet Studio",
+      "androidSource": "ContactSheetStudioSheet.kt",
+      "archetype": "creative-studio-sheet",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "studio-header",
+        "tab-rail",
+        "preview-pane",
+        "parameter-controls",
+        "commit-footer"
+      ],
+      "dismissal": "Escape key or close button with unsaved-changes confirmation",
+      "breakpointBehavior": {
+        "phone": "Full-height bottom sheet",
+        "tablet": "Split 2-column studio sheet (680px)",
+        "desktop": "820px centered modal studio"
+      }
+    },
+    {
+      "id": "shared-media-sheet",
+      "label": "Shared Media Sheet",
+      "androidSource": "SharedMediaSheet.kt",
+      "archetype": "creative-studio-sheet",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "studio-header",
+        "preview-pane",
+        "parameter-controls",
+        "commit-footer"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Full-height bottom sheet",
+        "tablet": "Split 2-column studio sheet (680px)",
+        "desktop": "820px centered modal studio"
+      }
+    },
+    {
+      "id": "snapshot-preview-sheet",
+      "label": "Snapshot Preview Sheet",
+      "androidSource": "SnapshotPreviewSheet.kt",
+      "archetype": "creative-studio-sheet",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "studio-header",
+        "preview-pane",
+        "parameter-controls",
+        "commit-footer"
+      ],
+      "dismissal": "Escape key or close button with upload fee confirmation",
+      "breakpointBehavior": {
+        "phone": "Full-height bottom sheet",
+        "tablet": "Split 2-column studio sheet (680px)",
+        "desktop": "820px centered modal studio"
+      }
+    },
+    {
+      "id": "area-search-filter-sheet",
+      "label": "Area Search Filter Sheet",
+      "androidSource": "AreaSearchFilterSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Objects",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "exploration-passport-sheet",
+      "label": "Exploration Passport Sheet",
+      "androidSource": "ExplorationPassportSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Teleport",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inbound-share-destination-sheet",
+      "label": "Inbound Share Destination Sheet",
+      "androidSource": "InboundShareDestinationSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-bulk-permissions-sheet",
+      "label": "Inventory Bulk Permissions Sheet",
+      "androidSource": "InventoryBulkPermissionsSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-create-menu-sheet",
+      "label": "Inventory Create Menu Sheet",
+      "androidSource": "InventoryCreateMenuSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-filter-sheet",
+      "label": "Inventory Filter Sheet",
+      "androidSource": "InventoryFilterSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "inventory-gift-bundle-composer-sheet",
+      "label": "Inventory Gift Bundle Composer",
+      "androidSource": "InventoryGiftBundleComposerSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "parcel-status-quick-sheet",
+      "label": "Parcel Status Quick Sheet",
+      "androidSource": "ParcelStatusQuickSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Parcel",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "post-disconnect-chat-sheet",
+      "label": "Post-Disconnect Chat Sheet",
+      "androidSource": "PostDisconnectChatSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Chat",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "post-unpack-triage-sheet",
+      "label": "Post-Unpack Triage Sheet",
+      "androidSource": "PostUnpackTriageSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Inventory",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "qr-pairing-sheet",
+      "label": "QR Pairing Sheet",
+      "androidSource": "QrPairingSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Offline Grid",
+      "tier": "tooling",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "world-map-photo-memory-sheet",
+      "label": "World Map Photo Memory Sheet",
+      "androidSource": "WorldMapPhotoMemorySheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Map",
+      "tier": "secondary",
+      "platforms": [
+        "android"
+      ],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
         "tablet": "480px trailing detail sheet",
         "desktop": "560px centered reader modal"
       }
@@ -1891,7 +2558,9 @@
       "appleSource": "AccountCreationView.swift",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Native Apple onboarding flow for creating and verifying new grid accounts."
@@ -1903,7 +2572,9 @@
       "appleSource": "DockedSessionWindow.swift",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Multi-pane docked workspace host for iPadOS, macOS, and visionOS sessions."
@@ -1915,7 +2586,9 @@
       "appleSource": "ExperiencesViews.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Inspect and manage Second Life Experience permissions and active grid experiences."
@@ -1927,7 +2600,9 @@
       "appleSource": "LocalRegionView.swift",
       "tier": "tooling",
       "category": "World and Assets",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Standalone local region inspection and offline sandbox simulation controls."
@@ -1939,7 +2614,9 @@
       "appleSource": "OnboardingViews.swift",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "First-run Apple welcome, grid selection, and accessibility setup flow."
@@ -1951,7 +2628,9 @@
       "appleSource": "RegionEstateView.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Region and estate administration tools including terrain, access, and restart controls."
@@ -1963,7 +2642,9 @@
       "appleSource": "SettingsBackupView.swift",
       "tier": "secondary",
       "category": "System and Account",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Export and restore viewer settings, themes, and keybinding profiles."
@@ -1975,7 +2656,9 @@
       "appleSource": "SoundExplorerView.swift",
       "tier": "tooling",
       "category": "World and Assets",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Inspect, preview, and mute active in-world spatial audio sources."
@@ -1987,7 +2670,9 @@
       "appleSource": "TextModeView.swift",
       "tier": "secondary",
       "category": "Social and Grid",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Low-bandwidth accessible text-only viewer shell for chat, radar, and nearby actions."
@@ -1999,7 +2684,9 @@
       "appleSource": "VoiceMixerView.swift",
       "tier": "secondary",
       "category": "World and Assets",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "status": "apple-only",
       "subViews": [],
       "summary": "Per-participant voice volume mixer, mute toggles, and spatial audio balance."
@@ -2013,8 +2700,14 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
-      "slots": ["header-title", "control-strip", "preset-footer"],
+      "platforms": [
+        "apple"
+      ],
+      "slots": [
+        "header-title",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet for landmarks, history, and destination guide",
@@ -2029,7 +2722,9 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "header-title",
         "live-viewport-peek",
@@ -2050,8 +2745,14 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
-      "slots": ["header-title", "control-strip", "preset-footer"],
+      "platforms": [
+        "apple"
+      ],
+      "slots": [
+        "header-title",
+        "control-strip",
+        "preset-footer"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet for draw distance, LOD, and quick toggles",
@@ -2066,8 +2767,14 @@
       "archetype": "world-hud-drawer",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
-      "slots": ["header-title", "live-viewport-peek", "control-strip"],
+      "platforms": [
+        "apple"
+      ],
+      "slots": [
+        "header-title",
+        "live-viewport-peek",
+        "control-strip"
+      ],
       "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
       "breakpointBehavior": {
         "phone": "Half-height bottom sheet listing active avatar animations",
@@ -2082,7 +2789,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -2104,7 +2813,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Objects",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -2126,7 +2837,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Outfits",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -2148,7 +2861,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Objects",
       "tier": "tooling",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -2169,7 +2884,9 @@
       "archetype": "creative-studio-sheet",
       "parentScreen": "Settings",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "studio-header",
         "mode-tabs",
@@ -2191,7 +2908,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Transactions",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -2212,7 +2931,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Groups",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -2233,7 +2954,9 @@
       "archetype": "commerce-confirmation-modal",
       "parentScreen": "Objects",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "risk-header",
         "item-summary",
@@ -2254,7 +2977,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -2275,7 +3000,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Inventory",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -2296,7 +3023,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -2317,7 +3046,9 @@
       "archetype": "content-reader-sheet",
       "parentScreen": "Objects",
       "tier": "tooling",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "reader-header",
         "metadata-bar",
@@ -2338,7 +3069,9 @@
       "archetype": "top-overlay-notifications",
       "parentScreen": "3D View",
       "tier": "core",
-      "platforms": ["apple"],
+      "platforms": [
+        "apple"
+      ],
       "slots": [
         "sticky-restart-banner",
         "countdown-capsule-badge",
@@ -2358,8 +3091,13 @@
       "archetype": "top-overlay-notifications",
       "parentScreen": "3D View",
       "tier": "core",
-      "platforms": ["apple"],
-      "slots": ["sticky-restart-banner", "unified-toast-stack"],
+      "platforms": [
+        "apple"
+      ],
+      "slots": [
+        "sticky-restart-banner",
+        "unified-toast-stack"
+      ],
       "dismissal": "Explicit reconnect or dismiss button",
       "breakpointBehavior": {
         "phone": "Top-center recovery banner above 3D viewport",
@@ -2374,8 +3112,12 @@
       "archetype": "top-overlay-notifications",
       "parentScreen": "Chat",
       "tier": "secondary",
-      "platforms": ["apple"],
-      "slots": ["unified-toast-stack"],
+      "platforms": [
+        "apple"
+      ],
+      "slots": [
+        "unified-toast-stack"
+      ],
       "dismissal": "Undo tap, dismiss button, or auto-dismiss timer",
       "breakpointBehavior": {
         "phone": "Compact non-blocking toast above chat composer",
@@ -2390,8 +3132,12 @@
       "archetype": "top-overlay-notifications",
       "parentScreen": "3D View",
       "tier": "secondary",
-      "platforms": ["apple"],
-      "slots": ["unified-toast-stack"],
+      "platforms": [
+        "apple"
+      ],
+      "slots": [
+        "unified-toast-stack"
+      ],
       "dismissal": "Toggle captions off or close button",
       "breakpointBehavior": {
         "phone": "Non-blocking caption overlay over 3D viewport",

@@ -130,14 +130,6 @@ export async function buildReleaseBundle({
       )}`
     );
   }
-  const iconValidation = validateIconRegistry(repoRoot);
-  if (!iconValidation.valid) {
-    throw new Error(
-      `icon-registry.v1.json validation failed:\n  - ${iconValidation.errors.join(
-        "\n  - "
-      )}`
-    );
-  }
   const skinV2Validation = validateSkinContractsV2(repoRoot);
   if (!skinV2Validation.valid) {
     throw new Error(
@@ -150,6 +142,14 @@ export async function buildReleaseBundle({
   if (!declutterValidation.valid) {
     throw new Error(
       `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const iconValidation = validateIconRegistry(repoRoot);
+  if (!iconValidation.valid) {
+    throw new Error(
+      `icon-registry.v1.json validation failed:\n  - ${iconValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -173,13 +173,19 @@ export async function buildReleaseBundle({
     );
   }
 
-  // 3. Prepare stamped skin-contracts.v1.json.
+  // 3. Prepare stamped skin-contracts.v1.json and skin-contracts.v2.json.
   const skinContracts = exportAndroidSkinContracts({
     repoRoot,
     sourceCommit: resolvedCommit,
   });
+  const skinContractsV2 = exportAndroidSkinContracts({
+    repoRoot,
+    sourceCommit: resolvedCommit,
+    version: 2,
+  });
 
-  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json, screen-catalog.json.
+  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json,
+  //    declutter-contracts.v1.json, and screen-catalog.json.
   const iconRegistryRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "icon-registry.v1.json"),
@@ -196,22 +202,6 @@ export async function buildReleaseBundle({
   );
   const navTaxonomy = stampContractDocument(navTaxonomyRaw, resolvedCommit);
 
-  const screenCatalogRaw = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
-  );
-  const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
-
-  const skinContractsV2Raw = JSON.parse(
-    fs.readFileSync(
-      path.join(repoRoot, "docs", "skin-contracts.v2.json"),
-      "utf8"
-    )
-  );
-  const skinContractsV2 = stampContractDocument(
-    skinContractsV2Raw,
-    resolvedCommit
-  );
-
   const declutterContractsRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "declutter-contracts.v1.json"),
@@ -222,6 +212,11 @@ export async function buildReleaseBundle({
     declutterContractsRaw,
     resolvedCommit
   );
+
+  const screenCatalogRaw = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
+  );
+  const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
 
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -247,7 +242,7 @@ export async function buildReleaseBundle({
     "skin-contracts.v2.json": writeDeterministicBundle(
       outDir,
       "skin-contracts.v2.json",
-      `${JSON.stringify(skinContractsV2, null, 2)}\n`,
+      serializeSkinContracts(skinContractsV2),
       skinContractsV2
     ),
     "navigation-taxonomy.v1.json": writeDeterministicBundle(

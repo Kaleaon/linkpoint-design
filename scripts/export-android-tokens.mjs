@@ -375,7 +375,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : (options ?? {});
+      : options ?? {};
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;

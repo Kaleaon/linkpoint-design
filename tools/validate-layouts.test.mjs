@@ -806,6 +806,14 @@ describe("layout-family structural invariants", () => {
         .map((c) => `${c.id}: ${c.message}`)
         .join("; ")
     );
+    assert.deepEqual(LAYOUT_PAIRED_THEMES["retro-os"].themeIds, [
+      "retro-os",
+      "win95-classic",
+    ]);
+    assert.deepEqual(LAYOUT_PAIRED_THEMES["retro-os"].paletteKeys, [
+      "retro_os",
+      "win95_classic",
+    ]);
 
     const badTheme = {
       id: "retro-os",
