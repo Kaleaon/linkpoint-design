@@ -6,6 +6,7 @@ import KInteractive from "./KInteractive.jsx";
 import StargateChevronStrip from "./StargateChevronStrip.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { CHAMFER_MODES, chamferClipPath } from "../theme/look.js";
 
 // Ported from `fmBar`/`fmMenus` — the desktop-only File/Edit/View/World/
 // Build/Help bar with Firestorm-style interactive menu commands.
@@ -166,8 +167,10 @@ export default function MenuBar() {
                     borderRadius: isStargateDesk ? "0px" : V.rp,
                     ...(isStargateDesk
                       ? {
-                          clipPath:
-                            "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+                          clipPath: chamferClipPath(
+                            "8px",
+                            CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+                          ),
                         }
                       : null),
                     overflow: "hidden",

@@ -609,17 +609,20 @@ describe("Shared layout surface primitives contract", () => {
       );
     }
 
-    it("routes stargate into dedicated StargateCommandFrame and chevron header instead of LCARS ConsoleFrame", () => {
+    it("routes stargate into dedicated StargateCommandFrame with single telemetry header instead of LCARS ConsoleFrame", () => {
       const { container } = renderShellForLayout("stargate", <DeviceFrame />);
       expect(
         container.querySelector('[data-testid="stargate-command-frame"]')
+      ).toBeTruthy();
+      expect(
+        container.querySelector('[data-testid="stargate-telemetry-header"]')
       ).toBeTruthy();
       expect(
         container.querySelector('[data-testid="stargate-chevron-strip"]')
       ).toBeTruthy();
       expect(
         container.querySelector('[data-testid="stargate-chevron-header"]')
-      ).toBeTruthy();
+      ).toBeNull();
       expect(
         container.querySelector('[aria-label="Console Navigation"]')
       ).toBeNull();
@@ -674,7 +677,8 @@ describe("Shared layout surface primitives contract", () => {
       for (const [layoutId, profile] of expected) {
         const { container, unmount } = renderShellForLayout(
           layoutId,
-          <Header />
+          <Header />,
+          layoutId === "stargate" ? "flip" : "and"
         );
         const headerEl = container.querySelector(
           `[data-header-profile="${profile}"]`

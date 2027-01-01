@@ -35,6 +35,22 @@ export function noBorder() {
   return out;
 }
 
+export const CHAMFER_MODES = Object.freeze({
+  SYMMETRIC_FOUR_CORNER: "SYMMETRIC_FOUR_CORNER",
+  ASYMMETRIC_TWO_CORNER: "ASYMMETRIC_TWO_CORNER",
+});
+
+export function chamferClipPath(
+  cut = "8px",
+  mode = CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+) {
+  const size = typeof cut === "number" ? `${cut}px` : String(cut || "8px");
+  if (mode === CHAMFER_MODES.ASYMMETRIC_TWO_CORNER) {
+    return `polygon(0 0, calc(100% - ${size}) 0, 100% ${size}, 100% 100%, ${size} 100%, 0 calc(100% - ${size}))`;
+  }
+  return `polygon(${size} 0, calc(100% - ${size}) 0, 100% ${size}, 100% calc(100% - ${size}), calc(100% - ${size}) 100%, ${size} 100%, 0 calc(100% - ${size}), 0 ${size})`;
+}
+
 // High Contrast 2px (2dp) stroke floor across Cyberpunk overlays and themed chrome.
 export const HIGH_CONTRAST_STROKE_FLOOR_PX = 2;
 
@@ -384,8 +400,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         backgroundImage:
           "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.10) 100%)",
         padding: pad,
-        clipPath:
-          "polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)",
+        clipPath: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
         boxShadow: "inset 0 2px 0 " + (V.pri || V.outv),
       }
     : {
@@ -393,8 +408,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         borderRadius: "0px",
         backgroundColor: surfC,
         padding: pad,
-        clipPath:
-          "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+        clipPath: chamferClipPath("8px", CHAMFER_MODES.ASYMMETRIC_TWO_CORNER),
       };
 
   return {
@@ -777,13 +791,17 @@ export function actionButtonStyle(
           }
         : isStargate
           ? {
-              clipPath:
-                "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)",
+              clipPath: chamferClipPath(
+                "6px",
+                CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+              ),
             }
           : isCyberpunk
             ? {
-                clipPath:
-                  "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))",
+                clipPath: chamferClipPath(
+                  "6px",
+                  CHAMFER_MODES.ASYMMETRIC_TWO_CORNER
+                ),
               }
             : isBevel
               ? {
@@ -1316,7 +1334,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     return {
       border: "2px solid " + (isActive ? V.pri : V.outv),
       borderRadius: "0px",
-      clipPath: `polygon(${cut} 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% calc(100% - ${cut}), calc(100% - ${cut}) 100%, ${cut} 100%, 0 calc(100% - ${cut}), 0 ${cut})`,
+      clipPath: chamferClipPath(cut, CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
       boxShadow: isActive
         ? "0 12px 32px rgba(0,0,0,.55), inset 0 2px 0 " + V.pri
         : "0 4px 14px rgba(0,0,0,.35)",
@@ -1328,7 +1346,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     return {
       border: `${borderWidth}px solid ${isActive ? V.pri : V.outv}`,
       borderRadius: "0px",
-      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
+      clipPath: chamferClipPath(cut, CHAMFER_MODES.ASYMMETRIC_TWO_CORNER),
       boxShadow: isActive ? "inset 0 1px 0 " + (V.pri || V.outv) : "none",
     };
   }
@@ -2261,6 +2279,8 @@ if (typeof globalThis !== "undefined") {
     sideBorder,
     fullBorder,
     noBorder,
+    CHAMFER_MODES,
+    chamferClipPath,
     HIGH_CONTRAST_STROKE_FLOOR_PX,
     resolveHighContrastHairlineWidth,
     shouldSuppressTonalSurfaceBorder,

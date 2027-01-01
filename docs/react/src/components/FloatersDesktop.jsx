@@ -21,6 +21,7 @@ import RadialPieMenu, { RADIAL_PIE_GEOMETRY } from "./RadialPieMenu.jsx";
 import KInteractive, { KButton } from "./KInteractive.jsx";
 import DirectionalPad from "./DirectionalPad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { CHAMFER_MODES, chamferClipPath } from "../theme/look.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
@@ -395,8 +396,10 @@ export default function FloatersDesktop() {
                     : V.rp,
                 ...(isStargateDesk
                   ? {
-                      clipPath:
-                        "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+                      clipPath: chamferClipPath(
+                        "8px",
+                        CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+                      ),
                     }
                   : null),
                 boxShadow:
@@ -584,8 +587,10 @@ export default function FloatersDesktop() {
                     : V.rp,
                 ...(isStargateDesk
                   ? {
-                      clipPath:
-                        "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
+                      clipPath: chamferClipPath(
+                        "10px",
+                        CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+                      ),
                     }
                   : null),
                 boxShadow: "0 18px 48px rgba(0, 0, 0, 0.55)",
