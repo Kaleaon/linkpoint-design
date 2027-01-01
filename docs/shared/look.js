@@ -2139,7 +2139,8 @@ export const LOGIN_HEADER_STYLE_BUILDERS = Object.freeze({
       {
         height: "48px",
         background: surf2,
-        borderBottom: `2px solid ${outv}`,
+        border: `1px solid ${outv}`,
+        boxSizing: "border-box",
         borderRadius: "0px",
       },
       null
@@ -2359,7 +2360,7 @@ export const PREVIEW_CARD_CHROME_BUILDERS = Object.freeze({
   }),
   BRUTALIST_FRAME: (V, active) => ({
     borderRadius: "0px",
-    border: `2px solid ${
+    border: `1px solid ${
       active
         ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
         : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)")
