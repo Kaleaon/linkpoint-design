@@ -107,17 +107,31 @@ export default function CyberpunkTacticalFrameOverlay({
       : h / 2;
 
   // Dual-zone asymmetric two-corner chamfered perimeter (top-right & bottom-left cuts)
-  const topPerimeterPath = `M ${half} ${splitY} L ${half} ${half} L ${w - resolvedCut} ${half} L ${w - half} ${resolvedCut} L ${w - half} ${splitY}`;
-  const bottomPerimeterPath = `M ${w - half} ${splitY} L ${w - half} ${h - half} L ${resolvedCut} ${h - half} L ${half} ${h - resolvedCut} L ${half} ${splitY}`;
+  const topPerimeterPath = `M ${half} ${splitY} L ${half} ${half} L ${
+    w - resolvedCut
+  } ${half} L ${w - half} ${resolvedCut} L ${w - half} ${splitY}`;
+  const bottomPerimeterPath = `M ${w - half} ${splitY} L ${w - half} ${
+    h - half
+  } L ${resolvedCut} ${h - half} L ${half} ${
+    h - resolvedCut
+  } L ${half} ${splitY}`;
 
   // Two-corner neon accent ticks matching Android cyberpunkCornerTicks
   const topRightTickPath =
     resolvedCut > 0
-      ? `M ${w - resolvedCut - resolvedArm} ${tickHalf} L ${w - resolvedCut} ${tickHalf} L ${w - tickHalf} ${resolvedCut} L ${w - tickHalf} ${resolvedCut + resolvedArm}`
+      ? `M ${w - resolvedCut - resolvedArm} ${tickHalf} L ${
+          w - resolvedCut
+        } ${tickHalf} L ${w - tickHalf} ${resolvedCut} L ${w - tickHalf} ${
+          resolvedCut + resolvedArm
+        }`
       : "";
   const bottomLeftTickPath =
     resolvedCut > 0
-      ? `M ${tickHalf} ${h - resolvedCut - resolvedArm} L ${tickHalf} ${h - resolvedCut} L ${resolvedCut} ${h - tickHalf} L ${resolvedCut + resolvedArm} ${h - tickHalf}`
+      ? `M ${tickHalf} ${h - resolvedCut - resolvedArm} L ${tickHalf} ${
+          h - resolvedCut
+        } L ${resolvedCut} ${h - tickHalf} L ${resolvedCut + resolvedArm} ${
+          h - tickHalf
+        }`
       : "";
 
   const offsetStyle =
