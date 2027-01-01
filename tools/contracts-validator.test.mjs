@@ -107,7 +107,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skins.counts.chromeEnumValues, 151);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.skinsV2.counts.navChrome, 21);
-    assert.equal(result.skinsV2.counts.controlVariants, 96);
+    assert.equal(result.skinsV2.counts.controlVariants, 97);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
     assert.equal(result.declutter.counts.contracts, 20);
     assert.equal(result.declutter.counts.soundControlsCollapsedSections, 8);
@@ -995,7 +995,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
-  it("validates live docs/skin-contracts.v2.json with all 96 control variants and 21 packs", () => {
+  it("validates live docs/skin-contracts.v2.json with all 97 control variants and 21 packs", () => {
     const result = validateSkinContractsV2(REPO_ROOT);
     assert.equal(
       result.valid,
@@ -1003,7 +1003,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       `Unexpected v2 errors:\n${result.errors.join("\n")}`
     );
     assert.equal(result.counts.navChrome, 21);
-    assert.equal(result.counts.controlVariants, 96);
+    assert.equal(result.counts.controlVariants, 97);
     assert.equal(result.counts.chamferModes, 3);
     assert.equal(result.counts.shaders, 2);
     assert.equal(result.counts.surfaceTreatments, 5);

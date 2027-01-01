@@ -65,8 +65,13 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
     assert.equal(
       validation.valid,
       true,
-      `Neutral schema v6 validation errors:\n${validation.errors.join("\n")}`
+      `Neutral schema v7 validation errors:\n${validation.errors.join("\n")}`
     );
+    assert.equal(first.densityTokens.minTouchTarget, 48);
+    assert.equal(first.tactileBevel.disabledAlphaScale, 0.38);
+    assert.equal(first.tactileBevel.highContrastAlphaScale, 0);
+    assert.equal(first.tactileBevel.highContrastRimWidthFloor, 2);
+    assert.equal(first.motionContracts.id, "linkpoint-motion-contracts-v1");
   });
 
   it("exports all 64 palettes with 27 color keys, 7 surfaceTokens, effects, and desktopAdaptation", async () => {
@@ -212,6 +217,21 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
       bottomEnd: 999,
       bottomStart: 0,
     });
+
+    const skeuomorph = bundle.layouts.find(
+      (l) => l.canonicalId === "skeuomorph"
+    );
+    assert.ok(skeuomorph, "Missing skeuomorph layout");
+    assert.equal(
+      skeuomorph.desktopAdaptation.windowChrome.titleBarHeightDp,
+      28
+    );
+    assert.equal(skeuomorph.desktopAdaptation.windowChrome.panelRadiusDp, 12);
+    assert.equal(skeuomorph.desktopAdaptation.windowChrome.controlRadiusDp, 10);
+    assert.equal(skeuomorph.desktopAdaptation.menuBar.textTransform, "NONE");
+    assert.equal(skeuomorph.desktopAdaptation.menuBar.letterSpacingEm, 0.01);
+    assert.equal(skeuomorph.desktopAdaptation.menuBar.dropdownRadiusDp, 12);
+    assert.equal(skeuomorph.desktopAdaptation.sweep.titleCapRadiusDp, 12);
 
     const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
     assert.ok(stargate, "Missing stargate layout");
@@ -433,8 +453,12 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
       );
       assert.match(stdout, /Wrote schema v7 bundle/);
       const written = JSON.parse(fs.readFileSync(outFile, "utf8"));
+      assert.equal(written.schemaVersion, 7);
       assert.equal(written.palettes.length, 64);
       assert.equal(written.layouts.length, 21);
+      assert.equal(written.tactileBevel.disabledAlphaScale, 0.38);
+      assert.equal(written.densityTokens.minTouchTarget, 48);
+      assert.equal(written.motionContracts.id, "linkpoint-motion-contracts-v1");
       const validation = validateCanonicalTokenBundle(written);
       assert.equal(validation.valid, true);
     } finally {

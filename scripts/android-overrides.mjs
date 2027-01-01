@@ -8,6 +8,15 @@
 
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
+export const TOP_LEVEL_OVERRIDE_KEYS = Object.freeze([
+  "desktopAdaptation",
+  "densityTokens",
+  "tactileBevel",
+  "motionContracts",
+  "layoutAliases",
+  "paletteAliases",
+]);
+
 function isPlainObject(value) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return false;
@@ -97,7 +106,8 @@ export function overlay(base, changes) {
 /**
  * Apply an Android overrides object onto a canonical token payload.
  *
- * - Overlays top-level `desktopAdaptation`, `layoutAliases`, and `paletteAliases`
+ * - Overlays top-level `desktopAdaptation`, `densityTokens`, `tactileBevel`,
+ *   `motionContracts`, `layoutAliases`, and `paletteAliases`
  * - Keys `layouts` and `palettes` by `canonicalId`, preserving array order and
  *   throwing if an override references an unknown `canonicalId`.
  */
@@ -108,11 +118,7 @@ export function applyOverrides(payload, overrides) {
 
   const result = structuredClone(payload);
 
-  for (const topKey of [
-    "desktopAdaptation",
-    "layoutAliases",
-    "paletteAliases",
-  ]) {
+  for (const topKey of TOP_LEVEL_OVERRIDE_KEYS) {
     if (
       Object.prototype.hasOwnProperty.call(overrides, topKey) &&
       overrides[topKey] !== undefined
@@ -202,11 +208,7 @@ export function findRedundantOverrides(payload, overrides) {
 
   const errors = [];
 
-  for (const topKey of [
-    "desktopAdaptation",
-    "layoutAliases",
-    "paletteAliases",
-  ]) {
+  for (const topKey of TOP_LEVEL_OVERRIDE_KEYS) {
     if (
       Object.prototype.hasOwnProperty.call(overrides, topKey) &&
       overrides[topKey] !== undefined
