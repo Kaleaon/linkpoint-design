@@ -1,5 +1,6 @@
 import { useContext, useId, useRef, useState } from "react";
 import { AppContext } from "../context/AppContext.jsx";
+import { ThemeTokensContext, ThemeContext } from "../context/ThemeContext.jsx";
 import {
   EDITABLE_THEME_TOKENS,
   auditCustomThemeContrast,
@@ -12,6 +13,7 @@ import {
   PRIMARY_LAYOUT_KEYS,
   LAYOUT_ALIASES,
 } from "../theme/layouts.js";
+import { previewCardChromeStyle } from "../theme/look.js";
 import Icon from "./Icon.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 
@@ -24,6 +26,10 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
   const fileRef = useRef(null);
   const tabRefs = useRef([]);
   const tabIdPrefix = useId();
+  const tokensCtx = useContext(ThemeTokensContext);
+  const legacyThemeCtx = useContext(ThemeContext);
+  const themeTokens = tokensCtx || legacyThemeCtx;
+  const V = themeTokens?.V;
 
   const state = app?.state || { customTheme: null };
   const actions = app?.actions || {};
@@ -263,6 +269,8 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
                         const isActive =
                           state.layout === key ||
                           LAYOUT_ALIASES[state.layout] === key;
+                        const previewChrome =
+                          layout.look?.previewCardChrome || "STANDARD";
                         return (
                           <button
                             key={key}
@@ -270,6 +278,12 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
                             className={
                               isActive ? "theme-layout-active" : undefined
                             }
+                            data-preview-card-chrome={previewChrome}
+                            style={previewCardChromeStyle(
+                              previewChrome,
+                              V,
+                              isActive
+                            )}
                             onClick={() => actions.setLayout?.(key)}
                             aria-pressed={isActive}
                           >
