@@ -164,6 +164,7 @@ describe("Login, OfflineGrid, Search, and Inventory accessibility regressions", 
       actions: {
         toggleOfflineGrid: vi.fn(),
         attemptReconnection: vi.fn(),
+        retryReconnection: vi.fn(),
         cancelRecovery: vi.fn(),
         setOfflineAccountModal: vi.fn(),
         setOfflineAccountFirstName: vi.fn(),
@@ -192,7 +193,7 @@ describe("Login, OfflineGrid, Search, and Inventory accessibility regressions", 
     expect(recoveryBanner).not.toBeNull();
     expect(recoveryBanner.getAttribute("role")).toBe("alert");
     expect(recoveryBanner.textContent).toContain(
-      "Error: Exponential backoff limit reached."
+      "Error: Unable to reconnect after 5 attempts."
     );
 
     const saveBtn = screen.getByRole("button", { name: "Save account" });
