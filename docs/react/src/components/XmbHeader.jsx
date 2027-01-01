@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -11,7 +11,8 @@ import Icon from "./Icon.jsx";
 // Replaces Metro PivotHeader for `psp_xmb` so it uses the active layout font
 // (t.font) instead of hardcoded Segoe UI and displays rounded frosted axis pills.
 export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const { openThemeStudio } = useShell();
   const reducedMotion = usePrefersReducedMotion();

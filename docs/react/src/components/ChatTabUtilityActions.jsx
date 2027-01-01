@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { DEVICES } from "../theme/constants.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -27,7 +27,8 @@ export default function ChatTabUtilityActions({
   viewportWidth,
   fontScale,
 }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const [presence, setPresence] = useState("Online");
   const [searchOpen, setSearchOpen] = useState(false);

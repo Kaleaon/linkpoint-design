@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
@@ -20,7 +20,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 const TASKBAR_SCROLL_PADDING = "40px";
 const FLOATER_STEP_PX = 24;
 
-export default function FloaterWindow({
+function FloaterWindow({
   floater,
   rect,
   isActive,
@@ -873,3 +873,35 @@ export default function FloaterWindow({
     </div>
   );
 }
+
+function areFloaterPropsEqual(prev, next) {
+  if (
+    prev.rect?.x !== next.rect?.x ||
+    prev.rect?.y !== next.rect?.y ||
+    prev.rect?.w !== next.rect?.w ||
+    prev.rect?.h !== next.rect?.h
+  ) {
+    return false;
+  }
+  return (
+    prev.floater === next.floater &&
+    prev.isActive === next.isActive &&
+    prev.isTopZ === next.isTopZ &&
+    prev.isShaded === next.isShaded &&
+    prev.zIndexOffset === next.zIndexOffset &&
+    prev.rows === next.rows &&
+    prev.titleBarHeight === next.titleBarHeight &&
+    prev.isTitlebarChrome === next.isTitlebarChrome &&
+    prev.isSweepDesk === next.isSweepDesk &&
+    prev.isStargateDesk === next.isStargateDesk &&
+    prev.layoutId === next.layoutId &&
+    prev.highContrast === next.highContrast &&
+    prev.V === next.V &&
+    prev.t === next.t &&
+    prev.LK === next.LK &&
+    prev.ink === next.ink &&
+    prev.actions === next.actions
+  );
+}
+
+export default memo(FloaterWindow, areFloaterPropsEqual);

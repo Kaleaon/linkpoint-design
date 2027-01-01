@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -17,7 +17,7 @@ const INITIAL_CHANNELS = [
 ];
 
 export default function Sound() {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const { V, t, LK = {} } = useTheme();
   const gap = LK?.gap || "var(--ktheme-gap, 8px)";
   const [channels, setChannels] = useState(INITIAL_CHANNELS);

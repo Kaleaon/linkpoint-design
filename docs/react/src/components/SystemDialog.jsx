@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import { DIALOGS } from "../theme/dialogs.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
@@ -70,7 +70,8 @@ export function validateCustomPaymentAmount(rawValue, availableBalance) {
 // "system moment" sheets (llDialog, Permissions, Inventory offer, Teleport
 // lure, Pay L$, Region restart).
 export default function SystemDialog() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK, layoutId } = useThemeTokens();
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customAmount, setCustomAmount] = useState("");

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import {
+  useAppActions,
+  useAppStateContext,
+  useSync,
+} from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { resolveLayout } from "../theme/layouts.js";
@@ -773,7 +777,8 @@ export default function Header({
   viewportWidth,
   fontScale,
 } = {}) {
-  const { state } = useApp();
+  const { state } = useAppStateContext();
+  const { lastSyncedAt } = useSync();
   const {
     headLook,
     condPack,
@@ -800,7 +805,7 @@ export default function Header({
     {
       lindenBalance: state.lindenBalance,
       exchangeRate: state.exchangeRate,
-      lastSyncedAt: state.lastSyncedAt,
+      lastSyncedAt,
     }
   );
   const [rawTitle, rawSubtitle] = headMap[scr] || ["", ""];
@@ -955,7 +960,8 @@ export function FavoritesBar({
   landmarks: landmarksProp,
   onTeleport,
 }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const isTitlebarHead = headLook === "titlebar";
   const isStargateHead = headLook === "stargate";
@@ -1099,7 +1105,8 @@ function TitlebarHead({
   collapseSecondary,
 }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
@@ -1194,7 +1201,8 @@ function StackHead({
   chromeProfile,
 }) {
   const { V, t, LK, layoutId } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const resolvedProfile =
@@ -1379,7 +1387,8 @@ function StargateHead({
   collapseSecondary,
 }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
@@ -1482,7 +1491,8 @@ function StargateHead({
 
 function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const sweepRadius = V.rs ?? "999px";
@@ -1594,7 +1604,8 @@ function SweepHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
 
 function RuleHead({ title, subtitle, scr, subScreenBack, collapseSecondary }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
@@ -1696,7 +1707,8 @@ function EditorialHead({
   collapseSecondary,
 }) {
   const { V, t } = useTheme();
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { openThemeStudio } = useShell();
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
