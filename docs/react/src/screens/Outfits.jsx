@@ -236,8 +236,8 @@ export default function Outfits() {
   const [poseStandEnabled, setPoseStandEnabled] = useState(false);
   const [comparingBaseline, setComparingBaseline] = useState(false);
   const [hoverHeight, setHoverHeight] = useState(0);
-  const DEFAULT_WEARABLE_TINT = "#ffffff"; // ktheme-ignore: HTML color input neutral white tint
-  const [tintHex, setTintHex] = useState(DEFAULT_WEARABLE_TINT);
+  const DEFAULT_WEARABLE_TINT_HEX = "#ffffff"; // ktheme-ignore
+  const [tintHex, setTintHex] = useState(DEFAULT_WEARABLE_TINT_HEX);
   const [sliderValues, setSliderValues] = useState(() => {
     const initial = {};
     for (const grp of APPEARANCE_SLIDER_GROUPS) {
@@ -1482,7 +1482,7 @@ export default function Outfits() {
                   title="WEARABLE TINT"
                   icon="palette"
                   hasActiveOverride={
-                    tintHex.toLowerCase() !== DEFAULT_WEARABLE_TINT
+                    tintHex.toLowerCase() !== DEFAULT_WEARABLE_TINT_HEX
                   }
                   activeBadgeText={tintHex.toUpperCase()}
                   expanded={tintExpanded}
@@ -1518,8 +1518,10 @@ export default function Outfits() {
                     </span>
                     <ActionButton
                       label="Reset wearable tint"
-                      disabled={tintHex.toLowerCase() === DEFAULT_WEARABLE_TINT}
-                      onClick={() => setTintHex(DEFAULT_WEARABLE_TINT)}
+                      disabled={
+                        tintHex.toLowerCase() === DEFAULT_WEARABLE_TINT_HEX
+                      }
+                      onClick={() => setTintHex(DEFAULT_WEARABLE_TINT_HEX)}
                       style={{ minHeight: "44px" }}
                     >
                       RESET
