@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import StateBlock from "./StateBlock.jsx";
+import StateBlock, { GlobalErrorBoundary } from "./StateBlock.jsx";
 import { AppContext } from "../context/AppContext.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
 
@@ -108,5 +108,45 @@ describe("StateBlock Component", () => {
     );
 
     expect(container.firstChild).toBeNull();
+  });
+
+  it("exposes role='alert', aria-atomic='true', and a non-color Error: cue in error state", () => {
+    const mockAppContext = {
+      state: { cond: "error" },
+      actions: { setCond: vi.fn() },
+    };
+
+    render(
+      <AppContext.Provider value={mockAppContext}>
+        <ThemeContext.Provider value={mockThemeContext}>
+          <StateBlock />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const block = screen.getByTestId("state-block");
+    expect(block.getAttribute("role")).toBe("alert");
+    expect(block.getAttribute("aria-atomic")).toBe("true");
+    expect(screen.getByText("Error:")).toBeInTheDocument();
+    expect(screen.getByText("Connection Lost")).toBeInTheDocument();
+  });
+
+  it("exposes role='alert' and Error: cue in GlobalErrorBoundary", () => {
+    const ThrowingChild = () => {
+      throw new Error("Boom");
+    };
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <GlobalErrorBoundary>
+        <ThrowingChild />
+      </GlobalErrorBoundary>
+    );
+
+    const alertEl = screen.getByRole("alert");
+    expect(alertEl.getAttribute("aria-atomic")).toBe("true");
+    expect(screen.getByText("Error:")).toBeInTheDocument();
+    expect(screen.getByText("SCREEN EXECUTION EXCEPTION")).toBeInTheDocument();
+    consoleSpy.mockRestore();
   });
 });

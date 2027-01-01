@@ -1,5 +1,5 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/layout-schema.v3.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/layout-schema.v4.json",
   "layouts": [
     {
       "id": "metro",
@@ -384,7 +384,7 @@
       "description": "Brushed pinstripe chrome, liquid-gel controls, and floating glass dock with rounded corners."
     }
   ],
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "adaptation": {
     "desktopAdaptation": {
       "windowChrome": {
@@ -420,6 +420,43 @@
         "titleCapRadius": "10px",
         "accentBand": "primary",
         "showElbowBar": false
+      }
+    },
+    "wearableAdaptation": {
+      "surfaceTargets": [
+        "wear_os_round",
+        "wear_os_rect",
+        "apple_widget_small",
+        "apple_widget_medium",
+        "apple_live_activity"
+      ],
+      "roundGlanceBounds": {
+        "minDiameterDp": 192,
+        "maxDiameterDp": 260,
+        "safeInsetPercent": 14.6,
+        "minTouchTargetDp": 48,
+        "maxVisibleActions": 2,
+        "cardCornerRadiusDp": 24,
+        "contentPaddingDp": 12
+      },
+      "rectangularGlanceBounds": {
+        "minWidthDp": 155,
+        "maxWidthDp": 364,
+        "minHeightDp": 64,
+        "maxHeightDp": 170,
+        "safeInsetDp": 12,
+        "minTouchTargetDp": 44,
+        "maxVisibleActions": 3,
+        "cardCornerRadiusDp": 16,
+        "contentPaddingDp": 12
+      },
+      "companionWidgetContract": {
+        "sharedThemeSource": "palette.adaptation.wearableAdaptation",
+        "oledCanvas": "#000000",
+        "allowBackdropBlur": false,
+        "allowRuntimeShaders": false,
+        "maxTextLines": 3,
+        "ambientRefreshPolicy": "defer_until_active_or_minute_tick"
       }
     }
   },

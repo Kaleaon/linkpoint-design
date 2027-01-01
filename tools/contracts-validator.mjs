@@ -3,7 +3,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateJsonAgainstSchema } from "./v2-schema-validator.mjs";
+import {
+  validateJsonAgainstSchema,
+  validateWearablePaletteContracts,
+} from "./v2-schema-validator.mjs";
 import { validateWearCompanionTokens } from "./wear-companion-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -825,6 +828,79 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
         );
       }
     }
+
+    // Verify watch shader-disable policy and flat-surface fallback
+    const wp = shader.wearablePolicy;
+    if (!wp || typeof wp !== "object") {
+      errors.push(
+        `docs/skin-contracts.v1.json: shader "${shaderId}" missing wearablePolicy`
+      );
+    } else {
+      if (wp.enabledOnWearable !== false) {
+        errors.push(
+          `docs/skin-contracts.v1.json: shader "${shaderId}" must set wearablePolicy.enabledOnWearable to false`
+        );
+      }
+      if (wp.enabledInAmbientAod !== false) {
+        errors.push(
+          `docs/skin-contracts.v1.json: shader "${shaderId}" must set wearablePolicy.enabledInAmbientAod to false`
+        );
+      }
+      if (
+        !wp.flatSurfaceFallback ||
+        wp.flatSurfaceFallback.surfaceTreatment !== "STANDARD" ||
+        wp.flatSurfaceFallback.canvasColor !== "#000000"
+      ) {
+        errors.push(
+          `docs/skin-contracts.v1.json: shader "${shaderId}" wearablePolicy.flatSurfaceFallback must specify STANDARD treatment on #000000 canvas`
+        );
+      }
+    }
+  }
+
+  // Validate wearable AOD accessibility guardrails
+  const aod = data.accessibilityGuardrails?.wearableAod;
+  if (!aod || typeof aod !== "object") {
+    errors.push(
+      `docs/skin-contracts.v1.json: accessibilityGuardrails missing wearableAod`
+    );
+  } else {
+    if (
+      typeof aod.maxOnPixelLuminanceRatio !== "number" ||
+      aod.maxOnPixelLuminanceRatio <= 0 ||
+      aod.maxOnPixelLuminanceRatio > 0.15
+    ) {
+      errors.push(
+        `docs/skin-contracts.v1.json: accessibilityGuardrails.wearableAod.maxOnPixelLuminanceRatio (${aod.maxOnPixelLuminanceRatio}) must be in (0, 0.15]`
+      );
+    }
+    if (
+      typeof aod.maxRelativeLuminance !== "number" ||
+      aod.maxRelativeLuminance < 0.05 ||
+      aod.maxRelativeLuminance > 0.6
+    ) {
+      errors.push(
+        `docs/skin-contracts.v1.json: accessibilityGuardrails.wearableAod.maxRelativeLuminance (${aod.maxRelativeLuminance}) must be in [0.05, 0.6]`
+      );
+    }
+    if (
+      typeof aod.minTextContrastRatio !== "number" ||
+      aod.minTextContrastRatio < 4.5
+    ) {
+      errors.push(
+        `docs/skin-contracts.v1.json: accessibilityGuardrails.wearableAod.minTextContrastRatio (${aod.minTextContrastRatio}) must be >= 4.5`
+      );
+    }
+    if (aod.requirePureBlackCanvas !== true) {
+      errors.push(
+        `docs/skin-contracts.v1.json: accessibilityGuardrails.wearableAod.requirePureBlackCanvas must be true`
+      );
+    }
+    if (aod.disableRuntimeShaders !== true) {
+      errors.push(
+        `docs/skin-contracts.v1.json: accessibilityGuardrails.wearableAod.disableRuntimeShaders must be true`
+      );
+    }
   }
 
   // Validate all 5 surface treatments and build allowed webCardLooks map
@@ -1079,6 +1155,42 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Wearable HUD active and ambient AOD modes must have disjoint visible/hidden sets
+  const wearHud = data.wearableHud;
+  if (wearHud) {
+    const activeVisible = new Set(wearHud.activeMode?.visibleElements || []);
+    for (const hidden of wearHud.activeMode?.hiddenElements || []) {
+      if (activeVisible.has(hidden)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: wearableHud.activeMode element "${hidden}" cannot be both visible and hidden`
+        );
+      }
+    }
+    const ambientVisible = new Set(
+      wearHud.ambientAodMode?.visibleElements || []
+    );
+    const ambientHidden = new Set(wearHud.ambientAodMode?.hiddenElements || []);
+    for (const hidden of ambientHidden) {
+      if (ambientVisible.has(hidden)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: wearableHud.ambientAodMode element "${hidden}" cannot be both visible and hidden`
+        );
+      }
+    }
+    if (wearHud.ambientAodMode?.hideSecondaryHudChrome !== true) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: wearableHud.ambientAodMode.hideSecondaryHudChrome must be true`
+      );
+    }
+    for (const secondaryEl of ["PRIMARY_ACTION", "VOICE_STATUS"]) {
+      if (!ambientHidden.has(secondaryEl)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: wearableHud.ambientAodMode must hide secondary chrome "${secondaryEl}"`
+        );
+      }
+    }
+  }
+
   // Parcel/Estate admin expanded and collapsed sections must be disjoint, and danger sections must default collapsed
   const expandedParcelEstate = new Set(
     data.parcelEstateAdmin?.defaultExpandedSections || []
@@ -1181,7 +1293,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 12,
+      contracts: 13,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -1190,6 +1302,11 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
       ).length,
+      wearableHudActiveElements: (wearHud?.activeMode?.visibleElements || [])
+        .length,
+      wearableHudAmbientElements: (
+        wearHud?.ambientAodMode?.visibleElements || []
+      ).length,
       parcelEstateAdminSections:
         expandedParcelEstate.size + collapsedParcelEstate.size,
       parcelEstateDangerSections: dangerParcelEstate.size,
@@ -1197,6 +1314,72 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
       ).length,
+    },
+  };
+}
+
+const NON_PALETTE_CONTRACT_FILES = new Set([
+  "layout-variations.json",
+  "layout-schema.v2.json",
+  "layout-schema.v3.json",
+  "layout-schema.v4.json",
+  "palette-schema.v2.json",
+  "palette-schema.v3.json",
+  "icon-registry.v1.json",
+  "icon-registry-schema.v1.json",
+  "skin-contracts.v1.json",
+  "skin-contracts-schema.v1.json",
+  "skin-contracts.v2.json",
+  "skin-contracts-schema.v2.json",
+  "screen-catalog.json",
+  "screen-catalog.schema.json",
+  "navigation-taxonomy.v1.json",
+  "declutter-contracts.v1.json",
+  "declutter-contracts-schema.v1.json",
+  "wearable-component-states.v1.json",
+  "wearable-component-states-schema.v1.json",
+  "wearable-ergonomics.v1.json",
+  "wearable-ergonomics-schema.v1.json",
+  "wear-companion-tokens.v1.json",
+  "wear-companion-tokens-schema.v1.json",
+]);
+
+/**
+ * Validates wearable OLED/AOD adaptation coverage and WCAG contrast across all
+ * palette JSON manifests in docs/.
+ */
+export function validateWearablePaletteCoverage(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+  const paletteFiles = fs
+    .readdirSync(docsDir)
+    .filter(
+      (f) =>
+        f.endsWith(".json") &&
+        !NON_PALETTE_CONTRACT_FILES.has(f) &&
+        !f.includes("-schema.")
+    )
+    .sort();
+
+  const palettesBySlug = new Map();
+  let lightPalettes = 0;
+  for (const file of paletteFiles) {
+    const palette = JSON.parse(
+      fs.readFileSync(path.join(docsDir, file), "utf8")
+    );
+    const slug = file.replace(/\.json$/, "");
+    palettesBySlug.set(slug, palette);
+    if (palette.darkMode === false) lightPalettes += 1;
+  }
+
+  errors.push(...validateWearablePaletteContracts(palettesBySlug));
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      palettes: paletteFiles.length,
+      lightPalettes,
     },
   };
 }
@@ -1953,6 +2136,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const skins = validateSkinContracts(repoRoot);
   const skinsV2 = validateSkinContractsV2(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
+  const wearablePalettes = validateWearablePaletteCoverage(repoRoot);
   const wearable = validateWearableErgonomics(repoRoot);
   const wearableStates = validateWearableComponentStates(repoRoot);
   const wear = validateWearCompanionTokens(repoRoot);
@@ -1962,6 +2146,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       skins.valid &&
       skinsV2.valid &&
       declutter.valid &&
+      wearablePalettes.valid &&
       wearable.valid &&
       wearableStates.valid &&
       wear.valid,
@@ -1970,6 +2155,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       ...skins.errors,
       ...skinsV2.errors,
       ...declutter.errors,
+      ...wearablePalettes.errors,
       ...wearable.errors,
       ...wearableStates.errors,
       ...wear.errors,
@@ -1978,6 +2164,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     skins,
     skinsV2,
     declutter,
+    wearablePalettes,
     wearable,
     wearableStates,
     wear,
@@ -1996,6 +2183,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.wearablePalettes.counts.palettes} wearable palettes (${result.wearablePalettes.counts.lightPalettes} light), ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }
