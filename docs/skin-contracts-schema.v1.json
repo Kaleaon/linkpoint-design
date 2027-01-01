@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical skin-control and AGSL shader contracts schema (v1)",
-  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
+  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -222,6 +222,21 @@
       "type": "integer",
       "const": 1
     },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|unknown)$",
+      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA stamped on exported/synced bundles."
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional deterministic SHA-256 digest of the canonical contract payload (excluding provenance fields)."
+    },
+    "sourceContentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional upstream SHA-256 content hash stamped on exported/synced bundles."
+    },
     "metadata": {
       "type": "object",
       "additionalProperties": false,
@@ -370,7 +385,24 @@
     "chromeEnums": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["SliderTrackStyle", "LoginHeaderStyle", "PreviewCardChrome"],
+      "required": [
+        "SliderTrackStyle",
+        "LoginHeaderStyle",
+        "PreviewCardChrome",
+        "PresetGroupHeaderIndicator",
+        "ToolPanelLeadingBadge",
+        "SurfaceCornerFrame",
+        "WorldChatBarChromeStyle",
+        "NearbyChatToastChromeStyle",
+        "DialogFooterDividerKind",
+        "SectionTitleDividerKind",
+        "SectionTitleLeadingIndicator",
+        "RadarPerimeterStyle",
+        "SoundRadarReticleStyle",
+        "RadarCrosshairStyle",
+        "RadarRingStyle",
+        "ScreenHeaderDividerStyle"
+      ],
       "properties": {
         "SliderTrackStyle": {
           "type": "array",
@@ -387,6 +419,84 @@
         "PreviewCardChrome": {
           "type": "array",
           "minItems": 15,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "PresetGroupHeaderIndicator": {
+          "type": "array",
+          "minItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "ToolPanelLeadingBadge": {
+          "type": "array",
+          "minItems": 9,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SurfaceCornerFrame": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "WorldChatBarChromeStyle": {
+          "type": "array",
+          "minItems": 11,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "NearbyChatToastChromeStyle": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "DialogFooterDividerKind": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SectionTitleDividerKind": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SectionTitleLeadingIndicator": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarPerimeterStyle": {
+          "type": "array",
+          "minItems": 12,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SoundRadarReticleStyle": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarCrosshairStyle": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarRingStyle": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "ScreenHeaderDividerStyle": {
+          "type": "array",
+          "minItems": 5,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/chromeEnumEntry" }
         }

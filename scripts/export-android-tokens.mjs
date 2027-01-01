@@ -27,6 +27,9 @@ import {
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -34,9 +37,11 @@ import {
   VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -60,6 +65,9 @@ export {
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -67,9 +75,11 @@ export {
   VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -279,13 +289,19 @@ export async function exportAndroidTokens({
     paletteAliases,
     layouts: neutralLayouts,
     palettes: neutralPalettes,
+    customDesktopAdaptationLayoutIds,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey, no per-layout desktopAdaptation)
+  // Adapt neutral layout entries to Android schema shape (androidKey, preserving
+  // per-layout desktopAdaptation when explicitly defined and stargateTelemetry when present)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, desktopAdaptation: _layoutDesktopAdaptation, ...rest } = entry;
-    void _layoutDesktopAdaptation;
-    return {
+    const {
+      key,
+      desktopAdaptation: layoutDesktopAdaptation,
+      stargateTelemetry,
+      ...rest
+    } = entry;
+    const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
       constName: rest.constName,
@@ -314,7 +330,18 @@ export async function exportAndroidTokens({
       densityProfile: rest.densityProfile,
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
+      desktopAdaptation: rest.desktopAdaptation,
     };
+    if (
+      layoutDesktopAdaptation &&
+      customDesktopAdaptationLayoutIds?.has(rest.canonicalId)
+    ) {
+      adapted.desktopAdaptation = layoutDesktopAdaptation;
+    }
+    if (stargateTelemetry) {
+      adapted.stargateTelemetry = stargateTelemetry;
+    }
+    return adapted;
   });
 
   // Adapt neutral palette entries to Android schema shape (androidKey)
@@ -331,6 +358,7 @@ export async function exportAndroidTokens({
       surfaceTokens: rest.surfaceTokens,
       effects: rest.effects,
       desktopAdaptation: rest.desktopAdaptation,
+      wearableAdaptation: rest.wearableAdaptation,
     };
     if (rest.colorScheme) {
       adapted.colorScheme = rest.colorScheme;
@@ -467,7 +495,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : options ?? {};
+      : (options ?? {});
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;
