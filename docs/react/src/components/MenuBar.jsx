@@ -13,7 +13,7 @@ import { menuDropdownChromeStyle } from "../theme/look.js";
 export default function MenuBar() {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, LK, t, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
+  const { V, t, LK, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
   const { openThemeStudio } = useShell();
 
   const handleMenuClick = (menuLabel, itemLabel) => {

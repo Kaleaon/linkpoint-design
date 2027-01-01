@@ -488,7 +488,7 @@ describe("Android design token overrides", () => {
       overrides,
       "Expected docs/shared/android-overrides.json to exist"
     );
-    assert.equal(overrides.schemaVersion, 6);
+    assert.equal(overrides.schemaVersion, 7);
     assert.equal(
       Object.prototype.hasOwnProperty.call(overrides, "palettes"),
       false,

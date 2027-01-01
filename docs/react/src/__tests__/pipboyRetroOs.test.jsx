@@ -324,7 +324,7 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       expect(closeBtns[0].style.borderRadius).toBe("0px");
     });
 
-    it("renders raised 3D bevel borders and zero-blur 2px hard shadow on Retro OS desktop MenuBar dropdowns", () => {
+    it("renders raised 3D bevel borders and zero-blur shadow for retro_os MenuBar dropdowns", () => {
       render(
         <AppProvider>
           <TestSetup
@@ -340,8 +340,8 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
         </AppProvider>
       );
 
-      const fileMenuBtn = screen.getByRole("menuitem", { name: "File" });
-      fireEvent.click(fileMenuBtn);
+      const fileTrigger = screen.getByRole("menuitem", { name: "File" });
+      fireEvent.click(fileTrigger);
 
       const dropdown = screen.getByRole("menu", { name: "File" });
       expect(dropdown.style.borderRadius).toBe("0px");
@@ -353,47 +353,58 @@ describe("Pip-Boy (pipboy, pipboy-amber) and Retro OS (retro-os) Standards", () 
       expect(dropdown.style.borderLeftColor).toContain("255, 255, 255");
       expect(dropdown.style.borderRightColor).toContain("0, 0, 0");
       expect(dropdown.style.borderBottomColor).toContain("0, 0, 0");
-      expect(dropdown.style.boxShadow).toContain("2px 2px 0");
+      expect(dropdown.style.boxShadow).toContain(
+        "2px 2px 0 rgba(0, 0, 0, 0.45)"
+      );
       expect(dropdown.style.boxShadow).not.toContain("34px");
     });
 
-    it("preserves elevated and none dropdown shadows for polished, metro, and lcars layouts", () => {
+    it("preserves elevated, none, and stargate dropdown styling via menuDropdownChromeStyle", () => {
       const polishedTokens = computeThemeTokens({
         layout: "polished",
         palette: "liquid_sky",
         dense: false,
       });
-      const polishedChrome = menuDropdownChromeStyle(
+      const polishedDropdown = menuDropdownChromeStyle(
         polishedTokens.V,
         polishedTokens.LK,
         { layoutId: "polished" }
       );
-      expect(polishedChrome.boxShadow).toBe("0 14px 34px rgba(0,0,0,.55)");
-      expect(polishedChrome.border).toBe("1px solid " + polishedTokens.V.pri);
+      expect(polishedDropdown.boxShadow).toBe("0 14px 34px rgba(0,0,0,.55)");
+      expect(polishedDropdown.border).toBe("1px solid " + polishedTokens.V.pri);
 
       const metroTokens = computeThemeTokens({
         layout: "metro",
-        palette: "metro_cyan",
+        palette: "metro",
         dense: false,
       });
-      const metroChrome = menuDropdownChromeStyle(
+      const metroDropdown = menuDropdownChromeStyle(
         metroTokens.V,
         metroTokens.LK,
         { layoutId: "metro" }
       );
-      expect(metroChrome.boxShadow).toBe("none");
+      expect(metroDropdown.boxShadow).toBe("none");
 
-      const lcarsTokens = computeThemeTokens({
-        layout: "lcars",
-        palette: "lcars",
-        dense: false,
-      });
-      const lcarsChrome = menuDropdownChromeStyle(
-        lcarsTokens.V,
-        lcarsTokens.LK,
+      const sweepDropdown = menuDropdownChromeStyle(
+        polishedTokens.V,
+        polishedTokens.LK,
         { isSweepDesk: true, layoutId: "lcars" }
       );
-      expect(lcarsChrome.boxShadow).toBe("none");
+      expect(sweepDropdown.boxShadow).toBe("none");
+
+      const stargateTokens = computeThemeTokens({
+        layout: "stargate",
+        palette: "stargate_destiny",
+        dense: false,
+      });
+      const stargateDropdown = menuDropdownChromeStyle(
+        stargateTokens.V,
+        stargateTokens.LK,
+        { isStargateDesk: true, layoutId: "stargate" }
+      );
+      expect(stargateDropdown.borderRadius).toBe("0px");
+      expect(stargateDropdown.clipPath).toContain("polygon(");
+      expect(stargateDropdown.boxShadow).toBe("0 14px 34px rgba(0,0,0,.55)");
     });
 
     it("provides crisp dotted focus rings and prefers-reduced-motion rules in index.css", () => {

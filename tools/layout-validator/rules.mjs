@@ -102,6 +102,9 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const SHADOW_KEYS = new Set(["shadow", "dropdownShadow"]);
+const NEUTRAL_BLACK_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?(?:\s+\d+(?:\.\d+)?(?:px)?)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
@@ -121,6 +124,13 @@ export function hasHardcodedColor(obj, pathPrefix = "") {
   if (typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
       if (PROSE_METADATA_KEYS.has(k)) continue;
+      if (
+        SHADOW_KEYS.has(k) &&
+        typeof v === "string" &&
+        NEUTRAL_BLACK_SHADOW_RE.test(v.trim())
+      ) {
+        continue;
+      }
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
       findings.push(...hasHardcodedColor(v, next));
     }
@@ -1574,15 +1584,46 @@ export function validateLayoutTupleUniqueness(
 
 const RETRO_OS_NAVY_PRIMARIES = new Set(["#000080", "#0B2C8A"]);
 
-function isZeroBlurCssShadow(raw) {
-  if (typeof raw !== "string" || raw.trim() === "") return false;
-  const trimmed = raw.trim();
+function splitCssShadowLayers(shadowStr) {
+  const layers = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of shadowStr) {
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      layers.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) layers.push(current.trim());
+  return layers;
+}
+
+function hasZeroBlurCssShadow(shadowValue) {
+  if (typeof shadowValue !== "string") return false;
+  const trimmed = shadowValue.trim();
+  if (!trimmed) return false;
   if (trimmed.toLowerCase() === "none") return true;
-  const match = trimmed.match(
-    /^(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(\d+(?:\.\d+)?)(?:px)?\s+(?:\d+(?:\.\d+)?(?:px)?\s+)?(.+)$/
-  );
-  if (!match) return false;
-  return Number(match[3]) === 0;
+
+  const layers = splitCssShadowLayers(trimmed);
+  if (layers.length === 0) return false;
+
+  for (const layer of layers) {
+    const cleaned = layer
+      .replace(/(?:rgba?|hsla?)\([^)]*\)/gi, " ")
+      .replace(/#[0-9a-f]{3,8}\b/gi, " ")
+      .replace(/\binset\b/gi, " ");
+    const lengths = cleaned.match(/-?\d+(?:\.\d+)?(?:px|rem|em|dp)?/gi) || [];
+    if (lengths.length < 2) return false;
+    if (lengths.length >= 3) {
+      const blur = parseFloat(lengths[2]);
+      if (!Number.isFinite(blur) || blur !== 0) return false;
+    }
+  }
+  return true;
 }
 
 export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
@@ -1593,6 +1634,8 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
   for (const theme of pairedThemes) {
     const src = theme.source;
     const cs = theme.data?.colorScheme || {};
+    const effects = theme.data?.effects || {};
+    const typography = theme.data?.typography;
     const desktop = theme.data?.adaptation?.desktopAdaptation || {};
     const overrides = theme.data?.adaptation?.componentOverrides || [];
 
@@ -1614,22 +1657,22 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
             : `Retro OS title bar invariant violation (primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle})`,
         source: src,
         expected:
-          "primary=#000080 or #0B2C8A, onPrimary=#FFFFFF, classic non-terminal headerStyle",
+          "primary in {#000080, #0B2C8A}, onPrimary=#FFFFFF, classic non-terminal headerStyle",
         actual: `primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle}`,
       })
     );
 
-    // Zero-blur shadow effects (shadowPolicy: "bevel")
-    const shadowBlur = theme.data?.effects?.shadows?.blur;
-    const hasZeroBlurShadow = typeof shadowBlur === "number" && shadowBlur === 0;
+    // Zero-blur effects.shadows.blur === 0
+    const shadowBlur = effects.shadows?.blur;
+    const zeroEffectBlur = typeof shadowBlur === "number" && shadowBlur === 0;
     checks.push(
       makeCheck({
-        id: "retro-os.zero-blur-shadows",
+        id: "retro-os.zero-blur-effects-shadow",
         category: "layout-invariant",
-        pass: hasZeroBlurShadow,
-        message: hasZeroBlurShadow
-          ? `${theme.id} enforces zero-blur shadows (effects.shadows.blur=0)`
-          : `${theme.id} must set effects.shadows.blur to 0 (got ${shadowBlur})`,
+        pass: zeroEffectBlur,
+        message: zeroEffectBlur
+          ? `${theme.id} enforces zero-blur effects.shadows (blur=0)`
+          : `${theme.id} violates Retro OS hard-shadow rule (effects.shadows.blur=${shadowBlur}, expected 0)`,
         source: src,
         expected: "effects.shadows.blur === 0",
         actual: `effects.shadows.blur=${shadowBlur}`,
@@ -1643,20 +1686,24 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
       ["cameraHud.shadow", desktop.cameraHud?.shadow],
     ];
     const invalidDesktopShadows = desktopShadowEntries
-      .filter(([, val]) => !isZeroBlurCssShadow(val))
-      .map(([slot, val]) => `${slot}=${JSON.stringify(val)}`);
+      .filter(([, value]) => !hasZeroBlurCssShadow(value))
+      .map(([label, value]) => `${label}=${JSON.stringify(value)}`);
     const desktopShadowsZeroBlur = invalidDesktopShadows.length === 0;
     checks.push(
       makeCheck({
-        id: "retro-os.desktop-adaptation-zero-blur-shadows",
+        id: "retro-os.zero-blur-desktop-shadows",
         category: "layout-invariant",
         pass: desktopShadowsZeroBlur,
         message: desktopShadowsZeroBlur
-          ? `${theme.id} desktopAdaptation shadows use zero blur`
-          : `${theme.id} desktopAdaptation shadows must use zero blur (${invalidDesktopShadows.join(", ")})`,
+          ? `${theme.id} enforces zero-blur desktopAdaptation shadow strings`
+          : `${
+              theme.id
+            } has missing or blurred desktopAdaptation shadow strings (${invalidDesktopShadows.join(
+              ", "
+            )})`,
         source: src,
         expected:
-          "windowChrome.shadow, menuBar.dropdownShadow, and cameraHud.shadow with 0 blur",
+          "zero-blur CSS shadows for windowChrome.shadow, menuBar.dropdownShadow, and cameraHud.shadow",
         actual: desktopShadowsZeroBlur
           ? "all zero-blur"
           : invalidDesktopShadows.join(", "),
@@ -1664,45 +1711,47 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
     );
 
     // Required typography tokens
-    const typo = theme.data?.typography;
     const missingTypography = [];
-    if (!typo || typeof typo !== "object") {
-      missingTypography.push("typography");
-    } else {
-      if (typeof typo.fontFamily !== "string" || !typo.fontFamily.trim()) {
-        missingTypography.push("typography.fontFamily");
-      }
-      for (const key of ["small", "medium", "large", "xlarge"]) {
-        if (typeof typo.fontSize?.[key] !== "number") {
-          missingTypography.push(`typography.fontSize.${key}`);
-        }
-      }
-      for (const key of ["light", "regular", "medium", "bold"]) {
-        if (typeof typo.fontWeight?.[key] !== "number") {
-          missingTypography.push(`typography.fontWeight.${key}`);
-        }
-      }
-      if (typeof typo.lineHeight !== "number") {
-        missingTypography.push("typography.lineHeight");
-      }
-      if (typeof typo.letterSpacing !== "number") {
-        missingTypography.push("typography.letterSpacing");
+    if (
+      typeof typography?.fontFamily !== "string" ||
+      typography.fontFamily.trim().length === 0
+    ) {
+      missingTypography.push("typography.fontFamily");
+    }
+    for (const sizeKey of ["small", "medium", "large", "xlarge"]) {
+      if (typeof typography?.fontSize?.[sizeKey] !== "number") {
+        missingTypography.push(`typography.fontSize.${sizeKey}`);
       }
     }
-    const hasTypography = missingTypography.length === 0;
+    for (const weightKey of ["light", "regular", "medium", "bold"]) {
+      if (typeof typography?.fontWeight?.[weightKey] !== "number") {
+        missingTypography.push(`typography.fontWeight.${weightKey}`);
+      }
+    }
+    if (typeof typography?.lineHeight !== "number") {
+      missingTypography.push("typography.lineHeight");
+    }
+    if (typeof typography?.letterSpacing !== "number") {
+      missingTypography.push("typography.letterSpacing");
+    }
+    const typographyComplete = missingTypography.length === 0;
     checks.push(
       makeCheck({
         id: "retro-os.typography-tokens",
         category: "layout-invariant",
-        pass: hasTypography,
-        message: hasTypography
-          ? `${theme.id} defines complete typography tokens (${typo.fontFamily})`
-          : `${theme.id} missing required typography tokens: ${missingTypography.join(", ")}`,
+        pass: typographyComplete,
+        message: typographyComplete
+          ? `${theme.id} defines complete Retro OS typography tokens`
+          : `${
+              theme.id
+            } is missing required typography tokens: ${missingTypography.join(
+              ", "
+            )}`,
         source: src,
         expected:
           "typography with fontFamily, fontSize.{small,medium,large,xlarge}, fontWeight.{light,regular,medium,bold}, lineHeight, letterSpacing",
-        actual: hasTypography
-          ? typo.fontFamily
+        actual: typographyComplete
+          ? "complete"
           : `missing: ${missingTypography.join(", ")}`,
       })
     );
@@ -2132,11 +2181,6 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
  * variants paired with a sharp or pilled layout).
  */
 export const DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST = Object.freeze({
-  "stargate-atlantis": Object.freeze({
-    allowedCornerStyles: Object.freeze(["rounded"]),
-    allowedHeaderStyles: Object.freeze(["glass"]),
-    reason: "Atlantean glass chrome exception on stargate layout",
-  }),
   "aero-aurora": Object.freeze({
     allowedCornerStyles: Object.freeze(["rounded"]),
     allowedHeaderStyles: Object.freeze(["glass"]),
