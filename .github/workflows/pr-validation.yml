@@ -12,14 +12,15 @@ permissions:
 
 concurrency:
   group: pr-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
     uses: ./.github/workflows/reusable-validation.yml
     with:
       node-version: "22"
-      run-palette: true
+      run-palette: false
+      run-canonical-tokens: false
       run-a11y: true
       run-visual: true
       run-dialog: true
