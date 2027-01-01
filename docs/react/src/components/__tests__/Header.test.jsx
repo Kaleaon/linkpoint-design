@@ -629,3 +629,200 @@ describe("Header Landmark FavoritesBar", () => {
     expect(screen.getByTestId("screen").textContent).toBe("Map");
   });
 });
+
+describe("SweepHead corner tokens and RuleHead title centering", () => {
+  it("uses V.rs (0px) across SweepHead caps, sweep controls, LINK badge, and FavoritesBar chips for Cyberpunk", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "cyberpunk",
+      palette: "ink",
+      screen: "Chat",
+      toggles: { showFavoritesOnChat: true, audioMuted: true },
+    };
+
+    const cyberpunkTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: {
+        ...BASE_THEME_CONTEXT.V,
+        rs: "0px",
+      },
+      headLook: "sweep",
+      scr: "Chat",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={cyberpunkTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+              returnTab: "Chat",
+              onReturnTab: vi.fn(),
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const leftCap = screen.getByText("LINKPOINT");
+    const headerRow = leftCap.parentElement;
+    const rightCap = headerRow.lastElementChild;
+
+    expect(leftCap.style.borderRadius).toBe("0px 0 0 0px");
+    expect(rightCap.style.borderRadius).toBe("0 0px 0px 0");
+
+    expect(screen.getByTestId("more_back_button").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(screen.getByTestId("more_return_tab_chip").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(screen.getByTestId("topbar_sound_button").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(
+      screen.getByTestId("topbar_sound_indicator").style.borderRadius
+    ).toBe("0px");
+    expect(
+      screen.getByTestId("topbar_action_notifications").style.borderRadius
+    ).toBe("0px");
+    expect(screen.getByTestId("topbar_action_account").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(screen.getByText("LINK").style.borderRadius).toBe("0px");
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const favChips = Array.from(favBar.querySelectorAll("button"));
+    expect(favChips.length).toBeGreaterThan(0);
+    for (const chip of favChips) {
+      expect(chip.style.borderRadius).toBe("0px");
+    }
+  });
+
+  it("falls back to 999px pill radii in SweepHead and sweep controls when V.rs is omitted", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "lcars",
+      palette: "lcars",
+      screen: "Chat",
+      toggles: { showFavoritesOnChat: true },
+    };
+
+    const vWithoutRs = { ...BASE_THEME_CONTEXT.V };
+    delete vWithoutRs.rs;
+    const fallbackTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: vWithoutRs,
+      headLook: "sweep",
+      scr: "Chat",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={fallbackTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+              returnTab: "Chat",
+              onReturnTab: vi.fn(),
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const leftCap = screen.getByText("LINKPOINT");
+    const rightCap = leftCap.parentElement.lastElementChild;
+
+    expect(leftCap.style.borderRadius).toBe("999px 0 0 999px");
+    expect(rightCap.style.borderRadius).toBe("0 999px 999px 0");
+    expect(screen.getByTestId("more_back_button").style.borderRadius).toBe(
+      "999px"
+    );
+    expect(screen.getByTestId("more_return_tab_chip").style.borderRadius).toBe(
+      "999px"
+    );
+    expect(screen.getByTestId("topbar_sound_button").style.borderRadius).toBe(
+      "999px"
+    );
+    expect(screen.getByText("LINK").style.borderRadius).toBe("999px");
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const favChips = Array.from(favBar.querySelectorAll("button"));
+    expect(favChips.length).toBeGreaterThan(0);
+    for (const chip of favChips) {
+      expect(chip.style.borderRadius).toBe("999px");
+    }
+  });
+
+  it("centers both title and subtitle in RuleHead with balanced side slots and ellipsis truncation", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "artdeco",
+      palette: "ink",
+      screen: "Chat",
+    };
+
+    const ruleTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: {
+        ...BASE_THEME_CONTEXT.V,
+        rs: "0px",
+      },
+      headLook: "rule",
+      scr: "Chat",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{ state: mockState, actions: { setScreen: vi.fn() } }}
+      >
+        <ThemeContext.Provider value={ruleTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.style.textAlign).toBe("center");
+    expect(heading.style.minWidth).toBe("0px");
+    expect(heading.style.overflow).toBe("hidden");
+    expect(heading.style.textOverflow).toBe("ellipsis");
+    expect(heading.style.whiteSpace).toBe("nowrap");
+
+    const row = heading.parentElement;
+    const [leftSlot, centerHeading, rightSlot] = Array.from(row.children);
+    expect(centerHeading).toBe(heading);
+    expect(leftSlot.contains(screen.getByTestId("more_back_button"))).toBe(
+      true
+    );
+    expect(
+      rightSlot.contains(screen.getByTestId("topbar_action_account"))
+    ).toBe(true);
+    expect(leftSlot.style.flex).toBe("1 1 0px");
+    expect(rightSlot.style.flex).toBe("1 1 0px");
+
+    const subtitleEl = row.nextElementSibling;
+    expect(subtitleEl.style.textAlign).toBe("center");
+  });
+});
