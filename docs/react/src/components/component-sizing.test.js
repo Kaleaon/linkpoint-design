@@ -267,3 +267,56 @@ test("World3D enforces camera strip overlay clearance and 24px HUD Close panel b
   // 3D avatar targets retain .world-pick::after 44px hit halo
   expect(cssContent).toMatch(/\.world-pick::after\s*\{/);
 });
+
+test("ThemeStudio alert pairs ink on surf2 and enforces 24px dismiss target", () => {
+  const cssContent = fs.readFileSync(
+    path.join(__dirname, "..", "index.css"),
+    "utf8"
+  );
+  const componentContent = fs.readFileSync(
+    path.join(__dirname, "ThemeStudio.jsx"),
+    "utf8"
+  );
+
+  const alertRuleMatch = cssContent.match(/\.theme-studio-alert\s*\{[^}]*\}/s);
+  expect(alertRuleMatch).not.toBeNull();
+  const alertRule = alertRuleMatch[0];
+  expect(alertRule).toMatch(/background:\s*var\(--ktheme-surf2,\s*#171614\);/);
+  expect(alertRule).toMatch(/color:\s*var\(--ktheme-ink,\s*#f5f5f5\);/);
+  expect(alertRule).not.toMatch(/--ktheme-onerr/);
+
+  const dismissRuleMatch = cssContent.match(
+    /\.theme-studio-alert-dismiss\s*\{[^}]*\}/s
+  );
+  expect(dismissRuleMatch).not.toBeNull();
+  const dismissRule = dismissRuleMatch[0];
+  expect(dismissRule).toMatch(/display:\s*inline-flex;/);
+  expect(dismissRule).toMatch(/align-items:\s*center;/);
+  expect(dismissRule).toMatch(/justify-content:\s*center;/);
+  expect(dismissRule).toMatch(/flex:\s*none;/);
+  expect(dismissRule).toMatch(
+    /min-width:\s*var\(--ktheme-touch-target-min-desktop,\s*24px\);/
+  );
+  expect(dismissRule).toMatch(
+    /min-height:\s*var\(--ktheme-touch-target-min-desktop,\s*24px\);/
+  );
+  expect(dismissRule).toMatch(/color:\s*var\(--ktheme-ink,\s*#f5f5f5\);/);
+  expect(dismissRule).not.toMatch(/--ktheme-onerr/);
+
+  const dismissHoverMatch = cssContent.match(
+    /\.theme-studio-alert-dismiss:hover\s*\{[^}]*\}/s
+  );
+  expect(dismissHoverMatch).not.toBeNull();
+  const dismissHoverRule = dismissHoverMatch[0];
+  expect(dismissHoverRule).toMatch(
+    /background:\s*var\(--ktheme-surf,\s*#101a1c\);/
+  );
+  expect(dismissHoverRule).toMatch(/color:\s*var\(--ktheme-ink,\s*#f5f5f5\);/);
+  expect(dismissHoverRule).not.toMatch(/#ffffff/i);
+
+  const dismissButtonMatch = componentContent.match(
+    /<button[^>]*className="theme-studio-alert-dismiss"[^>]*>/s
+  );
+  expect(dismissButtonMatch).not.toBeNull();
+  expect(dismissButtonMatch[0]).toMatch(/type="button"/);
+});

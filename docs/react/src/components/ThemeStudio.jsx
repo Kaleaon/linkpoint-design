@@ -201,6 +201,7 @@ function AppThemeStudio({ app, open: controlledOpen, onClose } = {}) {
                     {importError}
                   </span>
                   <button
+                    type="button"
                     className="theme-studio-alert-dismiss"
                     onClick={() => setImportError(null)}
                     aria-label="Dismiss error"
