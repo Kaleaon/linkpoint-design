@@ -21,6 +21,9 @@ import {
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_NAV_CHROMES,
+  VALID_SLIDER_TRACK_STYLES,
+  VALID_LOGIN_HEADER_STYLES,
+  VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   computeContentHash,
   exportAndroidTokens,
@@ -612,6 +615,44 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(win95.desktopAdaptation.cameraHud.shadow.blurRadiusDp, 0);
     assert.equal(win95.desktopAdaptation.sweep.elbowWidthDp, 28);
     assert.equal(win95.desktopAdaptation.sweep.titleCapRadiusDp, 0);
+  });
+
+  it("exports valid sliderTrackStyle, loginHeaderStyle, and previewCardChrome for all 21 layouts matching skin-contracts.v1.json", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const skinContracts = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs", "skin-contracts.v1.json"),
+        "utf8"
+      )
+    );
+    const navChromeByName = new Map(
+      skinContracts.navChrome.map((entry) => [entry.name, entry])
+    );
+
+    assert.equal(bundle.layouts.length, 21);
+    for (const layout of bundle.layouts) {
+      assert.ok(
+        VALID_SLIDER_TRACK_STYLES.includes(layout.sliderTrackStyle),
+        `Layout "${layout.canonicalId}" invalid sliderTrackStyle: ${layout.sliderTrackStyle}`
+      );
+      assert.ok(
+        VALID_LOGIN_HEADER_STYLES.includes(layout.loginHeaderStyle),
+        `Layout "${layout.canonicalId}" invalid loginHeaderStyle: ${layout.loginHeaderStyle}`
+      );
+      assert.ok(
+        VALID_PREVIEW_CARD_CHROMES.includes(layout.previewCardChrome),
+        `Layout "${layout.canonicalId}" invalid previewCardChrome: ${layout.previewCardChrome}`
+      );
+
+      const contractEntry = navChromeByName.get(layout.navChrome);
+      assert.ok(
+        contractEntry,
+        `Missing skin-contracts navChrome entry for ${layout.navChrome}`
+      );
+      assert.equal(layout.sliderTrackStyle, contractEntry.sliderTrackStyle);
+      assert.equal(layout.loginHeaderStyle, contractEntry.loginHeaderStyle);
+      assert.equal(layout.previewCardChrome, contractEntry.previewCardChrome);
+    }
   });
 
   it("derives shadowPolicy from docs/layout-variations.json across all 21 layouts and rejects mismatches", async () => {
