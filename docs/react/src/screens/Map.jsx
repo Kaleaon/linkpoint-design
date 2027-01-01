@@ -10,6 +10,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import DirectionalPad from "../components/DirectionalPad.jsx";
 import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
 
 export default function Map() {
@@ -212,9 +213,16 @@ export default function Map() {
     actions.notify("Centered on current location");
   };
 
-  const handlePanStep = (dx, dy, direction) => {
+  const handlePanBy = (dx, dy, direction) => {
     setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
-    actions.notify(`Panned map ${direction}`);
+    if (direction) {
+      actions.notify(`Panned map ${direction}`);
+    }
+  };
+
+  const handleResetPan = () => {
+    setPan({ x: 0, y: 0 });
+    actions.notify("Reset map pan offset");
   };
 
   const currentSlurl = `secondlife://${encodeURIComponent(
@@ -836,44 +844,41 @@ export default function Map() {
                 LEGEND
               </ActionButton>
             </div>
-            <div
-              style={{
-                display: "flex",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                justifyContent: "center",
-              }}
-            >
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(40, 0, "west")}
-                label="Pan west"
-              >
-                W
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(0, 40, "north")}
-                label="Pan north"
-              >
-                N
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(0, -40, "south")}
-                label="Pan south"
-              >
-                S
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => handlePanStep(-40, 0, "east")}
-                label="Pan east"
-              >
-                E
-              </ActionButton>
-            </div>
           </SurfacePanel>
         ) : null}
+
+        {/* Visible Single-Pointer Directional Pan Pad (WCAG 2.5.7 / 2.5.8 44x44px) */}
+        <div
+          className="map-control-overlay"
+          data-testid="map-pan-pad"
+          style={{
+            position: "absolute",
+            right: "10px",
+            bottom: "10px",
+            zIndex: 10,
+          }}
+        >
+          <DirectionalPad
+            useActionButton
+            buttonSize="44px"
+            iconSize={16}
+            gap={`calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`}
+            groupLabel="Map pan controls"
+            testIdPrefix="map-pan"
+            onUp={() => handlePanBy(0, 40, "north")}
+            onDown={() => handlePanBy(0, -40, "south")}
+            onLeft={() => handlePanBy(40, 0, "west")}
+            onRight={() => handlePanBy(-40, 0, "east")}
+            onReset={handleResetPan}
+            labels={{
+              up: "Pan map north",
+              down: "Pan map south",
+              left: "Pan map west",
+              right: "Pan map east",
+              reset: "Reset map pan",
+            }}
+          />
+        </div>
 
         {/* Map Attribution and Zoom Status Note — under the search field
             in the full map (top:64), clear of the bottom-row region

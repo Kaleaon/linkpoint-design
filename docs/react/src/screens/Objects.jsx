@@ -367,7 +367,9 @@ export default function Objects() {
     setPayModalOpen(false);
     setCustomPayError("");
     actions.notify(
-      `Paid L$ ${amount.toLocaleString("en-US")} to ${selectedObj.name} (${selectedObj.owner})`
+      `Paid L$ ${amount.toLocaleString("en-US")} to ${selectedObj.name} (${
+        selectedObj.owner
+      })`
     );
   };
 
@@ -392,7 +394,11 @@ export default function Objects() {
     actions.setLindenBalance((b) => Math.max(0, b - saleInfo.price));
     setBuyModalOpen(false);
     actions.notify(
-      `Purchased ${selectedObj.name} (${saleInfo.saleType}) for L$ ${saleInfo.price.toLocaleString("en-US")} — delivered to ${saleInfo.deliveryFolder}`
+      `Purchased ${selectedObj.name} (${
+        saleInfo.saleType
+      }) for L$ ${saleInfo.price.toLocaleString("en-US")} — delivered to ${
+        saleInfo.deliveryFolder
+      }`
     );
   };
 
@@ -1054,7 +1060,9 @@ export default function Objects() {
                 <Icon name="shopping-bag" size={13} />
                 <span>
                   {saleInfo.forSale
-                    ? `BUY OBJECT (L$ ${saleInfo.price.toLocaleString("en-US")})`
+                    ? `BUY OBJECT (L$ ${saleInfo.price.toLocaleString(
+                        "en-US"
+                      )})`
                     : "BUY OBJECT"}
                 </span>
               </ActionButton>
@@ -1883,7 +1891,9 @@ export default function Objects() {
                   display: "flex",
                   justifyContent: "space-between",
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  paddingTop: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
+                  paddingTop: `calc(${
+                    LK?.gap || "var(--ktheme-gap, 8px)"
+                  } * 0.75)`,
                   borderTop: "1px solid " + V.outv,
                 }}
               >
@@ -1916,11 +1926,15 @@ export default function Objects() {
                   style={{
                     fontWeight: 600,
                     color:
-                      currentBalance >= saleInfo.price ? V.ink : V.err || V.warn,
+                      currentBalance >= saleInfo.price
+                        ? V.ink
+                        : V.err || V.warn,
                   }}
                 >
                   {currentBalance >= saleInfo.price
-                    ? `L$ ${(currentBalance - saleInfo.price).toLocaleString("en-US")}`
+                    ? `L$ ${(currentBalance - saleInfo.price).toLocaleString(
+                        "en-US"
+                      )}`
                     : "Insufficient L$ balance"}
                 </span>
               </div>

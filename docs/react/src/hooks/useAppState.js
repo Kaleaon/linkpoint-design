@@ -2162,6 +2162,95 @@ export function useAppState() {
     [flR, flFocus]
   );
 
+  // Shared single-pointer & keyboard floater step actions (WCAG 2.5.7 / G219).
+  const flMoveBy = useCallback(
+    (id, dx, dy, targetEl) => {
+      const def = FLOATERS.find((x) => x.id === id) || {
+        x: 24,
+        y: 24,
+        w: 320,
+        h: 240,
+      };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      setFlRect((st) => {
+        const cur = clampFloaterRectWithBounds(st[id] || def, bounds);
+        return {
+          ...st,
+          [id]: clampFloaterRectWithBounds(
+            {
+              x: cur.x + dx,
+              y: cur.y + dy,
+              w: cur.w,
+              h: cur.h,
+            },
+            bounds
+          ),
+        };
+      });
+      flFocus(id);
+      const dirParts = [];
+      if (dy < 0) dirParts.push("up");
+      else if (dy > 0) dirParts.push("down");
+      if (dx < 0) dirParts.push("left");
+      else if (dx > 0) dirParts.push("right");
+      announce(
+        `Moved ${def.title || id} window${
+          dirParts.length ? " " + dirParts.join(" ") : ""
+        }`
+      );
+    },
+    [flFocus, announce]
+  );
+
+  const flResizeBy = useCallback(
+    (id, dw, dh, targetEl) => {
+      const def = FLOATERS.find((x) => x.id === id) || {
+        x: 24,
+        y: 24,
+        w: 320,
+        h: 240,
+      };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      setFlRect((st) => {
+        const cur = clampFloaterRectWithBounds(st[id] || def, bounds);
+        return {
+          ...st,
+          [id]: clampFloaterResizeWithBounds(
+            cur,
+            cur.w + dw,
+            cur.h + dh,
+            bounds
+          ),
+        };
+      });
+      flFocus(id);
+      announce(`Resized ${def.title || id} window`);
+    },
+    [flFocus, announce]
+  );
+
+  const flReset = useCallback(
+    (id, targetEl) => {
+      const def = FLOATERS.find((x) => x.id === id) || {
+        x: 24,
+        y: 24,
+        w: 320,
+        h: 240,
+      };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      setFlRect((st) => ({
+        ...st,
+        [id]: clampFloaterRectWithBounds(
+          { x: def.x, y: def.y, w: def.w, h: def.h },
+          bounds
+        ),
+      }));
+      flFocus(id);
+      announce(`Reset ${def.title || id} window position and size`);
+    },
+    [flFocus, announce]
+  );
+
   // Keyboard resize for a floater (D104): the 15x15 grip is mouse-only
   // otherwise (WCAG 2.1.1), so arrows resize 10px, Shift+arrows 1px,
   // clamped to flDrag's size mins (w >= 216, h >= 96) and workspace bounds.
@@ -2177,16 +2266,9 @@ export function useAppState() {
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
-      const targetEl = e.currentTarget;
-      const bounds = getFloaterWorkspaceBounds(targetEl);
-      const r = flR(id, bounds);
-      setFlRect((st) => ({
-        ...st,
-        [id]: clampFloaterResizeWithBounds(r, r.w + d[0], r.h + d[1], bounds),
-      }));
-      flFocus(id);
+      flResizeBy(id, d[0], d[1], e.currentTarget);
     },
-    [flR, flFocus]
+    [flResizeBy]
   );
 
   const flToggle = useCallback(
@@ -2271,28 +2353,64 @@ export function useAppState() {
     window.addEventListener("pointercancel", up);
     e.preventDefault();
   }, []);
+
+  // Shared single-pointer & keyboard HUD step actions (WCAG 2.5.7 / G219).
+  const hudMoveBy = useCallback(
+    (id, dx, dy, targetEl) => {
+      const def = HUDS.find((h) => h.id === id) || {};
+      const panelEl = targetEl?.closest?.("[data-hud-panel]") || targetEl;
+      const b = hudClampBounds(panelEl);
+      setHudPos((s) => {
+        const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
+        return { ...s, [id]: hudClampPos(cur.x + dx, cur.y + dy, b) };
+      });
+      const dirParts = [];
+      if (dy < 0) dirParts.push("up");
+      else if (dy > 0) dirParts.push("down");
+      if (dx < 0) dirParts.push("left");
+      else if (dx > 0) dirParts.push("right");
+      announce(
+        `Moved ${def.name || id} panel${
+          dirParts.length ? " " + dirParts.join(" ") : ""
+        }`
+      );
+    },
+    [announce]
+  );
+
+  const hudReset = useCallback(
+    (id, targetEl) => {
+      const def = HUDS.find((h) => h.id === id) || {};
+      const panelEl = targetEl?.closest?.("[data-hud-panel]") || targetEl;
+      const b = hudClampBounds(panelEl);
+      setHudPos((s) => ({
+        ...s,
+        [id]: hudClampPos(def.x || 12, def.y || 90, b),
+      }));
+      announce(`Reset ${def.name || id} panel position`);
+    },
+    [announce]
+  );
   // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
   // D216: clamped the same as a pointer drag, so a keyboard nudge can
   // never push a panel off-screen either.
-  const hudNudge = useCallback((id, e) => {
-    const step = e.shiftKey ? 1 : 10;
-    const d = {
-      ArrowUp: [0, -step],
-      ArrowDown: [0, step],
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-    }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const def = HUDS.find((h) => h.id === id) || {};
-    const b = hudClampBounds(e.currentTarget);
-    setHudPos((s) => {
-      const cur = s[id] || { x: def.x || 12, y: def.y || 90 };
-      return { ...s, [id]: hudClampPos(cur.x + d[0], cur.y + d[1], b) };
-    });
-  }, []);
+  const hudNudge = useCallback(
+    (id, e) => {
+      const step = e.shiftKey ? 1 : 10;
+      const d = {
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+      }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      hudMoveBy(id, d[0], d[1], e.currentTarget);
+    },
+    [hudMoveBy]
+  );
   const toggleHud = useCallback(
     (id) => setHudOn((s) => ({ ...s, [id]: !s[id] })),
     []
@@ -2314,24 +2432,9 @@ export function useAppState() {
       if (!d) return;
       e.preventDefault();
       e.stopPropagation();
-      const targetEl = e.currentTarget;
-      const bounds = getFloaterWorkspaceBounds(targetEl);
-      const r = flR(id, bounds);
-      setFlRect((st) => ({
-        ...st,
-        [id]: clampFloaterRectWithBounds(
-          {
-            x: r.x + d[0],
-            y: r.y + d[1],
-            w: r.w,
-            h: r.h,
-          },
-          bounds
-        ),
-      }));
-      flFocus(id);
+      flMoveBy(id, d[0], d[1], e.currentTarget);
     },
-    [flR, flFocus]
+    [flMoveBy]
   );
 
   // ---- console frame geometry (cf()) -------------------------------------
@@ -3245,6 +3348,9 @@ export function useAppState() {
       setMenu,
       flR,
       flDrag,
+      flMoveBy,
+      flResizeBy,
+      flReset,
       flResize,
       flMove,
       flFocus,
@@ -3252,6 +3358,8 @@ export function useAppState() {
       flToggleShade,
       flClose,
       hudDrag,
+      hudMoveBy,
+      hudReset,
       hudNudge,
       toggleHud,
       setHudPicker,
@@ -3416,6 +3524,9 @@ export function useAppState() {
       cyclePalette,
       flR,
       flDrag,
+      flMoveBy,
+      flResizeBy,
+      flReset,
       flResize,
       flMove,
       flFocus,
@@ -3423,6 +3534,8 @@ export function useAppState() {
       flToggleShade,
       flClose,
       hudDrag,
+      hudMoveBy,
+      hudReset,
       hudNudge,
       toggleHud,
       cf,

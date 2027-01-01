@@ -364,7 +364,7 @@ describe("AppContext split performance regression & behavioral parity", () => {
 
     // Keyboard resize right (+10px)
     const resizeBtn = screen.getByRole("button", {
-      name: /Resize Local Chat window/i,
+      name: /^Resize Local Chat window/i,
     });
     act(() => {
       fireEvent.keyDown(resizeBtn, { key: "ArrowRight" });

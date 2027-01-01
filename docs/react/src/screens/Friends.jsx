@@ -596,7 +596,9 @@ export default function Friends() {
                           cursor: "pointer",
                           display: "flex",
                           alignItems: "center",
-                          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                          gap: `calc(${
+                            LK?.gap || "var(--ktheme-gap, 8px)"
+                          } * 0.5)`,
                           ...createTypographyStyle({
                             weight: "600",
                             size: "var(--ktheme-font-size-micro, 10px)",
@@ -631,7 +633,9 @@ export default function Friends() {
                           cursor: "pointer",
                           display: "flex",
                           alignItems: "center",
-                          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                          gap: `calc(${
+                            LK?.gap || "var(--ktheme-gap, 8px)"
+                          } * 0.5)`,
                           ...createTypographyStyle({
                             weight: "600",
                             size: "var(--ktheme-font-size-micro, 10px)",
@@ -671,7 +675,9 @@ export default function Friends() {
                           cursor: "pointer",
                           display: "flex",
                           alignItems: "center",
-                          gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                          gap: `calc(${
+                            LK?.gap || "var(--ktheme-gap, 8px)"
+                          } * 0.5)`,
                           ...createTypographyStyle({
                             weight: "600",
                             size: "var(--ktheme-font-size-micro, 10px)",

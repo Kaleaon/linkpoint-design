@@ -518,12 +518,12 @@ export default function Settings() {
             background: V.surf2,
             border: "1px solid " + (V.err || "var(--ktheme-err)"),
             color: V.err || "var(--ktheme-err)",
-            ...createTypographyStyle(
-              600,
-              "var(--ktheme-font-size-xs)",
-              1.3,
-              t.font
-            ),
+            ...createTypographyStyle({
+              weight: 600,
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: 1.3,
+              family: t.font,
+            }),
             display: "flex",
             alignItems: "center",
             gap: LK?.gap || "var(--ktheme-gap, 8px)",

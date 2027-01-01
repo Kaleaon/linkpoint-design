@@ -27,6 +27,7 @@ import { parShift } from "./ConsoleFrame.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu, { RADIAL_PIE_GEOMETRY } from "./RadialPieMenu.jsx";
 import KInteractive, { KButton } from "./KInteractive.jsx";
+import DirectionalPad from "./DirectionalPad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
@@ -316,146 +317,58 @@ const DesktopScene = memo(function DesktopScene({
               &times;
             </KInteractive>
           </div>
-          <div
+          <DirectionalPad
+            round={isSweepDesk}
+            groupLabel="Camera orbit controls"
+            testIdPrefix="desktop-camera-pad"
+            gap="3px"
+            onUp={() => actions.orbitCamera(0, -10)}
+            onDown={() => actions.orbitCamera(0, 10)}
+            onLeft={() => actions.orbitCamera(-15, 0)}
+            onRight={() => actions.orbitCamera(15, 0)}
+            onReset={() => actions.resetCamera()}
+            labels={{
+              up: "Orbit Up",
+              down: "Orbit Down",
+              left: "Orbit Left",
+              right: "Orbit Right",
+              reset: "Reset View",
+            }}
+            style={{ justifyContent: "center" }}
+          />
+          <KInteractive
+            as="button"
+            onClick={() => {
+              actions.cHold("cam");
+            }}
+            label="Toggle Mode"
+            aria-label="Toggle Mode"
             style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(3, ${
+              minHeight:
                 V.touchTargetMinDesktop ||
-                "var(--ktheme-touch-target-min-desktop, 24px)"
-              })`,
-              gap: "3px",
+                "var(--ktheme-touch-target-min-desktop, 24px)",
+              height:
+                V.touchTargetMinDesktop ||
+                "var(--ktheme-touch-target-min-desktop, 24px)",
+              width: "100%",
+              background: V.pri,
+              border: "1px solid " + V.pri,
+              color: ink(V.pri, [V.bg, V.onpri, V.ink]),
+              borderRadius: isSweepDesk ? "999px" : V.rs,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
               justifyContent: "center",
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
             }}
           >
-            <button
-              type="button"
-              onClick={() => actions.orbitCamera(0, -10)}
-              style={{
-                height:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                background: V.surf2,
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              aria-label="Orbit Up"
-            >
-              <Icon name="chevron-up" size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                actions.cHold("cam");
-              }}
-              style={{
-                height:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                background: V.pri,
-                border: "1px solid " + V.pri,
-                color: ink(V.pri, [V.bg, V.onpri, V.ink]),
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-              }}
-              aria-label="Toggle Mode"
-            >
-              {cCam === "ORBIT" ? "ORB" : "LOOK"}
-            </button>
-            <button
-              type="button"
-              onClick={() => actions.orbitCamera(0, 10)}
-              style={{
-                height:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                background: V.surf2,
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              aria-label="Orbit Down"
-            >
-              <Icon name="chevron-down" size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={() => actions.orbitCamera(-15, 0)}
-              style={{
-                height:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                background: V.surf2,
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              aria-label="Orbit Left"
-            >
-              <Icon name="chevron-left" size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={() => actions.resetCamera()}
-              style={{
-                height:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                background: V.surf2,
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              aria-label="Reset View"
-            >
-              <Icon name="rotate-ccw" size={11} />
-            </button>
-            <button
-              type="button"
-              onClick={() => actions.orbitCamera(15, 0)}
-              style={{
-                height:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                background: V.surf2,
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              aria-label="Orbit Right"
-            >
-              <Icon name="chevron-right" size={12} />
-            </button>
-          </div>
+            {cCam === "ORBIT" ? "ORB" : "LOOK"}
+          </KInteractive>
         </div>
       )}
     </div>

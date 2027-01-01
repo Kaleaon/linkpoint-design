@@ -14,6 +14,7 @@ import { PhototoolsDrawer } from "../components/WorldHudDrawerShell.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
+import WearableStatePreview from "./WearableStatePreview.jsx";
 import { CANONICAL_ROUTES, DEVICES } from "../theme/constants.js";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { FAMILIES, PALETTES } from "../theme/palettes.js";
@@ -47,6 +48,7 @@ function PreviewShell() {
     typeof window !== "undefined" ? window.innerWidth >= 900 : true
   );
   const [activeArchetype, setActiveArchetype] = useState(null);
+  const [wearablePreviewOpen, setWearablePreviewOpen] = useState(false);
 
   useEffect(() => {
     const onResize = () => {
@@ -199,15 +201,25 @@ function PreviewShell() {
             </a>
           </nav>
         </div>
-        <button
-          type="button"
-          aria-expanded={drawerOpen}
-          aria-controls="preview-inspector-sidebar"
-          onClick={() => setDrawerOpen((prev) => !prev)}
-          style={pillButtonStyle(drawerOpen)}
-        >
-          {drawerOpen ? "Hide Inspector" : "Preview Inspector"}
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            aria-pressed={wearablePreviewOpen}
+            onClick={() => setWearablePreviewOpen((prev) => !prev)}
+            style={pillButtonStyle(wearablePreviewOpen)}
+          >
+            {wearablePreviewOpen ? "App Preview" : "Wearable States"}
+          </button>
+          <button
+            type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="preview-inspector-sidebar"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            style={pillButtonStyle(drawerOpen)}
+          >
+            {drawerOpen ? "Hide Inspector" : "Preview Inspector"}
+          </button>
+        </div>
       </header>
 
       <div
@@ -220,9 +232,13 @@ function PreviewShell() {
         }}
       >
         <div style={stageWrapStyle}>
-          <div style={frameBoxStyle}>
-            <DeviceFrame showSkipLink={false} />
-          </div>
+          {wearablePreviewOpen ? (
+            <WearableStatePreview />
+          ) : (
+            <div style={frameBoxStyle}>
+              <DeviceFrame showSkipLink={false} />
+            </div>
+          )}
         </div>
 
         {drawerOpen ? (
