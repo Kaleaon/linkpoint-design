@@ -1,11 +1,12 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "metadata": {
     "id": "nordic-frost",
     "name": "Nordic Frost",
     "description": "crisp glacial daylight surfaces with fjord cobalt and spruce",
     "author": "Ktheme",
     "version": "1.0.0",
+    "family": "DAYLIGHT",
     "tags": ["daylight", "light", "nordic", "frost", "blue"],
     "createdAt": "2026-12-16T00:00:00.000Z",
     "updatedAt": "2026-12-16T00:00:00.000Z"
@@ -85,7 +86,35 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#11171F",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#11171F",
+        "onSurface": "#EAF1F8",
+        "primary": "#7AB3FF",
+        "onPrimary": "#062042",
+        "secondary": "#54C7AE",
+        "onSecondary": "#03241C",
+        "outline": "#667C94"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#A5AAAF",
+        "accentHex": "#75ACF5",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

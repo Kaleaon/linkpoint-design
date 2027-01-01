@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { NAV_ALL, TABS_NAV_IDS } from "../data/content.js";
 import Icon from "./Icon.jsx";
@@ -15,7 +15,8 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 // Ported from the `isTabs` <sc-if> block — bottom tab bar driven by shared
 // layout chrome tokens (LK.card, V.navr) in docs/shared/look.js.
 export default function BottomTabs({ children, style }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK, nav, immersive } = useTheme();
   const items = NAV_ALL.filter((n) => TABS_NAV_IDS.includes(n.id));
 

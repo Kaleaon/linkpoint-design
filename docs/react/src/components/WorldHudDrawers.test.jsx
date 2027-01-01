@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
+import { useState } from "react";
 import WorldToolsMenu, {
   MAX_PRIMARY_ACTIONS,
   TOOLS_MENU_CATEGORIES,
@@ -411,6 +412,296 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
       screen.getByTestId("phototools-accordion-active-atmosphere")
     ).toBeTruthy();
   });
+
+  it("exposes aria-pressed and non-color active indicators on WorldToolsMenu drawer tiles and WornHudPanel Adjust buttons", () => {
+    renderWithTheme(
+      <WorldToolsMenu activeDrawer="Phototools" developerMode={true} />
+    );
+    const phototoolsTile = screen.getByTestId("tool-phototools");
+    const placesTile = screen.getByTestId("tool-places");
+    const snapshotTile = screen.getByTestId("tool-snapshot");
+
+    expect(phototoolsTile.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      phototoolsTile.querySelector('[data-active-indicator="true"]')
+    ).not.toBeNull();
+    expect(placesTile.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      placesTile.querySelector('[data-active-indicator="true"]')
+    ).toBeNull();
+    expect(snapshotTile.hasAttribute("aria-pressed")).toBe(false);
+
+    const sampleHuds = [
+      { id: "ao", name: "Vista AO", attach: "top left", w: 120, h: 40 },
+      { id: "meter", name: "Combat Meter", attach: "top right", w: 124, h: 40 },
+    ];
+    renderWithTheme(
+      <WornHudPanel
+        huds={sampleHuds}
+        hudOn={{ ao: true, meter: false }}
+        adjustingId="ao"
+      />
+    );
+    const adjustAo = screen.getByTestId("worn-hud-adjust-ao");
+    const adjustMeter = screen.getByTestId("worn-hud-adjust-meter");
+    expect(adjustAo.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      adjustAo.querySelector('[data-active-indicator="true"]')
+    ).not.toBeNull();
+    expect(adjustMeter.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      adjustMeter.querySelector('[data-active-indicator="true"]')
+    ).toBeNull();
+  });
+
+  it("exposes aria-pressed and role=group across all 5 World HUD drawers", () => {
+    const { unmount: u1 } = renderWithTheme(<QuickPrefsDrawer />);
+    const drawGroup = screen.getByRole("group", { name: "Draw distance" });
+    expect(
+      within(drawGroup)
+        .getByRole("button", { name: "Draw distance 96 m" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      within(drawGroup)
+        .getByRole("button", { name: "Draw distance 64 m" })
+        .getAttribute("aria-pressed")
+    ).toBe("false");
+    fireEvent.click(
+      screen.getByTestId("hud-drawer-section-toggle-quality-power")
+    );
+    const qualityGroup = screen.getByRole("group", {
+      name: "Graphics quality",
+    });
+    expect(
+      within(qualityGroup)
+        .getByRole("button", { name: "Quality Balanced" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      screen.getByLabelText("Toggle Shadows").getAttribute("aria-pressed")
+    ).toBe("false");
+    expect(
+      screen.getByLabelText("Toggle Battery Saver").getAttribute("aria-pressed")
+    ).toBe("true");
+    u1();
+
+    const { unmount: u2 } = renderWithTheme(<PlacesDrawer />);
+    const placesGroup = screen.getByRole("group", { name: "Places view" });
+    const landmarksBtn = within(placesGroup).getByRole("button", {
+      name: "Landmarks",
+    });
+    const historyBtn = within(placesGroup).getByRole("button", {
+      name: "History",
+    });
+    expect(landmarksBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(historyBtn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(historyBtn);
+    expect(historyBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(landmarksBtn.getAttribute("aria-pressed")).toBe("false");
+    u2();
+
+    const { unmount: u3 } = renderWithTheme(<PhototoolsDrawer />);
+    const skyGroup = screen.getByRole("group", { name: "Sky preset" });
+    expect(
+      within(skyGroup)
+        .getByRole("button", { name: "Sky preset Sunset" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    const dofBtn = screen.getByLabelText("Toggle Depth of Field");
+    expect(dofBtn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(dofBtn);
+    expect(dofBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      dofBtn.querySelector('[data-active-indicator="true"]')
+    ).not.toBeNull();
+    u3();
+
+    const { unmount: u4 } = renderWithTheme(<PoserDrawer />);
+    const poseGroup = screen.getByRole("group", { name: "Pose presets" });
+    expect(
+      within(poseGroup)
+        .getByRole("button", { name: "Pose Stand" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    const heroicBtn = within(poseGroup).getByRole("button", {
+      name: "Pose Heroic",
+    });
+    fireEvent.click(heroicBtn);
+    expect(heroicBtn.getAttribute("aria-pressed")).toBe("true");
+    u4();
+
+    const { unmount: u5 } = renderWithTheme(<WorldAoDrawer />);
+    const aoBtn = screen.getByLabelText("Toggle Animation Overrider");
+    const sitBtn = screen.getByLabelText("Toggle Sit Override");
+    expect(aoBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(sitBtn.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(aoBtn);
+    expect(aoBtn.getAttribute("aria-pressed")).toBe("false");
+    const aoSetGroup = screen.getByRole("group", { name: "Active AO set" });
+    expect(
+      within(aoSetGroup)
+        .getByRole("button", { name: "Select AO set Casual Bento" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    u5();
+  });
+
+  it("mounts WornHudPanel and WorldToolsMenu in #modal-root with Escape dismissal and sub-panel focus management", () => {
+    function ModalHarness() {
+      const [mode, setMode] = useState(null);
+      return (
+        <FocusStackProvider>
+          <ThemeContext.Provider value={mockTheme}>
+            <div id="app-root">
+              <button
+                type="button"
+                data-testid="open-worn-huds"
+                onClick={() => setMode("huds")}
+              >
+                Worn HUDs
+              </button>
+              <button
+                type="button"
+                data-testid="open-tools-menu"
+                onClick={() => setMode("tools")}
+              >
+                World Tools
+              </button>
+            </div>
+            <div id="modal-root" />
+            {mode === "huds" ? (
+              <WornHudPanel
+                huds={[
+                  {
+                    id: "ao",
+                    name: "Vista AO",
+                    attach: "top left",
+                    w: 120,
+                    h: 40,
+                  },
+                ]}
+                hudOn={{ ao: true }}
+                onClose={() => setMode(null)}
+              />
+            ) : null}
+            {mode === "tools" ? (
+              <WorldToolsMenu onClose={() => setMode(null)} />
+            ) : null}
+          </ThemeContext.Provider>
+        </FocusStackProvider>
+      );
+    }
+
+    render(<ModalHarness />);
+    const modalRoot = document.getElementById("modal-root");
+    const appRoot = document.getElementById("app-root");
+
+    // 1. WornHudPanel modal dialog
+    const hudsTrigger = screen.getByTestId("open-worn-huds");
+    hudsTrigger.focus();
+    fireEvent.click(hudsTrigger);
+
+    const hudsDialogs = within(modalRoot).getAllByRole("dialog");
+    expect(hudsDialogs).toHaveLength(1);
+    expect(hudsDialogs[0].getAttribute("aria-modal")).toBe("true");
+    expect(hudsDialogs[0].getAttribute("aria-label")).toBe("Worn HUDs");
+    expect(screen.getByTestId("worn-hud-panel-backdrop").style.position).toBe(
+      "fixed"
+    );
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("worn-hud-panel")).toBeNull();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(hudsTrigger);
+
+    // 2. WorldToolsMenu modal dialog + Teleport History layered Escape & focus
+    const toolsTrigger = screen.getByTestId("open-tools-menu");
+    toolsTrigger.focus();
+    fireEvent.click(toolsTrigger);
+
+    const toolsDialogs = within(modalRoot).getAllByRole("dialog");
+    expect(toolsDialogs).toHaveLength(1);
+    expect(toolsDialogs[0].getAttribute("aria-modal")).toBe("true");
+    expect(screen.getByTestId("world-tools-menu-backdrop").style.position).toBe(
+      "fixed"
+    );
+
+    fireEvent.click(
+      screen.getByTestId("tools-accordion-toggle-navigation_world")
+    );
+    fireEvent.click(screen.getByTestId("tool-teleport-history"));
+    expect(screen.getByTestId("tools-teleport-history-panel")).toBeTruthy();
+    expect(document.activeElement).toBe(
+      screen.getByTestId("tools-subpanel-back")
+    );
+
+    // First Escape returns from Teleport History to main tools list without closing sheet
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("tools-teleport-history-panel")).toBeNull();
+    expect(screen.getByTestId("world-tools-menu")).toBeTruthy();
+
+    // Second Escape closes WorldToolsMenu and restores focus to trigger
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("world-tools-menu")).toBeNull();
+    expect(document.activeElement).toBe(toolsTrigger);
+  });
+
+  it.each(drawerCases)(
+    "%s drawer mounts in #modal-root as non-modal (keeping #app-root interactive), closes on Escape, and restores trigger focus",
+    (drawerId, DrawerComponent) => {
+      function DrawerHarness() {
+        const [open, setOpen] = useState(false);
+        return (
+          <FocusStackProvider>
+            <ThemeContext.Provider value={mockTheme}>
+              <div id="app-root">
+                <button
+                  type="button"
+                  data-testid={`open-${drawerId}`}
+                  onClick={() => setOpen(true)}
+                >
+                  Open {drawerId}
+                </button>
+              </div>
+              <div id="modal-root" />
+              {open ? <DrawerComponent onClose={() => setOpen(false)} /> : null}
+            </ThemeContext.Provider>
+          </FocusStackProvider>
+        );
+      }
+
+      render(<DrawerHarness />);
+      const trigger = screen.getByTestId(`open-${drawerId}`);
+      const appRoot = document.getElementById("app-root");
+      const modalRoot = document.getElementById("modal-root");
+
+      trigger.focus();
+      fireEvent.click(trigger);
+
+      expect(
+        within(modalRoot).getByTestId(`hud-drawer-${drawerId}`)
+      ).toBeTruthy();
+      expect(appRoot.hasAttribute("inert")).toBe(false);
+      expect(appRoot.hasAttribute("aria-hidden")).toBe(false);
+      expect(
+        modalRoot.querySelectorAll('[data-sentinel="start"]')
+      ).toHaveLength(0);
+
+      act(() => {
+        fireEvent.keyDown(window, { key: "Escape" });
+      });
+      expect(screen.queryByTestId(`hud-drawer-${drawerId}`)).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    }
+  );
 
   it("portals non-modally at V.z.overlay (100) with Escape close and supports inline preview mode", () => {
     const onClose = vi.fn();

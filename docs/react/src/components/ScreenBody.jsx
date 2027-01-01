@@ -1,4 +1,5 @@
-import { useApp } from "../context/AppContext.jsx";
+import { Suspense, lazy, memo } from "react";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
 import {
   CSUB,
@@ -18,47 +19,55 @@ import SplitDetail from "./SplitDetail.jsx";
 import { SkeletonCardList } from "./Skeletons.jsx";
 import { TabGroup, TabPanel } from "./TabGroup.jsx";
 import Chat from "../screens/Chat.jsx";
-import Radar from "../screens/Radar.jsx";
-import Map from "../screens/Map.jsx";
-import World3D, { World3DActionBar } from "../screens/World3D.jsx";
-import Inventory from "../screens/Inventory.jsx";
-import Profile from "../screens/Profile.jsx";
-import Login from "../screens/Login.jsx";
-import Search from "../screens/Search.jsx";
-import OfflineGrid from "../screens/OfflineGrid.jsx";
-import GridConsole from "../screens/GridConsole.jsx";
-import Outfits from "../screens/Outfits.jsx";
-import Parcel from "../screens/Parcel.jsx";
-import Objects from "../screens/Objects.jsx";
-import Transactions from "../screens/Transactions.jsx";
-import MuteList from "../screens/MuteList.jsx";
-import Teleport from "../screens/Teleport.jsx";
-import Friends from "../screens/Friends.jsx";
-import Groups from "../screens/Groups.jsx";
-import Notices from "../screens/Notices.jsx";
-import Settings from "../screens/Settings.jsx";
-import Cache from "../screens/Cache.jsx";
-import Diagnostics from "../screens/Diagnostics.jsx";
-import MoreHub from "../screens/MoreHub.jsx";
-import ContactsScreen from "../screens/ContactsScreen.jsx";
-import AssetBlacklist from "../screens/AssetBlacklist.jsx";
-import Destinations from "../screens/Destinations.jsx";
-import RoutinesAndRules from "../screens/RoutinesAndRules.jsx";
-import Gestures from "../screens/Gestures.jsx";
-import AssetUpload from "../screens/AssetUpload.jsx";
-import Controls from "../screens/Controls.jsx";
-import Sound from "../screens/Sound.jsx";
-import Calendar from "../screens/Calendar.jsx";
-import McpAgent from "../screens/McpAgent.jsx";
-import HelpGridStatus from "../screens/HelpGridStatus.jsx";
-import ReportAbuse from "../screens/ReportAbuse.jsx";
-import DeveloperSettings from "../screens/DeveloperSettings.jsx";
+
+const loadWorld3D = () => import("../screens/World3D.jsx");
+const Radar = lazy(() => import("../screens/Radar.jsx"));
+const Map = lazy(() => import("../screens/Map.jsx"));
+const World3D = lazy(loadWorld3D);
+const World3DActionBar = lazy(() =>
+  loadWorld3D().then((mod) => ({ default: mod.World3DActionBar }))
+);
+const Inventory = lazy(() => import("../screens/Inventory.jsx"));
+const Profile = lazy(() => import("../screens/Profile.jsx"));
+const Login = lazy(() => import("../screens/Login.jsx"));
+const Search = lazy(() => import("../screens/Search.jsx"));
+const OfflineGrid = lazy(() => import("../screens/OfflineGrid.jsx"));
+const GridConsole = lazy(() => import("../screens/GridConsole.jsx"));
+const Outfits = lazy(() => import("../screens/Outfits.jsx"));
+const Parcel = lazy(() => import("../screens/Parcel.jsx"));
+const Objects = lazy(() => import("../screens/Objects.jsx"));
+const Transactions = lazy(() => import("../screens/Transactions.jsx"));
+const MuteList = lazy(() => import("../screens/MuteList.jsx"));
+const Teleport = lazy(() => import("../screens/Teleport.jsx"));
+const Friends = lazy(() => import("../screens/Friends.jsx"));
+const Groups = lazy(() => import("../screens/Groups.jsx"));
+const Notices = lazy(() => import("../screens/Notices.jsx"));
+const Settings = lazy(() => import("../screens/Settings.jsx"));
+const Cache = lazy(() => import("../screens/Cache.jsx"));
+const Diagnostics = lazy(() => import("../screens/Diagnostics.jsx"));
+const MoreHub = lazy(() => import("../screens/MoreHub.jsx"));
+const ContactsScreen = lazy(() => import("../screens/ContactsScreen.jsx"));
+const AssetBlacklist = lazy(() => import("../screens/AssetBlacklist.jsx"));
+const Destinations = lazy(() => import("../screens/Destinations.jsx"));
+const RoutinesAndRules = lazy(() => import("../screens/RoutinesAndRules.jsx"));
+const Gestures = lazy(() => import("../screens/Gestures.jsx"));
+const AssetUpload = lazy(() => import("../screens/AssetUpload.jsx"));
+const Controls = lazy(() => import("../screens/Controls.jsx"));
+const Sound = lazy(() => import("../screens/Sound.jsx"));
+const Calendar = lazy(() => import("../screens/Calendar.jsx"));
+const McpAgent = lazy(() => import("../screens/McpAgent.jsx"));
+const HelpGridStatus = lazy(() => import("../screens/HelpGridStatus.jsx"));
+const ReportAbuse = lazy(() => import("../screens/ReportAbuse.jsx"));
+const DeveloperSettings = lazy(
+  () => import("../screens/DeveloperSettings.jsx")
+);
 
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
 // pane that sits beside it on tablet/foldable devices.
-export default function ScreenBody({ as = "main" } = {}) {
-  const { state, actions } = useApp();
+function ScreenBody({ as = "main" } = {}) {
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V } = useTheme();
   const { norm, scr } = useThemeRuntime();
 
@@ -146,55 +155,57 @@ export default function ScreenBody({ as = "main" } = {}) {
       ink2={V.ink2}
       onReset={() => actions.setCond && actions.setCond("normal")}
     >
-      {isLoading && !customLoadingScreen && scr !== "Login" && (
-        <SkeletonCardList style={{ minHeight: "320px" }} />
-      )}
-      {!isLoading && norm && scr === "Chat" && <Chat />}
-      {!isLoading && norm && scr === "Radar" && <Radar />}
-      {!isLoading && norm && scr === "Map" && <Map />}
-      {!isLoading && norm && scr === "3D View" && (
-        <>
-          <World3D />
-          <World3DActionBar />
-        </>
-      )}
-      {norm && scr === "Inventory" && <Inventory />}
-      {!isLoading && norm && scr === "Profile" && <Profile />}
-      {!isLoading && norm && scr === "Outfits" && <Outfits />}
-      {!isLoading && norm && scr === "Parcel" && <Parcel />}
-      {!isLoading && norm && scr === "Objects" && <Objects />}
-      {!isLoading && norm && scr === "Transactions" && <Transactions />}
-      {!isLoading && norm && scr === "Mute List" && <MuteList />}
-      {!isLoading && norm && scr === "Teleport" && <Teleport />}
-      {!isLoading && norm && scr === "Friends" && <Friends />}
-      {!isLoading && norm && scr === "Groups" && <Groups />}
-      {!isLoading && norm && scr === "Notices" && <Notices />}
-      {!isLoading && norm && scr === "Settings" && <Settings />}
-      {!isLoading && norm && scr === "Cache" && <Cache />}
-      {!isLoading && norm && scr === "Diagnostics" && <Diagnostics />}
-      {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
-      {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
-      {!isLoading && norm && scr === "More" && <MoreHub />}
-      {!isLoading && norm && scr === "ContactsScreen" && <ContactsScreen />}
-      {!isLoading && norm && scr === "ASSET_BLACKLIST" && <AssetBlacklist />}
-      {!isLoading && norm && scr === "DESTINATIONS" && <Destinations />}
-      {!isLoading && norm && scr === "RoutinesAndRulesScreen" && (
-        <RoutinesAndRules />
-      )}
-      {!isLoading && norm && scr === "GESTURES" && <Gestures />}
-      {!isLoading && norm && scr === "ASSET_UPLOAD" && <AssetUpload />}
-      {!isLoading && norm && scr === "CONTROLS" && <Controls />}
-      {!isLoading && norm && scr === "SOUND" && <Sound />}
-      {!isLoading && norm && scr === "CALENDAR" && <Calendar />}
-      {!isLoading && norm && scr === "MCP_AGENT" && <McpAgent />}
-      {!isLoading && norm && scr === "HELP_GRID_STATUS" && <HelpGridStatus />}
-      {!isLoading && norm && scr === "REPORT_ABUSE" && <ReportAbuse />}
-      {!isLoading && norm && scr === "DEVELOPER_SETTINGS" && (
-        <DeveloperSettings />
-      )}
-      {scr === "Login" && <Login />}
-      {norm && scr === "Search" && <Search />}
-      {!norm && <StateBlock />}
+      <Suspense fallback={<SkeletonCardList style={{ minHeight: "320px" }} />}>
+        {isLoading && !customLoadingScreen && scr !== "Login" && (
+          <SkeletonCardList style={{ minHeight: "320px" }} />
+        )}
+        {!isLoading && norm && scr === "Chat" && <Chat />}
+        {!isLoading && norm && scr === "Radar" && <Radar />}
+        {!isLoading && norm && scr === "Map" && <Map />}
+        {!isLoading && norm && scr === "3D View" && (
+          <>
+            <World3D />
+            <World3DActionBar />
+          </>
+        )}
+        {norm && scr === "Inventory" && <Inventory />}
+        {!isLoading && norm && scr === "Profile" && <Profile />}
+        {!isLoading && norm && scr === "Outfits" && <Outfits />}
+        {!isLoading && norm && scr === "Parcel" && <Parcel />}
+        {!isLoading && norm && scr === "Objects" && <Objects />}
+        {!isLoading && norm && scr === "Transactions" && <Transactions />}
+        {!isLoading && norm && scr === "Mute List" && <MuteList />}
+        {!isLoading && norm && scr === "Teleport" && <Teleport />}
+        {!isLoading && norm && scr === "Friends" && <Friends />}
+        {!isLoading && norm && scr === "Groups" && <Groups />}
+        {!isLoading && norm && scr === "Notices" && <Notices />}
+        {!isLoading && norm && scr === "Settings" && <Settings />}
+        {!isLoading && norm && scr === "Cache" && <Cache />}
+        {!isLoading && norm && scr === "Diagnostics" && <Diagnostics />}
+        {!isLoading && norm && scr === "Offline Grid" && <OfflineGrid />}
+        {!isLoading && norm && scr === "Grid Console" && <GridConsole />}
+        {!isLoading && norm && scr === "More" && <MoreHub />}
+        {!isLoading && norm && scr === "ContactsScreen" && <ContactsScreen />}
+        {!isLoading && norm && scr === "ASSET_BLACKLIST" && <AssetBlacklist />}
+        {!isLoading && norm && scr === "DESTINATIONS" && <Destinations />}
+        {!isLoading && norm && scr === "RoutinesAndRulesScreen" && (
+          <RoutinesAndRules />
+        )}
+        {!isLoading && norm && scr === "GESTURES" && <Gestures />}
+        {!isLoading && norm && scr === "ASSET_UPLOAD" && <AssetUpload />}
+        {!isLoading && norm && scr === "CONTROLS" && <Controls />}
+        {!isLoading && norm && scr === "SOUND" && <Sound />}
+        {!isLoading && norm && scr === "CALENDAR" && <Calendar />}
+        {!isLoading && norm && scr === "MCP_AGENT" && <McpAgent />}
+        {!isLoading && norm && scr === "HELP_GRID_STATUS" && <HelpGridStatus />}
+        {!isLoading && norm && scr === "REPORT_ABUSE" && <ReportAbuse />}
+        {!isLoading && norm && scr === "DEVELOPER_SETTINGS" && (
+          <DeveloperSettings />
+        )}
+        {scr === "Login" && <Login />}
+        {norm && scr === "Search" && <Search />}
+        {!norm && <StateBlock />}
+      </Suspense>
     </GlobalErrorBoundary>
   );
 
@@ -249,3 +260,5 @@ export default function ScreenBody({ as = "main" } = {}) {
     </div>
   );
 }
+
+export default memo(ScreenBody);

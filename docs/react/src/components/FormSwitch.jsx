@@ -1,6 +1,17 @@
 import { forwardRef, useContext } from "react";
 import { FormFieldContext } from "./FormField.jsx";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import { stargateSwitchStyle } from "../theme/look.js";
+import {
+  MOTION_CONTRACTS,
+  formatCubicBezier,
+} from "../../../shared/motionContracts.js";
+
+const TOGGLE_SLIDE_MS = MOTION_CONTRACTS.profiles.STANDARD.toggleSlideMs;
+const TOGGLE_SLIDE_EASE = formatCubicBezier(
+  MOTION_CONTRACTS.profiles.STANDARD.curves.toggleSlide
+);
 
 const FormSwitch = forwardRef(function FormSwitch(
   {
@@ -22,18 +33,38 @@ const FormSwitch = forwardRef(function FormSwitch(
   ref
 ) {
   const context = useContext(FormFieldContext);
+  const reducedMotion = usePrefersReducedMotion();
+  const trackTransition =
+    reducedMotion &&
+    MOTION_CONTRACTS.reducedMotionPolicy.spatial.mode === "INSTANT"
+      ? "none"
+      : `background-color ${TOGGLE_SLIDE_MS}ms ${TOGGLE_SLIDE_EASE}`;
+  const knobTransition =
+    reducedMotion &&
+    MOTION_CONTRACTS.reducedMotionPolicy.spatial.mode === "INSTANT"
+      ? "none"
+      : `transform ${TOGGLE_SLIDE_MS}ms ${TOGGLE_SLIDE_EASE}`;
 
   let V = {};
+  let LK = {};
+  let layoutId;
   try {
     const themeContext = useThemeTokens();
     if (themeContext) {
       V = themeContext.V || {};
+      LK = themeContext.LK || {};
+      layoutId = themeContext.layoutId || V.layoutId;
     }
   } catch (e) {
     // Fallback if rendered outside ThemeProvider
   }
 
   const isOn = checked !== undefined ? checked : on;
+  const stargateSwitch = stargateSwitchStyle(V, {
+    layoutId,
+    LK,
+    isOn: Boolean(isOn),
+  });
   const handleChange = () => {
     if (disabled) return;
     if (onChange) onChange(!isOn);
@@ -71,6 +102,7 @@ const FormSwitch = forwardRef(function FormSwitch(
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy || context?.labelId}
       className={`form-switch ${className}`}
+      data-stargate-chamfer={stargateSwitch.active ? "true" : undefined}
       style={{
         width: "42px",
         height: "24px",
@@ -81,12 +113,14 @@ const FormSwitch = forwardRef(function FormSwitch(
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,
         background: defaultTrackBg,
-        transition: "background-color .18s ease",
+        transition: trackTransition,
+        ...(stargateSwitch.active ? stargateSwitch.track : null),
         ...style,
       }}
       {...props}
     >
       <span
+        data-switch-thumb="true"
         style={{
           position: "absolute",
           top: "3px",
@@ -96,7 +130,8 @@ const FormSwitch = forwardRef(function FormSwitch(
           left: "3px",
           transform: isOn === false ? "translateX(0)" : "translateX(18px)",
           background: defaultKnobBg,
-          transition: "transform .18s ease",
+          transition: knobTransition,
+          ...(stargateSwitch.active ? stargateSwitch.thumb : null),
         }}
       />
     </span>

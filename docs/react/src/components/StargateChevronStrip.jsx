@@ -2,10 +2,13 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { CHAMFER_MODES, chamferClipPath } from "../theme/look.js";
 
 const CHEVRON_INDICES = [0, 1, 2, 3, 4, 5, 6];
-const CHEVRON_CLIP =
-  "polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))";
+const CHEVRON_CLIP = chamferClipPath(
+  "4px",
+  CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+);
 
 export default function StargateChevronStrip({
   tick: tickProp,

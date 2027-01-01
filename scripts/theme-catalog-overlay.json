@@ -687,13 +687,13 @@
         "gnd2": "#0A1224"
       },
       "surfaceContainers": {
-        "surfaceDim": "#0A1224",
-        "surfaceContainerLowest": "#0D172B",
-        "surfaceContainerLow": "#101C33",
-        "surfaceContainer": "#16233E",
-        "surfaceContainerHigh": "#1D2B4A",
-        "surfaceContainerHighest": "#253557",
-        "surfaceBright": "#2E3F64"
+        "surfaceDim": "#071428",
+        "surfaceContainerLowest": "#09162B",
+        "surfaceContainerLow": "#0B182F",
+        "surfaceContainer": "#081E3B",
+        "surfaceContainerHigh": "#042445",
+        "surfaceContainerHighest": "#00294E",
+        "surfaceBright": "#022B50"
       }
     },
     {
@@ -1855,92 +1855,6 @@
         "surfaceContainerHighest": "#DEE5F0",
         "surfaceBright": "#FDFEFF"
       }
-    }
-  ],
-  "families": [
-    {
-      "name": "TERMINAL & NEON",
-      "keys": [
-        "ink",
-        "pipboy",
-        "pipboy_amber",
-        "vaporwave",
-        "metro",
-        "metro_cyan",
-        "metro_zune",
-        "metro_magenta",
-        "material_design_dark",
-        "liquid_glass_dark",
-        "aurora",
-        "cyberv",
-        "phosphor",
-        "pipboy_blue",
-        "pipboy_white",
-        "synthwave",
-        "cyber_ice",
-        "winamp_classic"
-      ]
-    },
-    {
-      "name": "CONSOLE & AMBER",
-      "keys": [
-        "lcars",
-        "lcars_blue",
-        "lcars_tng",
-        "stargate_atlantis",
-        "stargate_sg1",
-        "vaulttec",
-        "obsidian_copper",
-        "lcars_picard",
-        "stargate_destiny",
-        "aero_aurora"
-      ]
-    },
-    {
-      "name": "METAL & JEWEL",
-      "keys": [
-        "navy",
-        "cobalt",
-        "gold",
-        "deco",
-        "emerald",
-        "royals",
-        "deep",
-        "charcoal",
-        "slateg",
-        "rose",
-        "burgundy",
-        "amber",
-        "royalb",
-        "forest",
-        "crimson",
-        "noir",
-        "slatec",
-        "celestial",
-        "xmb_wave"
-      ]
-    },
-    {
-      "name": "DAYLIGHT",
-      "keys": [
-        "aero",
-        "paper",
-        "nouveau",
-        "calm",
-        "solarpunk",
-        "material_design",
-        "liquid_glass",
-        "bauhaus",
-        "midcentury",
-        "retro_os",
-        "cassette",
-        "frost",
-        "parchment",
-        "pipboy_manual",
-        "liquid_sky",
-        "win95_classic",
-        "aqua_pinstripe"
-      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
@@ -26,9 +26,9 @@ function BlockedTypeBadge({ icon, tintColor, V, layoutId }) {
       style={{
         width: "36px",
         height: "36px",
-        borderRadius: V.rs,
-        background: badgeColors.containerColor,
-        borderColor: badgeColors.borderColor,
+        borderRadius: V.rs, // ktheme-ignore: tinted icon badge geometry
+        background: badgeColors.containerColor, // ktheme-ignore: resolveTintedSurfaceColors
+        borderColor: badgeColors.borderColor, // ktheme-ignore: resolveTintedSurfaceColors
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -108,7 +108,8 @@ const INITIAL_MUTED_SOUNDS = [
 ];
 
 export default function MuteList() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,
@@ -259,7 +260,9 @@ export default function MuteList() {
             <Icon name="plus" size={14} />
             <span>
               BLOCK{" "}
-              {curSub === "AVATARS" || curSub === "RESIDENTS" || curSub === "ALL"
+              {curSub === "AVATARS" ||
+              curSub === "RESIDENTS" ||
+              curSub === "ALL"
                 ? "RESIDENT..."
                 : curSub === "OBJECTS"
                   ? "OBJECT..."

@@ -1,11 +1,12 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "metadata": {
     "id": "slate-cyan",
     "name": "Slate Cyan",
     "description": "Cool modern slate gray with vibrant cyan metallic accents",
     "author": "Ktheme",
     "version": "1.0.0",
+    "family": "METAL & JEWEL",
     "tags": ["metallic", "modern", "dark"],
     "createdAt": "2026-02-15T20:42:39.611Z",
     "updatedAt": "2026-11-25T00:00:00.000Z"
@@ -96,7 +97,35 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#132634",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#132634",
+        "onSurface": "#E6F7FF",
+        "primary": "#00D8FF",
+        "onPrimary": "#0C1821",
+        "secondary": "#6AD4F0",
+        "onSecondary": "#071E26",
+        "outline": "#7E9FB3"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#A0ACB1",
+        "accentHex": "#00B9DB",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

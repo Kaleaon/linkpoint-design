@@ -11,6 +11,7 @@ import ScreenBody from "../ScreenBody.jsx";
 import { AppContext, AppProvider, useApp } from "../../context/AppContext.jsx";
 import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
 import { HEAD, LANDMARKS_DATA } from "../../data/content.js";
+import { CHAMFER_MODES, chamferClipPath } from "../../theme/look.js";
 
 const BASE_STATE = {
   layout: "terminal",
@@ -627,5 +628,354 @@ describe("Header Landmark FavoritesBar", () => {
       "Teleporting to Ahern <128, 128, 28>"
     );
     expect(screen.getByTestId("screen").textContent).toBe("Map");
+  });
+});
+
+describe("SweepHead corner tokens and RuleHead title centering", () => {
+  it("uses V.rs (0px) across SweepHead caps, sweep controls, LINK badge, and FavoritesBar chips for Cyberpunk", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "cyberpunk",
+      palette: "ink",
+      screen: "Chat",
+      toggles: { showFavoritesOnChat: true, audioMuted: true },
+    };
+
+    const cyberpunkTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: {
+        ...BASE_THEME_CONTEXT.V,
+        rs: "0px",
+      },
+      headLook: "sweep",
+      scr: "Chat",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={cyberpunkTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+              returnTab: "Chat",
+              onReturnTab: vi.fn(),
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const leftCap = screen.getByText("LINKPOINT");
+    const headerRow = leftCap.parentElement;
+    const rightCap = headerRow.lastElementChild;
+
+    expect(leftCap.style.borderRadius).toBe("0px 0 0 0px");
+    expect(rightCap.style.borderRadius).toBe("0 0px 0px 0");
+
+    expect(screen.getByTestId("more_back_button").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(screen.getByTestId("more_return_tab_chip").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(screen.getByTestId("topbar_sound_button").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(
+      screen.getByTestId("topbar_sound_indicator").style.borderRadius
+    ).toBe("0px");
+    expect(
+      screen.getByTestId("topbar_action_notifications").style.borderRadius
+    ).toBe("0px");
+    expect(screen.getByTestId("topbar_action_account").style.borderRadius).toBe(
+      "0px"
+    );
+    expect(screen.getByText("LINK").style.borderRadius).toBe("0px");
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const favChips = Array.from(favBar.querySelectorAll("button"));
+    expect(favChips.length).toBeGreaterThan(0);
+    for (const chip of favChips) {
+      expect(chip.style.borderRadius).toBe("0px");
+    }
+  });
+
+  it("falls back to 999px pill radii in SweepHead and sweep controls when V.rs is omitted", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "lcars",
+      palette: "lcars",
+      screen: "Chat",
+      toggles: { showFavoritesOnChat: true },
+    };
+
+    const vWithoutRs = { ...BASE_THEME_CONTEXT.V };
+    delete vWithoutRs.rs;
+    const fallbackTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: vWithoutRs,
+      headLook: "sweep",
+      scr: "Chat",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={fallbackTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+              returnTab: "Chat",
+              onReturnTab: vi.fn(),
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const leftCap = screen.getByText("LINKPOINT");
+    const rightCap = leftCap.parentElement.lastElementChild;
+
+    expect(leftCap.style.borderRadius).toBe("999px 0 0 999px");
+    expect(rightCap.style.borderRadius).toBe("0 999px 999px 0");
+    expect(screen.getByTestId("more_back_button").style.borderRadius).toBe(
+      "999px"
+    );
+    expect(screen.getByTestId("more_return_tab_chip").style.borderRadius).toBe(
+      "999px"
+    );
+    expect(screen.getByTestId("topbar_sound_button").style.borderRadius).toBe(
+      "999px"
+    );
+    expect(screen.getByText("LINK").style.borderRadius).toBe("999px");
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const favChips = Array.from(favBar.querySelectorAll("button"));
+    expect(favChips.length).toBeGreaterThan(0);
+    for (const chip of favChips) {
+      expect(chip.style.borderRadius).toBe("999px");
+    }
+  });
+
+  it("centers both title and subtitle in RuleHead with balanced side slots and ellipsis truncation", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "artdeco",
+      palette: "ink",
+      screen: "Chat",
+    };
+
+    const ruleTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: {
+        ...BASE_THEME_CONTEXT.V,
+        rs: "0px",
+      },
+      headLook: "rule",
+      scr: "Chat",
+      isConsole: false,
+    };
+
+    render(
+      <AppContext.Provider
+        value={{ state: mockState, actions: { setScreen: vi.fn() } }}
+      >
+        <ThemeContext.Provider value={ruleTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.style.textAlign).toBe("center");
+    expect(heading.style.minWidth).toBe("0px");
+    expect(heading.style.overflow).toBe("hidden");
+    expect(heading.style.textOverflow).toBe("ellipsis");
+    expect(heading.style.whiteSpace).toBe("nowrap");
+
+    const row = heading.parentElement;
+    const [leftSlot, centerHeading, rightSlot] = Array.from(row.children);
+    expect(centerHeading).toBe(heading);
+    expect(leftSlot.contains(screen.getByTestId("more_back_button"))).toBe(
+      true
+    );
+    expect(
+      rightSlot.contains(screen.getByTestId("topbar_action_account"))
+    ).toBe(true);
+    expect(leftSlot.style.flex).toBe("1 1 0px");
+    expect(rightSlot.style.flex).toBe("1 1 0px");
+
+    const subtitleEl = row.nextElementSibling;
+    expect(subtitleEl.style.textAlign).toBe("center");
+  });
+
+  it("renders StargateHead and 8-vertex chamfered FavoritesBar chips on non-console Stargate devices (flip)", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "flip",
+      screen: "Friends",
+    };
+
+    const stargateTheme = {
+      ...BASE_THEME_CONTEXT,
+      headLook: "stargate",
+      scr: "Friends",
+      isConsole: false,
+      isStargateConsole: false,
+      layoutId: "stargate",
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={stargateTheme}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const stargateHeader = screen.getByTestId("stargate-chevron-header");
+    expect(stargateHeader).toBeTruthy();
+
+    // Directional 4-vertex chevron icon glyph inside StargateHead remains untouched
+    const chevronGlyph = stargateHeader.querySelector(
+      'span[aria-hidden="true"]'
+    );
+    expect(chevronGlyph.style.clipPath).toBe(
+      "polygon(0 0, 100% 50%, 0 100%, 28% 50%)"
+    );
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    expect(favBar.style.padding).toBe("6px 10px");
+    const chips = Array.from(favBar.querySelectorAll("button"));
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      expect(chip.style.borderRadius).toBe("0px");
+      expect(chip.style.clipPath).toBe(
+        chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+      );
+      expect(chip.style.border).toBe("1px solid rgb(0, 240, 255)");
+      expect(chip.style.background).toBe("rgb(26, 42, 47)");
+      expect(chip.style.minWidth).toBe("44px");
+      expect(chip.style.minHeight).toBe("44px");
+    }
+  });
+
+  it("suppresses StargateHead when isStargateConsole is true while preserving FavoritesBar when showFavorites is true", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "and",
+      screen: "Friends",
+    };
+
+    const consoleTheme = {
+      ...BASE_THEME_CONTEXT,
+      headLook: "stargate",
+      scr: "Friends",
+      isConsole: false,
+      isStargateConsole: true,
+      layoutId: "stargate",
+    };
+
+    const { rerender } = render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={consoleTheme}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    expect(screen.queryByTestId("stargate-chevron-header")).toBeNull();
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const chips = Array.from(favBar.querySelectorAll("button"));
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      expect(chip.style.borderRadius).toBe("0px");
+      expect(chip.style.clipPath).toBe(
+        chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+      );
+    }
+
+    // On Chat without showFavoritesOnChat, Header renders nothing inside StargateCommandFrame
+    rerender(
+      <AppContext.Provider
+        value={{
+          state: { ...mockState, screen: "Chat" },
+          actions: { setScreen: vi.fn(), teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={{ ...consoleTheme, scr: "Chat" }}>
+          <Header />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    expect(screen.queryByTestId("stargate-chevron-header")).toBeNull();
+    expect(screen.queryByTestId("header-favorites-bar")).toBeNull();
+  });
+
+  it("renders FavoritesBar in stargate mode with 24px touch targets on desktop and 8-vertex chamfer styling", () => {
+    const mockState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "desk",
+    };
+
+    render(
+      <AppContext.Provider
+        value={{
+          state: mockState,
+          actions: { teleportToRegion: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={BASE_THEME_CONTEXT}>
+          <FavoritesBar headLook="stargate" />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const favBar = screen.getByTestId("header-favorites-bar");
+    const chips = Array.from(favBar.querySelectorAll("button"));
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      expect(chip.style.borderRadius).toBe("0px");
+      expect(chip.style.clipPath).toBe(
+        chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+      );
+      expect(chip.style.minWidth).toBe("24px");
+      expect(chip.style.minHeight).toBe("24px");
+    }
   });
 });

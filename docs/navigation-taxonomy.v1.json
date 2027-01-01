@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "linkpoint-navigation-taxonomy-v1",
-  "description": "Shared navigation taxonomy contract governing primary wide-rail items (5 design, 12 Android), compact bottom tabs (5 design, 6 Android), compact Metro pivot sections (4), canonical More hub categories (3), and all 31 combined More hub destinations with explicit audited platform visibility flags (26 shared across Android, Apple, and design; 4 Android-only; Login is design-only) and zero overlap with wideRailIds.",
+  "description": "Shared navigation taxonomy contract governing primary wide-rail items (5 design, 12 Android), compact bottom tabs (5 design, 6 Android), compact Metro pivot sections (4), canonical More hub categories (3), and all 31 combined More hub destinations with explicit audited platform visibility flags (26 shared across Android, Apple, and design; 3 Android-only; 1 Android+Apple; Login is design-only) and zero overlap with wideRailIds.",
   "wideRailIds": ["Chat", "Friends", "Map", "3D View", "More"],
   "compactTabIds": ["Chat", "Friends", "Map", "3D View", "More"],
   "androidWideRailIds": [
@@ -188,7 +188,7 @@
     {
       "id": "PERFORMANCE_DECK",
       "label": "Performance Deck",
-      "category": "World and Assets",
+      "category": "System and Account",
       "platforms": ["android"],
       "requiresDeveloperMode": false
     },
@@ -217,7 +217,7 @@
       "id": "EXPERIENCES",
       "label": "Experiences",
       "category": "Social and Grid",
-      "platforms": ["android"],
+      "platforms": ["android", "apple"],
       "requiresDeveloperMode": false
     },
     {

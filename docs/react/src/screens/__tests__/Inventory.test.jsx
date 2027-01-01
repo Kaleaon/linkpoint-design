@@ -378,4 +378,218 @@ describe("Inventory - Batch Wear", () => {
       screen.getByRole("button", { name: "Sunset Lamp v3" })
     ).toBeInTheDocument();
   });
+
+  it("filters inventory by multi-select asset-type chips and combines with search query", () => {
+    renderInventoryWithSubViews();
+
+    const objectsChip = screen.getByRole("button", { name: /filter objects/i });
+    const scriptsChip = screen.getByRole("button", { name: /filter scripts/i });
+    expect(objectsChip).toHaveAttribute("aria-pressed", "false");
+
+    // Select Objects chip
+    fireEvent.click(objectsChip);
+    expect(objectsChip).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Roof Kit (unpacked)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Urban Jacket" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Door Controller v2" })
+    ).not.toBeInTheDocument();
+
+    // Multi-select Scripts chip alongside Objects
+    fireEvent.click(scriptsChip);
+    expect(scriptsChip).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Door Controller v2" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+
+    // Combine with search query
+    const input = screen.getByPlaceholderText("filter inventory…");
+    fireEvent.change(input, { target: { value: "door" } });
+    expect(
+      screen.getByRole("button", { name: "Door Controller v2" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Sunset Lamp v3" })
+    ).not.toBeInTheDocument();
+
+    // Clear search and clear asset filters
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear asset type filters" })
+    );
+    expect(objectsChip).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.getByRole("button", { name: "Urban Jacket" })
+    ).toBeInTheDocument();
+  });
+
+  it("filters RECENT tab by configurable time window and combines with asset-type chips", () => {
+    renderInventoryWithSubViews();
+
+    fireEvent.click(screen.getByText("SUB_RECENT"));
+
+    // Default "Since login" window (<= 6h): Sunset Lamp v3 (2h) and Work Boots (4h)
+    const sinceLogin = screen.getByRole("radio", {
+      name: "Recent window Since login",
+    });
+    expect(sinceLogin).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Work Boots" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Roof Kit (unpacked)" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Bay City — Hollywood" })
+    ).not.toBeInTheDocument();
+
+    // Switch to 24h window: adds Roof Kit (unpacked) (18h) and Door Controller v2 (12h)
+    fireEvent.click(screen.getByRole("radio", { name: "Recent window 24h" }));
+    expect(
+      screen.getByRole("button", { name: "Roof Kit (unpacked)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Door Controller v2" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Bay City — Hollywood" })
+    ).not.toBeInTheDocument();
+
+    // Switch to 7d window: adds Bay City — Hollywood (72h), still excludes Brass Panel 512 (240h)
+    fireEvent.click(screen.getByRole("radio", { name: "Recent window 7d" }));
+    expect(
+      screen.getByRole("button", { name: "Bay City — Hollywood" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Brass Panel 512" })
+    ).not.toBeInTheDocument();
+
+    // Switch to 30d window: adds Brass Panel 512 (240h)
+    fireEvent.click(screen.getByRole("radio", { name: "Recent window 30d" }));
+    expect(
+      screen.getByRole("button", { name: "Brass Panel 512" })
+    ).toBeInTheDocument();
+
+    // Combine with Objects chip
+    fireEvent.click(screen.getByRole("button", { name: /filter objects/i }));
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Roof Kit (unpacked)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Brass Panel 512" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens accessible item action sheet on item tap with Wear, Add, Rename, Move, Share, and Delete", () => {
+    renderInventoryWithSubViews();
+
+    // Tap Sunset Lamp v3 to open action sheet
+    fireEvent.click(screen.getByRole("button", { name: "Sunset Lamp v3" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Sunset Lamp v3")).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Wear Sunset Lamp v3")
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Add Sunset Lamp v3")
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Rename Sunset Lamp v3")
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Move Sunset Lamp v3")
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Share Sunset Lamp v3")
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Delete Sunset Lamp v3")
+    ).toBeInTheDocument();
+
+    // Add stacks the item without removing other worn items
+    fireEvent.click(within(dialog).getByLabelText("Add Sunset Lamp v3"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("SUB_WORN"));
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Urban Jacket" })
+    ).toBeInTheDocument();
+
+    // Rename Roof Kit (unpacked) via action sheet
+    fireEvent.click(screen.getByText("SUB_ALL"));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Roof Kit (unpacked)" })
+    );
+    const renameDialog = screen.getByRole("dialog");
+    fireEvent.click(
+      within(renameDialog).getByLabelText("Rename Roof Kit (unpacked)")
+    );
+    const renameInput = within(renameDialog).getByLabelText("New item name");
+    fireEvent.change(renameInput, { target: { value: "Roof Kit v2" } });
+    fireEvent.click(within(renameDialog).getByLabelText("Save item name"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Roof Kit v2" })
+    ).toBeInTheDocument();
+
+    // Move Roof Kit v2 to Clothing via action sheet
+    fireEvent.click(screen.getByRole("button", { name: "Roof Kit v2" }));
+    const moveDialog = screen.getByRole("dialog");
+    fireEvent.click(within(moveDialog).getByLabelText("Move Roof Kit v2"));
+    fireEvent.click(within(moveDialog).getByLabelText("Move item to Clothing"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // Delete Roof Kit v2 moves it to Trash
+    fireEvent.click(screen.getByRole("button", { name: "Roof Kit v2" }));
+    const deleteDialog = screen.getByRole("dialog");
+    fireEvent.click(within(deleteDialog).getByLabelText("Delete Roof Kit v2"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("1 item in Trash")).toBeInTheDocument();
+  });
+
+  it("exposes both Wear and Add in multi-select bar and Add stacks without removing worn items", () => {
+    renderInventoryWithSubViews();
+
+    fireEvent.click(screen.getByLabelText("Toggle selection mode"));
+    fireEvent.click(screen.getByRole("button", { name: "Sunset Lamp v3" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Roof Kit (unpacked)" })
+    );
+
+    expect(screen.getByLabelText("Wear selected items")).toBeInTheDocument();
+    const addBtn = screen.getByLabelText("Add selected items");
+    expect(addBtn).toBeInTheDocument();
+
+    fireEvent.click(addBtn);
+
+    fireEvent.click(screen.getByText("SUB_WORN"));
+    expect(
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Roof Kit (unpacked)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Urban Jacket" })
+    ).toBeInTheDocument();
+  });
 });

@@ -567,7 +567,9 @@ async function runTestSuite() {
       "layout-variations.json",
       "layout-schema.v2.json",
       "layout-schema.v3.json",
+      "layout-schema.v4.json",
       "palette-schema.v2.json",
+      "palette-schema.v3.json",
       "icon-registry.v1.json",
       "icon-registry-schema.v1.json",
       "skin-contracts.v1.json",
@@ -576,9 +578,18 @@ async function runTestSuite() {
       "skin-contracts-schema.v2.json",
       "screen-catalog.json",
       "screen-catalog.schema.json",
+      "android-overlay-allowlist.json",
       "navigation-taxonomy.v1.json",
       "declutter-contracts.v1.json",
       "declutter-contracts-schema.v1.json",
+      "motion-contracts.v1.json",
+      "motion-contracts-schema.v1.json",
+      "guardrail-contracts.v1.json",
+      "guardrail-contracts-schema.v1.json",
+      "form-factor-tokens.v1.json",
+      "form-factor-tokens-schema.v1.json",
+      "wearable-component-states.v1.json",
+      "wearable-component-states-schema.v1.json",
       "wearable-ergonomics.v1.json",
       "wearable-ergonomics-schema.v1.json",
       "wear-companion-tokens.v1.json",
@@ -766,7 +777,7 @@ async function runTestSuite() {
     const m3V = { ...PALETTES.material_design.c, rs: "12px", rp: "16px" };
     const m3Card = sharedLook.cardLooks(m3V, "14px").box;
     assert.strictEqual(
-      m3Card.background,
+      m3Card.backgroundColor || m3Card.background,
       m3V.surfaceContainer,
       "Material 3 box card must use surfaceContainer"
     );
@@ -796,7 +807,7 @@ async function runTestSuite() {
       "Metro flat card must accent with V.pri"
     );
     assert.strictEqual(
-      metroCard.background,
+      metroCard.backgroundColor || metroCard.background,
       metroV.surfaceContainerLow,
       "Metro flat card must use surfaceContainerLow"
     );

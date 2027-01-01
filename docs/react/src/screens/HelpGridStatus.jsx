@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -23,7 +23,7 @@ const GRID_NOTICES = [
 ];
 
 export default function HelpGridStatus() {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const { V, t, LK = {} } = useTheme();
   const gap = LK?.gap || "var(--ktheme-gap, 8px)";
   const [checkedAt, setCheckedAt] = useState("14:32 SLT");

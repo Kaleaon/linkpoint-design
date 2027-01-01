@@ -1,5 +1,9 @@
 import { useState, useRef } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import {
+  useAppActions,
+  useAppStateContext,
+  useInteraction,
+} from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { NAV_ALL, NAV_ALL_IDS } from "../data/content.js";
@@ -7,6 +11,7 @@ import { navActive } from "../theme/look.js";
 import { HUDS, TARGETS, CSUB, subView, setSub } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import DirectionalPad from "../components/DirectionalPad.jsx";
 import RadialPieMenu, {
   RADIAL_PIE_GEOMETRY,
 } from "../components/RadialPieMenu.jsx";
@@ -24,6 +29,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import {
   DECLUTTER_CONTRACTS,
@@ -96,7 +102,9 @@ const HUD_COLS = { row: 6, grid: 3, list: 1, bar: 3, pad: 2 };
 // that one). Includes worn-HUD overlay + picker sheet and the crosshair
 // target picker, both Lumiya-style overlays on the render.
 export default function World3D() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
+  const { hudPos } = useInteraction();
   const {
     V,
     t,
@@ -122,6 +130,16 @@ export default function World3D() {
   );
   const [detachedHuds, setDetachedHuds] = useState({});
   const [adjustingHudId, setAdjustingHudId] = useState(null);
+  const [openHudPadId, setOpenHudPadId] = useState(null);
+  const hudToggleRefs = useRef(new Map());
+  const closeHudPad = (id, restoreFocus = false) => {
+    setOpenHudPadId(null);
+    if (restoreFocus && id) {
+      requestAnimationFrame(() => {
+        hudToggleRefs.current.get(id)?.focus();
+      });
+    }
+  };
   const isTabletViewport =
     state.device === "tab" ||
     state.device === "desk" ||
@@ -157,7 +175,6 @@ export default function World3D() {
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: V.rl + " " + V.rl + " 0 0",
     maxHeight: "62%",
     overflowY: "auto",
   };
@@ -621,6 +638,7 @@ export default function World3D() {
             return (
               <KInteractive
                 key={n.id}
+                current={active ? "page" : undefined}
                 onClick={() => {
                   actions.setScreen(n.id);
                   actions.setNavPeek(false);
@@ -634,10 +652,13 @@ export default function World3D() {
                   padding: `0 ${pad}`,
                   cursor: "pointer",
                   borderRadius: V.rs,
+                  borderLeft: active
+                    ? "3px solid currentColor"
+                    : "3px solid transparent",
                   background: active ? V.pri : "transparent",
                   color: active ? V.onpri : V.ink,
                   ...createTypographyStyle({
-                    weight: "600",
+                    weight: active ? "700" : "600",
                     size: "var(--ktheme-font-size-micro, 10px)",
                     lineHeight: "1",
                     family: t.font,
@@ -647,6 +668,15 @@ export default function World3D() {
               >
                 <Icon name={n.icon} size={18} />
                 <span>{n.label}</span>
+                {active ? (
+                  <Icon
+                    name="check"
+                    size={12}
+                    aria-hidden="true"
+                    data-active-indicator="true"
+                    style={{ marginLeft: "auto" }}
+                  />
+                ) : null}
               </KInteractive>
             );
           })}
@@ -840,6 +870,7 @@ export default function World3D() {
           const isQuickPrefs = chipId === "QUICK_PREFS";
           const isTools = chipId === "TOOLS_MENU";
           const isSound = chipId === "SOUND";
+          const isClock = chipId === "SLT_CLOCK";
           const soundIndicator = isSound
             ? resolveHeaderSoundIndicator({
                 audioMuted: Boolean(state?.toggles?.audioMuted),
@@ -857,12 +888,16 @@ export default function World3D() {
             ? soundIndicator.shortText.toUpperCase()
             : isQuickPrefs
               ? "QUICK"
-              : "TOOLS";
+              : isClock
+                ? "SLT"
+                : "TOOLS";
           const iconName = isSound
             ? soundIndicator.icon
             : isQuickPrefs
               ? "sliders-horizontal"
-              : "wrench";
+              : isClock
+                ? "clock"
+                : "wrench";
           return (
             <KInteractive
               key={chipId}
@@ -870,6 +905,15 @@ export default function World3D() {
               data-testid={`world-hud-essential-${chipId.toLowerCase()}`}
               data-sound-state={isSound ? soundIndicator.state : undefined}
               label={isSound ? soundIndicator.label : label}
+              aria-expanded={
+                isTools
+                  ? toolsMenuOpen
+                  : isQuickPrefs
+                    ? activeDrawer === "quick_prefs"
+                    : isSound
+                      ? Boolean(state?.soundSheetOpen)
+                      : undefined
+              }
               onClick={() => {
                 if (isTools) {
                   actions.setHudPicker(false);
@@ -908,6 +952,14 @@ export default function World3D() {
             >
               <Icon name={iconName} size={13} />
               <span>{label}</span>
+              {active ? (
+                <Icon
+                  name="check"
+                  size={10}
+                  aria-hidden="true"
+                  data-active-indicator="true"
+                />
+              ) : null}
             </KInteractive>
           );
         })}
@@ -1099,58 +1151,50 @@ export default function World3D() {
               />
             </div>
           ) : (
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            <TogglePillGroup
+              ariaLabel="Camera presets"
+              options={["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => ({
+                value: cp,
+                label: cp,
+                ariaLabel: `Camera ${cp}`,
+              }))}
+              value={state.camPreset}
+              onChange={(cp) => {
+                actions.setCamPreset(cp);
+                actions.notify("Camera \u2014 " + cp);
               }}
-            >
-              {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
-                const on = state.camPreset === cp;
-                return (
-                  <KInteractive
-                    key={cp}
-                    onClick={() => {
-                      actions.setCamPreset(cp);
-                      actions.notify("Camera \u2014 " + cp);
-                    }}
-                    label={`Camera ${cp}`}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      minHeight: V.touchTargetMinDesktop,
-                      padding: `calc(${pad} * 0.5) ${pad}`,
-                      background: on ? V.priC : V.surf,
-                      border: "1px solid " + (on ? V.pri : V.outv),
-                      borderRadius: V.rs,
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.dfont,
-                      }),
-                      letterSpacing: ".14em",
-                      color: on ? V.onpriC : V.ink2,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {cp}
-                  </KInteractive>
-                );
+              compact
+              gap={LK?.gap || "var(--ktheme-gap, 8px)"}
+              style={{ justifyContent: "center" }}
+              buttonStyle={(_opt, on) => ({
+                minHeight: V.touchTargetMinDesktop,
+                padding: `calc(${pad} * 0.5) ${pad}`,
+                background: on ? V.priC : V.surf,
+                border: "1px solid " + (on ? V.pri : V.outv),
+                borderRadius: V.rs,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".14em",
+                color: on ? V.onpriC : V.ink2,
+                cursor: "pointer",
               })}
-            </div>
+            />
           )}
         </div>
       ) : null}
 
       {hudPanels.map((h) => {
-        const p = state.hudPos[h.id] || { x: h.x, y: h.y };
+        const p = hudPos[h.id] || { x: h.x, y: h.y };
         const n = HUD_CELLS[h.kind] || 4;
+        const isPadOpen = openHudPadId === h.id;
         return (
           <div
             key={h.id}
+            data-hud-panel={h.id}
             onPointerDown={(e) => actions.hudDrag(h.id, e)}
             onKeyDown={(e) => actions.hudNudge(h.id, e)}
             tabIndex={0}
@@ -1161,7 +1205,7 @@ export default function World3D() {
               left: p.x + "px",
               top: p.y + "px",
               width: h.w + "px",
-              zIndex: 6,
+              zIndex: isPadOpen ? 20 : 6,
               background: "rgba(0, 0, 0, .34)",
               border: "1px solid " + V.pri,
               borderRadius: V.rs,
@@ -1200,17 +1244,60 @@ export default function World3D() {
                 {h.name}
               </span>
               <KInteractive
+                ref={(el) => {
+                  if (el) {
+                    hudToggleRefs.current.set(h.id, el);
+                  } else {
+                    hudToggleRefs.current.delete(h.id);
+                  }
+                }}
+                as="button"
+                data-testid={`hud-move-toggle-${h.id}`}
+                aria-expanded={isPadOpen}
+                aria-haspopup="dialog"
+                label={`Move ${h.name} panel`}
+                aria-label={`Move ${h.name} panel`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenHudPadId((cur) => (cur === h.id ? null : h.id));
+                }}
+                style={{
+                  width:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  height:
+                    V.touchTargetMinDesktop ||
+                    "var(--ktheme-touch-target-min-desktop, 24px)",
+                  flex: "none",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  position: "relative",
+                  borderRadius: V.rs,
+                }}
+              >
+                <Icon name="move" size={12} />
+              </KInteractive>
+              <KInteractive
                 as="button"
                 label={`Close ${h.name}`}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (openHudPadId === h.id) {
+                    setOpenHudPadId(null);
+                  }
                   actions.toggleHud(h.id);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     e.stopPropagation();
+                    if (openHudPadId === h.id) {
+                      setOpenHudPadId(null);
+                    }
                     actions.toggleHud(h.id);
                   }
                 }}
@@ -1233,6 +1320,111 @@ export default function World3D() {
                 <Icon name="x" size={12} />
               </KInteractive>
             </div>
+            {isPadOpen && (
+              <div
+                role="dialog"
+                aria-label={`${h.name} position controls`}
+                data-testid={`hud-move-popover-${h.id}`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeHudPad(h.id, true);
+                  }
+                }}
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  right: 0,
+                  marginTop: `calc(${
+                    LK?.gap || "var(--ktheme-gap, 8px)"
+                  } * 0.5)`,
+                  zIndex: 25,
+                  padding: `calc(${pad} * 0.5)`,
+                  background: V.surf,
+                  color: V.ink,
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  boxShadow: "0 6px 18px rgba(0, 0, 0, .5)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                  }}
+                >
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
+                      letterSpacing: ".08em",
+                      color: V.ink2,
+                    }}
+                  >
+                    MOVE HUD
+                  </span>
+                  <KInteractive
+                    as="button"
+                    label={`Close ${h.name} move controls`}
+                    aria-label={`Close ${h.name} move controls`}
+                    onClick={() => closeHudPad(h.id, true)}
+                    style={{
+                      width:
+                        V.touchTargetMinDesktop ||
+                        "var(--ktheme-touch-target-min-desktop, 24px)",
+                      height:
+                        V.touchTargetMinDesktop ||
+                        "var(--ktheme-touch-target-min-desktop, 24px)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      color: V.ink2,
+                      borderRadius: V.rs,
+                    }}
+                  >
+                    <Icon name="x" size={11} />
+                  </KInteractive>
+                </div>
+                <DirectionalPad
+                  groupLabel={`Move ${h.name} panel`}
+                  testIdPrefix={`hud-pad-${h.id}`}
+                  gap={`calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`}
+                  onUp={(e) =>
+                    actions.hudMoveBy?.(h.id, 0, -20, e.currentTarget)
+                  }
+                  onDown={(e) =>
+                    actions.hudMoveBy?.(h.id, 0, 20, e.currentTarget)
+                  }
+                  onLeft={(e) =>
+                    actions.hudMoveBy?.(h.id, -20, 0, e.currentTarget)
+                  }
+                  onRight={(e) =>
+                    actions.hudMoveBy?.(h.id, 20, 0, e.currentTarget)
+                  }
+                  onReset={(e) => actions.hudReset?.(h.id, e.currentTarget)}
+                  labels={{
+                    up: `Move ${h.name} up`,
+                    down: `Move ${h.name} down`,
+                    left: `Move ${h.name} left`,
+                    right: `Move ${h.name} right`,
+                    reset: `Reset ${h.name} position`,
+                  }}
+                />
+              </div>
+            )}
             <div
               style={{
                 display: "grid",
@@ -1306,6 +1498,7 @@ export default function World3D() {
       <KInteractive
         label="Open World Tools"
         data-testid="world-tools-trigger"
+        aria-expanded={Boolean(toolsMenuOpen || activeDrawer)}
         onClick={() => {
           actions.setHudPicker(false);
           setActionSheetTarget(null);
@@ -1317,12 +1510,28 @@ export default function World3D() {
           left: "68px",
           bottom: "14px",
           zIndex: 7,
-          ...(activeDrawer
+          ...(toolsMenuOpen || activeDrawer
             ? { background: V.pri, color: V.onpri, borderColor: V.pri }
             : null),
         }}
       >
         <Icon name="wrench" size={20} />
+        {toolsMenuOpen || activeDrawer ? (
+          <span
+            aria-hidden="true"
+            data-active-indicator="true"
+            style={{
+              position: "absolute",
+              left: "10px",
+              right: "10px",
+              bottom: "4px",
+              height: "3px",
+              background: "currentColor",
+              borderRadius: V.rs,
+              pointerEvents: "none",
+            }}
+          />
+        ) : null}
       </KInteractive>
 
       <KInteractive
@@ -1491,6 +1700,8 @@ export default function World3D() {
             data-testid="target-picker-sheet"
             pad="16px 16px 20px"
             accent={V.pri}
+            shape="sheet"
+            elevation="floating"
             style={sheetStyle}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1688,7 +1899,8 @@ export default function World3D() {
 }
 
 export function VirtualJoystick() {
-  const { actions, state = {} } = useApp();
+  const { state = {} } = useAppStateContext();
+  const actions = useAppActions();
   const { V } = useTheme();
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -2070,7 +2282,7 @@ export function VirtualJoystick() {
 
 // Ported from the `actionBar` footer strip shown below the 3D view.
 export function World3DActionBar() {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [voiceOn, setVoiceOn] = useState(false);
 
@@ -2113,7 +2325,7 @@ export function World3DActionBar() {
         <ActionButton
           key={a.label}
           flex={1}
-          variant={a.active ? "primary" : "default"}
+          pressed={typeof a.active === "boolean" ? a.active : undefined}
           label={a.label}
           onClick={() => handleAction(a.label)}
           style={{

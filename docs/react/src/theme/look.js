@@ -13,9 +13,18 @@ import {
 export {
   CHROME_PROFILES,
   resolveChromeProfile,
+  STARGATE_CHAMFER_CLIPS,
+  isStargateChrome,
+  stargateChamferStyle,
+  stargateSwitchStyle,
+  stargateDialogStyle,
+  stargateToastStyle,
+  stargateTaskbarControlStyle,
   sideBorder,
   fullBorder,
   noBorder,
+  CHAMFER_MODES,
+  chamferClipPath,
   HIGH_CONTRAST_STROKE_FLOOR_PX,
   resolveHighContrastHairlineWidth,
   shouldSuppressTonalSurfaceBorder,
@@ -34,6 +43,13 @@ export {
   bottomTabBarStyle,
   bottomTabItemStyle,
   floaterWindowChromeStyle,
+  menuDropdownChromeStyle,
+  SLIDER_TRACK_STYLE_BUILDERS,
+  sliderTrackStyle,
+  LOGIN_HEADER_STYLE_BUILDERS,
+  loginHeaderStyle,
+  PREVIEW_CARD_CHROME_BUILDERS,
+  previewCardChromeStyle,
 } from "../../../shared/look.js";
 
 function parseColorWithAlpha(color) {

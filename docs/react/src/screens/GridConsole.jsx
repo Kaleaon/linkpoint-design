@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "../components/FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -19,7 +19,8 @@ function normalizeLevel(level) {
 }
 
 export default function GridConsole() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [activeLevels, setActiveLevels] = useState(DEFAULT_ACTIVE_LEVELS);
   const [isPaused, setIsPaused] = useState(false);
@@ -261,11 +262,11 @@ export default function GridConsole() {
         data-testid="console-log-stream"
         data-scroll-paused={isPaused ? "true" : "false"}
         pad="10px"
+        tone="recessed"
         style={{
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
-          background: "var(--ktheme-bg)",
           fontFamily: "var(--ktheme-font, 'JetBrains Mono', monospace)",
         }}
       >
@@ -358,12 +359,12 @@ export default function GridConsole() {
               <div
                 key={i}
                 style={{
-                  ...createTypographyStyle(
-                    400,
-                    "var(--ktheme-font-size-xs)",
-                    1.5,
-                    "var(--ktheme-font, system-ui, sans-serif)"
-                  ),
+                  ...createTypographyStyle({
+                    weight: 400,
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: 1.5,
+                    family: "var(--ktheme-font, system-ui, sans-serif)",
+                  }),
                   color: col,
                   display: "flex",
                   flexWrap: "wrap",

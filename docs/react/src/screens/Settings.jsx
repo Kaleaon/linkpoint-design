@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import Icon from "../components/Icon.jsx";
 import Heading from "../components/Heading.jsx";
@@ -9,6 +9,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import FormSelect from "../components/FormSelect.jsx";
@@ -190,7 +191,8 @@ function SettingsAccordionPanel({
 }
 
 export default function Settings() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,
@@ -517,12 +519,12 @@ export default function Settings() {
             background: V.surf2,
             border: "1px solid " + (V.err || "var(--ktheme-err)"),
             color: V.err || "var(--ktheme-err)",
-            ...createTypographyStyle(
-              600,
-              "var(--ktheme-font-size-xs)",
-              1.3,
-              t.font
-            ),
+            ...createTypographyStyle({
+              weight: 600,
+              size: "var(--ktheme-font-size-small, 12px)",
+              lineHeight: 1.3,
+              family: t.font,
+            }),
             display: "flex",
             alignItems: "center",
             gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -558,48 +560,37 @@ export default function Settings() {
           data-testid="settings-search-input"
           style={{ width: "100%" }}
         />
-        <div
+        <TogglePillGroup
           data-testid="settings-category-pills"
+          ariaLabel="Preference categories"
+          options={categories}
+          value={activeCategory}
+          onChange={selectCategory}
+          compact
+          wrap={false}
+          gap={LK?.gap || "var(--ktheme-gap, 8px)"}
           style={{
-            display: "flex",
-            flexWrap: "nowrap",
-            gap: LK?.gap || "var(--ktheme-gap, 8px)",
-            overflowX: "auto",
             flexShrink: 0,
             paddingBottom: "2px",
           }}
-        >
-          {categories.map((cat) => {
-            const active = activeCategory === cat;
-            return (
-              <ActionButton
-                compact
-                primary={active}
-                key={cat}
-                onClick={() => selectCategory(cat)}
-                style={{
-                  minHeight: "36px",
-                  padding: `0 ${pad}`,
-                  borderRadius: V.rs,
-                  background: active ? V.pri : V.surf2,
-                  color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
-                  border: "1px solid " + (active ? V.pri : V.outv),
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.dfont,
-                  }),
-                  letterSpacing: ".08em",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {cat}
-              </ActionButton>
-            );
+          buttonStyle={(_opt, active) => ({
+            minHeight: "36px",
+            padding: `0 ${pad}`,
+            borderRadius: V.rs,
+            background: active ? V.pri : V.surf2,
+            color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+            border: "1px solid " + (active ? V.pri : V.outv),
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".08em",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
           })}
-        </div>
+        />
       </div>
 
       {/* APPEARANCE / THEMES (starts expanded by default) */}
@@ -1409,11 +1400,11 @@ export default function Settings() {
               <SurfacePanel
                 data-testid="backup-status-banner"
                 role={backupBanner.isError ? "alert" : "status"}
+                accent={backupBanner.isError ? V.err : V.ok}
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  border: "1px solid " + (backupBanner.isError ? V.err : V.ok),
                 }}
               >
                 <div
@@ -1823,11 +1814,11 @@ export default function Settings() {
                   data-testid="backup-reset-confirm-dialog"
                   role="alertdialog"
                   aria-label="Confirm settings reset"
+                  accent={V.err}
                   style={{
                     display: "flex",
                     flexDirection: "column",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    border: "1px solid " + V.err,
                   }}
                 >
                   <div

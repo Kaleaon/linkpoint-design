@@ -4,7 +4,7 @@ This document establishes **Ktheme / linkpoint-design** as the primary source of
 
 ## 1. Unified Color Palettes (64 Presets)
 
-The Ktheme design system defines 64 standardized color palette presets grouped into four families derived deterministically from `docs/*.json` metadata (`darkMode: false` → **DAYLIGHT**; `darkMode: true` with `effects.metallic.enabled: true` → **METAL & JEWEL**; dark non-metallic palettes with canonical console/sci-fi tags → **CONSOLE & AMBER**; remaining dark non-metallic palettes → **TERMINAL & NEON**):
+The Ktheme design system defines 64 standardized color palette presets grouped into five families declared explicitly via `metadata.family` in each canonical `docs/*.json` file (`DAYLIGHT` requires `darkMode: false`; **TERMINAL & NEON**, **MODERN DARK**, **CONSOLE & AMBER**, and **METAL & JEWEL** require `darkMode: true`):
 
 1. **TERMINAL & NEON**
 
@@ -12,13 +12,7 @@ The Ktheme design system defines 64 standardized color palette presets grouped i
    - `pipboy` (Pip-Boy Phosphor): Wrist-terminal monochrome green phosphor on black-green.
    - `pipboy-amber` (Pip-Boy Amber): The amber phosphor variant of the wrist terminal.
    - `vaporwave` (Vaporwave): Sunset-grid retro-future: hot pink and cyan over deep purple.
-   - `windows-phone-metro` (Windows Phone Metro): Flat single-accent cyan on pure black (`#000000`), 0px sharp corners, zero drop shadows.
-   - `metro-cyan` (Metro Cyan): Vivid single-accent cyan tiles on pure black (`#000000`) with neutral greys and zero drop shadows.
-   - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on pure black (`#000000`) with neutral greys and zero drop shadows.
-   - `metro-magenta` (Metro Magenta): Windows Phone magenta on pitch black (`#000000`) with sharp corners and zero drop shadows.
-   - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
-   - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
-   - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
+   - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
    - `cyber-violet` (Cyber Violet): Electric violet and cyan glow on deep obsidian-indigo.
    - `phosphor-matrix` (Phosphor Matrix): Bright lime CRT phosphor on dark forest-graphite.
    - `pipboy-blue` (Pip-Boy Vault Blue): Cool Vault cyan-blue CRT phosphor on dark slate.
@@ -27,7 +21,18 @@ The Ktheme design system defines 64 standardized color palette presets grouped i
    - `cyber-ice` (Cyber Ice): Glacial neon cyan and frost mint on arctic obsidian.
    - `winamp-classic` (Winamp Classic LED): Brushed gunmetal bevels with iconic neon green LED readout and EQ peaks.
 
-2. **CONSOLE & AMBER**
+2. **MODERN DARK**
+
+   - `windows-phone-metro` (Windows Phone Metro): Flat single-accent cyan on pure black (`#000000`), 0px sharp corners, zero drop shadows.
+   - `metro-cyan` (Metro Cyan): Vivid single-accent cyan tiles on pure black (`#000000`) with neutral greys and zero drop shadows.
+   - `metro-zune` (Metro Zune Orange): Published WP7 Metro orange on pure black (`#000000`) with neutral greys and zero drop shadows.
+   - `metro-magenta` (Metro Magenta): Windows Phone magenta on pitch black (`#000000`) with sharp corners and zero drop shadows.
+   - `material-design-dark` (Material Design 3 Dark): M3 baseline dark scheme, seed #6750A4.
+   - `liquid-glass-dark` (Liquid Glass Dark): Apple Liquid Glass dark, HIG system colours.
+   - `aurora-glass-night` (Aurora Glass Night): Night glass with cyan/violet aurora accents.
+   - `aero-aurora` (Aero Aurora Glass): Luminous Vista/7 aurora cyan and spring-leaf highlights over midnight glass.
+
+3. **CONSOLE & AMBER** _(Sci-fi, industrial, and hardware console interfaces — LCARS, Stargate, Vault-Tec, Obsidian Copper, and PlayStation XMB)_
 
    - `lcars` (LCARS Amber): Amber, mauve, and lilac on pure black (`#000000`) void with flat opaque structural bars.
    - `lcars-blue` (LCARS Okuda Blue): Okuda ice blue, pale purple, and gold on pure black (`#000000`) void with flat opaque structural bars.
@@ -38,9 +43,9 @@ The Ktheme design system defines 64 standardized color palette presets grouped i
    - `obsidian-copper` (Obsidian Copper): Warm burnished copper and titanium on dark obsidian.
    - `lcars-picard` (LCARS — Picard): Warm Starfleet coral-gold and periwinkle on pure black.
    - `stargate-destiny` (Stargate Destiny): Weathered Ancient hull bronze and starlight cyan.
-   - `aero-aurora` (Aero Aurora Glass): Luminous Vista/7 aurora cyan and spring-leaf highlights over midnight glass.
+   - `xmb-wave` (XMB Midnight Wave): Serene PlayStation obsidian-indigo silk waves with ice-cyan and violet luminance.
 
-3. **METAL & JEWEL**
+4. **METAL & JEWEL**
 
    - `navy-gold` (Navy Gold): Metallic gold on deep navy blue.
    - `linkpoint-cobalt` (Linkpoint Cobalt): Deep cobalt blue metallic on near-black.
@@ -57,12 +62,10 @@ The Ktheme design system defines 64 standardized color palette presets grouped i
    - `royal-bronze` (Royal Bronze): Regal deep purple with bronze accents.
    - `forest-copper` (Forest Copper): Deep forest green with warm copper accents.
    - `obsidian-crimson` (Obsidian Crimson): Crimson on deep obsidian black.
-   - `neo-noir-neon` (Neo-Noir Neon): Electric purple and cyan glow.
    - `slate-cyan` (Slate Cyan): Cool slate gray with vibrant cyan accents.
    - `celestial-sapphire` (Celestial Sapphire): Ice-blue and pale amethyst on midnight sapphire.
-   - `xmb-wave` (XMB Midnight Wave): Serene PlayStation obsidian-indigo silk waves with ice-cyan and violet luminance.
 
-4. **DAYLIGHT**
+5. **DAYLIGHT**
    - `frutiger-aero` (Frutiger Aero): Sky blue and nature green (light-first).
    - `paper-ink` (Paper & Ink): Clean hueless monochrome for high legibility (light-first).
    - `art-nouveau` (Art Nouveau): Organic curves and botanical tones (light-first).
@@ -81,7 +84,7 @@ The Ktheme design system defines 64 standardized color palette presets grouped i
    - `win95-classic` (Windows 95 Classic): Authentic 3D beveled desktop silver, royal navy titlebar, and classic teal (light-first).
    - `aqua-pinstripe` (Mac OS Aqua Pinstripe): OS X brushed porcelain pinstripe chrome with sapphire liquid-gel buttons (light-first).
 
-All 64 live palettes in the React and vanilla web clients are registered above as first-class canonical `docs/*.json` presets (including `lcars-blue` in **CONSOLE & AMBER**, `metro-magenta` in **TERMINAL & NEON**, and all 19 promoted Android extension palettes), generated into `docs/shared/palettes.js` (shared by `docs/react/src/theme/palettes.js` and `docs/index.html`) by `scripts/generate-theme-catalog.mjs`.
+All 64 live palettes in the React web client are registered above as first-class canonical `docs/*.json` presets (including `lcars-blue` in **CONSOLE & AMBER**, `metro-magenta` in **MODERN DARK**, and all 19 promoted Android extension palettes), generated into `docs/shared/palettes.js` (re-exported by `docs/react/src/theme/palettes.js`) directly from `metadata.family` by `scripts/generate-theme-catalog.mjs`.
 
 ---
 
@@ -170,6 +173,11 @@ Every theme JSON (`docs/*.json`, `docs/layout-variations.json`) and layout imple
     - **Icon Registry (`docs/icon-registry.v1.json` / `docs/icon-registry-schema.v1.json`)**: Defines `defaults.wearable`, per-icon `wearable` metadata (monochrome watch optical sizes, complication/tile eligibility, and Apple SF Symbol parity), and canonical `complication` and `tile` system drawables.
     - **Ergonomics Contract (`docs/wearable-ergonomics.v1.json` / `docs/wearable-ergonomics-schema.v1.json`)**: Governs percentage-based round safe insets, leading-icon action chips, grouped Overview section headers, narrow-viewport stacked vs. compact binary actions, swipe-to-dismiss navigation without redundant Back buttons, monochrome complication slots with IM deep-link route targets, and dedicated Tile preview assets.
     - **React Reference Kit (`docs/react/src/components/wearable/`)**: Provides `WearableRoundFrame`, `WearableActionChip`, `WearableGroupedList`, and `WearableBinaryActions` as interactive web previews backed by the wearable contract and validated in CI by `tools/contracts-validator.mjs`.
+13. **Wearable Companion State Contract (`docs/wearable-component-states.v1.json`)**: Phone-paired Wear OS companion surfaces and Tiles must conform to the machine-validated contract in [`docs/wearable-component-states.v1.json`](./wearable-component-states.v1.json) (schema: [`docs/wearable-component-states-schema.v1.json`](./wearable-component-states-schema.v1.json), validated via `npm run validate:contracts`):
+    - **Uniform Offline Gating**: All eight companion screens (`Overview`, `IM Reply`, `IM Thread`, `Radar`, `Offers`, `Outfits`, `Routines`, `Camera`) must receive `isConnected`, display the canonical disconnected hint (`wear_status_disconnected_hint`) when offline, and disable all mutating controls until the phone link resumes.
+    - **Empty States & Snapshot Freshness (`updatedAtMs`)**: Both `Overview` and `Tile` surfaces must render canonical empty states when no snapshot exists and classify persisted `updatedAtMs` timestamps into strictly ordered `fresh`, `aging`, and `stale` tiers with required visual cue labels.
+    - **Mandatory BiDi Isolation**: Every dynamic-name slot in the registry (`peerName`, `avatar.displayName`, `activeRoutineName`, `routine.name`, `regionName`, `senderName`, `outfitName`) must apply Unicode BiDi isolation (`isolateWearDynamicName` / CSS `unicode-bidi: isolate`).
+    - **Semantic Action Token Separation**: Non-voice wearable actions must use the dedicated `positive` (`onPositive`), `confirm` (`onConfirm`), and `active` (`onActive`) roles mapped to canonical `ok` / `onok` palette keys (`>= 4.5:1` contrast) and are explicitly forbidden from binding to voice-only `voiceLive` / `onVoiceLive` tokens.
 
 ---
 

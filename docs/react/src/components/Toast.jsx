@@ -1,14 +1,19 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { stargateToastStyle } from "../theme/look.js";
 
 // Ported from `toastStyle`/`{{ toast }}` — the transient acknowledgement
 // toast shared by every screen and layout pack, the feedback channel for
 // actions (dialog buttons, header icons, map/profile/inventory taps, …)
 // that don't have a more specific effect.
 export default function Toast() {
-  const { state } = useApp();
-  const { V, t, isFloat } = useTheme();
+  const { state } = useAppStateContext();
+  const { V, t, isFloat, LK, layoutId } = useTheme();
+  const stargateToast = stargateToastStyle(V, {
+    layoutId: layoutId || state.layout,
+    LK,
+  });
 
   const toastStyle = state.toast
     ? {
@@ -33,6 +38,7 @@ export default function Toast() {
         boxShadow: "0 8px 20px rgba(0,0,0,.35)",
         border: "1px solid " + V.pri,
         pointerEvents: "none",
+        ...stargateToast,
       }
     : undefined;
 

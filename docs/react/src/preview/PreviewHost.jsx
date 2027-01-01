@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
-import { AppProvider, useApp } from "../context/AppContext.jsx";
+import {
+  AppProvider,
+  useAppActions,
+  useAppStateContext,
+} from "../context/AppContext.jsx";
 import { ThemeProvider, useTheme } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
+import Heading from "../components/Heading.jsx";
 import SkipLink from "../components/SkipLink.jsx";
 import LiveRegionAnnouncer from "../components/LiveRegionAnnouncer.jsx";
 import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
@@ -10,6 +15,7 @@ import { PhototoolsDrawer } from "../components/WorldHudDrawerShell.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
+import WearableStatePreview from "./WearableStatePreview.jsx";
 import { CANONICAL_ROUTES, DEVICES } from "../theme/constants.js";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { FAMILIES, PALETTES } from "../theme/palettes.js";
@@ -36,12 +42,14 @@ function overlayFormFactor(deviceKey) {
 }
 
 function PreviewShell() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 900 : true
   );
   const [activeArchetype, setActiveArchetype] = useState(null);
+  const [wearablePreviewOpen, setWearablePreviewOpen] = useState(false);
 
   useEffect(() => {
     const onResize = () => {
@@ -61,6 +69,7 @@ function PreviewShell() {
   const sectionHeadingStyle = {
     fontSize: "var(--ktheme-font-size-micro, 10px)",
     fontWeight: 600,
+    lineHeight: 1,
     letterSpacing: "0.2em",
     textTransform: "uppercase",
     color: V.ink2,
@@ -123,6 +132,15 @@ function PreviewShell() {
         display: "flex",
       };
 
+  const releaseLinkStyle = {
+    color: V.pri,
+    textDecoration: "underline",
+    display: "inline-flex",
+    alignItems: "center",
+    minHeight: "24px",
+    minWidth: "24px",
+  };
+
   return (
     <div
       data-preview-shell="true"
@@ -162,9 +180,9 @@ function PreviewShell() {
             flexWrap: "wrap",
           }}
         >
-          <span style={{ fontWeight: 700, color: V.ink }}>
+          <Heading level={1} style={{ fontWeight: 700, color: V.ink }}>
             Linkpoint Design Reference
-          </span>
+          </Heading>
           <span aria-hidden="true" style={{ color: V.ink2 }}>
             ·
           </span>
@@ -179,7 +197,7 @@ function PreviewShell() {
           >
             <a
               href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
-              style={{ color: V.pri, textDecoration: "underline" }}
+              style={releaseLinkStyle}
             >
               v2.0.0.11 (Android)
             </a>
@@ -188,21 +206,31 @@ function PreviewShell() {
             </span>
             <a
               href="https://github.com/Kaleaon/Linkpoint-Android/releases"
-              style={{ color: V.pri, textDecoration: "underline" }}
+              style={releaseLinkStyle}
             >
               All releases
             </a>
           </nav>
         </div>
-        <button
-          type="button"
-          aria-expanded={drawerOpen}
-          aria-controls="preview-inspector-sidebar"
-          onClick={() => setDrawerOpen((prev) => !prev)}
-          style={pillButtonStyle(drawerOpen)}
-        >
-          {drawerOpen ? "Hide Inspector" : "Preview Inspector"}
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            aria-pressed={wearablePreviewOpen}
+            onClick={() => setWearablePreviewOpen((prev) => !prev)}
+            style={pillButtonStyle(wearablePreviewOpen)}
+          >
+            {wearablePreviewOpen ? "App Preview" : "Wearable States"}
+          </button>
+          <button
+            type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="preview-inspector-sidebar"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            style={pillButtonStyle(drawerOpen)}
+          >
+            {drawerOpen ? "Hide Inspector" : "Preview Inspector"}
+          </button>
+        </div>
       </header>
 
       <div
@@ -215,9 +243,13 @@ function PreviewShell() {
         }}
       >
         <div style={stageWrapStyle}>
-          <div style={frameBoxStyle}>
-            <DeviceFrame showSkipLink={false} />
-          </div>
+          {wearablePreviewOpen ? (
+            <WearableStatePreview />
+          ) : (
+            <div style={frameBoxStyle}>
+              <DeviceFrame showSkipLink={false} />
+            </div>
+          )}
         </div>
 
         {drawerOpen ? (
@@ -239,12 +271,13 @@ function PreviewShell() {
             }}
           >
             <section className="pnl" style={panelStyle}>
-              <div className="pnlh" style={sectionHeadingStyle}>
+              <Heading level={2} className="pnlh" style={sectionHeadingStyle}>
                 Form Factor
-              </div>
+              </Heading>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 <button
                   type="button"
+                  aria-pressed={!state.deviceOverride}
                   onClick={() => actions.setDeviceOverride(null)}
                   style={pillButtonStyle(!state.deviceOverride)}
                 >
@@ -254,6 +287,7 @@ function PreviewShell() {
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={state.deviceOverride === key}
                     onClick={() => actions.setDeviceOverride(key)}
                     style={pillButtonStyle(state.deviceOverride === key)}
                   >
@@ -264,14 +298,15 @@ function PreviewShell() {
             </section>
 
             <section className="pnl" style={panelStyle}>
-              <div className="pnlh" style={sectionHeadingStyle}>
+              <Heading level={2} className="pnlh" style={sectionHeadingStyle}>
                 Layout Pack ({PRIMARY_LAYOUT_KEYS.length})
-              </div>
+              </Heading>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {PRIMARY_LAYOUT_KEYS.map((key) => (
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={state.layout === key}
                     onClick={() => actions.setLayout(key)}
                     style={pillButtonStyle(state.layout === key)}
                   >
@@ -282,9 +317,9 @@ function PreviewShell() {
             </section>
 
             <section className="pnl" style={panelStyle}>
-              <div className="pnlh" style={sectionHeadingStyle}>
+              <Heading level={2} className="pnlh" style={sectionHeadingStyle}>
                 Colour Pack ({Object.keys(PALETTES).length})
-              </div>
+              </Heading>
               {FAMILIES.map((family) => (
                 <div
                   key={family.name}
@@ -310,6 +345,7 @@ function PreviewShell() {
                       <button
                         key={pKey}
                         type="button"
+                        aria-pressed={state.palette === pKey}
                         onClick={() => actions.setPalette(pKey)}
                         style={pillButtonStyle(state.palette === pKey)}
                       >
@@ -322,15 +358,16 @@ function PreviewShell() {
             </section>
 
             <section className="pnl" style={panelStyle}>
-              <div className="pnlh" style={sectionHeadingStyle}>
+              <Heading level={2} className="pnlh" style={sectionHeadingStyle}>
                 System Dialogs ({DIALOG_KEYS.length})
-              </div>
+              </Heading>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {DIALOG_KEYS.map((dlgKey) => (
                   <button
                     key={dlgKey}
                     type="button"
                     className="tag"
+                    aria-pressed={state.dialog === dlgKey}
                     onClick={() => actions.setDialog(dlgKey)}
                     style={pillButtonStyle(state.dialog === dlgKey)}
                   >
@@ -341,14 +378,15 @@ function PreviewShell() {
             </section>
 
             <section className="pnl" style={panelStyle}>
-              <div className="pnlh" style={sectionHeadingStyle}>
+              <Heading level={2} className="pnlh" style={sectionHeadingStyle}>
                 Overlay Archetypes (4 · 22 Overlays)
-              </div>
+              </Heading>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {OVERLAY_ARCHETYPES.map((item) => (
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={activeArchetype === item.id}
                     onClick={() => setActiveArchetype(item.id)}
                     style={pillButtonStyle(activeArchetype === item.id)}
                   >
@@ -357,6 +395,7 @@ function PreviewShell() {
                 ))}
                 <button
                   type="button"
+                  aria-pressed={state.screen === "Teleport"}
                   onClick={() => actions.setScreen("Teleport")}
                   style={pillButtonStyle(state.screen === "Teleport")}
                 >
@@ -366,14 +405,15 @@ function PreviewShell() {
             </section>
 
             <section className="pnl" style={panelStyle}>
-              <div className="pnlh" style={sectionHeadingStyle}>
+              <Heading level={2} className="pnlh" style={sectionHeadingStyle}>
                 Canonical Screens ({CANONICAL_ROUTES.length})
-              </div>
+              </Heading>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
                 {CANONICAL_ROUTES.map((route) => (
                   <button
                     key={route}
                     type="button"
+                    aria-pressed={state.screen === route}
                     onClick={() => actions.setScreen(route)}
                     style={pillButtonStyle(state.screen === route)}
                   >

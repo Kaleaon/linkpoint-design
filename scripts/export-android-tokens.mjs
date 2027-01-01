@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Deterministic Schema v6 Android Design Token Exporter (Thin Adapter)
+ * Deterministic Schema v7 Android Design Token Exporter (Thin Adapter)
  *
- * Delegates canonical schema v6 source reading, parsing, and validation to
+ * Delegates canonical source reading, parsing, and validation to
  * `scripts/export-canonical-tokens.mjs`, then adapts the payload for
- * `Kaleaon/Linkpoint-Android` (`androidKey`, `android-canonical-tokens.schema.v6.json`,
- * and optional `docs/shared/android-overrides.json` layering).
+ * `Kaleaon/Linkpoint-Android` (`androidKey`, `densityTokens`, `tactileBevel`,
+ * `motionContracts`, `android-canonical-tokens.schema.v7.json`, and optional
+ * `docs/shared/android-overrides.json` layering).
  *
  * Usage:
- *   node scripts/export-android-tokens.mjs [--out <path>] [--skin-contracts-out <path>] [--validate] [--source-commit <sha>]
+ *   node scripts/export-android-tokens.mjs [--out <path>] [--skin-contracts-out <path>] [--skin-contracts-v2-out <path>] [--validate] [--source-commit <sha>]
  */
 
 import crypto from "node:crypto";
@@ -21,19 +22,28 @@ import {
   findRedundantOverrides,
 } from "./android-overrides.mjs";
 import {
+  CANONICAL_DENSITY_TOKENS,
+  CANONICAL_TACTILE_BEVEL,
   COLOR_SCHEME_OVERRIDE_KEYS,
   DEFAULT_REPO_ROOT,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
-  SCHEMA_VERSION,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
+  VALID_LOGIN_HEADER_STYLES,
   VALID_NAV_CHROMES,
+  VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
+  VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -42,25 +52,38 @@ import {
   resolveSourceCommit,
   serializeCanonicalTokenBundle,
   toEnumToken,
+  validateShadowPolicyParity,
 } from "./export-canonical-tokens.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
-import { validateSkinContracts } from "../tools/contracts-validator.mjs";
+import {
+  validateSkinContracts,
+  validateSkinContractsV2,
+} from "../tools/contracts-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 
 export {
+  CANONICAL_DENSITY_TOKENS,
+  CANONICAL_TACTILE_BEVEL,
   COLOR_SCHEME_OVERRIDE_KEYS,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
-  SCHEMA_VERSION,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
+  VALID_LOGIN_HEADER_STYLES,
   VALID_NAV_CHROMES,
+  VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
+  VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -69,11 +92,12 @@ export {
   toEnumToken,
 };
 
+export const SCHEMA_VERSION = 7;
 export const SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v7.json";
 
 /**
- * Compute the canonical SHA-256 content hash for docs/skin-contracts.v1.json,
+ * Compute the canonical SHA-256 content hash for docs/skin-contracts.v*.json,
  * stripping provenance fields (`sourceCommit`, `contentHash`,
  * `sourceContentHash`) so the digest matches Android's
  * `SkinContractsVerifier.computeContentHash` verbatim.
@@ -99,17 +123,18 @@ export function computeSkinContractsHash(parsed) {
 }
 
 /**
- * Export docs/skin-contracts.v1.json stamped with deterministic Android
+ * Export docs/skin-contracts.v{version}.json stamped with deterministic
  * provenance fields (`sourceCommit`, `contentHash`, `sourceContentHash`).
  */
 export function exportAndroidSkinContracts({
   repoRoot = DEFAULT_REPO_ROOT,
   sourceCommit,
+  version = 1,
 } = {}) {
   const skinContractsPath = path.join(
     repoRoot,
     "docs",
-    "skin-contracts.v1.json"
+    `skin-contracts.v${version}.json`
   );
   const raw = JSON.parse(fs.readFileSync(skinContractsPath, "utf8"));
   const resolvedCommit =
@@ -136,7 +161,7 @@ export function serializeSkinContracts(contracts) {
 }
 
 /**
- * Export the deterministic schema v6 Android canonical-tokens bundle.
+ * Export the deterministic schema v7 Android canonical-tokens bundle.
  */
 export async function exportAndroidTokens({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -147,17 +172,26 @@ export async function exportAndroidTokens({
   const docsDir = path.join(repoRoot, "docs");
   const {
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts: neutralLayouts,
     palettes: neutralPalettes,
+    customDesktopAdaptationLayoutIds,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema v6 shape (androidKey, no per-layout desktopAdaptation)
+  // Adapt neutral layout entries to Android schema shape (androidKey, preserving
+  // per-layout desktopAdaptation when explicitly defined and stargateTelemetry when present)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, desktopAdaptation: _layoutDesktopAdaptation, ...rest } = entry;
-    void _layoutDesktopAdaptation;
-    return {
+    const {
+      key,
+      desktopAdaptation: layoutDesktopAdaptation,
+      stargateTelemetry,
+      ...rest
+    } = entry;
+    const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
       constName: rest.constName,
@@ -165,6 +199,9 @@ export async function exportAndroidTokens({
       canonicalName: rest.canonicalName,
       subtitle: rest.subtitle,
       navChrome: rest.navChrome,
+      sliderTrackStyle: rest.sliderTrackStyle,
+      loginHeaderStyle: rest.loginHeaderStyle,
+      previewCardChrome: rest.previewCardChrome,
       cornerSmallDp: rest.cornerSmallDp,
       cornerMediumDp: rest.cornerMediumDp,
       cornerLargeDp: rest.cornerLargeDp,
@@ -184,9 +221,19 @@ export async function exportAndroidTokens({
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
     };
+    if (
+      layoutDesktopAdaptation &&
+      customDesktopAdaptationLayoutIds?.has(rest.canonicalId)
+    ) {
+      adapted.desktopAdaptation = layoutDesktopAdaptation;
+    }
+    if (stargateTelemetry) {
+      adapted.stargateTelemetry = stargateTelemetry;
+    }
+    return adapted;
   });
 
-  // Adapt neutral palette entries to Android schema v6 shape (androidKey)
+  // Adapt neutral palette entries to Android schema shape (androidKey)
   const palettes = neutralPalettes.map((entry) => {
     const { key, ...rest } = entry;
     const adapted = {
@@ -200,6 +247,7 @@ export async function exportAndroidTokens({
       surfaceTokens: rest.surfaceTokens,
       effects: rest.effects,
       desktopAdaptation: rest.desktopAdaptation,
+      wearableAdaptation: rest.wearableAdaptation,
     };
     if (rest.colorScheme) {
       adapted.colorScheme = rest.colorScheme;
@@ -217,6 +265,9 @@ export async function exportAndroidTokens({
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -243,6 +294,9 @@ export async function exportAndroidTokens({
     sourceCommit: resolvedCommit,
     contentHash,
     desktopAdaptation: payloadCore.desktopAdaptation,
+    densityTokens: payloadCore.densityTokens,
+    tactileBevel: payloadCore.tactileBevel,
+    motionContracts: payloadCore.motionContracts,
     layoutAliases: payloadCore.layoutAliases,
     paletteAliases: payloadCore.paletteAliases,
     layouts: payloadCore.layouts,
@@ -253,7 +307,13 @@ export async function exportAndroidTokens({
 const DEFAULT_SCHEMA_PATH = path.join(
   DEFAULT_REPO_ROOT,
   "schemas",
-  "android-canonical-tokens.schema.v6.json"
+  "android-canonical-tokens.schema.v7.json"
+);
+
+const DEFAULT_LAYOUT_VARIATIONS_PATH = path.join(
+  DEFAULT_REPO_ROOT,
+  "docs",
+  "layout-variations.json"
 );
 
 /**
@@ -300,8 +360,9 @@ function resolveAllowedSurfaceVariantExceptions(options = {}) {
 }
 
 /**
- * Validate an exported schema v6 Android token bundle against
- * schemas/android-canonical-tokens.schema.v6.json, enforce `colors.surf2` vs
+ * Validate an exported schema v7 Android token bundle against
+ * schemas/android-canonical-tokens.schema.v7.json, verify layout `shadowPolicy`
+ * parity against `docs/layout-variations.json`, enforce `colors.surf2` vs
  * `colorScheme.surfaceVariant` coherence across all palettes (unless exempted
  * by an explicit override policy), and reject redundant overrides when
  * `baseBundle` and `overrides` are provided.
@@ -311,12 +372,21 @@ export function validateAndroidTokenBundle(
   schemaPath = DEFAULT_SCHEMA_PATH,
   options = {}
 ) {
+  const normalizedOptions =
+    typeof options === "string"
+      ? { layoutVariationsPath: options }
+      : options ?? {};
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
+  const resolvedLayoutVariationsPath =
+    normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;
   const schema = JSON.parse(fs.readFileSync(resolvedSchemaPath, "utf8"));
-  const errors = validateJsonAgainstSchema(bundle, schema);
+  const errors = [
+    ...validateJsonAgainstSchema(bundle, schema),
+    ...validateShadowPolicyParity(bundle, resolvedLayoutVariationsPath),
+  ];
 
   const allowedSurfaceVariantExceptions =
-    resolveAllowedSurfaceVariantExceptions(options);
+    resolveAllowedSurfaceVariantExceptions(normalizedOptions);
   if (Array.isArray(bundle?.palettes)) {
     for (let idx = 0; idx < bundle.palettes.length; idx += 1) {
       const palette = bundle.palettes[idx];
@@ -335,9 +405,12 @@ export function validateAndroidTokenBundle(
     }
   }
 
-  if (options.baseBundle && options.overrides) {
+  if (normalizedOptions.baseBundle && normalizedOptions.overrides) {
     errors.push(
-      ...findRedundantOverrides(options.baseBundle, options.overrides)
+      ...findRedundantOverrides(
+        normalizedOptions.baseBundle,
+        normalizedOptions.overrides
+      )
     );
   }
 
@@ -355,6 +428,7 @@ function parseCliArgs(argv) {
   const options = {
     outPath: null,
     skinContractsOutPath: null,
+    skinContractsV2OutPath: null,
     overridesPath: null,
     validate: false,
     sourceCommit: null,
@@ -382,6 +456,15 @@ function parseCliArgs(argv) {
         );
       }
       options.skinContractsOutPath = next;
+      i += 1;
+    } else if (arg === "--skin-contracts-v2-out") {
+      const next = argv[i + 1];
+      if (!next) {
+        throw new Error(
+          "--skin-contracts-v2-out requires a destination file path"
+        );
+      }
+      options.skinContractsV2OutPath = next;
       i += 1;
     } else if (arg === "--overrides") {
       const next = argv[i + 1];
@@ -412,11 +495,12 @@ async function main() {
         "Usage: node scripts/export-android-tokens.mjs [options]",
         "",
         "Options:",
-        "  --out <path>                 Write canonical-tokens.json to <path> instead of stdout",
-        "  --skin-contracts-out <path>  Write stamped skin-contracts.v1.json to <path>",
-        "  --validate                   Validate exported bundle(s) against canonical schemas",
-        "  --source-commit <sha>        Override git commit SHA in provenance metadata",
-        "  -h, --help                   Show this help message",
+        "  --out <path>                    Write canonical-tokens.json (schema v7) to <path> instead of stdout",
+        "  --skin-contracts-out <path>     Write stamped skin-contracts.v1.json to <path>",
+        "  --skin-contracts-v2-out <path>  Write stamped skin-contracts.v2.json to <path>",
+        "  --validate                      Validate exported bundle(s) against canonical schemas",
+        "  --source-commit <sha>           Override git commit SHA in provenance metadata",
+        "  -h, --help                      Show this help message",
       ].join("\n")
     );
     return;
@@ -438,6 +522,7 @@ async function main() {
     const stampedSkinContracts = exportAndroidSkinContracts({
       repoRoot: DEFAULT_REPO_ROOT,
       sourceCommit: options.sourceCommit ?? undefined,
+      version: 1,
     });
     const resolvedSkinOut = path.resolve(
       process.cwd(),
@@ -451,6 +536,42 @@ async function main() {
     );
     console.log(
       `[export-android-tokens] Wrote skin-contracts.v${stampedSkinContracts.schemaVersion} to ${options.skinContractsOutPath} (commit=${stampedSkinContracts.sourceCommit}, hash=${stampedSkinContracts.contentHash}).`
+    );
+    if (!options.outPath && !options.skinContractsV2OutPath) {
+      return;
+    }
+  }
+
+  if (options.skinContractsV2OutPath) {
+    if (options.validate) {
+      const skinV2Validation = validateSkinContractsV2(DEFAULT_REPO_ROOT);
+      if (!skinV2Validation.valid) {
+        console.error(
+          `[export-android-tokens] skin-contracts.v2.json validation failed (${skinV2Validation.errors.length} error(s)):`
+        );
+        for (const err of skinV2Validation.errors) {
+          console.error(`  - ${err}`);
+        }
+        process.exit(1);
+      }
+    }
+    const stampedSkinContractsV2 = exportAndroidSkinContracts({
+      repoRoot: DEFAULT_REPO_ROOT,
+      sourceCommit: options.sourceCommit ?? undefined,
+      version: 2,
+    });
+    const resolvedSkinV2Out = path.resolve(
+      process.cwd(),
+      options.skinContractsV2OutPath
+    );
+    fs.mkdirSync(path.dirname(resolvedSkinV2Out), { recursive: true });
+    fs.writeFileSync(
+      resolvedSkinV2Out,
+      serializeSkinContracts(stampedSkinContractsV2),
+      "utf8"
+    );
+    console.log(
+      `[export-android-tokens] Wrote skin-contracts.v${stampedSkinContractsV2.schemaVersion} to ${options.skinContractsV2OutPath} (commit=${stampedSkinContractsV2.sourceCommit}, hash=${stampedSkinContractsV2.contentHash}).`
     );
     if (!options.outPath) {
       return;
@@ -485,7 +606,7 @@ async function main() {
     });
     if (!result.valid) {
       console.error(
-        `[export-android-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
+        `[export-android-tokens] Schema v${bundle.schemaVersion} validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);

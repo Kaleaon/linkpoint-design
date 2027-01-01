@@ -1,6 +1,14 @@
-import { useState, useMemo } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useAppActions,
+  useAppStateContext,
+  useInteraction,
+} from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import {
+  clampFloaterRectWithBounds,
+  getFloaterWorkspaceBoundsFromElement,
+} from "../hooks/useAppState.js";
 import FormInput from "./FormInput.jsx";
 import { resolveLayout } from "../theme/layouts.js";
 import { resolvePalette } from "../theme/palettes.js";
@@ -19,10 +27,17 @@ import { parShift } from "./ConsoleFrame.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import RadialPieMenu, { RADIAL_PIE_GEOMETRY } from "./RadialPieMenu.jsx";
 import KInteractive, { KButton } from "./KInteractive.jsx";
+import DirectionalPad from "./DirectionalPad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
+import {
+  stargateChamferStyle,
+  stargateTaskbarControlStyle,
+} from "../theme/look.js";
+
+const EMPTY_ROWS = [];
 
 const SR_ONLY_STYLE = {
   position: "absolute",
@@ -36,6 +51,394 @@ const SR_ONLY_STYLE = {
   border: 0,
 };
 
+const DesktopScene = memo(function DesktopScene({
+  V,
+  t,
+  LK,
+  ink,
+  isSweepDesk,
+  isStargateDesk,
+  layoutId,
+  reducedMotion,
+  cCam,
+  menuOpen,
+  showCamHud,
+  setShowCamHud,
+  openPieMenu,
+  actions,
+}) {
+  const { cHdg, cPitch, cDrag } = useInteraction();
+
+  const flScene = {
+    position: "absolute",
+    inset: 0,
+    overflow: "hidden",
+    cursor: cDrag ? "grabbing" : "grab",
+    background:
+      "linear-gradient(180deg," +
+      V.sky1 +
+      " 0%," +
+      V.sky2 +
+      " 52%," +
+      V.gnd +
+      " 52%," +
+      V.gnd2 +
+      " 100%)",
+  };
+  const par = reducedMotion ? { x: 0, y: 0 } : parShift(cHdg, cPitch);
+  const flHorizon = {
+    position: "absolute",
+    inset: "-20% -40%",
+    transform:
+      "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
+    transition: reducedMotion || cDrag ? "none" : "transform .35s ease-out",
+    opacity: 0.45,
+    backgroundImage:
+      "repeating-linear-gradient(90deg," +
+      V.outv +
+      " 0 1px,transparent 1px 104px)",
+  };
+  const flHillFar = {
+    position: "absolute",
+    left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
+    bottom: "34%",
+    width: "140%",
+    height: "110px",
+    background: V.surf,
+    clipPath:
+      "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
+    transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
+    transition:
+      reducedMotion || cDrag
+        ? "none"
+        : "left .35s ease-out, transform .35s ease-out",
+  };
+  const flHillNear = {
+    position: "absolute",
+    left: "calc(-10% + " + par.x.toFixed(1) + "px)",
+    bottom: "37%",
+    width: "120%",
+    height: "80px",
+    background: V.gnd2,
+    opacity: 0.9,
+    clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
+    transform: "translateY(" + par.y.toFixed(1) + "px)",
+    transition:
+      reducedMotion || cDrag
+        ? "none"
+        : "left .35s ease-out, transform .35s ease-out",
+  };
+  const flAvatar = {
+    position: "absolute",
+    left: "50%",
+    top: "55%",
+    width: "14px",
+    height: "34px",
+    marginLeft: "-7px",
+    background: V.pri,
+    borderRadius: "7px",
+  };
+  const flAvatarShadow = {
+    position: "absolute",
+    left: "50%",
+    top: "55%",
+    width: "62px",
+    height: "10px",
+    margin: "26px 0 0 -31px",
+    background: "rgba(0,0,0,.36)",
+    borderRadius: "50%",
+  };
+  const regionRead =
+    "HELIOTROPE · 128,64,42 · HDG " +
+    String(Math.round(((cHdg % 360) + 360) % 360)).padStart(3, "0") +
+    "° " +
+    (cPitch > 2 ? "DN" : cPitch < -2 ? "UP" : "LVL");
+
+  return (
+    <div
+      tabIndex={0}
+      aria-label="Desktop 3D Scene — Heliotrope Land"
+      onMouseDown={actions.sceneDown}
+      onMouseMove={actions.sceneMove}
+      onMouseUp={actions.sceneUp}
+      onMouseLeave={actions.sceneUp}
+      onClick={() => menuOpen && actions.setMenu(null)}
+      onContextMenu={(e) =>
+        openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
+      }
+      onKeyDown={(e) => {
+        if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+          openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e);
+        }
+      }}
+      style={flScene}
+    >
+      <div style={flHorizon} />
+      <div style={flHillFar} />
+      <div style={flHillNear} />
+      <div style={flAvatar} />
+      <div style={flAvatarShadow} />
+      <div
+        style={{
+          position: "absolute",
+          left: "14px",
+          bottom: "52px",
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            height: "24px",
+            padding: "0 11px",
+            background: V.surf,
+            color: V.ink2,
+            ...createTypographyStyle({
+              weight: "500",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".08em",
+            borderLeft: "5px solid " + V.sec2,
+          }}
+        >
+          {regionRead}
+        </div>
+        <KButton
+          data-testid="desktop-scene-context-trigger"
+          label="Open scene context menu for Heliotrope Land"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) =>
+            openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
+          }
+          style={{
+            height: "24px",
+            minHeight:
+              V.touchTargetMinDesktop ||
+              "var(--ktheme-touch-target-min-desktop, 24px)",
+            padding: "0 9px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "5px",
+            background: V.surf,
+            color: V.pri,
+            border: "1px solid " + V.outv,
+            borderRadius: isSweepDesk ? "999px" : V.rs,
+            cursor: "pointer",
+            ...createTypographyStyle({
+              weight: "600",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".08em",
+          }}
+        >
+          <Icon name="crosshair" size={12} />
+          <span>SCENE MENU</span>
+        </KButton>
+      </div>
+
+      {/* Firestorm Camera & Orbit HUD Overlay */}
+      {showCamHud && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          style={{
+            position: "absolute",
+            right: "16px",
+            bottom: "52px",
+            padding: "8px",
+            background: V.surf,
+            border:
+              (isSweepDesk ? "2px solid " : "1px solid ") +
+              (isSweepDesk || isStargateDesk ? V.pri : V.outv),
+            borderRadius: isSweepDesk ? "18px" : V.rp,
+            ...(isStargateDesk
+              ? stargateChamferStyle(V, {
+                  layoutId,
+                  LK,
+                  variant: "hud",
+                })
+              : null),
+            boxShadow:
+              isSweepDesk || layoutId === "metro"
+                ? "none"
+                : "0 12px 32px rgba(0,0,0,0.5)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            zIndex: V.z?.dock ?? "var(--ktheme-z-dock, 20)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              borderBottom: "1px solid " + V.outv,
+              paddingBottom: "4px",
+            }}
+          >
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                color: V.ink2,
+                letterSpacing: ".08em",
+              }}
+            >
+              CAMERA CONTROLS
+            </span>
+            <KInteractive
+              as="button"
+              onClick={() => setShowCamHud(false)}
+              label="Close Camera HUD"
+              aria-label="Close Camera HUD"
+              style={{
+                width:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                height:
+                  V.touchTargetMinDesktop ||
+                  "var(--ktheme-touch-target-min-desktop, 24px)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: V.ink2,
+                fontSize: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: 1,
+              }}
+            >
+              &times;
+            </KInteractive>
+          </div>
+          <DirectionalPad
+            round={isSweepDesk}
+            groupLabel="Camera orbit controls"
+            testIdPrefix="desktop-camera-pad"
+            gap="3px"
+            onUp={() => actions.orbitCamera(0, -10)}
+            onDown={() => actions.orbitCamera(0, 10)}
+            onLeft={() => actions.orbitCamera(-15, 0)}
+            onRight={() => actions.orbitCamera(15, 0)}
+            onReset={() => actions.resetCamera()}
+            labels={{
+              up: "Orbit Up",
+              down: "Orbit Down",
+              left: "Orbit Left",
+              right: "Orbit Right",
+              reset: "Reset View",
+            }}
+            style={{ justifyContent: "center" }}
+          />
+          <KInteractive
+            as="button"
+            onClick={() => {
+              actions.cHold("cam");
+            }}
+            label="Toggle Mode"
+            aria-label="Toggle Mode"
+            style={{
+              minHeight:
+                V.touchTargetMinDesktop ||
+                "var(--ktheme-touch-target-min-desktop, 24px)",
+              height:
+                V.touchTargetMinDesktop ||
+                "var(--ktheme-touch-target-min-desktop, 24px)",
+              width: "100%",
+              background: V.pri,
+              border: "1px solid " + V.pri,
+              color: ink(V.pri, [V.bg, V.onpri, V.ink]),
+              borderRadius: isSweepDesk ? "999px" : V.rs,
+              ...(isStargateDesk
+                ? stargateTaskbarControlStyle(V, {
+                    layoutId,
+                    LK,
+                    variant: "compact",
+                  })
+                : null),
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+            }}
+          >
+            {cCam === "ORBIT" ? "ORB" : "LOOK"}
+          </KInteractive>
+        </div>
+      )}
+    </div>
+  );
+});
+
+const FloaterLayer = memo(function FloaterLayer({
+  openFloaters,
+  workspaceBounds,
+  activeScreen,
+  flZ,
+  flShade,
+  fBody,
+  titleBarHeight,
+  isTitlebarChrome,
+  isSweepDesk,
+  isStargateDesk,
+  layoutId,
+  V,
+  t,
+  LK,
+  ink,
+  actions,
+}) {
+  const { flRect } = useInteraction();
+
+  return openFloaters.map((f) => {
+    const r = clampFloaterRectWithBounds(flRect[f.id] || f, workspaceBounds);
+    const isActive = f.id === activeScreen;
+    const isTopZ = flZ[flZ.length - 1] === f.id;
+    const isShaded = !!flShade?.[f.id];
+    const rows = isActive || isShaded ? null : fBody[f.id] || EMPTY_ROWS;
+    return (
+      <FloaterWindow
+        key={f.id}
+        floater={f}
+        rect={r}
+        isActive={isActive}
+        isTopZ={isTopZ}
+        isShaded={isShaded}
+        zIndexOffset={Math.max(0, flZ.indexOf(f.id))}
+        rows={rows}
+        titleBarHeight={titleBarHeight}
+        isTitlebarChrome={isTitlebarChrome}
+        isSweepDesk={isSweepDesk}
+        isStargateDesk={isStargateDesk}
+        layoutId={layoutId}
+        V={V}
+        t={t}
+        LK={LK}
+        ink={ink}
+        actions={actions}
+      />
+    );
+  });
+});
+
 // Ported from the `isFloat` block: desktop SL isn't a screen stack, it's N
 // resizable windows over one scene (the `FLOATERS` window model — position,
 // size, z-order and minimise all live in state). The currently-focused
@@ -43,7 +446,8 @@ const SR_ONLY_STYLE = {
 // window chrome via `shellStyle`; every other open floater just shows a
 // read-only preview list built from the same data (`FBODY` in the source).
 export default function FloatersDesktop() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK, ink, isSweepDesk, isStargateDesk } = useTheme();
   const isTitlebarChrome = LK?.head === "titlebar";
   const retroTitleBarH = isTitlebarChrome ? 32 : FBAR;
@@ -51,8 +455,33 @@ export default function FloatersDesktop() {
   const [quickMsg, setQuickMsg] = useState("");
   const [showCamHud, setShowCamHud] = useState(true);
   const [pieMenu, setPieMenu] = useState(null);
+  const workspaceRef = useRef(null);
+  const [workspaceBounds, setWorkspaceBounds] = useState(() =>
+    getFloaterWorkspaceBoundsFromElement(null)
+  );
 
-  const openPieMenu = (target, e) => {
+  useEffect(() => {
+    const el = workspaceRef.current;
+    const syncBounds = () => {
+      const next = getFloaterWorkspaceBoundsFromElement(el);
+      setWorkspaceBounds((prev) =>
+        prev.w === next.w && prev.h === next.h ? prev : next
+      );
+    };
+    syncBounds();
+    if (typeof ResizeObserver !== "undefined" && el) {
+      const observer = new ResizeObserver(syncBounds);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", syncBounds);
+      return () => window.removeEventListener("resize", syncBounds);
+    }
+    return undefined;
+  }, []);
+
+  const openPieMenu = useCallback((target, e) => {
     e.preventDefault();
     e.stopPropagation();
     const rect = e.currentTarget?.getBoundingClientRect?.();
@@ -72,7 +501,7 @@ export default function FloatersDesktop() {
       x: Math.max(margin, Math.min(window.innerWidth - margin, rawX)),
       y: Math.max(margin, Math.min(window.innerHeight - margin, rawY)),
     });
-  };
+  }, []);
 
   const handlePieSelect = (actionId, target) => {
     setPieMenu(null);
@@ -140,106 +569,30 @@ export default function FloatersDesktop() {
     ]
   );
   const fBody = useMemo(
-    () => buildFBody(state, cardsByScreen),
-    [state, cardsByScreen]
+    () =>
+      buildFBody(
+        {
+          invOpen: state.invOpen,
+          offlineRunning: state.offlineRunning,
+          offlineUser: state.offlineUser,
+          oarRegionName: state.oarRegionName,
+          consoleLogs: state.consoleLogs,
+        },
+        cardsByScreen
+      ),
+    [
+      state.invOpen,
+      state.offlineRunning,
+      state.offlineUser,
+      state.oarRegionName,
+      state.consoleLogs,
+      cardsByScreen,
+    ]
   );
 
-  const flScene = {
-    position: "absolute",
-    inset: 0,
-    overflow: "hidden",
-    cursor: state.cDrag ? "grabbing" : "grab",
-    background:
-      "linear-gradient(180deg," +
-      V.sky1 +
-      " 0%," +
-      V.sky2 +
-      " 52%," +
-      V.gnd +
-      " 52%," +
-      V.gnd2 +
-      " 100%)",
-  };
-  // Bounded parallax (see parShift in ConsoleFrame.jsx): the heading is
-  // wrapped and the shift capped, so the layers start near centre and
-  // can never slide far enough to expose a flat edge.
-  const par = reducedMotion
-    ? { x: 0, y: 0 }
-    : parShift(state.cHdg, state.cPitch);
-  const flHorizon = {
-    position: "absolute",
-    inset: "-20% -40%",
-    transform:
-      "translate(" + par.x.toFixed(1) + "px," + par.y.toFixed(1) + "px)",
-    transition:
-      reducedMotion || state.cDrag ? "none" : "transform .35s ease-out",
-    opacity: 0.45,
-    backgroundImage:
-      "repeating-linear-gradient(90deg," +
-      V.outv +
-      " 0 1px,transparent 1px 104px)",
-  };
-  // The desktop scene was a bare gradient — no horizon forms, no avatar.
-  // Same layered hills + centred avatar as the console scene, so desktop
-  // reads as the same world.
-  const flHillFar = {
-    position: "absolute",
-    left: "calc(-20% + " + (par.x * 0.45).toFixed(1) + "px)",
-    bottom: "34%",
-    width: "140%",
-    height: "110px",
-    background: V.surf,
-    clipPath:
-      "polygon(0 100%,14% 38%,31% 62%,52% 12%,74% 54%,100% 30%,100% 100%)",
-    transform: "translateY(" + (par.y * 0.5).toFixed(1) + "px)",
-    transition:
-      reducedMotion || state.cDrag
-        ? "none"
-        : "left .35s ease-out, transform .35s ease-out",
-  };
-  const flHillNear = {
-    position: "absolute",
-    left: "calc(-10% + " + par.x.toFixed(1) + "px)",
-    bottom: "37%",
-    width: "120%",
-    height: "80px",
-    background: V.gnd2,
-    opacity: 0.9,
-    clipPath: "polygon(0 100%,18% 44%,44% 70%,68% 22%,100% 58%,100% 100%)",
-    transform: "translateY(" + par.y.toFixed(1) + "px)",
-    transition:
-      reducedMotion || state.cDrag
-        ? "none"
-        : "left .35s ease-out, transform .35s ease-out",
-  };
-  const flAvatar = {
-    position: "absolute",
-    left: "50%",
-    top: "55%",
-    width: "14px",
-    height: "34px",
-    marginLeft: "-7px",
-    background: V.pri,
-    borderRadius: "7px",
-  };
-  const flAvatarShadow = {
-    position: "absolute",
-    left: "50%",
-    top: "55%",
-    width: "62px",
-    height: "10px",
-    margin: "26px 0 0 -31px",
-    background: "rgba(0,0,0,.36)",
-    borderRadius: "50%",
-  };
-  const regionRead =
-    "HELIOTROPE · 128,64,42 · HDG " +
-    String(Math.round(((state.cHdg % 360) + 360) % 360)).padStart(3, "0") +
-    "° " +
-    (state.cPitch > 2 ? "DN" : state.cPitch < -2 ? "UP" : "LVL");
-
-  const openFloaters = FLOATERS.filter(
-    (f) => state.flOpen[f.id] && !state.flMin[f.id]
+  const openFloaters = useMemo(
+    () => FLOATERS.filter((f) => state.flOpen[f.id] && !state.flMin[f.id]),
+    [state.flOpen, state.flMin]
   );
   const hasActiveFloater = openFloaters.some((f) => f.id === state.screen);
   const screenMeta = getScreenMeta(state.screen);
@@ -262,6 +615,7 @@ export default function FloatersDesktop() {
 
   return (
     <div
+      ref={workspaceRef}
       data-floater-workspace="true"
       style={{
         position: "absolute",
@@ -285,350 +639,41 @@ export default function FloatersDesktop() {
             {screenMeta?.label || state.screen || "Linkpoint Desktop Workspace"}
           </Heading>
         )}
-        <div
-          tabIndex={0}
-          aria-label="Desktop 3D Scene — Heliotrope Land"
-          onMouseDown={actions.sceneDown}
-          onMouseMove={actions.sceneMove}
-          onMouseUp={actions.sceneUp}
-          onMouseLeave={actions.sceneUp}
-          onClick={() => state.menu && actions.setMenu(null)}
-          onContextMenu={(e) =>
-            openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
-          }
-          onKeyDown={(e) => {
-            if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
-              openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e);
-            }
-          }}
-          style={flScene}
-        >
-          <div style={flHorizon} />
-          <div style={flHillFar} />
-          <div style={flHillNear} />
-          <div style={flAvatar} />
-          <div style={flAvatarShadow} />
-          <div
-            style={{
-              position: "absolute",
-              left: "14px",
-              bottom: "52px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                height: "24px",
-                padding: "0 11px",
-                background: V.surf,
-                color: V.ink2,
-                ...createTypographyStyle({
-                  weight: "500",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-                letterSpacing: ".08em",
-                borderLeft: "5px solid " + V.sec2,
-              }}
-            >
-              {regionRead}
-            </div>
-            <KButton
-              data-testid="desktop-scene-context-trigger"
-              label="Open scene context menu for Heliotrope Land"
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) =>
-                openPieMenu({ name: "Heliotrope Land", type: "parcel" }, e)
-              }
-              style={{
-                height: "24px",
-                minHeight:
-                  V.touchTargetMinDesktop ||
-                  "var(--ktheme-touch-target-min-desktop, 24px)",
-                padding: "0 9px",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-                background: V.surf,
-                color: V.pri,
-                border: "1px solid " + V.outv,
-                borderRadius: isSweepDesk ? "999px" : V.rs,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1",
-                  family: t.dfont,
-                }),
-                letterSpacing: ".08em",
-              }}
-            >
-              <Icon name="crosshair" size={12} />
-              <span>SCENE MENU</span>
-            </KButton>
-          </div>
+        <DesktopScene
+          V={V}
+          t={t}
+          LK={LK}
+          ink={ink}
+          isSweepDesk={isSweepDesk}
+          isStargateDesk={isStargateDesk}
+          layoutId={state.layout}
+          reducedMotion={reducedMotion}
+          cCam={state.cCam}
+          menuOpen={Boolean(state.menu)}
+          showCamHud={showCamHud}
+          setShowCamHud={setShowCamHud}
+          openPieMenu={openPieMenu}
+          actions={actions}
+        />
 
-          {/* Firestorm Camera & Orbit HUD Overlay */}
-          {showCamHud && (
-            <div
-              onClick={(e) => e.stopPropagation()}
-              onMouseDown={(e) => e.stopPropagation()}
-              style={{
-                position: "absolute",
-                right: "16px",
-                bottom: "52px",
-                padding: "8px",
-                background: V.surf,
-                border:
-                  (isSweepDesk ? "2px solid " : "1px solid ") +
-                  (isSweepDesk || isStargateDesk ? V.pri : V.outv),
-                borderRadius: isSweepDesk
-                  ? "18px"
-                  : isStargateDesk
-                    ? "0px"
-                    : V.rp,
-                ...(isStargateDesk
-                  ? {
-                      clipPath:
-                        "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
-                    }
-                  : null),
-                boxShadow:
-                  isSweepDesk || state.layout === "metro"
-                    ? "none"
-                    : "0 12px 32px rgba(0,0,0,0.5)",
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-                zIndex: V.z?.dock ?? "var(--ktheme-z-dock, 20)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  borderBottom: "1px solid " + V.outv,
-                  paddingBottom: "4px",
-                }}
-              >
-                <span
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                    color: V.ink2,
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  CAMERA CONTROLS
-                </span>
-                <KInteractive
-                  as="button"
-                  onClick={() => setShowCamHud(false)}
-                  label="Close Camera HUD"
-                  aria-label="Close Camera HUD"
-                  style={{
-                    width:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                    color: V.ink2,
-                    fontSize: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: 1,
-                  }}
-                >
-                  &times;
-                </KInteractive>
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: `repeat(3, ${
-                    V.touchTargetMinDesktop ||
-                    "var(--ktheme-touch-target-min-desktop, 24px)"
-                  })`,
-                  gap: "3px",
-                  justifyContent: "center",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => actions.orbitCamera(0, -10)}
-                  style={{
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    background: V.surf2,
-                    border: "1px solid " + V.outv,
-                    color: V.ink,
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  aria-label="Orbit Up"
-                >
-                  <Icon name="chevron-up" size={12} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    actions.cHold("cam");
-                  }}
-                  style={{
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    background: V.pri,
-                    border: "1px solid " + V.pri,
-                    color: ink(V.pri, [V.bg, V.onpri, V.ink]),
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1",
-                      family: t.dfont,
-                    }),
-                  }}
-                  aria-label="Toggle Mode"
-                >
-                  {state.cCam === "ORBIT" ? "ORB" : "LOOK"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => actions.orbitCamera(0, 10)}
-                  style={{
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    background: V.surf2,
-                    border: "1px solid " + V.outv,
-                    color: V.ink,
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  aria-label="Orbit Down"
-                >
-                  <Icon name="chevron-down" size={12} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => actions.orbitCamera(-15, 0)}
-                  style={{
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    background: V.surf2,
-                    border: "1px solid " + V.outv,
-                    color: V.ink,
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  aria-label="Orbit Left"
-                >
-                  <Icon name="chevron-left" size={12} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => actions.resetCamera()}
-                  style={{
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    background: V.surf2,
-                    border: "1px solid " + V.outv,
-                    color: V.ink,
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  aria-label="Reset View"
-                >
-                  <Icon name="rotate-ccw" size={11} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => actions.orbitCamera(15, 0)}
-                  style={{
-                    height:
-                      V.touchTargetMinDesktop ||
-                      "var(--ktheme-touch-target-min-desktop, 24px)",
-                    background: V.surf2,
-                    border: "1px solid " + V.outv,
-                    color: V.ink,
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  aria-label="Orbit Right"
-                >
-                  <Icon name="chevron-right" size={12} />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {openFloaters.map((f) => {
-          const r = actions.flR(f.id);
-          const isActive = f.id === state.screen;
-          const isTopZ = state.flZ[state.flZ.length - 1] === f.id;
-          const isShaded = !!state.flShade?.[f.id];
-          const rows = isActive || isShaded ? null : fBody[f.id] || [];
-          return (
-            <FloaterWindow
-              key={f.id}
-              floater={f}
-              rect={r}
-              isActive={isActive}
-              isTopZ={isTopZ}
-              isShaded={isShaded}
-              zIndexOffset={Math.max(0, state.flZ.indexOf(f.id))}
-              rows={rows}
-              titleBarHeight={retroTitleBarH}
-              isTitlebarChrome={isTitlebarChrome}
-              isSweepDesk={isSweepDesk}
-              isStargateDesk={isStargateDesk}
-              layoutId={state.layout}
-              V={V}
-              t={t}
-              LK={LK}
-              ink={ink}
-              actions={actions}
-            />
-          );
-        })}
+        <FloaterLayer
+          openFloaters={openFloaters}
+          workspaceBounds={workspaceBounds}
+          activeScreen={state.screen}
+          flZ={state.flZ}
+          flShade={state.flShade}
+          fBody={fBody}
+          titleBarHeight={retroTitleBarH}
+          isTitlebarChrome={isTitlebarChrome}
+          isSweepDesk={isSweepDesk}
+          isStargateDesk={isStargateDesk}
+          layoutId={state.layout}
+          V={V}
+          t={t}
+          LK={LK}
+          ink={ink}
+          actions={actions}
+        />
       </main>
 
       {isOverlayScreen ? (
@@ -664,16 +709,13 @@ export default function FloatersDesktop() {
                 background: V.bg,
                 color: V.ink,
                 border: "1px solid " + V.pri,
-                borderRadius: isSweepDesk
-                  ? "16px"
-                  : isStargateDesk
-                    ? "0px"
-                    : V.rp,
+                borderRadius: isSweepDesk ? "16px" : V.rp,
                 ...(isStargateDesk
-                  ? {
-                      clipPath:
-                        "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
-                    }
+                  ? stargateChamferStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "frame",
+                    })
                   : null),
                 boxShadow: "0 18px 48px rgba(0, 0, 0, 0.55)",
               }}
@@ -720,6 +762,13 @@ export default function FloatersDesktop() {
                     color: V.ink,
                     border: "1px solid " + V.outv,
                     borderRadius: isSweepDesk ? "999px" : V.rs,
+                    ...(isStargateDesk
+                      ? stargateTaskbarControlStyle(V, {
+                          layoutId: state.layout,
+                          LK,
+                          variant: "compact",
+                        })
+                      : null),
                     ...createTypographyStyle({
                       weight: "600",
                       size: "var(--ktheme-font-size-micro, 10px)",
@@ -794,6 +843,13 @@ export default function FloatersDesktop() {
                 color: V.ink,
                 border: "1px solid " + V.outv,
                 borderRadius: isSweepDesk ? "999px" : V.rs,
+                ...(isStargateDesk
+                  ? stargateTaskbarControlStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "compact",
+                    })
+                  : null),
                 ...createTypographyStyle({
                   weight: "400",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -812,6 +868,13 @@ export default function FloatersDesktop() {
               color: ink(V.pri, [V.bg, V.onpri, V.ink]),
               border: "none",
               borderRadius: isSweepDesk ? "999px" : V.rs,
+              ...(isStargateDesk
+                ? stargateTaskbarControlStyle(V, {
+                    layoutId: state.layout,
+                    LK,
+                    variant: "compact",
+                  })
+                : null),
               ...createTypographyStyle({
                 weight: "700",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -867,6 +930,14 @@ export default function FloatersDesktop() {
                 color: act ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                 border: "1px solid " + (min ? V.outv : "transparent"),
                 borderRadius: isSweepDesk ? "999px" : V.rs,
+                ...(isStargateDesk
+                  ? stargateTaskbarControlStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "compact",
+                      active: act,
+                    })
+                  : null),
                 ...createTypographyStyle({
                   weight: isSweepDesk || isStargateDesk ? "700" : "500",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -900,6 +971,14 @@ export default function FloatersDesktop() {
             color: showCamHud ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
             border: "1px solid " + (showCamHud ? V.pri : V.outv),
             borderRadius: isSweepDesk ? "999px" : V.rs,
+            ...(isStargateDesk
+              ? stargateTaskbarControlStyle(V, {
+                  layoutId: state.layout,
+                  LK,
+                  variant: "compact",
+                  active: showCamHud,
+                })
+              : null),
             cursor: "pointer",
             ...createTypographyStyle({
               weight: "600",
@@ -940,6 +1019,14 @@ export default function FloatersDesktop() {
                 color: dis ? V.ink2 : ink(bg, [V.bg, V.onpri, V.ink]),
                 border: "1px solid " + (dis ? V.outv : "transparent"),
                 borderRadius: V.rs,
+                ...(isStargateDesk
+                  ? stargateTaskbarControlStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "compact",
+                      active: lit,
+                    })
+                  : null),
                 cursor: dis ? "not-allowed" : "pointer",
                 ...createTypographyStyle({
                   weight: "600",
