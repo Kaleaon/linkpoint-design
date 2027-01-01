@@ -95,3 +95,14 @@ npm run check:catalog
 npm run validate:android-tokens
 node --test scripts/sync-android-contracts-workflow.test.mjs
 ```
+
+### 6. Versioned Design Releases (`.github/workflows/release-design-bundles.yml`)
+
+Downstream mobile repositories (`Kaleaon/Linkpoint-Android` and `Kaleaon/Linkpoint-Apple`) treat published `v*.*.*` GitHub Releases from `Kaleaon/linkpoint-design` as the contract boundary for both drift detection and automated token sync. Releases are cut automatically on a daily schedule (`06:45 UTC`) whenever bundle-relevant files change since the latest release tag (cutting `v1.0.0` initially, then bumping patch versions), or manually via `workflow_dispatch` (`dry_run=false`) or pushing a `v*.*.*` tag.
+
+To verify release bundle generation locally before cutting a release:
+
+```bash
+npm run test:release-bundle
+node scripts/build-release-bundle.mjs --tag v1.0.0 --out /tmp/linkpoint-design-release --verify
+```
