@@ -138,18 +138,18 @@ export async function buildReleaseBundle({
       )}`
     );
   }
-  const declutterValidation = validateDeclutterContracts(repoRoot);
-  if (!declutterValidation.valid) {
-    throw new Error(
-      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
-        "\n  - "
-      )}`
-    );
-  }
   const iconValidation = validateIconRegistry(repoRoot);
   if (!iconValidation.valid) {
     throw new Error(
       `icon-registry.v1.json validation failed:\n  - ${iconValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const declutterValidation = validateDeclutterContracts(repoRoot);
+  if (!declutterValidation.valid) {
+    throw new Error(
+      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -177,6 +177,7 @@ export async function buildReleaseBundle({
   const skinContracts = exportAndroidSkinContracts({
     repoRoot,
     sourceCommit: resolvedCommit,
+    version: 1,
   });
   const skinContractsV2 = exportAndroidSkinContracts({
     repoRoot,
