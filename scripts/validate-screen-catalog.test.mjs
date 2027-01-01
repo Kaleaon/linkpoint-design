@@ -8,6 +8,7 @@ import {
   validateScreenCatalog,
   validateAndroidOverlays,
   validateAndroidSubViewParity,
+  extractAndroidRouteManifest,
 } from "./validate-screen-catalog.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -35,6 +36,7 @@ function createTempRepoCopy() {
   const filesToCopy = [
     "docs/screen-catalog.json",
     "docs/screen-catalog.schema.json",
+    "docs/android-overlay-allowlist.json",
     "docs/navigation-taxonomy.v1.json",
     "docs/shared/navigationTaxonomy.js",
     "docs/shared/constants.js",
@@ -401,6 +403,147 @@ class ScreenSubViewRegistry {
             e.includes('subViews for "Friends"') && e.includes("SCREEN_PEOPLE")
         ),
         `Expected Friends CSUB drift error, got: ${errors.join("\n")}`
+      );
+    } finally {
+      fs.rmSync(tmpAndroid, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a canonical Android screen omits androidSource or index.html meta counts drift", async () => {
+    const tmpRoot = createTempRepoCopy();
+    try {
+      const catPath = path.join(tmpRoot, "docs/screen-catalog.json");
+      const cat = JSON.parse(fs.readFileSync(catPath, "utf8"));
+      delete cat.screens[0].androidSource;
+      fs.writeFileSync(catPath, JSON.stringify(cat, null, 2), "utf8");
+
+      const htmlPath = path.join(tmpRoot, "docs/index.html");
+      const html = fs.readFileSync(htmlPath, "utf8");
+      fs.writeFileSync(
+        htmlPath,
+        html.replace("5 overlay archetypes", "4 overlay archetypes"),
+        "utf8"
+      );
+
+      const result = await validateScreenCatalog({ rootDir: tmpRoot });
+      assert.equal(result.ok, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("missing a valid androidSource Kotlin filename")
+        ),
+        `Expected missing androidSource error, got: ${result.errors.join("\n")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("overlay archetypes count (4) does not match expected 5")
+        ),
+        `Expected stale index.html meta count error, got: ${result.errors.join(
+          "\n"
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("extracts core catalog.screens in extractAndroidRouteManifest and flags missing Kotlin files", () => {
+    const tmpAndroid = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-android-manifest-")
+    );
+    try {
+      const uiDir = path.join(
+        tmpAndroid,
+        "app/src/main/kotlin/app/linkpoint/viewer/ui"
+      );
+      fs.mkdirSync(uiDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(uiDir, "ChatScreen.kt"),
+        "package app.linkpoint.viewer.ui\nfun ChatScreen() {}\n",
+        "utf8"
+      );
+      const stubCatalog = {
+        screens: [
+          {
+            id: "Chat",
+            platforms: ["android"],
+            androidSource: "ChatScreen.kt",
+          },
+          {
+            id: "Map",
+            platforms: ["android"],
+            androidSource: "MissingMapScreen.kt",
+          },
+        ],
+        extendedScreens: [],
+        androidUnmodeledScreens: [],
+      };
+      const manifest = extractAndroidRouteManifest(tmpAndroid, stubCatalog);
+      const byId = new Map(manifest.screens.map((s) => [s.id, s]));
+      assert.equal(byId.get("Chat")?.ships, true);
+      assert.equal(byId.get("Map")?.ships, false);
+    } finally {
+      fs.rmSync(tmpAndroid, { recursive: true, force: true });
+    }
+  });
+
+  it("fails reverse discovery in validateAndroidOverlays when an uncataloged *Sheet/*Overlay/*Dialog file exists under app/src/main/kotlin/", () => {
+    const tmpAndroid = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-android-reverse-")
+    );
+    try {
+      const uiDir = path.join(
+        tmpAndroid,
+        "app/src/main/kotlin/app/linkpoint/viewer/ui"
+      );
+      fs.mkdirSync(uiDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(uiDir, "RegisteredSheet.kt"),
+        "package app.linkpoint.viewer.ui\nfun RegisteredSheet() { ThemedBottomSheet(archetype = AdaptiveSheetArchetype.CONTENT_READER) }\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(uiDir, "AllowedOverlay.kt"),
+        "package app.linkpoint.viewer.ui\nfun AllowedOverlay() {}\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(uiDir, "UncatalogedRogueDialog.kt"),
+        "package app.linkpoint.viewer.ui\nfun UncatalogedRogueDialog() {}\n",
+        "utf8"
+      );
+
+      const stubCatalog = {
+        androidOverlays: [
+          {
+            id: "registered-sheet",
+            androidSource: "RegisteredSheet.kt",
+            archetype: "content-reader-sheet",
+          },
+        ],
+      };
+      const allowlist = {
+        viewportAndHudPrimitives: [
+          { androidSource: "AllowedOverlay.kt", reason: "HUD overlay" },
+        ],
+        legacyNonArchetypeOverlays: [],
+      };
+
+      const errors = validateAndroidOverlays(
+        tmpAndroid,
+        stubCatalog,
+        null,
+        allowlist
+      );
+      assert.ok(
+        errors.some((e) =>
+          e.includes('uncataloged Android overlay "UncatalogedRogueDialog.kt"')
+        ),
+        `Expected uncataloged overlay error, got: ${errors.join("\n")}`
+      );
+      assert.equal(
+        errors.some((e) => e.includes("AllowedOverlay.kt")),
+        false,
+        "Allowlisted overlay should not fail"
       );
     } finally {
       fs.rmSync(tmpAndroid, { recursive: true, force: true });

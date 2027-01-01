@@ -65,7 +65,7 @@ async function createTempRepos() {
     path.join(designRoot, "scripts", "theme-catalog-overlay.json")
   );
 
-  // Seed Android repo with exact in-sync copies of all 5 contracts
+  // Seed Android repo with exact in-sync copies of all 7 contracts
   const exportedTokens = await exportAndroidTokens({
     repoRoot: designRoot,
     includeAndroidOverrides: true,
@@ -106,6 +106,22 @@ async function createTempRepos() {
     contentHash: computeSkinContractsHash(designSkins),
   });
 
+  const designSkinsV2 = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "skin-contracts.v2.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.skinContractsV2),
+    {
+      ...designSkinsV2,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeSkinContractsHash(designSkinsV2),
+      sourceContentHash: computeSkinContractsHash(designSkinsV2),
+    }
+  );
+
   const designCatalog = JSON.parse(
     fs.readFileSync(
       path.join(designRoot, "docs", "screen-catalog.json"),
@@ -130,6 +146,22 @@ async function createTempRepos() {
       ...designNav,
       sourceCommit: "0123456789abcdef0123456789abcdef01234567",
       contentHash: computeJsonContentHash(designNav),
+    }
+  );
+
+  const designDeclutter = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.declutterContracts),
+    {
+      ...designDeclutter,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeJsonContentHash(designDeclutter),
+      sourceContentHash: computeJsonContentHash(designDeclutter),
     }
   );
 
@@ -169,7 +201,7 @@ describe("sync-android-contracts", () => {
     );
   });
 
-  it("reports zero drift when all five contracts match", async () => {
+  it("reports zero drift when all seven contracts match", async () => {
     const { tmpRoot, designRoot, androidRoot } = await createTempRepos();
     try {
       const diff = await diffAndroidContracts(androidRoot, designRoot);
@@ -207,8 +239,24 @@ describe("sync-android-contracts", () => {
           autoMirrored: false,
         },
         androidDrawable: null,
+        appleSfSymbol: {
+          name: "dot.radiowaves.left.and.right",
+          renderingMode: "monochrome",
+          minIosVersion: "16.0",
+          mirrorsInRtl: false,
+          requiresExplicitRtlFlip: false,
+        },
       });
       writeJson(aIconsPath, aIcons);
+
+      // 1b. Update skin-contracts.v2.json description on Android to verify 6th contract sync
+      const aSkinsV2Path = path.join(
+        androidRoot,
+        ANDROID_CONTRACT_REL_PATHS.skinContractsV2
+      );
+      const aSkinsV2 = JSON.parse(fs.readFileSync(aSkinsV2Path, "utf8"));
+      aSkinsV2.metadata.description = `${aSkinsV2.metadata.description} (synthetic sync check)`;
+      writeJson(aSkinsV2Path, aSkinsV2);
 
       // 2. Add a synthetic Android-only unmodeled screen
       const aCatalogPath = path.join(
@@ -250,7 +298,8 @@ describe("sync-android-contracts", () => {
         designRoot
       );
       assert.equal(diff.changed, true);
-      assert.equal(diff.changedCount, 3);
+      assert.equal(diff.changedCount, 4);
+      assert.equal(diff.contracts.skinContractsV2.changed, true);
       assert.deepEqual(diff.contracts.iconRegistry.addedIcons, [
         "world.synthetic_beacon",
       ]);
@@ -260,6 +309,7 @@ describe("sync-android-contracts", () => {
         1
       );
       assert.ok(updatedFiles.includes("docs/icon-registry.v1.json"));
+      assert.ok(updatedFiles.includes("docs/skin-contracts.v2.json"));
       assert.ok(updatedFiles.includes("docs/screen-catalog.json"));
       assert.ok(updatedFiles.includes("docs/navigation-taxonomy.v1.json"));
       assert.ok(updatedFiles.includes("docs/shared/navigationTaxonomy.js"));
@@ -286,9 +336,69 @@ describe("sync-android-contracts", () => {
         updatedFiles,
       });
       assert.match(prBody, /Automated Upstream Android Contract Sync/);
+      assert.match(prBody, /skin-contracts\.v2\.json/);
+      assert.match(prBody, /declutter-contracts\.v1\.json/);
       assert.match(prBody, /validate:contracts.*PASS/);
       assert.match(prBody, /check:catalog.*PASS/);
       assert.match(prBody, /validate:android-tokens.*PASS/);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("syncs skin-contracts.v2.json and declutter-contracts.v1.json changes while preserving upstream declutter sections", async () => {
+    const { tmpRoot, designRoot, androidRoot } = await createTempRepos();
+    try {
+      const aSkinV2Path = path.join(
+        androidRoot,
+        ANDROID_CONTRACT_REL_PATHS.skinContractsV2
+      );
+      const aSkinV2 = JSON.parse(fs.readFileSync(aSkinV2Path, "utf8"));
+      aSkinV2.metadata.description = `${aSkinV2.metadata.description} (synced)`;
+      writeJson(aSkinV2Path, aSkinV2);
+
+      const aDeclutterPath = path.join(
+        androidRoot,
+        ANDROID_CONTRACT_REL_PATHS.declutterContracts
+      );
+      const aDeclutter = JSON.parse(fs.readFileSync(aDeclutterPath, "utf8"));
+      // Simulate an Android snapshot that omits upstream-only wearableHud while updating description
+      delete aDeclutter.wearableHud;
+      aDeclutter.description = `${aDeclutter.description} (synced)`;
+      writeJson(aDeclutterPath, aDeclutter);
+
+      const { diff, updatedFiles } = await applyAndroidContractSync(
+        androidRoot,
+        designRoot
+      );
+      assert.equal(diff.changed, true);
+      assert.equal(diff.changedCount, 2);
+      assert.equal(diff.contracts.skinContractsV2.changed, true);
+      assert.equal(diff.contracts.declutterContracts.changed, true);
+      assert.ok(updatedFiles.includes("docs/skin-contracts.v2.json"));
+      assert.ok(updatedFiles.includes("docs/declutter-contracts.v1.json"));
+
+      const syncedDeclutter = JSON.parse(
+        fs.readFileSync(
+          path.join(designRoot, "docs", "declutter-contracts.v1.json"),
+          "utf8"
+        )
+      );
+      assert.ok(
+        syncedDeclutter.wearableHud,
+        "Expected upstream-only wearableHud section to be preserved during sync"
+      );
+
+      const validators = await runDesignValidators(designRoot);
+      assert.equal(
+        validators.allPassed,
+        true,
+        `Expected validators to pass after v2 + declutter sync:\n${JSON.stringify(
+          validators,
+          null,
+          2
+        )}`
+      );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }

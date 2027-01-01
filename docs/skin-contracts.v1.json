@@ -4,7 +4,7 @@
   "metadata": {
     "id": "linkpoint-skin-contracts",
     "name": "Linkpoint Canonical Skin-Control & AGSL Shader Contracts",
-    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders (with explicit wearable shader-disable policies), all 21 NavChrome values, and all 146 chrome enum values across 15 chrome enums (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, plus 12 Android skin-control chrome enums), paired with docs/layout-schema.v4.json and docs/shared/look.js.",
+    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders (with explicit wearable shader-disable policies), all 21 NavChrome values, and all 146 chrome enum values across 15 chrome enums (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums), paired with docs/layout-schema.v4.json and docs/shared/look.js.",
     "version": "1.1.0",
     "references": {
       "layoutSchema": "docs/layout-schema.v4.json",
@@ -233,7 +233,7 @@
       "name": "COMPACT_DOCK",
       "surfaceTreatment": "STANDARD",
       "webCardLook": "box",
-      "sliderTrackStyle": "SHARP",
+      "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "COMPACT_STRIP",
       "previewCardChrome": "STANDARD",
       "requiresExplicitControlBranch": true,
@@ -1013,6 +1013,28 @@
       {
         "name": "STANDARD",
         "description": "Standard concentric radar rings."
+      }
+    ],
+    "ScreenHeaderDividerStyle": [
+      {
+        "name": "NONE",
+        "description": "No divider rule beneath the screen header (LCARS sweep, desktop titlebars, flat/tonal cards)."
+      },
+      {
+        "name": "SINGLE",
+        "description": "Standard single hairline divider rule beneath the screen header."
+      },
+      {
+        "name": "DOUBLE_EDITORIAL",
+        "description": "Double-rule editorial divider for Press / BOTTOM_EDITORIAL headers."
+      },
+      {
+        "name": "ART_DECO_RULE",
+        "description": "Architectural stepped rule divider for Art Deco RULE headers."
+      },
+      {
+        "name": "STARGATE_TACTICAL_RULE",
+        "description": "Tactical chevron-flanked rule divider for Stargate Command headers."
       }
     ]
   },

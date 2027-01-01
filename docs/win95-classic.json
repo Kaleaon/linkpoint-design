@@ -50,6 +50,23 @@
       "color": "#00000073"
     }
   },
+  "typography": {
+    "fontFamily": "\"Tahoma\", \"Segoe UI\", sans-serif",
+    "fontSize": {
+      "small": 12,
+      "medium": 16,
+      "large": 20,
+      "xlarge": 28
+    },
+    "fontWeight": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "bold": 700
+    },
+    "lineHeight": 1.55,
+    "letterSpacing": 0
+  },
   "adaptation": {
     "componentOverrides": [
       {

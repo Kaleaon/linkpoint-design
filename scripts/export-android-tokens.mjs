@@ -22,13 +22,16 @@ import {
   findRedundantOverrides,
 } from "./android-overrides.mjs";
 import {
+  CANONICAL_DENSITY_TOKENS,
+  CANONICAL_TACTILE_BEVEL,
   COLOR_SCHEME_OVERRIDE_KEYS,
   DEFAULT_REPO_ROOT,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
   STARGATE_DESKTOP_ADAPTATION,
-  STARGATE_TELEMETRY_TOKENS,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -36,9 +39,11 @@ import {
   VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -58,12 +63,15 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 
 export {
+  CANONICAL_DENSITY_TOKENS,
+  CANONICAL_TACTILE_BEVEL,
   COLOR_SCHEME_OVERRIDE_KEYS,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
   STARGATE_DESKTOP_ADAPTATION,
-  STARGATE_TELEMETRY_TOKENS,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -71,9 +79,11 @@ export {
   VALID_PREVIEW_CARD_CHROMES,
   VALID_SHADOW_POLICIES,
   VALID_SLIDER_TRACK_STYLES,
+  WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
   convertDesktopAdaptation,
+  convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
@@ -85,123 +95,6 @@ export {
 export const SCHEMA_VERSION = 7;
 export const SCHEMA_ID =
   "https://kaleaon.github.io/linkpoint-design/schemas/android-canonical-tokens.schema.v7.json";
-export const CANONICAL_DENSITY_TOKENS = Object.freeze({
-  minTouchTarget: 48,
-  compactGapClamp: Object.freeze({
-    min: 4,
-    max: 6,
-  }),
-  tiers: Object.freeze({
-    COMPACT: Object.freeze({
-      controlHorizontalPadding: 12,
-      controlVerticalPadding: 6,
-      textButtonHorizontalPadding: 6,
-      menuItemHorizontalPadding: 10,
-      menuItemVerticalPadding: 6,
-      rowVerticalPadding: 6,
-      microSpacing: 2,
-      compactSpacing: 4,
-      listSpacing: 6,
-      screenPadding: 8,
-      cardPadding: 8,
-      sectionSpacing: 12,
-      minTouchTarget: 48,
-      hudChipHorizontalPadding: 5,
-      hudChipIconGap: 3,
-    }),
-    STANDARD: Object.freeze({
-      controlHorizontalPadding: 18,
-      controlVerticalPadding: 10,
-      textButtonHorizontalPadding: 8,
-      menuItemHorizontalPadding: 14,
-      menuItemVerticalPadding: 8,
-      rowVerticalPadding: 10,
-      microSpacing: 4,
-      compactSpacing: 6,
-      listSpacing: 10,
-      screenPadding: 12,
-      cardPadding: 12,
-      sectionSpacing: 16,
-      minTouchTarget: 48,
-      hudChipHorizontalPadding: 6,
-      hudChipIconGap: 4,
-    }),
-    COMFORTABLE: Object.freeze({
-      controlHorizontalPadding: 24,
-      controlVerticalPadding: 12,
-      textButtonHorizontalPadding: 10,
-      menuItemHorizontalPadding: 18,
-      menuItemVerticalPadding: 12,
-      rowVerticalPadding: 14,
-      microSpacing: 6,
-      compactSpacing: 8,
-      listSpacing: 14,
-      screenPadding: 16,
-      cardPadding: 16,
-      sectionSpacing: 20,
-      minTouchTarget: 48,
-      hudChipHorizontalPadding: 7,
-      hudChipIconGap: 5,
-    }),
-  }),
-  layoutOverrides: Object.freeze({
-    SWISS_GRID: Object.freeze({
-      rowVerticalPadding: 16,
-      microSpacing: 4,
-      compactSpacing: 8,
-      listSpacing: 16,
-      screenPadding: 16,
-      cardPadding: 16,
-      sectionSpacing: 24,
-    }),
-    FRUTIGER_AERO: Object.freeze({
-      microSpacing: 4,
-      compactSpacing: 8,
-      inheritListSpacingFromGap: true,
-      inheritScreenAndCardPaddingFromSpacingUnit: true,
-    }),
-    BOTTOM_TERMINAL: Object.freeze({
-      microSpacing: 3,
-      compactSpacing: 6,
-      inheritListSpacingFromGap: true,
-    }),
-  }),
-});
-
-export const CANONICAL_TACTILE_BEVEL = Object.freeze({
-  disabledAlphaScale: 0.38,
-  highContrastAlphaScale: 0,
-  normalRimWidth: 1,
-  highContrastRimWidthFloor: 2,
-  raised: Object.freeze({
-    light: Object.freeze({
-      topSheen: 0.14,
-      bottomSheen: 0.08,
-      topArc: 0.42,
-      bottomArc: 0.24,
-    }),
-    dark: Object.freeze({
-      topSheen: 0.08,
-      bottomSheen: 0.12,
-      topArc: 0.22,
-      bottomArc: 0.34,
-    }),
-  }),
-  sunken: Object.freeze({
-    light: Object.freeze({
-      topSheen: 0.14,
-      bottomSheen: 0.08,
-      topArc: 0.28,
-      bottomArc: 0.24,
-    }),
-    dark: Object.freeze({
-      topSheen: 0.22,
-      bottomSheen: 0.06,
-      topArc: 0.4,
-      bottomArc: 0.14,
-    }),
-  }),
-});
 
 /**
  * Compute the canonical SHA-256 content hash for docs/skin-contracts.v*.json,
@@ -279,17 +172,26 @@ export async function exportAndroidTokens({
   const docsDir = path.join(repoRoot, "docs");
   const {
     desktopAdaptation,
+    densityTokens,
+    tactileBevel,
+    motionContracts,
     layoutAliases,
     paletteAliases,
     layouts: neutralLayouts,
     palettes: neutralPalettes,
+    customDesktopAdaptationLayoutIds,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey, plus Stargate tactical adaptation & telemetry)
+  // Adapt neutral layout entries to Android schema shape (androidKey, preserving
+  // per-layout desktopAdaptation when explicitly defined and stargateTelemetry when present)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, desktopAdaptation: _layoutDesktopAdaptation, ...rest } = entry;
-    void _layoutDesktopAdaptation;
-    const adaptedLayout = {
+    const {
+      key,
+      desktopAdaptation: layoutDesktopAdaptation,
+      stargateTelemetry,
+      ...rest
+    } = entry;
+    const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
       constName: rest.constName,
@@ -319,15 +221,16 @@ export async function exportAndroidTokens({
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
     };
-    if (rest.canonicalId === "stargate") {
-      adaptedLayout.desktopAdaptation = structuredClone(
-        STARGATE_DESKTOP_ADAPTATION
-      );
-      adaptedLayout.stargateTelemetry = structuredClone(
-        STARGATE_TELEMETRY_TOKENS
-      );
+    if (
+      layoutDesktopAdaptation &&
+      customDesktopAdaptationLayoutIds?.has(rest.canonicalId)
+    ) {
+      adapted.desktopAdaptation = layoutDesktopAdaptation;
     }
-    return adaptedLayout;
+    if (stargateTelemetry) {
+      adapted.stargateTelemetry = stargateTelemetry;
+    }
+    return adapted;
   });
 
   // Adapt neutral palette entries to Android schema shape (androidKey)
@@ -344,6 +247,7 @@ export async function exportAndroidTokens({
       surfaceTokens: rest.surfaceTokens,
       effects: rest.effects,
       desktopAdaptation: rest.desktopAdaptation,
+      wearableAdaptation: rest.wearableAdaptation,
     };
     if (rest.colorScheme) {
       adapted.colorScheme = rest.colorScheme;
@@ -356,22 +260,13 @@ export async function exportAndroidTokens({
       ? sourceCommit.trim()
       : resolveSourceCommit(repoRoot);
 
-  const motionContractsPath = path.join(docsDir, "motion-contracts.v1.json");
-  if (!fs.existsSync(motionContractsPath)) {
-    throw new Error(
-      `Missing canonical motion contracts file: ${motionContractsPath}`
-    );
-  }
-  const motionContracts = JSON.parse(
-    fs.readFileSync(motionContractsPath, "utf8")
-  );
   let payloadCore = {
     $schema: SCHEMA_ID,
     source: SOURCE_URL,
     schemaVersion: SCHEMA_VERSION,
     desktopAdaptation,
-    densityTokens: structuredClone(CANONICAL_DENSITY_TOKENS),
-    tactileBevel: structuredClone(CANONICAL_TACTILE_BEVEL),
+    densityTokens,
+    tactileBevel,
     motionContracts,
     layoutAliases,
     paletteAliases,
@@ -480,7 +375,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : (options ?? {});
+      : options ?? {};
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;

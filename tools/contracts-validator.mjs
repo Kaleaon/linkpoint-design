@@ -270,6 +270,13 @@ export const REQUIRED_CHROME_ENUMS = {
     "PIP_BOY",
     "STANDARD",
   ],
+  ScreenHeaderDividerStyle: [
+    "NONE",
+    "SINGLE",
+    "DOUBLE_EDITORIAL",
+    "ART_DECO_RULE",
+    "STARGATE_TACTICAL_RULE",
+  ],
 };
 
 export const REQUIRED_CHAMFER_MODES = [
@@ -382,6 +389,7 @@ export const REQUIRED_SKIN_CONTROL_ENUMS = {
     "SEGMENTED_BLOCKS",
     "SEGMENTED_PILLS",
     "CHAMFERED_HUD",
+    "STARGATE_CHEVRONS",
     "HAIRLINE_RULE",
     "SHARP_BLOCK",
     "GLASS_SPECULAR",
@@ -1347,7 +1355,7 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // Validate all 44 chrome enum values (7 + 22 + 15)
+  // Validate all 146 chrome enum values across 15 chrome enums
   let chromeEnumTotal = 0;
   const declaredChromeEnums = new Map();
   for (const [enumName, requiredValues] of Object.entries(
@@ -1546,6 +1554,27 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Settings sub-sections: expanded and collapsed sections must be disjoint for every area
+  const subSections = data.settingsPanels?.subSections || {};
+  for (const area of [
+    "graphics",
+    "hudOverlay",
+    "controls",
+    "developer",
+    "chatAndPrivacy",
+  ]) {
+    const areaCfg = subSections[area];
+    if (!areaCfg) continue;
+    const expandedSub = new Set(areaCfg.defaultExpandedSections || []);
+    for (const sec of areaCfg.defaultCollapsedSections || []) {
+      if (expandedSub.has(sec)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: settingsPanels.subSections.${area} section "${sec}" cannot be both expanded and collapsed`
+        );
+      }
+    }
+  }
+
   // EEP Editor expanded + collapsed groups must partition all 6 canonical groups
   const expandedEep = new Set(data.eepEditor?.defaultExpandedGroups || []);
   const collapsedEep = new Set(data.eepEditor?.defaultCollapsedGroups || []);
@@ -1713,11 +1742,68 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Sound controls: expanded and collapsed sections must be disjoint
+  const expandedSound = new Set(
+    data.soundControls?.defaultExpandedSections || []
+  );
+  for (const sec of data.soundControls?.defaultCollapsedSections || []) {
+    if (expandedSound.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: soundControls section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+
+  // World AO: alwaysVisibleSections and defaultCollapsedSections must be disjoint
+  const visibleAo = new Set(data.worldAo?.alwaysVisibleSections || []);
+  for (const sec of data.worldAo?.defaultCollapsedSections || []) {
+    if (visibleAo.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: worldAo section "${sec}" cannot be both always visible and default collapsed`
+      );
+    }
+  }
+
+  // Routines and Rules: expanded and collapsed sections must be disjoint
+  const expandedRoutines = new Set(
+    data.routinesAndRules?.defaultExpandedSections || []
+  );
+  for (const sec of data.routinesAndRules?.defaultCollapsedSections || []) {
+    if (expandedRoutines.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: routinesAndRules section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+
+  // Phototools sub-panels: expanded and collapsed sections must be disjoint
+  const expandedPhototools = new Set(
+    data.phototoolsSubPanels?.defaultExpandedSections || []
+  );
+  for (const sec of data.phototoolsSubPanels?.defaultCollapsedSections || []) {
+    if (expandedPhototools.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: phototoolsSubPanels section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+
+  // Vehicle HUD: compactMinWidthDp must not exceed compactMaxWidthDp
+  if (
+    typeof data.vehicleHud?.compactMinWidthDp === "number" &&
+    typeof data.vehicleHud?.compactMaxWidthDp === "number" &&
+    data.vehicleHud.compactMinWidthDp > data.vehicleHud.compactMaxWidthDp
+  ) {
+    errors.push(
+      `docs/declutter-contracts.v1.json: vehicleHud.compactMinWidthDp (${data.vehicleHud.compactMinWidthDp}) cannot exceed compactMaxWidthDp (${data.vehicleHud.compactMaxWidthDp})`
+    );
+  }
+
   return {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 14,
+      contracts: 20,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -1739,6 +1825,22 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
       ).length,
+      soundControlsCollapsedSections: (
+        data.soundControls?.defaultCollapsedSections || []
+      ).length,
+      worldAoCollapsedSections: (data.worldAo?.defaultCollapsedSections || [])
+        .length,
+      routinesCollapsedSections: (
+        data.routinesAndRules?.defaultCollapsedSections || []
+      ).length,
+      phototoolsCollapsedSections: (
+        data.phototoolsSubPanels?.defaultCollapsedSections || []
+      ).length,
+      quickPrefsDeveloperOnlyKeys: (
+        data.quickPrefsGating?.developerOnlyPrefKeys || []
+      ).length,
+      vehicleHudWrappingRows: (data.vehicleHud?.wrappingActionRows || [])
+        .length,
     },
   };
 }
@@ -1758,6 +1860,7 @@ const NON_PALETTE_CONTRACT_FILES = new Set([
   "skin-contracts-schema.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
+  "android-overlay-allowlist.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "declutter-contracts-schema.v1.json",
@@ -2505,7 +2608,7 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // Validate all 6 SkinControlProfile enums (96 variants) + ChamferMode (3) + v1 chromeEnums
+  // Validate all 6 SkinControlProfile enums (97 variants) + ChamferMode (3) + v1 chromeEnums
   const allRequiredV2Enums = {
     ChamferMode: REQUIRED_CHAMFER_MODES,
     ...REQUIRED_SKIN_CONTROL_ENUMS,
@@ -2539,9 +2642,9 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  if (controlVariantTotal !== 96) {
+  if (controlVariantTotal !== 97) {
     errors.push(
-      `docs/skin-contracts.v2.json: expected 96 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
+      `docs/skin-contracts.v2.json: expected 97 SkinControlProfile variants across 6 axes, found ${controlVariantTotal}`
     );
   }
 
@@ -2735,6 +2838,27 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Verify cross-version sliderTrackStyle agreement between v1 and v2 skin contracts
+  const v1Path = path.join(docsDir, "skin-contracts.v1.json");
+  if (fs.existsSync(v1Path)) {
+    const v1Data = JSON.parse(fs.readFileSync(v1Path, "utf8"));
+    const v1NavByName = new Map(
+      (v1Data.navChrome || []).map((entry) => [entry.name, entry])
+    );
+    for (const [navName, v2Entry] of navEntriesByName.entries()) {
+      if (LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS.has(navName)) continue;
+      const v1Entry = v1NavByName.get(navName);
+      if (!v1Entry) continue;
+      const v1Style = v1Entry.sliderTrackStyle;
+      const v2Style = v2Entry.controlProfile?.sliderTrackStyle;
+      if (v1Style !== v2Style) {
+        errors.push(
+          `docs/skin-contracts.v2.json: NavChrome "${navName}" controlProfile.sliderTrackStyle "${v2Style}" does not match docs/skin-contracts.v1.json sliderTrackStyle "${v1Style}"`
+        );
+      }
+    }
+  }
+
   // Verify 5 semantic banner tones & live-region priority
   const tones = data.inlineStatusBanner?.tones || {};
   for (const tone of REQUIRED_BANNER_TONES) {
@@ -2836,6 +2960,17 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     },
   };
 }
+
+// Legacy v1 vs v2 sliderTrackStyle divergences tracked for follow-up alignment.
+// All other NavChrome entries (including COMPACT_DOCK) must agree between
+// docs/skin-contracts.v1.json and docs/skin-contracts.v2.json.
+export const LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS = new Set([
+  "MAC_AQUA",
+  "ORBITAL_HUD",
+  "PSP_XMB",
+  "WIN95_CLASSIC",
+  "WINAMP_CLASSIC",
+]);
 
 export const REQUIRED_BANNER_TONES = [
   "ERROR",

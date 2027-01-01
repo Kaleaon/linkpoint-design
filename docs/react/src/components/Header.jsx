@@ -16,7 +16,12 @@ import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
 import XmbHeader from "./XmbHeader.jsx";
 import SoundSheet from "./SoundSheet.jsx";
-import { retroBevelRaised, resolveChromeProfile } from "../theme/look.js";
+import {
+  CHAMFER_MODES,
+  chamferClipPath,
+  retroBevelRaised,
+  resolveChromeProfile,
+} from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const HEADER_COLLAPSE_WIDTH_PX = 420;
@@ -833,6 +838,11 @@ export default function Header({
     headLook === "stargate" ||
     (headLook === "sweep" && chromeProfile === "STARGATE_COMMAND")
   ) {
+    // StargateCommandFrame draws its own telemetry header on console viewports;
+    // suppress the redundant StargateHead while keeping FavoritesBar available.
+    if (isStargateConsole) {
+      return showFavorites ? <FavoritesBar headLook="stargate" /> : null;
+    }
     return (
       <>
         <StargateHead
@@ -954,6 +964,7 @@ export function FavoritesBar({
   const actions = useAppActions();
   const { V, t } = useTheme();
   const isTitlebarHead = headLook === "titlebar";
+  const isStargateHead = headLook === "stargate";
   const targetMin = state?.device === "desk" ? "24px" : "44px";
 
   const sourceLandmarks = Array.isArray(landmarksProp)
@@ -976,24 +987,30 @@ export function FavoritesBar({
 
   const containerPadding = isTitlebarHead
     ? "2px 8px 6px"
-    : headLook === "pivot"
-      ? "0 16px 10px 24px"
-      : headLook === "editorial"
-        ? "8px 18px"
-        : headLook === "sweep"
-          ? "0 12px 8px"
-          : "0 16px 8px";
+    : isStargateHead
+      ? "6px 10px"
+      : headLook === "pivot"
+        ? "0 16px 10px 24px"
+        : headLook === "editorial"
+          ? "8px 18px"
+          : headLook === "sweep"
+            ? "0 12px 8px"
+            : "0 16px 8px";
 
   const sweepRadius = V.rs ?? "999px";
-  const chipRadius = isTitlebarHead
-    ? "0px"
-    : headLook === "sweep"
-      ? sweepRadius
-      : headLook === "pivot" || headLook === "rule"
-        ? "0px"
-        : headLook === "editorial"
-          ? "2px"
-          : V.rs || "4px";
+  const chipRadius =
+    isTitlebarHead || isStargateHead
+      ? "0px"
+      : headLook === "sweep"
+        ? sweepRadius
+        : headLook === "pivot" || headLook === "rule"
+          ? "0px"
+          : headLook === "editorial"
+            ? "2px"
+            : V.rs || "4px";
+  const stargateChipClipPath = isStargateHead
+    ? chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER)
+    : undefined;
 
   return (
     <div
@@ -1033,13 +1050,18 @@ export function FavoritesBar({
               padding: state?.device === "desk" ? "0 10px" : "0 12px",
               borderRadius: chipRadius,
               background:
-                headLook === "sweep"
+                headLook === "sweep" || isStargateHead
                   ? V.surf2 || V.surf || "transparent"
                   : V.surf || "transparent",
               color: V.ink,
               border: isTitlebarHead
                 ? undefined
-                : "1px solid " + (V.outv || V.ink2),
+                : isStargateHead
+                  ? "1px solid " + (V.pri || V.outv)
+                  : "1px solid " + (V.outv || V.ink2),
+              ...(stargateChipClipPath
+                ? { clipPath: stargateChipClipPath }
+                : null),
               cursor: "pointer",
               overflow: "hidden",
               ...(isTitlebarHead ? retroBevelRaised() : null),
