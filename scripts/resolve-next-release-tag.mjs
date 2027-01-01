@@ -304,11 +304,17 @@ function main() {
 
   if (decision.shouldRelease) {
     console.log(
-      `[release-tag] Resolved ${decision.releaseTag} (reason=${decision.reason}, dry_run=${decision.dryRun}, latest=${decision.latestPublishedTag || "none"}).`
+      `[release-tag] Resolved ${decision.releaseTag} (reason=${
+        decision.reason
+      }, dry_run=${decision.dryRun}, latest=${
+        decision.latestPublishedTag || "none"
+      }).`
     );
   } else {
     console.log(
-      `[release-tag] Skipping release (reason=${decision.reason}, latest=${decision.latestPublishedTag || "none"}).`
+      `[release-tag] Skipping release (reason=${decision.reason}, latest=${
+        decision.latestPublishedTag || "none"
+      }).`
     );
   }
 }
