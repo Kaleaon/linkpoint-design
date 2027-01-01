@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const COMMERCE_MODALS = [
@@ -73,8 +74,11 @@ export default function CommerceConfirmationModal({
   const [modalId, setModalId] = useState(initialModalId);
   const [statusMessage, setStatusMessage] = useState("");
 
-  const flow =
-    COMMERCE_MODALS.find((m) => m.id === modalId) || COMMERCE_MODALS[0];
+  const activeIndex = Math.max(
+    0,
+    COMMERCE_MODALS.findIndex((m) => m.id === modalId)
+  );
+  const flow = COMMERCE_MODALS[activeIndex];
 
   const isPhone = formFactor === "phone";
   const isTablet = formFactor === "tablet";
@@ -142,209 +146,217 @@ export default function CommerceConfirmationModal({
         </div>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Commerce Confirmation Modal variants"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.surf2,
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const item = COMMERCE_MODALS[idx];
+          if (item) {
+            setModalId(item.id);
+            setStatusMessage("");
+          }
         }}
       >
-        {COMMERCE_MODALS.map((item) => {
-          const active = item.id === flow.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setModalId(item.id);
-                setStatusMessage("");
-              }}
-              style={{
-                minHeight: "44px",
-                padding: "0 10px",
-                border: "1px solid " + (active ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf,
-                color: active ? V.onpri : V.ink,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 11px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          padding: "14px 16px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-          overflowY: "auto",
-        }}
-      >
-        <div
-          id="commerce-modal-desc"
-          style={{
-            ...createTypographyStyle({
-              weight: "600",
-              size: "var(--ktheme-font-size-body, 13px)",
-              lineHeight: "1.35",
-              family: t.font,
-            }),
-            color: V.ink,
-          }}
-        >
-          {flow.target}
-        </div>
-
-        <div
+        <TabList
+          aria-label="Commerce Confirmation Modal variants"
           style={{
             display: "flex",
-            flexDirection: "column",
+            flexWrap: "wrap",
             gap: "6px",
-            padding: "12px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rp,
+            padding: "8px 16px",
+            borderBottom: "1px solid " + V.outv,
             background: V.surf2,
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span
-              style={{
-                color: V.ink2,
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1.3",
-                  family: t.font,
-                }),
-              }}
-            >
-              Amount
-            </span>
-            <strong
-              style={{
-                color: V.pri,
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-body, 14px)",
-                  lineHeight: "1.3",
-                  family: t.font,
-                }),
-              }}
-            >
-              {flow.amountLabel}
-            </strong>
+          {COMMERCE_MODALS.map((item, idx) => {
+            const active = item.id === flow.id;
+            return (
+              <Tab
+                key={item.id}
+                as="button"
+                type="button"
+                index={idx}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 10px",
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf,
+                  color: active ? V.onpri : V.ink,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {item.label}
+              </Tab>
+            );
+          })}
+        </TabList>
+
+        <TabPanel
+          index={activeIndex}
+          style={{
+            padding: "14px 16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+            overflowY: "auto",
+          }}
+        >
+          <div
+            id="commerce-modal-desc"
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-body, 13px)",
+                lineHeight: "1.35",
+                family: t.font,
+              }),
+              color: V.ink,
+            }}
+          >
+            {flow.target}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span
-              style={{
-                color: V.ink2,
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1.3",
-                  family: t.font,
-                }),
-              }}
-            >
-              Current Balance
-            </span>
-            <span
-              style={{
-                color: V.ink,
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1.3",
-                  family: t.font,
-                }),
-              }}
-            >
-              {flow.currentBalance}
-            </span>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+              padding: "12px",
+              border: "1px solid " + V.outv,
+              borderRadius: V.rp,
+              background: V.surf2,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span
+                style={{
+                  color: V.ink2,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                }}
+              >
+                Amount
+              </span>
+              <strong
+                style={{
+                  color: V.pri,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-body, 14px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {flow.amountLabel}
+              </strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span
+                style={{
+                  color: V.ink2,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                }}
+              >
+                Current Balance
+              </span>
+              <span
+                style={{
+                  color: V.ink,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {flow.currentBalance}
+              </span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span
+                style={{
+                  color: V.ink2,
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                }}
+              >
+                Projected Balance
+              </span>
+              <span
+                style={{
+                  color: V.ink,
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {flow.resultingBalance}
+              </span>
+            </div>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span
+
+          <p
+            style={{
+              margin: 0,
+              padding: "8px 10px",
+              border: "1px solid " + V.warn,
+              borderRadius: V.rs,
+              background: V.bg,
+              color: V.ink2,
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.4",
+                family: t.font,
+              }),
+            }}
+          >
+            {flow.warning}
+          </p>
+
+          {statusMessage ? (
+            <div
+              role="status"
               style={{
-                color: V.ink2,
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1.3",
-                  family: t.font,
-                }),
-              }}
-            >
-              Projected Balance
-            </span>
-            <span
-              style={{
-                color: V.ink,
                 ...createTypographyStyle({
                   weight: "600",
                   size: "var(--ktheme-font-size-small, 12px)",
                   lineHeight: "1.3",
                   family: t.font,
                 }),
+                color: V.pri,
               }}
             >
-              {flow.resultingBalance}
-            </span>
-          </div>
-        </div>
-
-        <p
-          style={{
-            margin: 0,
-            padding: "8px 10px",
-            border: "1px solid " + V.warn,
-            borderRadius: V.rs,
-            background: V.bg,
-            color: V.ink2,
-            ...createTypographyStyle({
-              weight: "400",
-              size: "var(--ktheme-font-size-small, 12px)",
-              lineHeight: "1.4",
-              family: t.font,
-            }),
-          }}
-        >
-          {flow.warning}
-        </p>
-
-        {statusMessage ? (
-          <div
-            role="status"
-            style={{
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-small, 12px)",
-                lineHeight: "1.3",
-                family: t.font,
-              }),
-              color: V.pri,
-            }}
-          >
-            {statusMessage}
-          </div>
-        ) : null}
-      </div>
+              {statusMessage}
+            </div>
+          ) : null}
+        </TabPanel>
+      </TabGroup>
 
       <div
         style={{

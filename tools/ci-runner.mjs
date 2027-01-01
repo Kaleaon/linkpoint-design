@@ -2009,6 +2009,93 @@ async function taskA11yAudit() {
             }
           }
 
+          // 1b. WAI-ARIA Tablist Audit (roving tabIndex & valid aria-controls)
+          const tablists = Array.from(
+            document.querySelectorAll('[role="tablist"]')
+          );
+          for (const tablist of tablists) {
+            if (tablist.offsetParent === null) continue;
+            auditedNodes++;
+            const tabs = Array.from(
+              tablist.querySelectorAll('[role="tab"]')
+            ).filter(
+              (tab) =>
+                tab.offsetParent !== null &&
+                tab.closest('[role="tablist"]') === tablist
+            );
+            if (tabs.length === 0) continue;
+
+            let zeroTabIndexCount = 0;
+            for (const tab of tabs) {
+              auditedNodes++;
+              const isSelected = tab.getAttribute("aria-selected") === "true";
+              const isDisabled =
+                tab.hasAttribute("disabled") ||
+                tab.getAttribute("aria-disabled") === "true";
+              const rawTabIndex = tab.getAttribute("tabindex");
+
+              if (rawTabIndex === null) {
+                issues.push({
+                  type: "aria-tablist-roving-tabindex",
+                  element: tab.tagName.toLowerCase(),
+                  snippet: tab.outerHTML.slice(0, 100),
+                  message: `Tab in role="tablist" is missing explicit roving tabindex ("0" or "-1")`,
+                });
+              } else {
+                const parsedTabIndex = parseInt(rawTabIndex, 10);
+                if (parsedTabIndex === 0) zeroTabIndexCount++;
+                if (isSelected && !isDisabled && parsedTabIndex !== 0) {
+                  issues.push({
+                    type: "aria-tablist-roving-tabindex",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Selected tab in role="tablist" must have tabindex="0" (found "${rawTabIndex}")`,
+                  });
+                } else if (!isSelected && parsedTabIndex !== -1) {
+                  issues.push({
+                    type: "aria-tablist-roving-tabindex",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Unselected tab in role="tablist" must have tabindex="-1" (found "${rawTabIndex}")`,
+                  });
+                }
+              }
+
+              if (tab.hasAttribute("aria-controls")) {
+                const controlsId = (
+                  tab.getAttribute("aria-controls") || ""
+                ).trim();
+                const target = controlsId
+                  ? document.getElementById(controlsId)
+                  : null;
+                if (!target) {
+                  issues.push({
+                    type: "aria-tablist-broken-controls",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Tab aria-controls references missing element id "${controlsId}"`,
+                  });
+                } else if (target.getAttribute("role") !== "tabpanel") {
+                  issues.push({
+                    type: "aria-tablist-broken-controls",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Tab aria-controls target "#${controlsId}" does not have role="tabpanel"`,
+                  });
+                }
+              }
+            }
+
+            if (tabs.length > 1 && zeroTabIndexCount !== 1) {
+              issues.push({
+                type: "aria-tablist-roving-tabindex",
+                element: tablist.tagName.toLowerCase(),
+                snippet: tablist.outerHTML.slice(0, 100),
+                message: `Visible role="tablist" must have exactly 1 tab with tabindex="0" (found ${zeroTabIndexCount} across ${tabs.length} tabs)`,
+              });
+            }
+          }
+
           // 2. WCAG Contrast Audit (collect DOM-composited channels; compute contrast in Node)
           const contrastCandidates = [];
           const textNodesSelector =
@@ -2169,7 +2256,7 @@ async function taskA11yAudit() {
             );
           };
 
-          // 3a. WorldHudDrawer overlay hit-target & interaction check
+          // 3a. WorldHudDrawerShell (PhototoolsDrawer) overlay hit-target & interaction check
           const worldHudBtn = page.getByRole("button", {
             name: "World HUD Drawer",
           });

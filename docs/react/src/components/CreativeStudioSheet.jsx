@@ -3,6 +3,7 @@ import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import AccordionSection from "./AccordionSection.jsx";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import {
   getBuildStudioContract,
@@ -641,8 +642,11 @@ export default function CreativeStudioSheet({
     getBuildStudioDefaultExpandedSectionIds()
   );
 
-  const studio =
-    CREATIVE_STUDIOS.find((s) => s.id === studioId) || CREATIVE_STUDIOS[0];
+  const activeIndex = Math.max(
+    0,
+    CREATIVE_STUDIOS.findIndex((s) => s.id === studioId)
+  );
+  const studio = CREATIVE_STUDIOS[activeIndex];
   const activeTab = studio.tabs[activeTabIndex] || studio.tabs[0];
   const isEepStudio = studio.id === "eep-editor-dialog";
   const activeEepGroups = isEepStudio ? EEP_TAB_GROUPS[activeTab] || [] : [];
@@ -864,172 +868,433 @@ export default function CreativeStudioSheet({
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Creative Studio variants"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.surf2,
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const item = CREATIVE_STUDIOS[idx];
+          if (item) {
+            setStudioId(item.id);
+            setActiveTabIndex(0);
+            setEepOverflowOpen(false);
+          }
         }}
       >
-        {CREATIVE_STUDIOS.map((item) => {
-          const active = item.id === studio.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setStudioId(item.id);
-                setActiveTabIndex(0);
-                setEepOverflowOpen(false);
-              }}
-              style={{
-                minHeight: "44px",
-                padding: "0 10px",
-                border: "1px solid " + (active ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf,
-                color: active ? V.onpri : V.ink,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 11px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "10px 16px 0",
-        }}
-      >
-        {studio.tabs.map((tab, idx) => {
-          const selected = idx === activeTabIndex;
-          return (
-            <button
-              key={tab}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setActiveTabIndex(idx)}
-              style={{
-                minHeight: "44px",
-                padding: "0 12px",
-                border: "1px solid " + (selected ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: selected ? V.priC : V.bg,
-                color: selected ? V.onpriC : V.ink2,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {tab}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "14px 16px",
-          display: "grid",
-          gridTemplateColumns: isPhone ? "1fr" : "1fr 1fr",
-          gap: "12px",
-        }}
-      >
-        <div
+        <TabList
+          aria-label="Creative Studio variants"
           style={{
             display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            padding: "8px 16px",
+            borderBottom: "1px solid " + V.outv,
+            background: V.surf2,
+          }}
+        >
+          {CREATIVE_STUDIOS.map((item, idx) => {
+            const active = item.id === studio.id;
+            return (
+              <Tab
+                key={item.id}
+                as="button"
+                type="button"
+                index={idx}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 10px",
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf,
+                  color: active ? V.onpri : V.ink,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {item.label}
+              </Tab>
+            );
+          })}
+        </TabList>
+
+        <TabPanel
+          index={activeIndex}
+          style={{
+            flex: 1,
+            display: "flex",
             flexDirection: "column",
-            gap: "8px",
-            padding: "12px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rp,
-            background: V.bg,
+            minHeight: 0,
+            overflow: "hidden",
           }}
         >
           <div
             style={{
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.2",
-                family: t.dfont,
-              }),
-              letterSpacing: ".14em",
-              textTransform: "uppercase",
-              color: V.pri,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "6px",
+              padding: "10px 16px 0",
             }}
           >
-            {activeTab} Inspector
+            {studio.tabs.map((tab, idx) => {
+              const selected = idx === activeTabIndex;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setActiveTabIndex(idx)}
+                  style={{
+                    minHeight: "44px",
+                    padding: "0 12px",
+                    border: "1px solid " + (selected ? V.pri : V.outv),
+                    borderRadius: V.rs,
+                    background: selected ? V.priC : V.bg,
+                    color: selected ? V.onpriC : V.ink2,
+                    cursor: "pointer",
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  {tab}
+                </button>
+              );
+            })}
           </div>
-          {isEepStudio ? (
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              padding: "14px 16px",
+              display: "grid",
+              gridTemplateColumns: isPhone ? "1fr" : "1fr 1fr",
+              gap: "12px",
+            }}
+          >
             <div
-              data-testid="eep-inspector-groups"
-              style={{ display: "flex", flexDirection: "column", gap: "8px" }}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+                padding: "12px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rp,
+                background: V.bg,
+              }}
             >
-              {activeEepGroups.map((group) =>
-                group.collapsible ? (
-                  <AccordionSection
-                    key={group.id}
-                    id={group.id}
-                    title={group.title}
-                    icon={group.icon}
-                    expanded={Boolean(eepExpanded[group.id])}
-                    onToggle={() => toggleEepGroup(group.id)}
-                    count={group.controls.length}
-                    hasActiveOverride={hasGroupOverride(group)}
-                    testIdPrefix="eep-section"
-                    V={V}
-                    t={t}
-                  >
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".14em",
+                  textTransform: "uppercase",
+                  color: V.pri,
+                }}
+              >
+                {activeTab} Inspector
+              </div>
+              {isEepStudio ? (
+                <div
+                  data-testid="eep-inspector-groups"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
+                >
+                  {activeEepGroups.map((group) =>
+                    group.collapsible ? (
+                      <AccordionSection
+                        key={group.id}
+                        id={group.id}
+                        title={group.title}
+                        icon={group.icon}
+                        expanded={Boolean(eepExpanded[group.id])}
+                        onToggle={() => toggleEepGroup(group.id)}
+                        count={group.controls.length}
+                        hasActiveOverride={hasGroupOverride(group)}
+                        testIdPrefix="eep-section"
+                        V={V}
+                        t={t}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "6px",
+                          }}
+                        >
+                          {group.controls.map(renderEepSlider)}
+                        </div>
+                      </AccordionSection>
+                    ) : (
+                      <div
+                        key={group.id}
+                        data-testid={`eep-section-${group.id}`}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "8px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            ...createTypographyStyle({
+                              weight: "600",
+                              size: "var(--ktheme-font-size-small, 12px)",
+                              lineHeight: "1.2",
+                              family: t.font,
+                            }),
+                            color: V.ink,
+                          }}
+                        >
+                          <Icon
+                            name={group.icon}
+                            size={16}
+                            style={{ color: V.pri }}
+                          />
+                          <span>{group.title}</span>
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "6px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          {[
+                            { id: "fixed", label: "Fixed Sky + Water" },
+                            { id: "cycle", label: "4-Phase Day Cycle" },
+                          ].map((mode) => {
+                            const selected = eepDayCycleMode === mode.id;
+                            return (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => {
+                                  setEepDayCycleMode(mode.id);
+                                  setDirty(true);
+                                }}
+                                style={{
+                                  minHeight: "44px",
+                                  padding: "0 10px",
+                                  border:
+                                    "1px solid " + (selected ? V.pri : V.outv),
+                                  borderRadius: V.rs,
+                                  background: selected ? V.priC : V.surf2,
+                                  color: selected ? V.onpriC : V.ink,
+                                  cursor: "pointer",
+                                  ...createTypographyStyle({
+                                    weight: "600",
+                                    size: "var(--ktheme-font-size-micro, 11px)",
+                                    lineHeight: "1",
+                                    family: t.font,
+                                  }),
+                                }}
+                              >
+                                {mode.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "6px",
+                          }}
+                        >
+                          {group.controls.map(renderEepSlider)}
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : buildTabContract ? (
+                buildTabContract.sections.map((section) => {
+                  const isExpanded = expandedSections.has(section.id);
+                  const sectionMeta = BUILD_STUDIO_SECTION_FIELDS[
+                    section.id
+                  ] || {
+                    activeCount: 0,
+                    fields: studio.fields,
+                  };
+                  const showActiveBadge =
+                    BUILD_STUDIO_CONTRACT?.showActiveBadgeWhenCollapsed &&
+                    !isExpanded &&
+                    sectionMeta.activeCount > 0;
+                  return (
                     <div
+                      key={section.id}
+                      data-testid={`build-studio-accordion-${section.id}`}
                       style={{
                         display: "flex",
                         flexDirection: "column",
                         gap: "6px",
+                        border: "1px solid " + V.outv,
+                        borderRadius: V.rs,
+                        background: V.surf,
+                        overflow: "hidden",
                       }}
                     >
-                      {group.controls.map(renderEepSlider)}
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        data-testid={`build-studio-accordion-toggle-${section.id}`}
+                        onClick={() => toggleSection(section.id)}
+                        style={{
+                          minHeight: "44px",
+                          width: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "8px",
+                          padding: "8px 10px",
+                          border: "none",
+                          background: V.surf2,
+                          color: V.ink,
+                          cursor: "pointer",
+                          textAlign: "left",
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.2",
+                            family: t.font,
+                          }),
+                        }}
+                      >
+                        <span>{section.label}</span>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "6px",
+                          }}
+                        >
+                          {showActiveBadge ? (
+                            <span
+                              data-testid={`build-studio-accordion-badge-${section.id}`}
+                              style={{
+                                padding: "2px 6px",
+                                borderRadius: V.rs,
+                                background: V.priC,
+                                color: V.onpriC,
+                                ...createTypographyStyle({
+                                  weight: "700",
+                                  size: "var(--ktheme-font-size-micro, 10px)",
+                                  lineHeight: "1.2",
+                                  family: t.font,
+                                }),
+                              }}
+                            >
+                              {sectionMeta.activeCount} active
+                            </span>
+                          ) : null}
+                          <span aria-hidden="true">
+                            {isExpanded ? "▾" : "▸"}
+                          </span>
+                        </span>
+                      </button>
+                      {isExpanded ? (
+                        <div
+                          data-testid={`build-studio-accordion-body-${section.id}`}
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "6px",
+                            padding: "8px 10px",
+                          }}
+                        >
+                          {sectionMeta.fields.map((field) => (
+                            <div
+                              key={field.key}
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                padding: "6px 8px",
+                                border: "1px solid " + V.outv,
+                                borderRadius: V.rs,
+                                background: V.bg,
+                              }}
+                            >
+                              <span
+                                style={{
+                                  ...createTypographyStyle({
+                                    weight: "500",
+                                    size: "var(--ktheme-font-size-small, 12px)",
+                                    lineHeight: "1.2",
+                                    family: t.font,
+                                  }),
+                                  color: V.ink2,
+                                }}
+                              >
+                                {field.label}
+                              </span>
+                              <span
+                                style={{
+                                  ...createTypographyStyle({
+                                    weight: "600",
+                                    size: "var(--ktheme-font-size-small, 12px)",
+                                    lineHeight: "1.2",
+                                    family: t.font,
+                                  }),
+                                  color: V.ink,
+                                }}
+                              >
+                                {field.value}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
-                  </AccordionSection>
-                ) : (
+                  );
+                })
+              ) : (
+                studio.fields.map((field) => (
                   <div
-                    key={group.id}
-                    data-testid={`eep-section-${group.id}`}
+                    key={field.key}
                     style={{
                       display: "flex",
-                      flexDirection: "column",
-                      gap: "8px",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "8px 10px",
+                      border: "1px solid " + V.outv,
+                      borderRadius: V.rs,
+                      background: V.surf2,
                     }}
                   >
-                    <div
+                    <span
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
+                        ...createTypographyStyle({
+                          weight: "500",
+                          size: "var(--ktheme-font-size-small, 12px)",
+                          lineHeight: "1.2",
+                          family: t.font,
+                        }),
+                        color: V.ink2,
+                      }}
+                    >
+                      {field.label}
+                    </span>
+                    <span
+                      style={{
                         ...createTypographyStyle({
                           weight: "600",
                           size: "var(--ktheme-font-size-small, 12px)",
@@ -1039,312 +1304,81 @@ export default function CreativeStudioSheet({
                         color: V.ink,
                       }}
                     >
-                      <Icon
-                        name={group.icon}
-                        size={16}
-                        style={{ color: V.pri }}
-                      />
-                      <span>{group.title}</span>
-                    </div>
-                    <div
-                      style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}
-                    >
-                      {[
-                        { id: "fixed", label: "Fixed Sky + Water" },
-                        { id: "cycle", label: "4-Phase Day Cycle" },
-                      ].map((mode) => {
-                        const selected = eepDayCycleMode === mode.id;
-                        return (
-                          <button
-                            key={mode.id}
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() => {
-                              setEepDayCycleMode(mode.id);
-                              setDirty(true);
-                            }}
-                            style={{
-                              minHeight: "44px",
-                              padding: "0 10px",
-                              border:
-                                "1px solid " + (selected ? V.pri : V.outv),
-                              borderRadius: V.rs,
-                              background: selected ? V.priC : V.surf2,
-                              color: selected ? V.onpriC : V.ink,
-                              cursor: "pointer",
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-micro, 11px)",
-                                lineHeight: "1",
-                                family: t.font,
-                              }),
-                            }}
-                          >
-                            {mode.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "6px",
-                      }}
-                    >
-                      {group.controls.map(renderEepSlider)}
-                    </div>
+                      {field.value}
+                    </span>
                   </div>
-                )
+                ))
               )}
             </div>
-          ) : buildTabContract ? (
-            buildTabContract.sections.map((section) => {
-              const isExpanded = expandedSections.has(section.id);
-              const sectionMeta = BUILD_STUDIO_SECTION_FIELDS[section.id] || {
-                activeCount: 0,
-                fields: studio.fields,
-              };
-              const showActiveBadge =
-                BUILD_STUDIO_CONTRACT?.showActiveBadgeWhenCollapsed &&
-                !isExpanded &&
-                sectionMeta.activeCount > 0;
-              return (
-                <div
-                  key={section.id}
-                  data-testid={`build-studio-accordion-${section.id}`}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "6px",
-                    border: "1px solid " + V.outv,
-                    borderRadius: V.rs,
-                    background: V.surf,
-                    overflow: "hidden",
-                  }}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isExpanded}
-                    data-testid={`build-studio-accordion-toggle-${section.id}`}
-                    onClick={() => toggleSection(section.id)}
-                    style={{
-                      minHeight: "44px",
-                      width: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "8px",
-                      padding: "8px 10px",
-                      border: "none",
-                      background: V.surf2,
-                      color: V.ink,
-                      cursor: "pointer",
-                      textAlign: "left",
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-small, 12px)",
-                        lineHeight: "1.2",
-                        family: t.font,
-                      }),
-                    }}
-                  >
-                    <span>{section.label}</span>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "6px",
-                      }}
-                    >
-                      {showActiveBadge ? (
-                        <span
-                          data-testid={`build-studio-accordion-badge-${section.id}`}
-                          style={{
-                            padding: "2px 6px",
-                            borderRadius: V.rs,
-                            background: V.priC,
-                            color: V.onpriC,
-                            ...createTypographyStyle({
-                              weight: "700",
-                              size: "var(--ktheme-font-size-micro, 10px)",
-                              lineHeight: "1.2",
-                              family: t.font,
-                            }),
-                          }}
-                        >
-                          {sectionMeta.activeCount} active
-                        </span>
-                      ) : null}
-                      <span aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
-                    </span>
-                  </button>
-                  {isExpanded ? (
-                    <div
-                      data-testid={`build-studio-accordion-body-${section.id}`}
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "6px",
-                        padding: "8px 10px",
-                      }}
-                    >
-                      {sectionMeta.fields.map((field) => (
-                        <div
-                          key={field.key}
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            padding: "6px 8px",
-                            border: "1px solid " + V.outv,
-                            borderRadius: V.rs,
-                            background: V.bg,
-                          }}
-                        >
-                          <span
-                            style={{
-                              ...createTypographyStyle({
-                                weight: "500",
-                                size: "var(--ktheme-font-size-small, 12px)",
-                                lineHeight: "1.2",
-                                family: t.font,
-                              }),
-                              color: V.ink2,
-                            }}
-                          >
-                            {field.label}
-                          </span>
-                          <span
-                            style={{
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-small, 12px)",
-                                lineHeight: "1.2",
-                                family: t.font,
-                              }),
-                              color: V.ink,
-                            }}
-                          >
-                            {field.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })
-          ) : (
-            studio.fields.map((field) => (
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                padding: "12px",
+                border: "1px solid " + V.outv,
+                borderRadius: V.rp,
+                background: V.surf2,
+                minHeight: "140px",
+              }}
+            >
               <div
-                key={field.key}
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "8px 10px",
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
-                  background: V.surf2,
+                  ...createTypographyStyle({
+                    weight: "700",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.2",
+                    family: t.dfont,
+                  }),
+                  letterSpacing: ".14em",
+                  textTransform: "uppercase",
+                  color: V.pri,
                 }}
               >
-                <span
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "500",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink2,
-                  }}
-                >
-                  {field.label}
-                </span>
-                <span
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  {field.value}
-                </span>
+                Live Preview Canvas
               </div>
-            ))
-          )}
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            padding: "12px",
-            border: "1px solid " + V.outv,
-            borderRadius: V.rp,
-            background: V.surf2,
-            minHeight: "140px",
-          }}
-        >
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "700",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.2",
-                family: t.dfont,
-              }),
-              letterSpacing: ".14em",
-              textTransform: "uppercase",
-              color: V.pri,
-            }}
-          >
-            Live Preview Canvas
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: "1.45",
+                    family: t.font,
+                  }),
+                  color: V.ink2,
+                }}
+              >
+                Active workspace: {studio.label} ({activeTab}). Backdrop
+                dismissal is disabled to prevent accidental loss of authoring
+                state.
+              </div>
+              <button
+                type="button"
+                onClick={() => setDirty(true)}
+                style={{
+                  alignSelf: "flex-start",
+                  minHeight: "44px",
+                  padding: "0 12px",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.surf,
+                  color: V.ink,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                STAGE EDIT
+              </button>
+            </div>
           </div>
-          <div
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-small, 12px)",
-                lineHeight: "1.45",
-                family: t.font,
-              }),
-              color: V.ink2,
-            }}
-          >
-            Active workspace: {studio.label} ({activeTab}). Backdrop dismissal
-            is disabled to prevent accidental loss of authoring state.
-          </div>
-          <button
-            type="button"
-            onClick={() => setDirty(true)}
-            style={{
-              alignSelf: "flex-start",
-              minHeight: "44px",
-              padding: "0 12px",
-              border: "1px solid " + V.outv,
-              borderRadius: V.rs,
-              background: V.surf,
-              color: V.ink,
-              cursor: "pointer",
-              ...createTypographyStyle({
-                weight: "600",
-                size: "var(--ktheme-font-size-micro, 11px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-            }}
-          >
-            STAGE EDIT
-          </button>
-        </div>
-      </div>
+        </TabPanel>
+      </TabGroup>
 
       {isEepStudio ? (
         <div
