@@ -39,7 +39,7 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|guardrail-contracts\.v\d+\.json|form-factor-tokens\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
+        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|guardrail-contracts\.v\d+\.json|form-factor-tokens\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
@@ -67,6 +67,11 @@ repos:
         files: ^docs/declutter-contracts\.v1\.json$
         types: [json]
         args: ["--schemafile", "docs/declutter-contracts-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (motion contracts)
+        files: ^docs/motion-contracts\.v1\.json$
+        types: [json]
+        args: ["--schemafile", "docs/motion-contracts-schema.v1.json"]
       - id: check-jsonschema
         name: check-jsonschema (guardrail contracts)
         files: ^docs/guardrail-contracts\.v1\.json$
