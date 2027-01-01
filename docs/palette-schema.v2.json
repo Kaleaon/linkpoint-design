@@ -440,6 +440,17 @@
         "author": { "minLength": 1, "type": "string" },
         "createdAt": { "$ref": "#/$defs/rfc3339" },
         "description": { "minLength": 1, "type": "string" },
+        "family": {
+          "description": "Canonical palette picker family group. DAYLIGHT requires darkMode: false; the four dark families require darkMode: true.",
+          "enum": [
+            "TERMINAL & NEON",
+            "MODERN DARK",
+            "CONSOLE & AMBER",
+            "METAL & JEWEL",
+            "DAYLIGHT"
+          ],
+          "type": "string"
+        },
         "id": {
           "description": "Hyphenated slug; must equal the file name without .json (DESIGN_LANGUAGE.md §3, D98).",
           "pattern": "^[a-z0-9-]+$",
@@ -460,6 +471,7 @@
         "description",
         "author",
         "version",
+        "family",
         "tags",
         "createdAt",
         "updatedAt"
