@@ -106,6 +106,21 @@ async function createTempRepos() {
     contentHash: computeSkinContractsHash(designSkins),
   });
 
+  const designSkinsV2 = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "skin-contracts.v2.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.skinContractsV2),
+    {
+      ...designSkinsV2,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeSkinContractsHash(designSkinsV2),
+    }
+  );
+
   const designCatalog = JSON.parse(
     fs.readFileSync(
       path.join(designRoot, "docs", "screen-catalog.json"),
@@ -169,7 +184,7 @@ describe("sync-android-contracts", () => {
     );
   });
 
-  it("reports zero drift when all five contracts match", async () => {
+  it("reports zero drift when all six contracts match", async () => {
     const { tmpRoot, designRoot, androidRoot } = await createTempRepos();
     try {
       const diff = await diffAndroidContracts(androidRoot, designRoot);
@@ -207,6 +222,13 @@ describe("sync-android-contracts", () => {
           autoMirrored: false,
         },
         androidDrawable: null,
+        appleSfSymbol: {
+          name: "antenna.radiowaves.left.and.right",
+          requiresExplicitRtlFlip: false,
+          minIosVersion: "13.0",
+          renderingMode: "monochrome",
+          mirrorsInRtl: false,
+        },
       });
       writeJson(aIconsPath, aIcons);
 

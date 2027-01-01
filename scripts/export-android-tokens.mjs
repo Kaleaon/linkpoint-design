@@ -275,17 +275,22 @@ export async function exportAndroidTokens({
   const docsDir = path.join(repoRoot, "docs");
   const {
     desktopAdaptation,
+    explicitLayoutDesktopAdaptationIds,
     layoutAliases,
     paletteAliases,
     layouts: neutralLayouts,
     palettes: neutralPalettes,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey, no per-layout desktopAdaptation)
+  // Adapt neutral layout entries to Android schema shape (androidKey, optional per-layout desktopAdaptation & stargateTelemetry)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, desktopAdaptation: _layoutDesktopAdaptation, ...rest } = entry;
-    void _layoutDesktopAdaptation;
-    return {
+    const {
+      key,
+      desktopAdaptation: layoutDesktopAdaptation,
+      stargateTelemetry,
+      ...rest
+    } = entry;
+    const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
       constName: rest.constName,
@@ -315,6 +320,16 @@ export async function exportAndroidTokens({
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
     };
+    if (
+      explicitLayoutDesktopAdaptationIds?.has(rest.canonicalId) &&
+      layoutDesktopAdaptation
+    ) {
+      adapted.desktopAdaptation = layoutDesktopAdaptation;
+    }
+    if (stargateTelemetry) {
+      adapted.stargateTelemetry = stargateTelemetry;
+    }
+    return adapted;
   });
 
   // Adapt neutral palette entries to Android schema shape (androidKey)

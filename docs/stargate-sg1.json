@@ -7,7 +7,12 @@
     "author": "Ktheme",
     "version": "1.0.0",
     "family": "CONSOLE & AMBER",
-    "tags": ["sci-fi", "dark", "bronze", "teal"],
+    "tags": [
+      "sci-fi",
+      "dark",
+      "bronze",
+      "teal"
+    ],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
   },
@@ -54,7 +59,7 @@
     "desktopAdaptation": {
       "windowChrome": {
         "titleBarHeight": 26,
-        "headerStyle": "geometric-stepped",
+        "headerStyle": "standard",
         "cornerStyle": "sharp",
         "panelRadius": 6,
         "controlRadius": 4,
@@ -64,7 +69,7 @@
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.1em",
+        "letterSpacing": "0.06em",
         "textTransform": "uppercase",
         "dropdownRadius": 6,
         "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
@@ -113,6 +118,38 @@
         "textHex": "#A2ABB2",
         "accentHex": "#D4A14B",
         "minTextContrastRatio": 4.5
+      }
+    },
+    "layout": {
+      "density": "compact",
+      "cornerStyle": "sharp",
+      "spacingScale": 0.92,
+      "panelStyle": "chamfer",
+      "navigationStyle": "sweep",
+      "accessibility": {
+        "landmarks": {
+          "main": "main",
+          "nav": "navigation",
+          "header": "header",
+          "footer": "footer"
+        },
+        "naming": {
+          "strategy": "native",
+          "main": "Main Content",
+          "nav": "Primary Navigation",
+          "header": "Application Header",
+          "footer": "Footer"
+        },
+        "keyboard": {
+          "order": "document",
+          "focusPolicy": "native",
+          "trapFocusWithinModals": true
+        },
+        "liveRegion": {
+          "mode": "polite",
+          "atomic": true,
+          "relevant": "additions"
+        }
       }
     }
   },

@@ -34,8 +34,14 @@
           "name": "uResolution",
           "glslType": "float2",
           "unit": "px",
-          "min": [1, 1],
-          "default": [360, 120],
+          "min": [
+            1,
+            1
+          ],
+          "default": [
+            360,
+            120
+          ],
           "description": "Surface width and height in pixels, clamped to >= (1.0, 1.0)."
         },
         {
@@ -60,9 +66,24 @@
           "name": "uCornerRadii",
           "glslType": "float4",
           "unit": "px",
-          "min": [0, 0, 0, 0],
-          "max": [128, 128, 128, 128],
-          "default": [22, 22, 22, 22],
+          "min": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "max": [
+            128,
+            128,
+            128,
+            128
+          ],
+          "default": [
+            22,
+            22,
+            22,
+            22
+          ],
           "description": "Per-corner physical rounded-rectangle SDF radii in pixels ordered as (topLeft, topRight, bottomRight, bottomLeft), each clamped to min(halfSize.x, halfSize.y) and 128px."
         },
         {
@@ -133,8 +154,14 @@
           "name": "uResolution",
           "glslType": "float2",
           "unit": "px",
-          "min": [1, 1],
-          "default": [360, 120],
+          "min": [
+            1,
+            1
+          ],
+          "default": [
+            360,
+            120
+          ],
           "description": "Surface width and height in pixels, clamped to >= (1.0, 1.0)."
         },
         {
@@ -450,7 +477,7 @@
         "radioStyle": "STARGATE_CHAMFER",
         "sliderThumbStyle": "STARGATE_CHAMFER",
         "sliderTrackStyle": "CHAMFERED",
-        "progressStyle": "CHAMFERED_HUD"
+        "progressStyle": "STARGATE_CHEVRONS"
       },
       "requiresExplicitControlBranch": true,
       "description": "Chevron-accented tactical command console chrome with symmetric four-corner chamfer cuts."
@@ -915,6 +942,10 @@
         "description": "45-degree chamfered Cyberpunk / Stargate HUD progress bar."
       },
       {
+        "name": "STARGATE_CHEVRONS",
+        "description": "7-chevron Stargate Command linear progress bar and 7-tick circular gate ring indicator."
+      },
+      {
         "name": "HAIRLINE_RULE",
         "description": "Minimal hairline-ruled Swiss / Art Deco / Editorial progress indicator."
       },
@@ -1102,25 +1133,34 @@
     },
     {
       "name": "BEVEL",
-      "webCardLooks": ["bevel"],
+      "webCardLooks": [
+        "bevel"
+      ],
       "shaderId": null,
       "description": "Directional raised/inset 3D bevel surface matching retroBevelRaised/bevel in docs/shared/look.js."
     },
     {
       "name": "GLOSS",
-      "webCardLooks": ["gloss"],
+      "webCardLooks": [
+        "gloss"
+      ],
       "shaderId": "FRUTIGER_AERO_GLOSS_AGSL",
       "description": "Curved wet-glass specular horizon surface matching gloss in docs/shared/look.js."
     },
     {
       "name": "FROSTED",
-      "webCardLooks": ["frosted", "soft"],
+      "webCardLooks": [
+        "frosted",
+        "soft"
+      ],
       "shaderId": "REFRACTIVE_GLASS_AGSL",
       "description": "Translucent frosted refractive glass surface matching frosted/soft in docs/shared/look.js."
     },
     {
       "name": "AQUA_PORCELAIN",
-      "webCardLooks": ["soft"],
+      "webCardLooks": [
+        "soft"
+      ],
       "shaderId": null,
       "description": "Opaque Mac OS Aqua brushed porcelain sheen with preserved elevated shadows matching soft in docs/shared/look.js."
     }
@@ -1255,7 +1295,10 @@
       "iconSize": 18
     },
     "surfaceRoleRouting": {
-      "cardRoleCardStyles": ["RULE", "QUIET"],
+      "cardRoleCardStyles": [
+        "RULE",
+        "QUIET"
+      ],
       "defaultRole": "TILE"
     }
   },
@@ -1307,7 +1350,11 @@
       "highContrastChromeFloor": 4.5,
       "suppressEffectsWhenHighContrastOrGlassDisabled": true,
       "forceOpaqueContainerWhenSuppressed": true,
-      "suppressedEffects": ["pinstripe", "porcelainHighlights", "gelSpecular"]
+      "suppressedEffects": [
+        "pinstripe",
+        "porcelainHighlights",
+        "gelSpecular"
+      ]
     },
     "liquidGlass": {
       "standardTextFloor": 4.5,
@@ -1347,7 +1394,10 @@
   "controlSemantics": {
     "themedButtonStateSemantics": {
       "checkedAndSelectedMutuallyExclusive": true,
-      "roles": ["BUTTON", "RADIO_BUTTON"],
+      "roles": [
+        "BUTTON",
+        "RADIO_BUTTON"
+      ],
       "menuItemSupportsChecked": false,
       "iconToggleActiveFillOpacity": 0.14,
       "iconToggleDisabledBorderOpacity": 0.38,
@@ -1401,7 +1451,10 @@
       "compactWidthThreshold": 400,
       "compactFontScaleThreshold": 1.3,
       "fourColumnMetricStripMinWidth": 600,
-      "strategies": ["OVERFLOW_SECONDARY", "STACKED_ROWS"],
+      "strategies": [
+        "OVERFLOW_SECONDARY",
+        "STACKED_ROWS"
+      ],
       "minTouchTarget": 48
     },
     "hingeSafeModalFrame": {

@@ -32,6 +32,7 @@ import {
 import {
   validateIconRegistry,
   validateSkinContracts,
+  validateSkinContractsV2,
 } from "../tools/contracts-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -47,6 +48,7 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "canonical-tokens.json",
   "icon-registry.v1.json",
   "skin-contracts.v1.json",
+  "skin-contracts.v2.json",
   "navigation-taxonomy.v1.json",
   "screen-catalog.json",
 ]);
@@ -124,6 +126,14 @@ export async function buildReleaseBundle({
       )}`
     );
   }
+  const skinV2Validation = validateSkinContractsV2(repoRoot);
+  if (!skinV2Validation.valid) {
+    throw new Error(
+      `skin-contracts.v2.json validation failed:\n  - ${skinV2Validation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
   const iconValidation = validateIconRegistry(repoRoot);
   if (!iconValidation.valid) {
     throw new Error(
@@ -151,10 +161,16 @@ export async function buildReleaseBundle({
     );
   }
 
-  // 3. Prepare stamped skin-contracts.v1.json.
+  // 3. Prepare stamped skin-contracts.v1.json and skin-contracts.v2.json.
   const skinContracts = exportAndroidSkinContracts({
     repoRoot,
     sourceCommit: resolvedCommit,
+    version: 1,
+  });
+  const skinContractsV2 = exportAndroidSkinContracts({
+    repoRoot,
+    sourceCommit: resolvedCommit,
+    version: 2,
   });
 
   // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json, screen-catalog.json.
@@ -199,6 +215,12 @@ export async function buildReleaseBundle({
       "skin-contracts.v1.json",
       serializeSkinContracts(skinContracts),
       skinContracts
+    ),
+    "skin-contracts.v2.json": writeDeterministicBundle(
+      outDir,
+      "skin-contracts.v2.json",
+      serializeSkinContracts(skinContractsV2),
+      skinContractsV2
     ),
     "navigation-taxonomy.v1.json": writeDeterministicBundle(
       outDir,

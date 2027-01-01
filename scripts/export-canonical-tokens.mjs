@@ -38,10 +38,51 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const CANONICAL_SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
+
+export const STARGATE_TELEMETRY_KEYS = Object.freeze([
+  "chevronCount",
+  "chevronNarrowWidthThresholdDp",
+  "chevronFullPreferredGapDp",
+  "chevronNarrowMinGapDp",
+  "chevronNarrowMaxGapDp",
+  "chevronTipMaxWidthRatio",
+  "chevronTipMaxHeightRatio",
+  "chevronMaxTipDp",
+  "chevronMinStripHeightDp",
+  "chevronAccentPreferredGapDp",
+  "chevronAccentMaxTipDp",
+  "chevronAccentTipMaxWidthRatio",
+  "notchCount",
+  "notchMinSurfaceWidthDp",
+  "notchMinSurfaceHeightDp",
+  "notchWidthDp",
+  "notchHeightDp",
+  "notchGapDp",
+  "notchTipInsetDp",
+  "notchCenterAlpha",
+  "notchSideAlpha",
+  "headerCompactInlineMinWidthDp",
+  "headerCompactInlineWideWidthDp",
+  "headerCompactInlineStripWideWidthDp",
+  "headerCompactInlineStripCompactWidthDp",
+  "headerCompactInlineStripHeightDp",
+  "headerCompactInlineReadoutMaxWidthDp",
+  "headerCompactHairlineStripMaxWidthDp",
+  "headerCompactHairlineStripHeightDp",
+  "headerFullStripMaxWidthDp",
+  "headerFullStripHeightDp",
+  "desktopMenuStripWideWidthDp",
+  "desktopMenuReadoutBreakpointDp",
+  "desktopMenuMediumBreakpointDp",
+  "desktopMenuStripMinBreakpointDp",
+  "desktopMenuStripMediumWidthDp",
+  "desktopMenuStripCompactWidthDp",
+  "desktopMenuReadoutMaxWidthDp",
+]);
 
 export const PALETTE_COLOR_KEYS = [
   "bg",
@@ -1111,6 +1152,7 @@ export async function readCanonicalTokenSources({
   }
 
   // Export 21 canonical layouts in deterministic PRIMARY_LAYOUT_KEYS order
+  const explicitLayoutDesktopAdaptationIds = new Set();
   const layouts = PRIMARY_LAYOUT_KEYS.map((canonicalId) => {
     const layoutDef = LAYOUTS[canonicalId];
     if (!layoutDef) {
@@ -1171,12 +1213,35 @@ export async function readCanonicalTokenSources({
       );
     }
 
+    if (profileDef.desktopAdaptation) {
+      explicitLayoutDesktopAdaptationIds.add(canonicalId);
+    }
     const layoutDesktopAdaptation = profileDef.desktopAdaptation
       ? convertDesktopAdaptation(
           profileDef.desktopAdaptation,
           `layouts.${canonicalId}.desktopAdaptation`
         )
       : structuredClone(desktopAdaptation);
+
+    let stargateTelemetry;
+    if (profileDef.stargateTelemetry !== undefined) {
+      if (
+        !profileDef.stargateTelemetry ||
+        typeof profileDef.stargateTelemetry !== "object" ||
+        Array.isArray(profileDef.stargateTelemetry)
+      ) {
+        throw new Error(
+          `Layout "${canonicalId}" has invalid stargateTelemetry block`
+        );
+      }
+      stargateTelemetry = {};
+      for (const telemetryKey of STARGATE_TELEMETRY_KEYS) {
+        stargateTelemetry[telemetryKey] = requireFiniteNumber(
+          profileDef.stargateTelemetry[telemetryKey],
+          `layouts.${canonicalId}.stargateTelemetry.${telemetryKey}`
+        );
+      }
+    }
 
     const sliderTrackStyle =
       profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
@@ -1207,7 +1272,7 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    return {
+    const layoutEntry = {
       canonicalId,
       key: meta.key,
       constName: meta.constName,
@@ -1244,6 +1309,10 @@ export async function readCanonicalTokenSources({
       ),
       desktopAdaptation: layoutDesktopAdaptation,
     };
+    if (stargateTelemetry) {
+      layoutEntry.stargateTelemetry = stargateTelemetry;
+    }
+    return layoutEntry;
   });
 
   // Export 64 canonical palettes in deterministic PALETTES order
@@ -1320,6 +1389,7 @@ export async function readCanonicalTokenSources({
 
   return {
     desktopAdaptation,
+    explicitLayoutDesktopAdaptationIds,
     layoutAliases,
     paletteAliases,
     layouts,
@@ -1383,7 +1453,7 @@ export function validateCanonicalTokenBundle(
   schemaPath = path.join(
     DEFAULT_REPO_ROOT,
     "schemas",
-    "canonical-tokens.schema.v6.json"
+    "canonical-tokens.schema.v7.json"
   ),
   layoutVariationsPath = path.join(
     DEFAULT_REPO_ROOT,

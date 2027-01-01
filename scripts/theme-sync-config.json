@@ -16,7 +16,10 @@
     "docs/metro-magenta.json": "metro",
     "docs/metro-zune.json": "metro",
     "docs/art-deco.json": "art_deco",
-    "docs/frutiger-aero.json": "frutiger_aero"
+    "docs/frutiger-aero.json": "frutiger_aero",
+    "docs/stargate-atlantis.json": "stargate",
+    "docs/stargate-sg1.json": "stargate",
+    "docs/stargate-destiny.json": "stargate"
   },
   "standaloneEmbeddedLayouts": ["docs/art-nouveau.json"],
   "communityExports": {
@@ -99,6 +102,30 @@
         "id": "stargate-sg1",
         "source": "docs/stargate-sg1.json",
         "target": "ktheme-pr/themes/community/stargate-sg1.json",
+        "kthemeOverrides": {
+          "typography": {
+            "fontFamily": "'Inter', system-ui, sans-serif",
+            "fontSize": {
+              "small": 12,
+              "medium": 16,
+              "large": 20,
+              "xlarge": 28
+            },
+            "fontWeight": {
+              "light": 300,
+              "regular": 400,
+              "medium": 500,
+              "bold": 700
+            },
+            "lineHeight": 1.5,
+            "letterSpacing": 0
+          }
+        }
+      },
+      {
+        "id": "stargate-destiny",
+        "source": "docs/stargate-destiny.json",
+        "target": "ktheme-pr/themes/community/stargate-destiny.json",
         "kthemeOverrides": {
           "typography": {
             "fontFamily": "'Inter', system-ui, sans-serif",

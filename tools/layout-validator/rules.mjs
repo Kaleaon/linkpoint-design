@@ -102,11 +102,21 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const ACHROMATIC_ELEVATION_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0?\.\d+|1(?:\.0+)?|0)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
   if (obj === null || obj === undefined) return findings;
   if (typeof obj === "string") {
+    if (
+      /\.desktopAdaptation\.[^.]+\.(?:shadow|dropdownShadow)$/.test(
+        pathPrefix
+      ) &&
+      ACHROMATIC_ELEVATION_SHADOW_RE.test(obj.trim())
+    ) {
+      return findings;
+    }
     if (HARDCODED_COLOR_RE.test(obj)) {
       findings.push({ path: pathPrefix, value: obj });
     }
@@ -2030,11 +2040,6 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
  * variants paired with a sharp or pilled layout).
  */
 export const DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST = Object.freeze({
-  "stargate-atlantis": Object.freeze({
-    allowedCornerStyles: Object.freeze(["rounded"]),
-    allowedHeaderStyles: Object.freeze(["glass"]),
-    reason: "Atlantean glass chrome exception on stargate layout",
-  }),
   "aero-aurora": Object.freeze({
     allowedCornerStyles: Object.freeze(["rounded"]),
     allowedHeaderStyles: Object.freeze(["glass"]),

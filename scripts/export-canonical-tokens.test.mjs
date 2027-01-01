@@ -22,8 +22,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-describe("Platform-neutral schema v6 canonical token exporter", () => {
-  it("exports a deterministic platform-neutral schema v6 bundle that passes JSON Schema validation", async () => {
+describe("Platform-neutral schema v7 canonical token exporter", () => {
+  it("exports a deterministic platform-neutral schema v7 bundle that passes JSON Schema validation", async () => {
     const fixedCommit = "0123456789abcdef0123456789abcdef01234567";
     const otherCommit = "fedcba9876543210fedcba9876543210fedcba98";
 
@@ -121,6 +121,15 @@ describe("Platform-neutral schema v6 canonical token exporter", () => {
       bottomEnd: 999,
       bottomStart: 0,
     });
+
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(Object.keys(stargate.stargateTelemetry).length, 38);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
   });
 
   it("preserves exact layoutAliases and paletteAliases", async () => {
@@ -149,7 +158,7 @@ describe("Platform-neutral schema v6 canonical token exporter", () => {
         ],
         { cwd: REPO_ROOT, encoding: "utf8" }
       );
-      assert.match(stdout, /Wrote schema v6 bundle/);
+      assert.match(stdout, /Wrote schema v7 bundle/);
       const written = JSON.parse(fs.readFileSync(outFile, "utf8"));
       assert.equal(written.palettes.length, 64);
       assert.equal(written.layouts.length, 21);

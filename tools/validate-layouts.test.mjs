@@ -1531,8 +1531,44 @@ describe("desktopAdaptation cornerProfile coherence and paired theme coverage", 
     }
   });
 
-  it("honors explicit glass allowlist for stargate-atlantis and rejects unallowlisted headerStyle drift", () => {
-    assert.ok(DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST["stargate-atlantis"]);
+  it("honors explicit glass allowlist for aero-aurora and enforces SHARP coherence on stargate-atlantis", () => {
+    assert.ok(DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST["aero-aurora"]);
+    assert.equal(
+      DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST["stargate-atlantis"],
+      undefined
+    );
+
+    const orbitalDef = { id: "orbital", cornerProfile: "SHARP" };
+    const aeroAuroraDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs/aero-aurora.json"), "utf8")
+    );
+    const aeroPassChecks = validateDesktopAdaptationCoherence({
+      layoutDef: orbitalDef,
+      pairedThemes: [
+        {
+          id: "aero-aurora",
+          source: "docs/aero-aurora.json",
+          data: aeroAuroraDoc,
+        },
+      ],
+    });
+    assert.equal(aeroPassChecks[0].status, "PASS");
+
+    const aeroDrifted = structuredClone(aeroAuroraDoc);
+    aeroDrifted.adaptation.desktopAdaptation.windowChrome.headerStyle =
+      "standard";
+    const aeroFailChecks = validateDesktopAdaptationCoherence({
+      layoutDef: orbitalDef,
+      pairedThemes: [
+        {
+          id: "aero-aurora",
+          source: "docs/aero-aurora.json",
+          data: aeroDrifted,
+        },
+      ],
+    });
+    assert.equal(aeroFailChecks[0].status, "FAIL");
+
     const stargateDef = { id: "stargate", cornerProfile: "SHARP" };
     const atlantisDoc = JSON.parse(
       fs.readFileSync(
@@ -1540,8 +1576,7 @@ describe("desktopAdaptation cornerProfile coherence and paired theme coverage", 
         "utf8"
       )
     );
-
-    const passChecks = validateDesktopAdaptationCoherence({
+    const atlantisPassChecks = validateDesktopAdaptationCoherence({
       layoutDef: stargateDef,
       pairedThemes: [
         {
@@ -1551,20 +1586,23 @@ describe("desktopAdaptation cornerProfile coherence and paired theme coverage", 
         },
       ],
     });
-    assert.equal(passChecks[0].status, "PASS");
+    assert.equal(atlantisPassChecks[0].status, "PASS");
 
-    const drifted = structuredClone(atlantisDoc);
-    drifted.adaptation.desktopAdaptation.windowChrome.headerStyle = "standard";
-    const failChecks = validateDesktopAdaptationCoherence({
+    const atlantisDrifted = structuredClone(atlantisDoc);
+    atlantisDrifted.adaptation.desktopAdaptation.windowChrome.headerStyle =
+      "glass";
+    atlantisDrifted.adaptation.desktopAdaptation.windowChrome.cornerStyle =
+      "rounded";
+    const atlantisFailChecks = validateDesktopAdaptationCoherence({
       layoutDef: stargateDef,
       pairedThemes: [
         {
           id: "stargate-atlantis",
           source: "docs/stargate-atlantis.json",
-          data: drifted,
+          data: atlantisDrifted,
         },
       ],
     });
-    assert.equal(failChecks[0].status, "FAIL");
+    assert.equal(atlantisFailChecks[0].status, "FAIL");
   });
 });
