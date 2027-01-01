@@ -13,6 +13,7 @@ import {
   computeThemeRuntime,
   createTypographyStyle,
   DEFAULT_TYPOGRAPHY,
+  MOTION_PROFILES,
 } from "../theme/computeTheme.js";
 
 export { createTypographyStyle };
@@ -104,6 +105,16 @@ export function buildRootCssVariables(tokens) {
     // Accessible focus ring tokens
     "--k-focus-ring": V.focusRing,
     "--k-focus-ring-shadow": V.focusRingShadow,
+
+    // Motion profile tokens
+    "--ktheme-motion-duration":
+      tokens.motion?.duration ?? MOTION_PROFILES.STANDARD.duration,
+    "--ktheme-motion-duration-fast":
+      tokens.motion?.durationFast ?? MOTION_PROFILES.STANDARD.durationFast,
+    "--ktheme-motion-duration-slow":
+      tokens.motion?.durationSlow ?? MOTION_PROFILES.STANDARD.durationSlow,
+    "--ktheme-motion-easing":
+      tokens.motion?.easing ?? MOTION_PROFILES.STANDARD.easing,
   };
 }
 
@@ -173,6 +184,11 @@ export function ThemeProvider({ children }) {
         rootEl.setAttribute("data-head-look", tokens.LK.head);
       } else {
         rootEl.removeAttribute("data-head-look");
+      }
+      if (tokens.motion?.profile) {
+        rootEl.setAttribute("data-motion-profile", tokens.motion.profile);
+      } else {
+        rootEl.removeAttribute("data-motion-profile");
       }
       if (tokens.LK?.sliderTrackStyle) {
         rootEl.setAttribute(
