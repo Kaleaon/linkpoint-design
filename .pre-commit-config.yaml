@@ -21,7 +21,7 @@ repos:
       - id: prettier
         types_or:
           [javascript, jsx, ts, tsx, css, scss, json, yaml, markdown, html]
-        exclude: ^(dist/|node_modules/|build/|docs/app/|.*-lock\.yaml|package-lock\.json)
+        exclude: ^(dist/|node_modules/|build/|docs/app/|.*-lock\.yaml|package-lock\.json|tools/sync-state\.json)
 
   - repo: local
     hooks:
@@ -39,7 +39,7 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
+        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
@@ -72,6 +72,11 @@ repos:
         files: ^docs/motion-contracts\.v1\.json$
         types: [json]
         args: ["--schemafile", "docs/motion-contracts-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (wearable component states)
+        files: ^docs/wearable-component-states\.v1\.json$
+        types: [json]
+        args: ["--schemafile", "docs/wearable-component-states-schema.v1.json"]
       - id: check-jsonschema
         name: check-jsonschema (wearable ergonomics)
         files: ^docs/wearable-ergonomics\.v1\.json$

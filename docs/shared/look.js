@@ -176,11 +176,86 @@ export function retroBevelInset() {
   };
 }
 
-export function cardLooks(V, pad, options = {}) {
-  const { highContrast = false, allowOnTonal = false } = options;
+export const CHROME_PROFILES = {
+  polished: "BOTTOM_DOCK",
+  orbital: "ORBITAL_HUD",
+  compact: "COMPACT_DOCK",
+  stargate: "STARGATE_COMMAND",
+  winamp: "WINAMP_CLASSIC",
+  psp_xmb: "PSP_XMB",
+  mac_aqua: "MAC_AQUA",
+  modern_glass: "LIQUID_GLASS",
+  retro_os: "WIN95_CLASSIC",
+  lcars: "LCARS_SPLIT_FRAME",
+  sweep: "LCARS_SPLIT_FRAME",
+  metro: "TOP_PIVOT",
+  material3: "M3_EXPRESSIVE",
+  pipboy: "PIP_BOY",
+  skeuomorph: "SKEUOMORPH",
+  frutiger_aero: "FRUTIGER_AERO",
+  cyberpunk: "CYBERPUNK",
+  brutalist: "BRUTALIST",
+  swiss: "SWISS_GRID",
+  press: "BOTTOM_EDITORIAL",
+  terminal: "BOTTOM_TERMINAL",
+  art_deco: "LEFT_RAIL",
+};
+
+export function resolveChromeProfile(layoutId, LK, V) {
+  const resolvedId = layoutId || LK?.layoutId || V?.layoutId;
+  if (resolvedId && CHROME_PROFILES[resolvedId]) {
+    return CHROME_PROFILES[resolvedId];
+  }
+  const cardKind = LK?.card;
+  if (cardKind === "frosted") return "LIQUID_GLASS";
+  if (cardKind === "tonal") return "M3_EXPRESSIVE";
+  if (cardKind === "crt") return "PIP_BOY";
+  if (cardKind === "gloss") return "FRUTIGER_AERO";
+  if (cardKind === "cap") return "LCARS_SPLIT_FRAME";
+  if (cardKind === "flat") return "TOP_PIVOT";
+  if (cardKind === "quiet") return "BOTTOM_EDITORIAL";
+  if (cardKind === "rule") return "SWISS_GRID";
+  if (cardKind === "chamfer") return "CYBERPUNK";
+  if (cardKind === "bevel") {
+    return LK?.head === "titlebar" || V?.rp === "0px" || V?.rs === "0px"
+      ? "WIN95_CLASSIC"
+      : "SKEUOMORPH";
+  }
+  if (cardKind === "soft") return "BOTTOM_DOCK";
+  return "BOTTOM_TERMINAL";
+}
+
+function compactPadValue(pad) {
+  if (typeof pad === "number")
+    return Math.max(0, Math.round(pad * 0.75)) + "px";
+  if (typeof pad === "string") {
+    const m = pad.trim().match(/^(\d+(?:\.\d+)?)px$/);
+    if (m) {
+      const px = parseFloat(m[1]);
+      return Math.max(0, Math.round(px * 0.75)) + "px";
+    }
+  }
+  return pad;
+}
+
+export function cardLooks(V, pad, layoutIdOrOptions = {}) {
+  const opts =
+    typeof layoutIdOrOptions === "string"
+      ? { layoutId: layoutIdOrOptions }
+      : layoutIdOrOptions || {};
+  const { layoutId, highContrast = false, allowOnTonal = false } = opts;
   const surfC = V.surfaceContainer || V.surf;
   const surfLow = V.surfaceContainerLow || V.surf;
-  const isSharpBevel = V.rp === "0px" || V.rs === "0px";
+  const surfLowest = V.surfaceContainerLowest || V.bg || surfC;
+  const resolvedId = layoutId || V?.layoutId;
+  const profile = resolvedId ? CHROME_PROFILES[resolvedId] : null;
+  const isWinamp = profile === "WINAMP_CLASSIC";
+  const isSharpBevel = !isWinamp && (V.rp === "0px" || V.rs === "0px");
+  const isStargate = profile === "STARGATE_COMMAND";
+  const isCompact = profile === "COMPACT_DOCK";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isPspXmb = profile === "PSP_XMB";
   const chamferBorderWidth = `${resolveHighContrastHairlineWidth(
     highContrast,
     1
@@ -204,26 +279,87 @@ export function cardLooks(V, pad, options = {}) {
     backdropFilter: "blur(16px) saturate(160%)",
     WebkitBackdropFilter: "blur(16px) saturate(160%)",
   };
-  return {
-    box: {
-      ...fullBorder("1px", V.outv),
-      borderRadius: V.rs || V.rp,
-      background: surfC,
-      padding: pad,
-    },
-    crt: {
-      ...fullBorder("1px", V.outv),
-      borderRadius: V.rs || V.rp,
-      background: surfC,
-      padding: pad,
-    },
-    flat: {
-      ...sideBorder("Left", "4px", V.pri || "transparent"),
-      borderRadius: "0px",
-      background: surfLow,
-      padding: pad,
-    },
-    bevel: isSharpBevel
+
+  const softBase = {
+    ...fullBorder("1px", V.outv || "rgba(255,255,255,0.16)"),
+    borderRadius: V.rp || "14px",
+    backgroundColor: surfLow,
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 45%, rgba(0,0,0,.04) 100%)",
+    padding: pad,
+    boxShadow:
+      "0 4px 14px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22)",
+    backdropFilter: "blur(10px) saturate(125%)",
+    WebkitBackdropFilter: "blur(10px) saturate(125%)",
+  };
+
+  const soft = isOrbital
+    ? {
+        ...fullBorder("1px", V.pri || V.outv),
+        borderRadius: V.rp || "20px",
+        backgroundColor: surfLow,
+        backgroundImage:
+          "linear-gradient(165deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 55%, rgba(0,0,0,.08) 100%)",
+        padding: pad,
+        boxShadow:
+          "0 8px 24px rgba(0,0,0,.28), inset 0 1px 0 " +
+          (V.pri || "rgba(255,255,255,.35)"),
+        backdropFilter: "blur(14px) saturate(140%)",
+        WebkitBackdropFilter: "blur(14px) saturate(140%)",
+      }
+    : isMacAqua
+      ? {
+          ...fullBorder("1px", V.outv || "rgba(0,0,0,0.22)"),
+          borderRadius: V.rp || "10px",
+          backgroundColor: surfC,
+          backgroundImage:
+            "repeating-linear-gradient(180deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.04) 1px 2px)",
+          padding: pad,
+          boxShadow:
+            "0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.10)",
+        }
+      : isPspXmb
+        ? {
+            ...fullBorder("1px", V.outv || "rgba(255,255,255,0.22)"),
+            borderRadius: V.rp || "14px",
+            backgroundColor: surfLow,
+            backgroundImage:
+              "linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 48%, rgba(255,255,255,.10) 100%)",
+            padding: pad,
+            boxShadow:
+              "0 4px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+            backdropFilter: "blur(12px) saturate(135%)",
+            WebkitBackdropFilter: "blur(12px) saturate(135%)",
+          }
+        : softBase;
+
+  const box = isCompact
+    ? {
+        ...fullBorder("1px", V.outv),
+        borderRadius: V.rs || "4px",
+        background: surfC,
+        padding: compactPadValue(pad),
+        boxShadow: "inset 2px 0 0 " + (V.pri || V.outv),
+      }
+    : {
+        ...fullBorder("1px", V.outv),
+        borderRadius: V.rs || V.rp,
+        background: surfC,
+        padding: pad,
+      };
+
+  const bevel = isWinamp
+    ? {
+        ...fullBorder("1px", V.outv || "rgba(255,255,255,0.20)"),
+        borderRadius: "2px",
+        backgroundColor: surfLowest,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(0,0,0,.16) 100%)",
+        padding: pad,
+        boxShadow:
+          "inset 0 2px 4px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.18), 0 1px 0 rgba(255,255,255,.12)",
+      }
+    : isSharpBevel
       ? {
           ...retroBevelRaised(),
           borderRadius: "0px",
@@ -239,7 +375,44 @@ export function cardLooks(V, pad, options = {}) {
           padding: pad,
           boxShadow:
             "0 2px 5px rgba(0,0,0,.32), 0 1px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.24)",
-        },
+        };
+
+  const chamfer = isStargate
+    ? {
+        ...fullBorder(chamferBorderWidth, V.pri || V.outv),
+        borderRadius: "0px",
+        backgroundColor: surfC,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.10) 100%)",
+        padding: pad,
+        clipPath:
+          "polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)",
+        boxShadow: "inset 0 2px 0 " + (V.pri || V.outv),
+      }
+    : {
+        ...fullBorder(chamferBorderWidth, V.pri || V.outv),
+        borderRadius: "0px",
+        background: surfC,
+        padding: pad,
+        clipPath:
+          "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+      };
+
+  return {
+    box,
+    crt: {
+      ...fullBorder("1px", V.outv),
+      borderRadius: V.rs || V.rp,
+      background: surfC,
+      padding: pad,
+    },
+    flat: {
+      ...sideBorder("Left", "4px", V.pri || "transparent"),
+      borderRadius: "0px",
+      background: surfLow,
+      padding: pad,
+    },
+    bevel,
     gloss: {
       ...fullBorder("1px", V.outv || "rgba(255,255,255,0.28)"),
       borderRadius: V.rp,
@@ -253,7 +426,7 @@ export function cardLooks(V, pad, options = {}) {
       WebkitBackdropFilter: "blur(6px) saturate(130%)",
     },
     frosted,
-    soft: frosted,
+    soft,
     rule: {
       ...sideBorder("Top", "1px", V.outv),
       borderRadius: "0px",
@@ -281,19 +454,60 @@ export function cardLooks(V, pad, options = {}) {
       padding: pad,
       boxShadow: "0 2px 8px rgba(0,0,0,.18)",
     },
-    chamfer: {
-      ...fullBorder(chamferBorderWidth, V.pri || V.outv),
-      borderRadius: "0px",
-      background: surfC,
-      padding: pad,
-      clipPath:
-        "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
-    },
+    chamfer,
   };
 }
 
-export function cardAccentStyle(cardKind, V, accent) {
+export function cardAccentStyle(cardKind, V, accent, layoutId) {
   if (!accent) return null;
+  const resolvedId = layoutId || V?.layoutId;
+  const profile = resolvedId ? CHROME_PROFILES[resolvedId] : null;
+  if (profile === "WINAMP_CLASSIC") {
+    return {
+      borderTopColor: accent,
+      borderRightColor: accent,
+      borderBottomColor: accent,
+      borderLeftColor: accent,
+      boxShadow:
+        "inset 3px 0 0 " +
+        accent +
+        ", inset 0 2px 4px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.18)",
+    };
+  }
+  if (profile === "MAC_AQUA") {
+    return {
+      boxShadow:
+        "inset 4px 0 0 " +
+        accent +
+        ", 0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.55)",
+    };
+  }
+  if (profile === "ORBITAL_HUD") {
+    return {
+      borderTopColor: accent,
+      borderRightColor: accent,
+      borderBottomColor: accent,
+      borderLeftColor: accent,
+      boxShadow: "inset 0 2px 0 " + accent + ", 0 8px 24px rgba(0,0,0,.28)",
+    };
+  }
+  if (profile === "PSP_XMB") {
+    return {
+      boxShadow:
+        "inset 4px 0 0 " +
+        accent +
+        ", 0 4px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+    };
+  }
+  if (profile === "COMPACT_DOCK") {
+    return {
+      borderTopColor: accent,
+      borderRightColor: accent,
+      borderBottomColor: accent,
+      borderLeftColor: accent,
+      boxShadow: "inset 2px 0 0 " + accent,
+    };
+  }
   if (cardKind === "box" || cardKind === "crt" || cardKind === "chamfer")
     return {
       borderTopColor: accent,
@@ -323,6 +537,13 @@ export function cardAccentStyle(cardKind, V, accent) {
         accent +
         ", 0 4px 14px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.55)",
     };
+  if (cardKind === "soft")
+    return {
+      boxShadow:
+        "inset 3px 0 0 " +
+        accent +
+        ", 0 4px 14px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22)",
+    };
   return {
     boxShadow:
       "inset 4px 0 0 " +
@@ -345,9 +566,9 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
     hasExplicitBorder = false,
   } = opts;
   const cardKind = LK?.card || "box";
-  const looks = cardLooks(V, pad, { highContrast, allowOnTonal });
+  const looks = cardLooks(V, pad, { layoutId, highContrast, allowOnTonal });
   const base = looks[cardKind] || looks.box;
-  const acc = cardAccentStyle(cardKind, V, accent);
+  const acc = cardAccentStyle(cardKind, V, accent, layoutId);
   const resolved = { ...base, ...acc };
   if (!useDefaultBorder) {
     const brutalistPolicy = resolveBrutalistBorderPolicy({
@@ -363,24 +584,64 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
   return resolved;
 }
 
-export function actionButtonStyle(V, font, a, cardKind) {
+export function actionButtonStyle(
+  V,
+  font,
+  a,
+  cardKind,
+  layoutId,
+  options = {}
+) {
+  const resolvedLayoutId = layoutId || V?.layoutId;
+  const profile = resolvedLayoutId ? CHROME_PROFILES[resolvedLayoutId] : null;
+  const isWinamp = profile === "WINAMP_CLASSIC";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isStargate = profile === "STARGATE_COMMAND";
+  const isCompact = profile === "COMPACT_DOCK";
+  const isPspXmb = profile === "PSP_XMB";
+  const isCyberpunk =
+    profile === "CYBERPUNK" || (!profile && cardKind === "chamfer");
+  const highContrast = Boolean(options?.highContrast || a?.highContrast);
   const isSharp = V.rs === "0px";
-  const isSharpBevel = cardKind === "bevel" && isSharp;
-  const isBevel = cardKind === "bevel" && !isSharp;
+  const isSharpBevel = !isWinamp && cardKind === "bevel" && isSharp;
+  const isBevel = !isWinamp && cardKind === "bevel" && !isSharp;
   const isGloss = cardKind === "gloss";
-  const isPill = V.rs === "999px";
+  const isPill = V.rs === "999px" || isMacAqua || isOrbital;
   const isFlat = cardKind === "flat";
+  const cyberpunkBorderWidth = `${resolveHighContrastHairlineWidth(
+    highContrast,
+    1
+  )}px`;
   const borderStyle = isSharpBevel
     ? retroBevelRaised()
     : isFlat
       ? { borderWidth: 0, borderStyle: "none", borderColor: "transparent" }
-      : { borderWidth: "1px", borderStyle: "solid", borderColor: V.outv };
+      : isCyberpunk
+        ? {
+            borderWidth: cyberpunkBorderWidth,
+            borderStyle: "solid",
+            borderColor: V.pri || V.outv,
+          }
+        : {
+            borderWidth: "1px",
+            borderStyle: "solid",
+            borderColor: isStargate ? V.pri || V.outv : V.outv,
+          };
   const base = {
     flex: 1,
     height: "44px",
     minHeight: "44px",
     ...borderStyle,
-    borderRadius: isSharpBevel ? "0px" : V.rs,
+    borderRadius: isWinamp
+      ? "2px"
+      : isMacAqua
+        ? "999px"
+        : isPspXmb
+          ? V.rs || "12px"
+          : isSharpBevel || isCyberpunk
+            ? "0px"
+            : V.rs,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -389,25 +650,60 @@ export function actionButtonStyle(V, font, a, cardKind) {
     fontWeight: "700",
     lineHeight: "1",
     fontFamily: font,
-    letterSpacing: isPill ? ".18em" : isSharp ? ".08em" : ".14em",
-    textTransform: isPill || isSharp ? "uppercase" : "none",
+    letterSpacing: isCompact
+      ? ".06em"
+      : isCyberpunk
+        ? ".16em"
+        : isPill
+          ? ".18em"
+          : isSharp
+            ? ".08em"
+            : ".14em",
+    textTransform:
+      isPill || isSharp || isStargate || isWinamp || isCyberpunk
+        ? "uppercase"
+        : "none",
     color: V.ink,
     cursor: "pointer",
-    ...(isBevel
+    ...(isWinamp
       ? {
           backgroundImage:
-            "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+            "linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.22) 100%)",
           boxShadow:
-            "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+            "inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.65)",
         }
-      : isGloss
+      : isMacAqua
         ? {
             backgroundImage:
-              "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+              "linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.10) 48%, rgba(0,0,0,.08) 100%)",
             boxShadow:
-              "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+              "0 2px 6px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.70)",
           }
-        : null),
+        : isStargate
+          ? {
+              clipPath:
+                "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)",
+            }
+          : isCyberpunk
+            ? {
+                clipPath:
+                  "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))",
+              }
+            : isBevel
+              ? {
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+                  boxShadow:
+                    "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+                }
+              : isGloss
+                ? {
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%, rgba(0,0,0,.06) 100%)",
+                    boxShadow:
+                      "0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.60)",
+                  }
+                : null),
   };
   if (a.primary)
     return {
@@ -506,16 +802,26 @@ export function segOnLooks(V) {
 export function bottomTabBarStyle(V, LK, layoutId) {
   const cardKind = LK?.card || "box";
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
-  const isCrt = cardKind === "crt";
-  const isTitlebarBevel = cardKind === "bevel" && LK?.head === "titlebar";
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isCrt = profile === "PIP_BOY" || cardKind === "crt";
+  const isTitlebarBevel =
+    profile === "WIN95_CLASSIC" ||
+    (cardKind === "bevel" && LK?.head === "titlebar");
+  const isWinamp = profile === "WINAMP_CLASSIC";
   const isFrosted =
+    profile === "LIQUID_GLASS" ||
     cardKind === "frosted" ||
-    cardKind === "soft" ||
     (!LK?.card && resolvedLayoutId === "modern_glass");
+  const isPolished = profile === "BOTTOM_DOCK";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isCompact = profile === "COMPACT_DOCK";
   const isTonal =
-    cardKind === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
-  const isBevel = cardKind === "bevel" && !isTitlebarBevel;
-  const isGloss = cardKind === "gloss";
+    profile === "M3_EXPRESSIVE" ||
+    cardKind === "tonal" ||
+    (!LK?.card && resolvedLayoutId === "material3");
+  const isBevel = !isWinamp && !isTitlebarBevel && cardKind === "bevel";
+  const isGloss = profile === "FRUTIGER_AERO" || cardKind === "gloss";
 
   const base = {
     flex: "none",
@@ -538,6 +844,93 @@ export function bottomTabBarStyle(V, LK, layoutId) {
       WebkitBackdropFilter: "blur(20px)",
       boxShadow:
         "0 6px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.30)",
+    };
+  }
+  if (isPolished) {
+    return {
+      ...base,
+      gap: "4px",
+      borderTop: "1px solid " + V.outv,
+      borderLeft: "1px solid " + V.outv,
+      borderRight: "1px solid " + V.outv,
+      borderRadius: "18px 18px 0 0",
+      margin: "0 8px",
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.04) 100%)",
+      paddingTop: "6px",
+      paddingRight: "6px",
+      paddingLeft: "6px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      backdropFilter: "blur(12px) saturate(130%)",
+      WebkitBackdropFilter: "blur(12px) saturate(130%)",
+      boxShadow:
+        "0 -4px 16px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.24)",
+    };
+  }
+  if (isOrbital) {
+    return {
+      ...base,
+      gap: "6px",
+      border: "1px solid " + (V.pri || V.outv),
+      borderRadius: "24px",
+      margin: "0 14px 10px",
+      backgroundImage:
+        "linear-gradient(165deg, rgba(255,255,255,.12) 0%, rgba(0,0,0,.08) 100%)",
+      paddingTop: "6px",
+      paddingRight: "8px",
+      paddingLeft: "8px",
+      paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
+      backdropFilter: "blur(14px) saturate(145%)",
+      WebkitBackdropFilter: "blur(14px) saturate(145%)",
+      boxShadow:
+        "0 8px 24px rgba(0,0,0,.30), inset 0 1px 0 " +
+        (V.pri || "rgba(255,255,255,.35)"),
+    };
+  }
+  if (isMacAqua) {
+    return {
+      ...base,
+      gap: "6px",
+      borderTop: "1px solid " + V.outv,
+      borderLeft: "1px solid " + V.outv,
+      borderRight: "1px solid " + V.outv,
+      borderRadius: "14px 14px 0 0",
+      backgroundColor: V.surfaceContainer || V.surf,
+      backgroundImage:
+        "repeating-linear-gradient(180deg, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.04) 1px 2px)",
+      paddingTop: "6px",
+      paddingRight: "8px",
+      paddingLeft: "8px",
+      paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+      boxShadow:
+        "inset 0 1px 0 rgba(255,255,255,.52), 0 -3px 10px rgba(0,0,0,.16)",
+    };
+  }
+  if (isWinamp) {
+    return {
+      ...base,
+      gap: "3px",
+      backgroundColor: V.surfaceContainerLowest || V.bg || V.surf2 || V.surf,
+      borderTop: "2px solid " + V.outv,
+      backgroundImage:
+        "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.28) 100%)",
+      paddingTop: "5px",
+      paddingRight: "6px",
+      paddingLeft: "6px",
+      paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
+      boxShadow:
+        "inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 4px rgba(0,0,0,.65)",
+    };
+  }
+  if (isCompact) {
+    return {
+      ...base,
+      gap: "2px",
+      borderTop: "2px solid " + V.outv,
+      paddingTop: "4px",
+      paddingRight: "4px",
+      paddingLeft: "4px",
+      paddingBottom: "calc(6px + env(safe-area-inset-bottom, 0px))",
     };
   }
   if (isCrt) {
@@ -621,16 +1014,26 @@ export function bottomTabBarStyle(V, LK, layoutId) {
 export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
   const cardKind = LK?.card || "box";
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
-  const isCrt = cardKind === "crt";
-  const isTitlebarBevel = cardKind === "bevel" && LK?.head === "titlebar";
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isCrt = profile === "PIP_BOY" || cardKind === "crt";
+  const isTitlebarBevel =
+    profile === "WIN95_CLASSIC" ||
+    (cardKind === "bevel" && LK?.head === "titlebar");
+  const isWinamp = profile === "WINAMP_CLASSIC";
   const isFrosted =
+    profile === "LIQUID_GLASS" ||
     cardKind === "frosted" ||
-    cardKind === "soft" ||
     (!LK?.card && resolvedLayoutId === "modern_glass");
+  const isPolished = profile === "BOTTOM_DOCK";
+  const isOrbital = profile === "ORBITAL_HUD";
+  const isMacAqua = profile === "MAC_AQUA";
+  const isCompact = profile === "COMPACT_DOCK";
   const isTonal =
-    cardKind === "tonal" || (!LK?.card && resolvedLayoutId === "material3");
-  const isBevel = cardKind === "bevel" && !isTitlebarBevel;
-  const isGloss = cardKind === "gloss";
+    profile === "M3_EXPRESSIVE" ||
+    cardKind === "tonal" ||
+    (!LK?.card && resolvedLayoutId === "material3");
+  const isBevel = !isWinamp && !isTitlebarBevel && cardKind === "bevel";
+  const isGloss = profile === "FRUTIGER_AERO" || cardKind === "gloss";
 
   const base = {
     flex: 1,
@@ -646,6 +1049,72 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
     position: "relative",
   };
 
+  if (isPolished) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "12px",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 -2px 0 " + V.pri : undefined,
+    };
+  }
+  if (isOrbital) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "999px",
+      border: active ? "1px solid " + V.pri : "1px solid transparent",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 1px 0 " + V.pri : undefined,
+    };
+  }
+  if (isMacAqua) {
+    return {
+      ...base,
+      padding: "8px 4px",
+      borderRadius: "999px",
+      border: active ? "1px solid " + V.pri : "1px solid transparent",
+      backgroundColor: active ? V.priC : "transparent",
+      backgroundImage: active
+        ? "linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.08) 50%, rgba(0,0,0,.10) 100%)"
+        : undefined,
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active
+        ? "inset 0 1px 0 rgba(255,255,255,.65), 0 2px 6px rgba(0,0,0,.20)"
+        : undefined,
+    };
+  }
+  if (isWinamp) {
+    return {
+      ...base,
+      minHeight: "56px",
+      padding: "6px 4px",
+      borderRadius: "2px",
+      border: "1px solid " + (active ? V.pri : V.outv),
+      backgroundColor: active ? V.priC : V.surf,
+      backgroundImage: active
+        ? "linear-gradient(180deg, rgba(0,0,0,.22) 0%, rgba(255,255,255,.06) 100%)"
+        : "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.20) 100%)",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active
+        ? "inset 0 3px 0 " + V.pri + ", inset 0 2px 5px rgba(0,0,0,.55)"
+        : "inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.55)",
+    };
+  }
+  if (isCompact) {
+    return {
+      ...base,
+      minHeight: "52px",
+      padding: "4px 2px",
+      gap: "2px",
+      borderRadius: V.rs || "4px",
+      background: active ? V.priC : "transparent",
+      color: active ? V.onpriC : V.ink2,
+      boxShadow: active ? "inset 0 2px 0 " + V.pri : undefined,
+    };
+  }
   if (isCrt) {
     return {
       ...base,
@@ -737,15 +1206,101 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     isSweepDesk = false,
     isStargateDesk = false,
     layoutId,
+    highContrast = false,
   } = options;
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
   const isStargate =
-    !isSweepDesk && (isStargateDesk || resolvedLayoutId === "stargate");
+    !isSweepDesk && (isStargateDesk || profile === "STARGATE_COMMAND");
+  const isLcarsSweep =
+    !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
+
+  if (isStargate) {
+    const cut = isShaded ? "6px" : "12px";
+    return {
+      border: "2px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: "0px",
+      clipPath: `polygon(${cut} 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% calc(100% - ${cut}), calc(100% - ${cut}) 100%, ${cut} 100%, 0 calc(100% - ${cut}), 0 ${cut})`,
+      boxShadow: isActive
+        ? "0 12px 32px rgba(0,0,0,.55), inset 0 2px 0 " + V.pri
+        : "0 4px 14px rgba(0,0,0,.35)",
+    };
+  }
+  if (profile === "CYBERPUNK") {
+    const cut = isShaded ? "4px" : "8px";
+    const borderWidth = resolveHighContrastHairlineWidth(highContrast, 1);
+    return {
+      border: `${borderWidth}px solid ${isActive ? V.pri : V.outv}`,
+      borderRadius: "0px",
+      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
+      boxShadow: isActive ? "inset 0 1px 0 " + (V.pri || V.outv) : "none",
+    };
+  }
+  if (profile === "WINAMP_CLASSIC") {
+    return {
+      border: "2px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: "2px",
+      boxShadow: isActive
+        ? "0 10px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.70)"
+        : "0 4px 14px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.60)",
+    };
+  }
+  if (profile === "PSP_XMB") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? V.rs || "10px" : V.rp || "14px",
+      backdropFilter: "blur(12px) saturate(135%)",
+      WebkitBackdropFilter: "blur(12px) saturate(135%)",
+      boxShadow: isActive
+        ? "0 14px 36px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.32)"
+        : "0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22)",
+    };
+  }
+  if (profile === "MAC_AQUA") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? "8px" : V.rp || "10px",
+      boxShadow: isActive
+        ? "0 16px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.55)"
+        : "0 6px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.40)",
+    };
+  }
+  if (profile === "ORBITAL_HUD") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? "16px" : V.rp || "20px",
+      backdropFilter: "blur(14px) saturate(145%)",
+      WebkitBackdropFilter: "blur(14px) saturate(145%)",
+      boxShadow: isActive
+        ? "0 16px 42px rgba(0,0,0,.52), inset 0 1px 0 " + V.pri
+        : "0 6px 20px rgba(0,0,0,.30)",
+    };
+  }
+  if (profile === "BOTTOM_DOCK") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: isShaded ? V.rs || "10px" : V.rp || "14px",
+      backdropFilter: "blur(10px) saturate(125%)",
+      WebkitBackdropFilter: "blur(10px) saturate(125%)",
+      boxShadow: isActive
+        ? "0 14px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.24)"
+        : "0 5px 16px rgba(0,0,0,.24)",
+    };
+  }
+  if (profile === "COMPACT_DOCK") {
+    return {
+      border: "1px solid " + (isActive ? V.pri : V.outv),
+      borderRadius: V.rs || "4px",
+      boxShadow: isActive
+        ? "0 8px 22px rgba(0,0,0,.45), inset 2px 0 0 " + V.pri
+        : "0 3px 10px rgba(0,0,0,.28)",
+    };
+  }
   const shadowPolicy =
     LK?.shadowPolicy ||
     (LK?.head === "titlebar"
       ? "bevel"
-      : isSweepDesk ||
+      : isLcarsSweep ||
           resolvedLayoutId === "brutalist" ||
           resolvedLayoutId === "metro" ||
           resolvedLayoutId === "lcars"
@@ -769,20 +1324,11 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
         ? "0 18px 48px rgba(0,0,0,.65)"
         : "0 6px 18px rgba(0,0,0,.34)";
 
-  if (isStargate) {
-    const cut = isShaded ? "6px" : "10px";
-    return {
-      border: "1px solid " + (isActive ? V.pri : V.outv),
-      borderRadius: "0px",
-      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
-      boxShadow,
-    };
-  }
-
   return {
     border:
-      (isSweepDesk ? "2px solid " : "1px solid ") + (isActive ? V.pri : V.outv),
-    borderRadius: isSweepDesk
+      (isLcarsSweep ? "2px solid " : "1px solid ") +
+      (isActive ? V.pri : V.outv),
+    borderRadius: isLcarsSweep
       ? isShaded
         ? "22px"
         : "22px 22px 14px 14px"
@@ -798,9 +1344,824 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
 export const navActive = (screen, id) =>
   screen === id || (id === "Settings" && screen === "Cache");
 
+function tokenOf(V, key, fallback) {
+  return (V && V[key]) || fallback;
+}
+
+// ---------------------------------------------------------------------------
+// Canonical Chrome Enum Style Builders (docs/skin-contracts.v1.json)
+//   - SliderTrackStyle:  7 values
+//   - LoginHeaderStyle: 22 values
+//   - PreviewCardChrome: 15 values
+// ---------------------------------------------------------------------------
+
+export const SLIDER_TRACK_STYLE_BUILDERS = Object.freeze({
+  ROUNDED: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "8px",
+    "--lp-slider-track-radius": "999px",
+    "--lp-slider-track-bg": tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)"),
+    "--lp-slider-track-border": `1px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    "--lp-slider-thumb-size": "20px",
+    "--lp-slider-thumb-radius": "999px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `2px solid ${tokenOf(
+      V,
+      "onpri",
+      "var(--ktheme-onpri, #0a1112)"
+    )}`,
+  }),
+  SHARP: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "6px",
+    "--lp-slider-track-radius": "0px",
+    "--lp-slider-track-bg": tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)"),
+    "--lp-slider-track-border": `1px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    "--lp-slider-thumb-size": "18px",
+    "--lp-slider-thumb-radius": "0px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `2px solid ${tokenOf(
+      V,
+      "ink",
+      "var(--ktheme-ink, #d7f5e6)"
+    )}`,
+  }),
+  HAIRLINE: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "2px",
+    "--lp-slider-track-radius": "0px",
+    "--lp-slider-track-bg": tokenOf(V, "outv", "var(--ktheme-outv, #365047)"),
+    "--lp-slider-track-border": "none",
+    "--lp-slider-thumb-size": "16px",
+    "--lp-slider-thumb-radius": "0px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `1px solid ${tokenOf(
+      V,
+      "bg",
+      "var(--ktheme-bg, #0a1112)"
+    )}`,
+  }),
+  TACTILE_GROOVE: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "10px",
+    "--lp-slider-track-radius": "2px",
+    "--lp-slider-track-bg": tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)"),
+    "--lp-slider-track-border": `2px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    "--lp-slider-thumb-size": "20px",
+    "--lp-slider-thumb-radius": "2px",
+    "--lp-slider-thumb-bg": tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    "--lp-slider-thumb-border": `2px solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #6cff9a)"
+    )}`,
+  }),
+  CHAMFERED: (V) => ({
+    accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-track-height": "8px",
+    "--lp-slider-track-radius": "0px",
+    "--lp-slider-track-bg": tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)"),
+    "--lp-slider-track-border": `1px solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #6cff9a)"
+    )}`,
+    "--lp-slider-thumb-size": "20px",
+    "--lp-slider-thumb-radius": "0px",
+    "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    "--lp-slider-thumb-border": `1px solid ${tokenOf(
+      V,
+      "onpri",
+      "var(--ktheme-onpri, #0a1112)"
+    )}`,
+  }),
+  SEGMENTED_BLOCKS: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return {
+      accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+      "--lp-slider-track-height": "10px",
+      "--lp-slider-track-radius": "2px",
+      "--lp-slider-track-bg": `repeating-linear-gradient(90deg, ${surf2} 0 10px, ${outv} 10px 12px)`,
+      "--lp-slider-track-border": `1px solid ${outv}`,
+      "--lp-slider-thumb-size": "18px",
+      "--lp-slider-thumb-radius": "2px",
+      "--lp-slider-thumb-bg": tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+      "--lp-slider-thumb-border": `2px solid ${tokenOf(
+        V,
+        "bg",
+        "var(--ktheme-bg, #0a1112)"
+      )}`,
+    };
+  },
+  SEGMENTED_PILLS: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return {
+      accentColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+      "--lp-slider-track-height": "10px",
+      "--lp-slider-track-radius": "999px",
+      "--lp-slider-track-bg": `repeating-linear-gradient(90deg, ${surf2} 0 14px, ${outv} 14px 16px)`,
+      "--lp-slider-track-border": `1px solid ${outv}`,
+      "--lp-slider-thumb-size": "20px",
+      "--lp-slider-thumb-radius": "999px",
+      "--lp-slider-thumb-bg": tokenOf(
+        V,
+        "sec2",
+        tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+      ),
+      "--lp-slider-thumb-border": `2px solid ${tokenOf(
+        V,
+        "bg",
+        "var(--ktheme-bg, #0a1112)"
+      )}`,
+    };
+  },
+});
+
+export function sliderTrackStyle(styleName, V = {}, options = {}) {
+  const key = Object.prototype.hasOwnProperty.call(
+    SLIDER_TRACK_STYLE_BUILDERS,
+    styleName
+  )
+    ? styleName
+    : "ROUNDED";
+  const minHeight = options.device === "desk" ? "24px" : "44px";
+  return {
+    ...SLIDER_TRACK_STYLE_BUILDERS[key](V),
+    minHeight,
+    cursor: "pointer",
+  };
+}
+
+function makeLoginHeader(containerStyle, fadeStyle) {
+  return {
+    hidden: false,
+    containerStyle: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: 0,
+      pointerEvents: "none",
+      ...containerStyle,
+    },
+    fadeStyle: fadeStyle || null,
+  };
+}
+
+export const LOGIN_HEADER_STYLE_BUILDERS = Object.freeze({
+  NONE: () => ({
+    hidden: true,
+    containerStyle: { display: "none" },
+    fadeStyle: null,
+  }),
+  LCARS_ELBOW: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #ff9900)");
+    const sec2 = tokenOf(V, "sec2", pri);
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #000000)");
+    return makeLoginHeader(
+      {
+        height: "52px",
+        background: `linear-gradient(90deg, ${pri} 0 42%, ${bg} 42% 45%, ${sec2} 45% 82%, ${bg} 82% 85%, ${pri} 85% 100%)`,
+        borderBottomLeftRadius: "28px",
+        borderBottom: `6px solid ${bg}`,
+      },
+      null
+    );
+  },
+  EDITORIAL_RULES: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    return makeLoginHeader(
+      {
+        height: "64px",
+        background: surf,
+        borderTop: `3px solid ${outv}`,
+        borderBottom: `1px solid ${outv}`,
+        boxShadow: `inset 0 -4px 0 ${tokenOf(
+          V,
+          "bg",
+          "var(--ktheme-bg, #0a1112)"
+        )}, inset 0 -5px 0 ${outv}`,
+      },
+      null
+    );
+  },
+  TERMINAL_BANNER: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    return makeLoginHeader(
+      {
+        height: "84px",
+        background: `repeating-linear-gradient(0deg, ${surf} 0 3px, ${surf2} 3px 6px)`,
+        borderBottom: `2px solid ${pri}`,
+      },
+      {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        height: "110px",
+        pointerEvents: "none",
+        background: `linear-gradient(180deg, transparent 0%, ${bg} 92%)`,
+      }
+    );
+  },
+  ORBITAL_BEACON: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    return makeLoginHeader(
+      {
+        height: "96px",
+        background: `radial-gradient(ellipse at 50% 0%, ${pri} 0%, ${surf} 48%, ${bg} 100%)`,
+        opacity: 0.45,
+      },
+      {
+        position: "absolute",
+        left: "24%",
+        right: "24%",
+        top: "10px",
+        height: "4px",
+        borderRadius: "999px",
+        pointerEvents: "none",
+        background: pri,
+      }
+    );
+  },
+  PIP_BOY_CONSOLE: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "72px",
+        background: `repeating-linear-gradient(0deg, ${surf} 0 2px, ${surf2} 2px 4px)`,
+        borderBottom: `2px solid ${pri}`,
+        boxShadow: `inset 0 0 0 2px ${outv}`,
+      },
+      null
+    );
+  },
+  STARGATE_CHEVRONS: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "68px",
+        background: `linear-gradient(90deg, ${surf2} 0%, ${pri} 50%, ${surf2} 100%)`,
+        opacity: 0.35,
+        clipPath: "polygon(0 0, 100% 0, 96% 100%, 4% 100%)",
+        borderBottom: `2px solid ${outv}`,
+      },
+      null
+    );
+  },
+  LIQUID_GLASS_PILL: (V) => {
+    const surfLow = tokenOf(
+      V,
+      "surfaceContainerLow",
+      tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)")
+    );
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        left: "16px",
+        right: "16px",
+        top: "12px",
+        height: "52px",
+        borderRadius: "999px",
+        backgroundColor: surfLow,
+        border: `1px solid ${outv}`,
+        boxShadow:
+          "0 6px 20px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+        backdropFilter: "blur(16px) saturate(160%)",
+        WebkitBackdropFilter: "blur(16px) saturate(160%)",
+      },
+      null
+    );
+  },
+  M3_EXPRESSIVE_PILL: (V) => {
+    const priC = tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)");
+    return makeLoginHeader(
+      {
+        left: "16px",
+        right: "16px",
+        top: "12px",
+        height: "56px",
+        borderRadius: "28px",
+        background: priC,
+        opacity: 0.55,
+      },
+      null
+    );
+  },
+  WINAMP_DECK: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    return makeLoginHeader(
+      {
+        height: "44px",
+        background: `repeating-linear-gradient(180deg, ${surf2} 0 2px, ${surf} 2px 4px)`,
+        ...retroBevelRaised(),
+        borderBottomColor: pri,
+      },
+      null
+    );
+  },
+  WIN95_TITLEBAR: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #000080)");
+    const priC = tokenOf(V, "priC", "var(--ktheme-priC, #1084d0)");
+    return makeLoginHeader(
+      {
+        height: "36px",
+        background: `linear-gradient(90deg, ${pri} 0%, ${priC} 100%)`,
+        borderBottom: `2px solid ${RETRO_BEVEL_DARK}`,
+        boxShadow: `inset 0 1px 0 ${RETRO_BEVEL_LIGHT}`,
+      },
+      null
+    );
+  },
+  FRUTIGER_AERO_GLOSS: (V) => {
+    const surfLow = tokenOf(
+      V,
+      "surfaceContainerLow",
+      tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)")
+    );
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "88px",
+        backgroundColor: surfLow,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,0) 50%, rgba(0,0,0,.05) 100%)",
+        borderBottom: `1px solid ${outv}`,
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,.55)",
+      },
+      null
+    );
+  },
+  PSP_XMB_DOT: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const bg = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    return makeLoginHeader(
+      {
+        height: "80px",
+        background: `linear-gradient(180deg, ${surf} 0%, ${bg} 100%)`,
+      },
+      {
+        position: "absolute",
+        left: "20%",
+        right: "20%",
+        top: "26px",
+        height: "2px",
+        pointerEvents: "none",
+        background: `linear-gradient(90deg, transparent 0%, ${pri} 50%, transparent 100%)`,
+      }
+    );
+  },
+  MAC_AQUA_TITLEBAR: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #e8edf2)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #d4dde6)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #99a8b8)");
+    return makeLoginHeader(
+      {
+        height: "48px",
+        backgroundImage: `repeating-linear-gradient(180deg, ${surf} 0 2px, ${surf2} 2px 4px)`,
+        borderBottom: `1px solid ${outv}`,
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,.65)",
+      },
+      null
+    );
+  },
+  SWISS_GRID_RULE: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    return makeLoginHeader(
+      {
+        height: "48px",
+        background: "transparent",
+        borderBottom: `1px solid ${outv}`,
+      },
+      {
+        position: "absolute",
+        left: 0,
+        width: "34%",
+        top: 0,
+        height: "4px",
+        pointerEvents: "none",
+        background: pri,
+      }
+    );
+  },
+  BRUTALIST_BLOCK: (V) => {
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return makeLoginHeader(
+      {
+        height: "48px",
+        background: surf2,
+        borderBottom: `2px solid ${outv}`,
+        borderRadius: "0px",
+      },
+      null
+    );
+  },
+  SKEUOMORPH_BEZEL: (V) => {
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "64px",
+        backgroundColor: surf2,
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(0,0,0,.14) 100%)",
+        borderBottom: `1px solid ${outv}`,
+        boxShadow:
+          "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.28)",
+      },
+      null
+    );
+  },
+  CYBERPUNK_HUD: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return makeLoginHeader(
+      {
+        height: "64px",
+        background: `linear-gradient(135deg, ${surf2} 0 70%, ${pri} 70% 100%)`,
+        opacity: 0.32,
+        borderBottom: `2px solid ${pri}`,
+        clipPath:
+          "polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%)",
+      },
+      null
+    );
+  },
+  DOCK_PILL: (V) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        left: "20px",
+        right: "20px",
+        top: "10px",
+        height: "44px",
+        borderRadius: "22px",
+        background: surf,
+        border: `1px solid ${outv}`,
+        boxShadow: "0 4px 14px rgba(0,0,0,.18)",
+      },
+      null
+    );
+  },
+  COMPACT_STRIP: (V) => {
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "24px",
+        background: surf2,
+        borderBottom: `1px solid ${outv}`,
+      },
+      null
+    );
+  },
+  ART_DECO_RULE: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #d4af37)");
+    const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    return makeLoginHeader(
+      {
+        height: "54px",
+        background: "transparent",
+        borderTop: `2px solid ${pri}`,
+        borderBottom: `1px solid ${outv}`,
+      },
+      {
+        position: "absolute",
+        left: "28%",
+        right: "28%",
+        top: "8px",
+        height: "2px",
+        pointerEvents: "none",
+        background: pri,
+      }
+    );
+  },
+  METRO_PIVOT: (V) => {
+    const pri = tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)");
+    return makeLoginHeader(
+      {
+        height: "10px",
+        background: pri,
+        borderRadius: "0px",
+      },
+      null
+    );
+  },
+});
+
+export function loginHeaderStyle(styleName, V = {}, LK = {}) {
+  const key = Object.prototype.hasOwnProperty.call(
+    LOGIN_HEADER_STYLE_BUILDERS,
+    styleName
+  )
+    ? styleName
+    : "NONE";
+  return {
+    styleName: key,
+    ...LOGIN_HEADER_STYLE_BUILDERS[key](V, LK),
+  };
+}
+
+export const PREVIEW_CARD_CHROME_BUILDERS = Object.freeze({
+  STANDARD: (V, active) => ({
+    borderRadius: tokenOf(V, "rp", "var(--ktheme-rp, 12px)"),
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  LIQUID_GLASS: (V, active) => ({
+    borderRadius: "18px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(
+          V,
+          "surfaceContainerLow",
+          tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)")
+        ),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow:
+      "0 6px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.32)",
+    backdropFilter: "blur(14px) saturate(150%)",
+    WebkitBackdropFilter: "blur(14px) saturate(150%)",
+  }),
+  BEVEL_3D: (V, active) => ({
+    ...(active ? retroBevelInset() : retroBevelRaised()),
+    borderRadius: "0px",
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  FRUTIGER_AERO_GLOSS: (V, active) => ({
+    borderRadius: "16px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.06) 46%, rgba(255,255,255,0) 50%, rgba(0,0,0,.04) 100%)",
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow:
+      "0 4px 12px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.52)",
+  }),
+  SWISS_HAIRLINE: (V, active) => ({
+    borderRadius: "0px",
+    borderTop: `2px solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    borderRight: "none",
+    borderBottom: `1px solid ${tokenOf(
+      V,
+      "outv",
+      "var(--ktheme-outv, #365047)"
+    )}`,
+    borderLeft: "none",
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  ART_DECO_STEPPED: (V, active) => ({
+    borderRadius: "0px",
+    border: `${active ? "2px" : "1px"} solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #d4af37)"
+    )}`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: `inset 0 0 0 3px ${tokenOf(
+      V,
+      "bg",
+      "var(--ktheme-bg, #0a1112)"
+    )}, inset 0 0 0 4px ${tokenOf(V, "outv", "var(--ktheme-outv, #365047)")}`,
+  }),
+  BRUTALIST_FRAME: (V, active) => ({
+    borderRadius: "0px",
+    border: `2px solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)")
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: "none",
+  }),
+  SKEUOMORPH_TACTILE: (V, active) => ({
+    borderRadius: "12px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    backgroundImage:
+      "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.10) 100%)",
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow:
+      "0 2px 6px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.22)",
+  }),
+  CYBERPUNK_CHAMFER: (V, active) => ({
+    borderRadius: "0px",
+    border: `${active ? "2px" : "1px"} solid ${tokenOf(
+      V,
+      "pri",
+      "var(--ktheme-pri, #6cff9a)"
+    )}`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    clipPath:
+      "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
+  }),
+  STARGATE_COMMAND: (V, active) => ({
+    borderRadius: "2px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    borderLeftWidth: "4px",
+    borderLeftColor: tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)"),
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    clipPath: "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)",
+  }),
+  LCARS_CAP: (V, active) => ({
+    borderRadius: "0 20px 20px 0",
+    border: "none",
+    borderLeft: `10px solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #ff9900)")
+        : tokenOf(V, "sec2", tokenOf(V, "pri", "var(--ktheme-pri, #ff9900)"))
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+  }),
+  MAC_AQUA_PINSTRIPE: (V, active) => {
+    const surf = tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)");
+    const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
+    return {
+      borderRadius: "10px",
+      border: `${active ? "2px" : "1px"} solid ${
+        active
+          ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+          : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+      }`,
+      backgroundColor: active
+        ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+        : surf,
+      backgroundImage: active
+        ? undefined
+        : `repeating-linear-gradient(180deg, ${surf} 0 2px, ${surf2} 2px 4px)`,
+      color: active
+        ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+        : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,.45)",
+    };
+  },
+  CRT_TERMINAL: (V, active) => ({
+    borderRadius: "2px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: "inset 0 2px 6px rgba(0,0,0,.40)",
+  }),
+  METRO_FLAT: (V, active) => ({
+    borderRadius: "0px",
+    border: "none",
+    borderLeft: `4px solid ${tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")}`,
+    background: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    boxShadow: "none",
+  }),
+  PSP_XMB_FROSTED: (V, active) => ({
+    borderRadius: "14px",
+    border: `${active ? "2px" : "1px"} solid ${
+      active
+        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+    }`,
+    backgroundColor: active
+      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+    backgroundImage:
+      "linear-gradient(135deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 55%, rgba(255,255,255,.08) 100%)",
+    color: active
+      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+  }),
+});
+
+export function previewCardChromeStyle(chromeName, V = {}, active = false) {
+  const key = Object.prototype.hasOwnProperty.call(
+    PREVIEW_CARD_CHROME_BUILDERS,
+    chromeName
+  )
+    ? chromeName
+    : "STANDARD";
+  return PREVIEW_CARD_CHROME_BUILDERS[key](V, active);
+}
+
 // Attach to globalThis for browser script tag / x-dc inclusion
 if (typeof globalThis !== "undefined") {
   const api = {
+    CHROME_PROFILES,
+    resolveChromeProfile,
     sideBorder,
     fullBorder,
     noBorder,
@@ -823,6 +2184,12 @@ if (typeof globalThis !== "undefined") {
     bottomTabItemStyle,
     floaterWindowChromeStyle,
     navActive,
+    SLIDER_TRACK_STYLE_BUILDERS,
+    sliderTrackStyle,
+    LOGIN_HEADER_STYLE_BUILDERS,
+    loginHeaderStyle,
+    PREVIEW_CARD_CHROME_BUILDERS,
+    previewCardChromeStyle,
   };
   globalThis.LinkpointLook = api;
   if (typeof window !== "undefined") {

@@ -70,7 +70,7 @@ function renderFloaterWithLayout(layout, isActive, palette = "ink") {
   };
   const tokens = computeThemeTokens(state);
   const isRetroOs = layout === "retro_os";
-  const isSweepDesk = layout === "lcars" || tokens.t.nav === "SWEEP";
+  const isSweepDesk = layout === "lcars" || layout === "sweep";
   const actions = {
     flFocus: vi.fn(),
     flMove: vi.fn(),
@@ -89,8 +89,9 @@ function renderFloaterWithLayout(layout, isActive, palette = "ink") {
       zIndexOffset={isActive ? 1 : 0}
       rows={isActive ? null : [{ a: "Hello", b: "14:00" }]}
       titleBarHeight={isRetroOs ? 32 : 26}
-      isRetroOs={isRetroOs}
+      isTitlebarChrome={isRetroOs}
       isSweepDesk={isSweepDesk}
+      layoutId={layout}
       V={tokens.V}
       t={tokens.t}
       LK={tokens.LK}
@@ -184,11 +185,35 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         expect(expectedActive.background).toBe(tokens.V.priC);
         expect(expectedActive.color).toBe(tokens.V.onpriC);
         expect(activeTab.style.borderRadius).toBe("999px");
-      } else if (tokens.LK.card === "frosted" || tokens.LK.card === "soft") {
+      } else if (layout === "modern_glass") {
         expect(expectedBar.borderRadius).toBe("999px");
         expect(expectedBar.backdropFilter).toContain("blur(20px)");
         expect(nav.style.borderRadius).toBe("999px");
         expect(nav.style.backdropFilter).toContain("blur(20px)");
+      } else if (layout === "polished") {
+        expect(nav.getAttribute("data-chrome-profile")).toBe("BOTTOM_DOCK");
+        expect(expectedBar.borderRadius).toBe("18px 18px 0 0");
+        expect(expectedBar.backdropFilter).toContain("blur(12px)");
+        expect(expectedActive.borderRadius).toBe("12px");
+      } else if (layout === "orbital") {
+        expect(nav.getAttribute("data-chrome-profile")).toBe("ORBITAL_HUD");
+        expect(expectedBar.borderRadius).toBe("24px");
+        expect(expectedBar.backdropFilter).toContain("blur(14px)");
+        expect(expectedActive.borderRadius).toBe("999px");
+        expect(expectedActive.border).toContain("1px solid");
+      } else if (layout === "mac_aqua") {
+        expect(nav.getAttribute("data-chrome-profile")).toBe("MAC_AQUA");
+        expect(expectedBar.backgroundImage).toContain(
+          "repeating-linear-gradient"
+        );
+        expect(expectedBar.backdropFilter).toBeUndefined();
+        expect(expectedActive.borderRadius).toBe("999px");
+        expect(expectedActive.backgroundImage).toContain("linear-gradient");
+      } else if (layout === "winamp") {
+        expect(nav.getAttribute("data-chrome-profile")).toBe("WINAMP_CLASSIC");
+        expect(expectedBar.borderTop).toContain("2px solid");
+        expect(expectedActive.borderRadius).toBe("2px");
+        expect(expectedActive.boxShadow).toContain("inset 0 3px 0");
       } else if (layout === "pipboy") {
         expect(expectedBar.borderTop).toContain("3px solid");
         expect(expectedActive.border).toContain("2px solid");
@@ -202,7 +227,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         expect(expectedBar.backdropFilter).toContain("blur(6px)");
         expect(expectedActive.borderRadius).toBe("12px");
       } else {
-        // terminal, press, brutalist, winamp preserve flat top-ruled bar
+        // terminal, press, brutalist preserve flat top-ruled bar
         expect(expectedBar.borderTop).toContain("1px solid");
         expect(expectedBar.borderRadius).toBeUndefined();
       }
@@ -316,5 +341,155 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     );
     expect(termInactiveWin.style.boxShadow).toContain("0 6px 18px");
     termInactive.unmount();
+  });
+
+  it("renders distinct desktop floater chrome for all 7 promoted layouts without LCARS or Metro fallbacks", () => {
+    const promotedProfiles = [
+      ["polished", "BOTTOM_DOCK"],
+      ["orbital", "ORBITAL_HUD"],
+      ["compact", "COMPACT_DOCK"],
+      ["stargate", "STARGATE_COMMAND"],
+      ["winamp", "WINAMP_CLASSIC"],
+      ["psp_xmb", "PSP_XMB"],
+      ["mac_aqua", "MAC_AQUA"],
+    ];
+
+    for (const [layout, expectedProfile] of promotedProfiles) {
+      const { container, unmount } = renderFloaterWithLayout(layout, true);
+      const win = container.querySelector('[data-floater-id="Chat"]');
+      expect(win).toBeTruthy();
+      expect(win.getAttribute("data-chrome-profile")).toBe(expectedProfile);
+
+      if (layout === "stargate") {
+        expect(win.style.clipPath).toContain("polygon(");
+        expect(
+          container.querySelector('[data-testid="stargate-floater-badge"]')
+        ).toBeTruthy();
+        expect(
+          container.querySelector('[data-testid="lcars-floater-badge"]')
+        ).toBeNull();
+        expect(container.textContent).not.toContain("LCARS");
+      } else if (layout === "psp_xmb") {
+        expect(win.style.borderRadius).not.toBe("0px");
+        expect(win.style.backdropFilter).toContain("blur(12px)");
+        expect(win.style.boxShadow).not.toBe("none");
+      } else if (layout === "winamp") {
+        expect(win.style.borderRadius).toBe("2px");
+        expect(win.style.boxShadow).toContain("0 10px 26px");
+      } else if (layout === "mac_aqua") {
+        const titlebar = container.querySelector(
+          '[data-floater-titlebar="true"]'
+        );
+        expect(titlebar.style.backgroundImage).toContain(
+          "repeating-linear-gradient"
+        );
+        expect(win.style.borderRadius).not.toBe("0px");
+      } else if (layout === "orbital") {
+        expect(win.style.backdropFilter).toContain("blur(14px)");
+      } else if (layout === "polished") {
+        expect(win.style.backdropFilter).toContain("blur(10px)");
+      } else if (layout === "compact") {
+        expect(win.style.boxShadow).toContain("inset 2px 0 0");
+      }
+
+      unmount();
+    }
+
+    // Confirm LCARS still renders its LCARS badge on active desktop floaters
+    const lcarsActive = renderFloaterWithLayout("lcars", true);
+    expect(
+      lcarsActive.container.querySelector('[data-testid="lcars-floater-badge"]')
+        ?.textContent
+    ).toBe("LCARS");
+    lcarsActive.unmount();
+  });
+
+  it("renders CYBERPUNK desktop floater chrome with asymmetric 8px/4px chamfers, tactical titlebar controls, SVG overlay, and 2px High Contrast floor", () => {
+    const tokens = computeThemeTokens({
+      layout: "cyberpunk",
+      palette: "cyber_ice",
+      screen: "Chat",
+      device: "desk",
+    });
+
+    const activeNormal = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: true,
+      isShaded: false,
+      layoutId: "cyberpunk",
+      highContrast: false,
+    });
+    expect(activeNormal.border).toBe(`1px solid ${tokens.V.pri}`);
+    expect(activeNormal.borderRadius).toBe("0px");
+    expect(activeNormal.clipPath).toBe(
+      "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))"
+    );
+    expect(activeNormal.boxShadow).not.toContain("0 18px 48px");
+    expect(activeNormal.boxShadow).toContain("inset 0 1px 0");
+
+    const shadedHc = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: false,
+      isShaded: true,
+      layoutId: "cyberpunk",
+      highContrast: true,
+    });
+    expect(shadedHc.border).toBe(`2px solid ${tokens.V.outv}`);
+    expect(shadedHc.borderRadius).toBe("0px");
+    expect(shadedHc.clipPath).toBe(
+      "polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))"
+    );
+    expect(shadedHc.boxShadow).toBe("none");
+
+    const actions = {
+      flFocus: vi.fn(),
+      flMove: vi.fn(),
+      flDrag: vi.fn(),
+      flResize: vi.fn(),
+      dispatchIntent: vi.fn(),
+    };
+
+    const { container, unmount } = render(
+      <FloaterWindow
+        floater={{ id: "Chat", title: "CHAT", icon: "message-square" }}
+        rect={{ x: 20, y: 24, w: 424, h: 296 }}
+        isActive={true}
+        isTopZ={true}
+        isShaded={false}
+        zIndexOffset={1}
+        rows={null}
+        titleBarHeight={26}
+        isTitlebarChrome={false}
+        isSweepDesk={false}
+        layoutId="cyberpunk"
+        highContrast={true}
+        V={tokens.V}
+        t={tokens.t}
+        LK={tokens.LK}
+        ink={tokens.ink}
+        actions={actions}
+      />
+    );
+
+    const win = container.querySelector('[data-floater-id="Chat"]');
+    expect(win.getAttribute("data-chrome-profile")).toBe("CYBERPUNK");
+    expect(win.style.clipPath).toContain("calc(100% - 8px)");
+    expect(win.style.border).toContain("2px solid");
+
+    const overlay = win.querySelector('[data-cyberpunk-tactical-frame="true"]');
+    expect(overlay).toBeTruthy();
+    expect(overlay.getAttribute("aria-hidden")).toBe("true");
+    expect(overlay.style.pointerEvents).toBe("none");
+    expect(overlay.getAttribute("data-cut-size")).toBe("8");
+    expect(overlay.getAttribute("data-stroke-width")).toBe("2");
+    expect(overlay.getAttribute("data-high-contrast")).toBe("true");
+
+    const shadeBtn = screen.getByRole("button", { name: /Shade/i });
+    const closeBtn = screen.getByRole("button", { name: /Close/i });
+    for (const btn of [shadeBtn, closeBtn]) {
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.clipPath).toContain("calc(100% - 4px)");
+      expect(btn.style.border).toContain("2px solid");
+    }
+
+    unmount();
   });
 });

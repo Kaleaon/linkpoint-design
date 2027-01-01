@@ -1,5 +1,5 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "metadata": {
     "id": "art-deco",
     "name": "Art Deco",
@@ -185,7 +185,35 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#1B150D",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#1B150D",
+        "onSurface": "#FBF0D9",
+        "primary": "#E8BD38",
+        "onPrimary": "#171204",
+        "secondary": "#F7E4B5",
+        "onSecondary": "#1E1608",
+        "outline": "#A89572"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#B1A999",
+        "accentHex": "#CBA531",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

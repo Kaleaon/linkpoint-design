@@ -1,6 +1,12 @@
 import React, { useContext } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
-import { panelLook } from "../theme/look.js";
+import {
+  panelLook,
+  resolveChromeProfile,
+  resolveCyberpunkTacticalFrameColors,
+  resolveHighContrastHairlineWidth,
+} from "../theme/look.js";
+import CyberpunkTacticalFrameOverlay from "./CyberpunkTacticalFrameOverlay.jsx";
 
 const FALLBACK_V = {
   surf: "var(--ktheme-surf)",
@@ -23,6 +29,7 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     allowBorderlessInBrutalist = false,
     allowOnTonal = false,
     highContrast = false,
+    topSurfaceColor = null,
     style,
     className,
     children,
@@ -38,13 +45,47 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const pad = ctx?.pad || "12px";
   const layoutId = ctx?.layoutId || V?.layoutId;
   const effectivePad = padOverride !== undefined ? padOverride : pad;
+  const effectiveHighContrast = Boolean(
+    highContrast || ctx?.highContrast || V?.highContrast
+  );
   const lookStyle = panelLook(V, LK, effectivePad, accent, {
     layoutId,
-    highContrast,
+    highContrast: effectiveHighContrast,
     useDefaultBorder,
     allowBorderlessInBrutalist,
     allowOnTonal,
   });
+
+  const chromeProfile = resolveChromeProfile(layoutId, LK, V);
+  const isCyberpunkOverlay =
+    chromeProfile === "CYBERPUNK" && Boolean(useDefaultBorder);
+  const cyberpunkStrokeWidth = resolveHighContrastHairlineWidth(
+    effectiveHighContrast,
+    1
+  );
+  const cyberpunkFrameColors = isCyberpunkOverlay
+    ? resolveCyberpunkTacticalFrameColors({
+        accentColor: accent || V.pri || V.outv,
+        containerColor:
+          style?.backgroundColor ||
+          style?.background ||
+          V.surfaceContainer ||
+          V.surf,
+        fallbackSurface: V.bg || V.surf,
+        topSurfaceColor,
+        highContrast: effectiveHighContrast,
+      })
+    : null;
+
+  const mergedStyle = {
+    ...lookStyle,
+    ...(isCyberpunkOverlay && !style?.position
+      ? { position: "relative" }
+      : null),
+    ...style,
+  };
+  const overlayInsetPx =
+    mergedStyle.overflow === "hidden" ? 0 : -cyberpunkStrokeWidth;
 
   return (
     <Component
@@ -52,10 +93,23 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
       className={className}
       data-surface-panel="true"
       data-card-look={LK?.card || "box"}
-      style={{ ...lookStyle, ...style }}
+      data-chrome-profile={chromeProfile}
+      style={mergedStyle}
       {...props}
     >
       {children}
+      {isCyberpunkOverlay && cyberpunkFrameColors && (
+        <CyberpunkTacticalFrameOverlay
+          topBorderColor={cyberpunkFrameColors.topBorderColor}
+          bottomBorderColor={cyberpunkFrameColors.bottomBorderColor}
+          topTickColor={cyberpunkFrameColors.tickColor}
+          bottomTickColor={cyberpunkFrameColors.bottomBorderColor}
+          cutSize={8}
+          strokeWidth={cyberpunkStrokeWidth}
+          highContrast={effectiveHighContrast}
+          insetPx={overlayInsetPx}
+        />
+      )}
     </Component>
   );
 });

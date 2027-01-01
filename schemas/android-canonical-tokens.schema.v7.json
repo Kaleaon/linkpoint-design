@@ -300,6 +300,9 @@
         "canonicalName",
         "subtitle",
         "navChrome",
+        "sliderTrackStyle",
+        "loginHeaderStyle",
+        "previewCardChrome",
         "cornerSmallDp",
         "cornerMediumDp",
         "cornerLargeDp",
@@ -369,6 +372,65 @@
             "TOP_PIVOT",
             "WIN95_CLASSIC",
             "WINAMP_CLASSIC"
+          ]
+        },
+        "sliderTrackStyle": {
+          "type": "string",
+          "enum": [
+            "ROUNDED",
+            "SHARP",
+            "HAIRLINE",
+            "TACTILE_GROOVE",
+            "CHAMFERED",
+            "SEGMENTED_BLOCKS",
+            "SEGMENTED_PILLS"
+          ]
+        },
+        "loginHeaderStyle": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "LCARS_ELBOW",
+            "EDITORIAL_RULES",
+            "TERMINAL_BANNER",
+            "ORBITAL_BEACON",
+            "PIP_BOY_CONSOLE",
+            "STARGATE_CHEVRONS",
+            "LIQUID_GLASS_PILL",
+            "M3_EXPRESSIVE_PILL",
+            "WINAMP_DECK",
+            "WIN95_TITLEBAR",
+            "FRUTIGER_AERO_GLOSS",
+            "PSP_XMB_DOT",
+            "MAC_AQUA_TITLEBAR",
+            "SWISS_GRID_RULE",
+            "BRUTALIST_BLOCK",
+            "SKEUOMORPH_BEZEL",
+            "CYBERPUNK_HUD",
+            "DOCK_PILL",
+            "COMPACT_STRIP",
+            "ART_DECO_RULE",
+            "METRO_PIVOT"
+          ]
+        },
+        "previewCardChrome": {
+          "type": "string",
+          "enum": [
+            "STANDARD",
+            "LIQUID_GLASS",
+            "BEVEL_3D",
+            "FRUTIGER_AERO_GLOSS",
+            "SWISS_HAIRLINE",
+            "ART_DECO_STEPPED",
+            "BRUTALIST_FRAME",
+            "SKEUOMORPH_TACTILE",
+            "CYBERPUNK_CHAMFER",
+            "STARGATE_COMMAND",
+            "LCARS_CAP",
+            "MAC_AQUA_PINSTRIPE",
+            "CRT_TERMINAL",
+            "METRO_FLAT",
+            "PSP_XMB_FROSTED"
           ]
         },
         "cornerSmallDp": {

@@ -11,6 +11,8 @@ import {
 // Re-export canonical shared look helpers so React and docs/index.html
 // stay in 1:1 visual parity without duplication.
 export {
+  CHROME_PROFILES,
+  resolveChromeProfile,
   sideBorder,
   fullBorder,
   noBorder,
@@ -32,6 +34,12 @@ export {
   bottomTabBarStyle,
   bottomTabItemStyle,
   floaterWindowChromeStyle,
+  SLIDER_TRACK_STYLE_BUILDERS,
+  sliderTrackStyle,
+  LOGIN_HEADER_STYLE_BUILDERS,
+  loginHeaderStyle,
+  PREVIEW_CARD_CHROME_BUILDERS,
+  previewCardChromeStyle,
 } from "../../../shared/look.js";
 
 function parseColorWithAlpha(color) {

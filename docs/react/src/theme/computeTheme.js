@@ -419,20 +419,41 @@ export function computeThemeTokens(state) {
  * Creates an inline style object utilizing CSS custom properties for typography
  * with fallback values for non-browser environments.
  */
-export function createTypographyStyle({
-  family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
-  size,
-  weight,
-  lineHeight = "1",
-  letterSpacing,
-  fallbackFamily = '"JetBrains Mono", monospace',
-} = {}) {
+export function createTypographyStyle(options = {}) {
+  const isInvalidArgs =
+    arguments.length > 1 ||
+    options === null ||
+    typeof options !== "object" ||
+    Array.isArray(options);
+
+  if (isInvalidArgs) {
+    const isDevOrTest =
+      (typeof process !== "undefined" &&
+        process.env &&
+        (process.env.NODE_ENV === "test" ||
+          process.env.NODE_ENV === "development" ||
+          Boolean(process.env.VITEST))) ||
+      (typeof import.meta !== "undefined" &&
+        import.meta.env &&
+        (Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test"));
+    if (isDevOrTest) {
+      throw new TypeError(
+        "createTypographyStyle() expects a single options object ({ family, size, weight, lineHeight, letterSpacing, fallbackFamily }), not positional or non-object arguments."
+      );
+    }
+  }
+
+  const {
+    family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
+    size,
+    weight,
+    lineHeight = "1",
+    letterSpacing,
+    fallbackFamily = '"JetBrains Mono", monospace',
+  } = isInvalidArgs ? {} : options;
   const resolvedFamily =
     family || `var(--ktheme-font-family, ${fallbackFamily})`;
   const style = {};
-  if (size !== undefined && weight !== undefined) {
-    style.font = `${weight} ${size}/${lineHeight} ${resolvedFamily}`;
-  }
   style.fontFamily = resolvedFamily;
   if (size !== undefined) style.fontSize = String(size);
   if (weight !== undefined) style.fontWeight = String(weight);
@@ -448,23 +469,27 @@ export function computeThemeRuntime(state, cf, tokens) {
   const tNav = tokens ? tokens.t.nav : L.nav;
   const isKeypad = Boolean(d.keypad);
 
+  const isStargate = L.id === "stargate";
+  const isXmb = L.id === "psp_xmb";
+
   let nav;
   if (d.desk) nav = "floaters";
   else if (isKeypad) nav = "tabs";
-  else if (tNav === "SWEEP") nav = "sweep";
+  else if (tNav === "SWEEP") nav = isStargate ? "stargate" : "sweep";
   else if (d.split) nav = "rail";
   else
     nav =
       tNav === "TILES"
-        ? "tiles"
+        ? isXmb
+          ? "xmb"
+          : "tiles"
         : tNav === "RAIL" && d.w > 700
           ? "rail"
           : "tabs";
 
   const C = cf();
-  const isStargate = L.id === "stargate";
-  const isConsole = nav === "sweep" && !isStargate;
-  const isStargateConsole = nav === "sweep" && isStargate;
+  const isConsole = nav === "sweep";
+  const isStargateConsole = nav === "stargate";
   const consoleScene =
     isConsole && state.screen === "3D View" && state.cond === "normal";
   const isFloat = nav === "floaters";
@@ -489,9 +514,8 @@ export function computeThemeRuntime(state, cf, tokens) {
   const norm = !stateBlockActive;
   const bare = ["3D View", "Login", "Search"].includes(scr);
   const immersive = scr === "3D View" && norm;
-  // Metro exception: the pivot header IS how you tab through screens, so
-  // 3D View keeps its top bar in pivot layouts instead of going bare —
-  // without it there was no pivot title and no tab-through from 3D.
+  // Metro & PSP XMB exception: the top pivot/cross-axis header IS how you tab
+  // through screens, so 3D View keeps its top bar instead of going bare.
   const layoutHead = tokens ? tokens.LK.head : L.look?.head;
   const keepPivotBar = scr === "3D View" && norm && layoutHead === "pivot";
   const headLook =
@@ -499,7 +523,11 @@ export function computeThemeRuntime(state, cf, tokens) {
       ? "none"
       : nav === "sweep"
         ? "sweep"
-        : layoutHead;
+        : nav === "stargate"
+          ? "stargate"
+          : isXmb && layoutHead === "pivot"
+            ? "xmb"
+            : layoutHead;
 
   return {
     d,
@@ -512,11 +540,11 @@ export function computeThemeRuntime(state, cf, tokens) {
     immersive,
     headLook,
     isStargate,
-    isStargateConsole,
-    isStargateDesk,
     isSweepDesk,
+    isStargateDesk,
     C,
     isConsole,
+    isStargateConsole,
     consoleScene,
     isFloat,
     bleed,

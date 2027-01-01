@@ -43,6 +43,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { useRovingNav } from "../hooks/useRovingNav.js";
 import KInteractive from "./KInteractive.jsx";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
 import {
   MOTION_CONTRACTS,
@@ -327,7 +328,8 @@ export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
               ) : null}
             </>
           ) : null}
-          <p
+          <Heading
+            level={1}
             style={{
               fontSize: s.appTitle,
               letterSpacing: ".32em",
@@ -338,7 +340,7 @@ export default function PivotHeader({ subtitle = "", subScreenBack = null }) {
             }}
           >
             Linkpoint
-          </p>
+          </Heading>
         </div>
         <KInteractive
           as="button"

@@ -3,12 +3,14 @@ import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider, useTheme } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
+import SkipLink from "../components/SkipLink.jsx";
 import LiveRegionAnnouncer from "../components/LiveRegionAnnouncer.jsx";
 import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
-import WorldHudDrawer from "../components/WorldHudDrawer.jsx";
+import { PhototoolsDrawer } from "../components/WorldHudDrawerShell.jsx";
 import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
 import CommerceConfirmationModal from "../components/CommerceConfirmationModal.jsx";
 import ContentReaderSheet from "../components/ContentReaderSheet.jsx";
+import WearableStatePreview from "./WearableStatePreview.jsx";
 import { CANONICAL_ROUTES, DEVICES } from "../theme/constants.js";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { FAMILIES, PALETTES } from "../theme/palettes.js";
@@ -41,6 +43,7 @@ function PreviewShell() {
     typeof window !== "undefined" ? window.innerWidth >= 900 : true
   );
   const [activeArchetype, setActiveArchetype] = useState(null);
+  const [wearablePreviewOpen, setWearablePreviewOpen] = useState(false);
 
   useEffect(() => {
     const onResize = () => {
@@ -136,6 +139,7 @@ function PreviewShell() {
         overflow: "hidden",
       }}
     >
+      <SkipLink />
       <header
         aria-label="Linkpoint Design Reference Header"
         style={{
@@ -163,30 +167,54 @@ function PreviewShell() {
           <span style={{ fontWeight: 700, color: V.ink }}>
             Linkpoint Design Reference
           </span>
-          <span style={{ color: V.ink2 }}>·</span>
-          <a
-            href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
-            style={{ color: V.pri, textDecoration: "underline" }}
+          <span aria-hidden="true" style={{ color: V.ink2 }}>
+            ·
+          </span>
+          <nav
+            aria-label="Release links"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
           >
-            v2.0.0.11 (Android)
-          </a>
-          <span style={{ color: V.ink2 }}>·</span>
-          <a
-            href="https://github.com/Kaleaon/Linkpoint-Android/releases"
-            style={{ color: V.pri, textDecoration: "underline" }}
-          >
-            All releases
-          </a>
+            <a
+              href="https://github.com/Kaleaon/Linkpoint-Android/releases/tag/v2.0.0.11"
+              style={{ color: V.pri, textDecoration: "underline" }}
+            >
+              v2.0.0.11 (Android)
+            </a>
+            <span aria-hidden="true" style={{ color: V.ink2 }}>
+              ·
+            </span>
+            <a
+              href="https://github.com/Kaleaon/Linkpoint-Android/releases"
+              style={{ color: V.pri, textDecoration: "underline" }}
+            >
+              All releases
+            </a>
+          </nav>
         </div>
-        <button
-          type="button"
-          aria-expanded={drawerOpen}
-          aria-controls="preview-inspector-sidebar"
-          onClick={() => setDrawerOpen((prev) => !prev)}
-          style={pillButtonStyle(drawerOpen)}
-        >
-          {drawerOpen ? "Hide Inspector" : "Preview Inspector"}
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            aria-pressed={wearablePreviewOpen}
+            onClick={() => setWearablePreviewOpen((prev) => !prev)}
+            style={pillButtonStyle(wearablePreviewOpen)}
+          >
+            {wearablePreviewOpen ? "App Preview" : "Wearable States"}
+          </button>
+          <button
+            type="button"
+            aria-expanded={drawerOpen}
+            aria-controls="preview-inspector-sidebar"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            style={pillButtonStyle(drawerOpen)}
+          >
+            {drawerOpen ? "Hide Inspector" : "Preview Inspector"}
+          </button>
+        </div>
       </header>
 
       <div
@@ -199,9 +227,13 @@ function PreviewShell() {
         }}
       >
         <div style={stageWrapStyle}>
-          <div style={frameBoxStyle}>
-            <DeviceFrame />
-          </div>
+          {wearablePreviewOpen ? (
+            <WearableStatePreview />
+          ) : (
+            <div style={frameBoxStyle}>
+              <DeviceFrame showSkipLink={false} />
+            </div>
+          )}
         </div>
 
         {drawerOpen ? (
@@ -371,9 +403,8 @@ function PreviewShell() {
       </div>
 
       {activeArchetype === "world-hud-drawer" ? (
-        <WorldHudDrawer
+        <PhototoolsDrawer
           isOpen={true}
-          formFactor={formFactor}
           onClose={() => setActiveArchetype(null)}
         />
       ) : null}
