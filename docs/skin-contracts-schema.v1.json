@@ -370,7 +370,23 @@
     "chromeEnums": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["SliderTrackStyle", "LoginHeaderStyle", "PreviewCardChrome"],
+      "required": [
+        "SliderTrackStyle",
+        "LoginHeaderStyle",
+        "PreviewCardChrome",
+        "PresetGroupHeaderIndicator",
+        "ToolPanelLeadingBadge",
+        "SurfaceCornerFrame",
+        "WorldChatBarChromeStyle",
+        "NearbyChatToastChromeStyle",
+        "DialogFooterDividerKind",
+        "SectionTitleDividerKind",
+        "SectionTitleLeadingIndicator",
+        "RadarPerimeterStyle",
+        "SoundRadarReticleStyle",
+        "RadarCrosshairStyle",
+        "RadarRingStyle"
+      ],
       "properties": {
         "SliderTrackStyle": {
           "type": "array",
@@ -387,6 +403,78 @@
         "PreviewCardChrome": {
           "type": "array",
           "minItems": 15,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "PresetGroupHeaderIndicator": {
+          "type": "array",
+          "minItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "ToolPanelLeadingBadge": {
+          "type": "array",
+          "minItems": 9,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SurfaceCornerFrame": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "WorldChatBarChromeStyle": {
+          "type": "array",
+          "minItems": 11,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "NearbyChatToastChromeStyle": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "DialogFooterDividerKind": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SectionTitleDividerKind": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SectionTitleLeadingIndicator": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarPerimeterStyle": {
+          "type": "array",
+          "minItems": 12,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SoundRadarReticleStyle": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarCrosshairStyle": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarRingStyle": {
+          "type": "array",
+          "minItems": 5,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/chromeEnumEntry" }
         }

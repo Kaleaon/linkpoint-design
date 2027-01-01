@@ -27,6 +27,8 @@ import {
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY_TOKENS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -60,6 +62,8 @@ export {
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY_TOKENS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -281,11 +285,11 @@ export async function exportAndroidTokens({
     palettes: neutralPalettes,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey, no per-layout desktopAdaptation)
+  // Adapt neutral layout entries to Android schema shape (androidKey, plus Stargate tactical adaptation & telemetry)
   const layouts = neutralLayouts.map((entry) => {
     const { key, desktopAdaptation: _layoutDesktopAdaptation, ...rest } = entry;
     void _layoutDesktopAdaptation;
-    return {
+    const adaptedLayout = {
       canonicalId: rest.canonicalId,
       androidKey: key,
       constName: rest.constName,
@@ -315,6 +319,15 @@ export async function exportAndroidTokens({
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
     };
+    if (rest.canonicalId === "stargate") {
+      adaptedLayout.desktopAdaptation = structuredClone(
+        STARGATE_DESKTOP_ADAPTATION
+      );
+      adaptedLayout.stargateTelemetry = structuredClone(
+        STARGATE_TELEMETRY_TOKENS
+      );
+    }
+    return adaptedLayout;
   });
 
   // Adapt neutral palette entries to Android schema shape (androidKey)
@@ -467,7 +480,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : options ?? {};
+      : (options ?? {});
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;

@@ -1143,4 +1143,37 @@ describe("Android schema v6 token exporter", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("exports Stargate desktopAdaptation (5 keys) and stargateTelemetry (38 keys) on the stargate layout", async () => {
+    const bundle = await exportAndroidTokens({
+      repoRoot: REPO_ROOT,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+    });
+    const stargate = bundle.layouts.find(
+      (entry) => entry.canonicalId === "stargate"
+    );
+    assert.ok(stargate, "Missing stargate layout in exported bundle");
+    assert.deepEqual(Object.keys(stargate.desktopAdaptation), [
+      "windowChrome",
+      "menuBar",
+      "taskbar",
+      "cameraHud",
+      "sweep",
+    ]);
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(Object.keys(stargate.stargateTelemetry).length, 38);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
+
+    const validation = validateAndroidTokenBundle(bundle);
+    assert.equal(
+      validation.valid,
+      true,
+      `Schema v7 validation errors:\n${validation.errors.join("\n")}`
+    );
+  });
 });
