@@ -96,7 +96,7 @@ export default function WearableGroupedList({
                 padding: "0 8px",
                 textAlign: "center",
                 fontFamily: t.dfont,
-                fontSize: "var(--ktheme-font-size-2xs, 10px)",
+                fontSize: "var(--ktheme-font-size-micro, 10px)",
                 fontWeight: 700,
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",

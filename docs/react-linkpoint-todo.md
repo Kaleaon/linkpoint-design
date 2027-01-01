@@ -170,7 +170,7 @@ Mirror into: `docs/react/src/screens/` · `docs/screen-catalog.json`
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/4ae7f73383dc12b7f05497167688b35bdbb70c39)
   - 2 files: `src/linkpoint/__tests__/diagnostics-panel.test.tsx`, `src/screens/DiagnosticsPanel.jsx`
   - also touches: Viewer & protocol features
-- [ ] **`2c8f28c`** feat: integrate Crystal Loader in login and MFA authentication states
+- [x] **`2c8f28c`** feat: integrate Crystal Loader in login and MFA authentication states
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/2c8f28c60610e2285d1026f35dcfcdd4a476277a)
   - 2 files: `src/linkpoint/__tests__/login-mfa-ui.test.tsx`, `src/screens/Login.jsx`
   - also touches: Viewer & protocol features

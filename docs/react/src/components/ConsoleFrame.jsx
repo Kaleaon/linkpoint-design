@@ -14,8 +14,10 @@ import {
   setSub,
 } from "../theme/constants.js";
 import Icon from "./Icon.jsx";
+import Heading from "./Heading.jsx";
 import A11yControl from "./A11yControl.jsx";
 import KInteractive from "./KInteractive.jsx";
+import DirectionalPad from "./DirectionalPad.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -120,7 +122,10 @@ export default function ConsoleFrame() {
   const motion = useMotionTokens();
   const prefersReducedMotion = usePrefersReducedMotion();
   const reducedMotion = motion?.reducedMotion ?? prefersReducedMotion;
-  const tick = useTelemetryTick();
+  const telemetryPaused = Boolean(
+    state.telemetryPaused ?? state.toggles?.telemetryPaused
+  );
+  const tick = useTelemetryTick({ paused: telemetryPaused });
   const isAdvanced = state.prefs?.telemetryVerbosity === "advanced";
   const railSubCount = NAV_ALL.some((n) =>
     navActive(state.screen, n.id, NAV_ALL_IDS)
@@ -194,8 +199,11 @@ export default function ConsoleFrame() {
     display: "flex",
     alignItems: "flex-end",
     justifyContent: "flex-end",
-    paddingBottom: (C.wide ? 11 : 7) + "px",
-    font: "700 " + (C.wide ? 36 : 24) + "px/1 " + t.dfont,
+    padding: `0 0 ${C.wide ? 11 : 7}px 0`,
+    fontWeight: 700,
+    fontSize: (C.wide ? 36 : 24) + "px",
+    lineHeight: 1,
+    fontFamily: t.dfont,
     letterSpacing: ".05em",
     overflow: "hidden",
     zIndex: 3,
@@ -398,21 +406,23 @@ export default function ConsoleFrame() {
     orientation: "vertical",
   });
 
-  const shellStyle = consoleScene
-    ? { display: "none" }
-    : {
-        position: "absolute",
-        left: C.rail + C.gap + "px",
-        top: C.bar + C.gap + "px",
-        right: C.gap + "px",
-        bottom: C.foot + C.gap * 2 + "px",
-        display: "flex",
-        minWidth: 0,
-        borderRadius: C.rad + "px 0 0 0",
-        overflow: "hidden",
-        background: V.surf,
-        zIndex: V.z?.card ?? "var(--ktheme-z-card, 1)",
-      };
+  const mainStyle = {
+    position: "absolute",
+    left: C.rail + C.gap + "px",
+    top: C.bar + C.gap + "px",
+    right: C.gap + "px",
+    bottom: C.foot + C.gap * 2 + "px",
+    ...(consoleScene
+      ? {}
+      : {
+          display: "flex",
+          minWidth: 0,
+          borderRadius: C.rad + "px 0 0 0",
+          overflow: "hidden",
+          background: V.surf,
+          zIndex: V.z?.card ?? "var(--ktheme-z-card, 1)",
+        }),
+  };
 
   return (
     <div
@@ -425,35 +435,39 @@ export default function ConsoleFrame() {
         background: V.bg,
       }}
     >
-      <div style={cfBar} />
-      <div style={cfBarEnd} />
-      <div style={cfBarGap} />
-      <div style={cfNetWrap}>
-        {cfNet.map((n, i) => (
-          <div key={i} style={n.style}>
-            <span style={n.labelStyle}>{n.label}</span>
-            <span style={n.valStyle}>{n.value}</span>
-          </div>
-        ))}
-      </div>
-      <div style={cfTitle}>{cfTitleText}</div>
-      {/* Fixed frame identifier end-cap also serves as the docked LCARS Theme Studio trigger. */}
-      <KInteractive
-        as="button"
-        onClick={openThemeStudio}
-        label="Open Theme Studio"
-        title="Theme Studio"
-        style={{
-          ...cfPlate,
-          cursor: "pointer",
-          gap: "4px",
-        }}
-      >
-        <span aria-hidden="true">◈</span>
-        <span>4471-00</span>
-      </KInteractive>
-      <div style={cfCurveFill} />
-      <div style={cfCurveCut} />
+      <header aria-label="Console Header">
+        <div style={cfBar} />
+        <div style={cfBarEnd} />
+        <div style={cfBarGap} />
+        <div style={cfNetWrap}>
+          {cfNet.map((n, i) => (
+            <div key={i} style={n.style}>
+              <span style={n.labelStyle}>{n.label}</span>
+              <span style={n.valStyle}>{n.value}</span>
+            </div>
+          ))}
+        </div>
+        <Heading level={1} style={cfTitle}>
+          {cfTitleText || state.screen || "Linkpoint"}
+        </Heading>
+        {/* Fixed frame identifier end-cap also serves as the docked LCARS Theme Studio trigger. */}
+        <KInteractive
+          as="button"
+          onClick={openThemeStudio}
+          label="Open Theme Studio"
+          title="Theme Studio"
+          style={{
+            ...cfPlate,
+            cursor: "pointer",
+            gap: "4px",
+          }}
+        >
+          <span aria-hidden="true">◈</span>
+          <span>4471-00</span>
+        </KInteractive>
+        <div style={cfCurveFill} />
+        <div style={cfCurveCut} />
+      </header>
 
       <nav aria-label="Console Navigation" style={cfRailCol}>
         <div style={cfArm}>LINKPOINT</div>
@@ -489,154 +503,164 @@ export default function ConsoleFrame() {
         })}
       </nav>
 
-      {consoleScene ? (
-        <>
-          <ConsoleScene />
-          <div
-            onMouseDown={actions.holdStart}
-            onMouseUp={actions.holdEnd}
-            onMouseLeave={actions.holdEnd}
-            style={{
-              position: "absolute",
-              left: C.rail + C.gap + "px",
-              right: C.gap + "px",
-              bottom: C.foot + C.gap * 2 + "px",
-              height: C.dock + "px",
-              display: "flex",
-              gap: C.gap + "px",
-              zIndex: state.cEdit
-                ? V.z?.modal ?? "var(--ktheme-z-modal, 500)"
-                : V.z?.base ?? "var(--ktheme-z-base, 0)",
-            }}
-          >
-            {state.cDock.map((k, i) => {
-              const b = CBTN[k],
-                lit = !!state.cTog[k],
-                dis = !!b.off;
-              const bg = dis
-                ? V.surf
-                : lit
-                  ? V.pri
-                  : P.light
-                    ? V.sec2
-                    : V.surf2;
-              return (
+      <main
+        id="main-content"
+        tabIndex={-1}
+        aria-label="Main Content"
+        style={mainStyle}
+      >
+        {consoleScene ? (
+          <>
+            <ConsoleScene />
+            <div
+              onMouseDown={actions.holdStart}
+              onMouseUp={actions.holdEnd}
+              onMouseLeave={actions.holdEnd}
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: C.dock + "px",
+                display: "flex",
+                gap: C.gap + "px",
+                zIndex: state.cEdit
+                  ? V.z?.modal ?? "var(--ktheme-z-modal, 500)"
+                  : V.z?.base ?? "var(--ktheme-z-base, 0)",
+              }}
+            >
+              {state.cDock.map((k, i) => {
+                const b = CBTN[k],
+                  lit = !!state.cTog[k],
+                  dis = !!b.off;
+                const bg = dis
+                  ? V.surf
+                  : lit
+                    ? V.pri
+                    : P.light
+                      ? V.sec2
+                      : V.surf2;
+                return (
+                  <A11yControl
+                    key={k}
+                    onClick={() => actions.cPress(k)}
+                    onMouseDown={actions.holdStart}
+                    onMouseUp={actions.holdEnd}
+                    onMouseLeave={actions.holdEnd}
+                    disabled={dis}
+                    aria-label={k}
+                    style={{
+                      position: "relative",
+                      flex: "1 1 0",
+                      minWidth: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "4px",
+                      background: bg,
+                      color: dis ? V.ink2 : ink(bg, [V.bg, V.onpri, V.ink]),
+                      opacity: dis ? 0.72 : 1,
+                      cursor: dis ? "not-allowed" : "pointer",
+                      borderRadius:
+                        i === 0
+                          ? "999px 0 0 999px"
+                          : i === state.cDock.length - 1 && !state.cEdit
+                            ? "0 999px 999px 0"
+                            : "0",
+                      animation: state.cEdit
+                        ? reducedMotion
+                          ? "none"
+                          : "wig .42s ease-in-out infinite"
+                        : "none",
+                      animationDelay: (i % 4) * 0.07 + "s",
+                    }}
+                  >
+                    <Icon name={b.icon} size={19} />
+                    {C.wide ? (
+                      <span
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 10px)",
+                            lineHeight: "1",
+                            family: t.dfont,
+                          }),
+                          letterSpacing: ".12em",
+                        }}
+                      >
+                        {b.label}
+                      </span>
+                    ) : null}
+                    {state.cEdit ? (
+                      <A11yControl
+                        as="span"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          actions.removeDockSlot(k);
+                        }}
+                        aria-label={"Remove " + k}
+                        style={{
+                          position: "absolute",
+                          right: "3px",
+                          top: "3px",
+                          width: "24px",
+                          height: "24px",
+                          borderRadius: "12px",
+                          background: V.err,
+                          color: ink(V.err, [V.bg, V.ink]),
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-body, 13px)",
+                            lineHeight: "1.2",
+                            family: t.dfont,
+                          }),
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer",
+                        }}
+                      >
+                        &minus;
+                      </A11yControl>
+                    ) : null}
+                  </A11yControl>
+                );
+              })}
+              {state.cEdit ? (
                 <A11yControl
-                  key={k}
-                  onClick={() => actions.cPress(k)}
-                  onMouseDown={actions.holdStart}
-                  onMouseUp={actions.holdEnd}
-                  onMouseLeave={actions.holdEnd}
-                  disabled={dis}
-                  aria-label={k}
+                  onClick={actions.addSlot}
+                  aria-label="Add slot"
                   style={{
-                    position: "relative",
-                    flex: "1 1 0",
-                    minWidth: 0,
+                    flex: "0 0 " + (C.wide ? 84 : 56) + "px",
                     display: "flex",
-                    flexDirection: "column",
                     alignItems: "center",
                     justifyContent: "center",
-                    gap: "4px",
-                    background: bg,
-                    color: dis ? V.ink2 : ink(bg, [V.bg, V.onpri, V.ink]),
-                    opacity: dis ? 0.72 : 1,
-                    cursor: dis ? "not-allowed" : "pointer",
-                    borderRadius:
-                      i === 0
-                        ? "999px 0 0 999px"
-                        : i === state.cDock.length - 1 && !state.cEdit
-                          ? "0 999px 999px 0"
-                          : "0",
-                    animation: state.cEdit
-                      ? reducedMotion
-                        ? "none"
-                        : "wig .42s ease-in-out infinite"
-                      : "none",
-                    animationDelay: (i % 4) * 0.07 + "s",
+                    background: V.surf,
+                    border: "2px dashed " + V.outv,
+                    color: V.ink2,
+                    cursor: "pointer",
+                    borderRadius: "0 999px 999px 0",
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-xlarge, 24px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
                   }}
                 >
-                  <Icon name={b.icon} size={19} />
-                  {C.wide ? (
-                    <span
-                      style={{
-                        ...createTypographyStyle({
-                          weight: "600",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1",
-                          family: t.dfont,
-                        }),
-                        letterSpacing: ".12em",
-                      }}
-                    >
-                      {b.label}
-                    </span>
-                  ) : null}
-                  {state.cEdit ? (
-                    <A11yControl
-                      as="span"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        actions.removeDockSlot(k);
-                      }}
-                      aria-label={"Remove " + k}
-                      style={{
-                        position: "absolute",
-                        right: "3px",
-                        top: "3px",
-                        width: "24px",
-                        height: "24px",
-                        borderRadius: "12px",
-                        background: V.err,
-                        color: ink(V.err, [V.bg, V.ink]),
-                        ...createTypographyStyle({
-                          weight: "700",
-                          size: "var(--ktheme-font-size-body, 13px)",
-                          lineHeight: "1.2",
-                          family: t.dfont,
-                        }),
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer",
-                      }}
-                    >
-                      &minus;
-                    </A11yControl>
-                  ) : null}
+                  +
                 </A11yControl>
-              );
-            })}
-            {state.cEdit ? (
-              <A11yControl
-                onClick={actions.addSlot}
-                aria-label="Add slot"
-                style={{
-                  flex: "0 0 " + (C.wide ? 84 : 56) + "px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: V.surf,
-                  border: "2px dashed " + V.outv,
-                  color: V.ink2,
-                  cursor: "pointer",
-                  borderRadius: "0 999px 999px 0",
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-xlarge, 24px)",
-                    lineHeight: "1",
-                    family: t.dfont,
-                  }),
-                }}
-              >
-                +
-              </A11yControl>
-            ) : null}
-          </div>
-        </>
-      ) : null}
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <ScreenBody as="div" />
+        )}
+      </main>
 
-      <div
+      <footer
+        aria-label="Console Status"
         style={{
           position: "absolute",
           left: C.rail + C.gap + "px",
@@ -649,13 +673,51 @@ export default function ConsoleFrame() {
           zIndex: 2,
         }}
       >
-        <span
+        <KInteractive
+          as="button"
+          onClick={() =>
+            actions.toggleTelemetryPaused
+              ? actions.toggleTelemetryPaused()
+              : actions.toggleSetting("telemetryPaused")
+          }
+          aria-pressed={telemetryPaused}
+          label={
+            telemetryPaused ? "Resume live telemetry" : "Pause live telemetry"
+          }
+          title={
+            telemetryPaused ? "Resume live telemetry" : "Pause live telemetry"
+          }
           style={{
-            width: (C.wide ? 56 : 34) + "px",
-            background: V.sec2,
             flex: "none",
+            height: "100%",
+            minWidth: (C.wide ? 82 : 64) + "px",
+            padding: "0 " + (C.wide ? 10 : 8) + "px",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "4px",
+            border: "none",
+            borderRadius: "0",
+            background: telemetryPaused ? V.pri : V.sec2,
+            color: ink(telemetryPaused ? V.pri : V.sec2, [
+              V.bg,
+              V.onpri,
+              V.onsec,
+              V.ink,
+            ]),
+            cursor: "pointer",
+            font: "700 " + (C.wide ? 10 : 9) + "px/1 " + t.dfont,
+            letterSpacing: ".1em",
+            textTransform: "uppercase",
+            whiteSpace: "nowrap",
           }}
-        />
+        >
+          <Icon
+            name={telemetryPaused ? "play" : "pause"}
+            size={C.wide ? 12 : 10}
+          />
+          <span>{telemetryPaused ? "RESUME" : "PAUSE"}</span>
+        </KInteractive>
         <span
           style={{
             flex: 1,
@@ -697,7 +759,7 @@ export default function ConsoleFrame() {
               : "Avatars: " + (11 + (tick % 4))}
           </span>
         </span>
-      </div>
+      </footer>
 
       {state.cEdit ? (
         <>
@@ -762,10 +824,6 @@ export default function ConsoleFrame() {
           </div>
         </>
       ) : null}
-
-      <div style={shellStyle}>
-        <ScreenBody />
-      </div>
     </div>
   );
 }
@@ -940,10 +998,10 @@ function ConsoleScene() {
 
   const cfScene = {
     position: "absolute",
-    left: C.rail + C.gap + "px",
-    top: C.bar + C.gap + "px",
-    right: C.gap + "px",
-    bottom: C.foot + C.dock + C.gap * 3 + "px",
+    left: 0,
+    top: 0,
+    right: 0,
+    bottom: C.dock + C.gap + "px",
     borderRadius: C.rad + "px 0 0 0",
     overflow: "hidden",
     cursor: "grab",
@@ -1326,6 +1384,59 @@ function ConsoleScene() {
           MOVE PAD
         </A11yControl>
       )}
+
+      <div
+        data-testid="console-camera-pad"
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        style={{
+          position: "absolute",
+          right: (C.wide ? 24 : 14) + "px",
+          bottom: (C.wide ? 24 : 14) + "px",
+          padding: "6px",
+          background: palLight ? V.ink : V.surf,
+          border: "1px solid " + V.outv,
+          borderRadius: V.rp || V.rs,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "4px",
+        }}
+      >
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".12em",
+            color: palLight ? V.bg : V.ink2,
+          }}
+        >
+          CAM
+        </span>
+        <DirectionalPad
+          buttonSize={C.wide ? "32px" : "28px"}
+          iconSize={14}
+          gap={C.gap + "px"}
+          groupLabel="Console camera orbit controls"
+          testIdPrefix="console-camera"
+          onUp={() => actions.orbitCamera?.(0, -10)}
+          onDown={() => actions.orbitCamera?.(0, 10)}
+          onLeft={() => actions.orbitCamera?.(-15, 0)}
+          onRight={() => actions.orbitCamera?.(15, 0)}
+          onReset={() => actions.resetCamera?.()}
+          labels={{
+            up: "Orbit camera up",
+            down: "Orbit camera down",
+            left: "Orbit camera left",
+            right: "Orbit camera right",
+            reset: "Reset camera",
+          }}
+        />
+      </div>
     </div>
   );
 }

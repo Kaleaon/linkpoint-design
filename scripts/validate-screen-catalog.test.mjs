@@ -37,6 +37,7 @@ function createTempRepoCopy() {
     "docs/screen-catalog.schema.json",
     "docs/navigation-taxonomy.v1.json",
     "docs/shared/navigationTaxonomy.js",
+    "docs/shared/constants.js",
     "docs/shared/layouts.js",
     "docs/shared/palettes.js",
     "docs/shared/themeRegistry.js",
@@ -45,7 +46,7 @@ function createTempRepoCopy() {
     "docs/mockup-to-react.yaml",
     "docs/react/src/components/ScreenBody.jsx",
     "docs/react/src/components/PivotHeader.jsx",
-    "docs/react/src/components/WorldHudDrawer.jsx",
+    "docs/react/src/components/WorldHudDrawerShell.jsx",
     "docs/react/src/components/CreativeStudioSheet.jsx",
     "docs/react/src/components/CommerceConfirmationModal.jsx",
     "docs/react/src/components/ContentReaderSheet.jsx",
@@ -234,6 +235,36 @@ describe("validate-screen-catalog parity validator", () => {
       true,
       `Expected matching manifests to pass, got:\n${result.errors.join("\n")}`
     );
+  });
+
+  it("fails when a canonical Apple screen omits appleSource or an appleOverlay references an unknown archetype", async () => {
+    const tmpRoot = createTempRepoCopy();
+    try {
+      const catPath = path.join(tmpRoot, "docs/screen-catalog.json");
+      const cat = JSON.parse(fs.readFileSync(catPath, "utf8"));
+      delete cat.screens[0].appleSource;
+      cat.appleOverlays[0].archetype = "unknown-archetype";
+      fs.writeFileSync(catPath, JSON.stringify(cat, null, 2), "utf8");
+
+      const result = await validateScreenCatalog({ rootDir: tmpRoot });
+      assert.equal(result.ok, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("missing a valid appleSource Swift filename")
+        ),
+        `Expected missing appleSource error, got: ${result.errors.join("\n")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('references unknown archetype "unknown-archetype"')
+        ),
+        `Expected unknown appleOverlay archetype error, got: ${result.errors.join(
+          "\n"
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   it("fails Android overlay validation when an overlay source file is missing or bypasses its archetype", () => {

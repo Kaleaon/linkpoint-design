@@ -400,8 +400,10 @@ export function extractAppleRouteManifest(repoDir, catalog) {
   const appleDir = path.join(repoDir, "Linkpoint");
   const screens = [];
   const allEntries = [
+    ...(catalog.screens || []),
     ...(catalog.extendedScreens || []),
     ...(catalog.androidUnmodeledScreens || []),
+    ...(catalog.appleUnmodeledScreens || []),
   ];
   for (const entry of allEntries) {
     const source = entry.appleSource;
@@ -430,6 +432,9 @@ export function validateCrossRepoParity(catalog, manifests = []) {
   for (const s of catalog.screens || []) catalogById.set(s.id, s);
   for (const s of catalog.extendedScreens || []) catalogById.set(s.id, s);
   for (const s of catalog.androidUnmodeledScreens || []) {
+    catalogById.set(s.id, s);
+  }
+  for (const s of catalog.appleUnmodeledScreens || []) {
     catalogById.set(s.id, s);
   }
 
@@ -535,6 +540,12 @@ export async function validateScreenCatalog({
   const unmodeledScreens = Array.isArray(catalog.androidUnmodeledScreens)
     ? catalog.androidUnmodeledScreens
     : [];
+  const appleUnmodeledScreens = Array.isArray(catalog.appleUnmodeledScreens)
+    ? catalog.appleUnmodeledScreens
+    : [];
+  const appleOverlays = Array.isArray(catalog.appleOverlays)
+    ? catalog.appleOverlays
+    : [];
   if (unmodeledScreens.length === 0) {
     errors.push(
       "docs/screen-catalog.json: androidUnmodeledScreens must be a non-empty array"
@@ -544,13 +555,31 @@ export async function validateScreenCatalog({
 
   // Verify global uniqueness of screen IDs across all tiers
   const seenIds = new Set();
-  for (const entry of [...allReactScreens, ...unmodeledScreens]) {
+  for (const entry of [
+    ...allReactScreens,
+    ...unmodeledScreens,
+    ...appleUnmodeledScreens,
+  ]) {
     if (seenIds.has(entry.id)) {
       errors.push(
         `docs/screen-catalog.json: duplicate screen ID "${entry.id}" across catalog tiers`
       );
     }
     seenIds.add(entry.id);
+  }
+
+  // Verify all canonical screens tagging "apple" define an appleSource Swift file
+  for (const entry of coreScreens) {
+    if (
+      Array.isArray(entry.platforms) &&
+      entry.platforms.includes("apple") &&
+      (typeof entry.appleSource !== "string" ||
+        !/^[A-Za-z0-9_]+\.swift$/.test(entry.appleSource))
+    ) {
+      errors.push(
+        `docs/screen-catalog.json: canonical screen "${entry.id}" tags "apple" but is missing a valid appleSource Swift filename`
+      );
+    }
   }
 
   const coreScreenIds = coreScreens.map((s) => s.id);
@@ -573,6 +602,30 @@ export async function validateScreenCatalog({
       errors.push(
         `docs/screen-catalog.json: overlay "${overlay.id}" references unknown archetype "${overlay.archetype}"`
       );
+    }
+  }
+  const seenAppleOverlayIds = new Set();
+  for (const overlay of appleOverlays) {
+    if (seenAppleOverlayIds.has(overlay.id)) {
+      errors.push(
+        `docs/screen-catalog.json: duplicate appleOverlay ID "${overlay.id}"`
+      );
+    }
+    seenAppleOverlayIds.add(overlay.id);
+    if (!archetypeIds.has(overlay.archetype)) {
+      errors.push(
+        `docs/screen-catalog.json: appleOverlay "${overlay.id}" references unknown archetype "${overlay.archetype}"`
+      );
+    }
+  }
+  if (appleRepoDir) {
+    const appleDir = path.join(appleRepoDir, "Linkpoint");
+    for (const overlay of appleOverlays) {
+      if (!fs.existsSync(path.join(appleDir, overlay.appleSource))) {
+        errors.push(
+          `Cross-repo (apple): appleOverlay "${overlay.id}" references missing Swift source "${overlay.appleSource}"`
+        );
+      }
     }
   }
 
@@ -949,8 +1002,10 @@ export async function validateScreenCatalog({
       coreScreens: coreScreens.length,
       extendedScreens: extendedScreens.length,
       androidUnmodeledScreens: unmodeledScreens.length,
+      appleUnmodeledScreens: appleUnmodeledScreens.length,
       overlayArchetypes: (catalog.overlayArchetypes || []).length,
       androidOverlays: (catalog.androidOverlays || []).length,
+      appleOverlays: appleOverlays.length,
     },
   };
 }
@@ -987,6 +1042,6 @@ if (isMain) {
   }
   const c = result.counts;
   console.log(
-    `[screen-catalog-parity] PASS: ${c.coreScreens} core routes (inIndexHtml), ${c.extendedScreens} cross-platform React-only routes, ${c.androidUnmodeledScreens} Android-only unmodeled screen(s), ${c.overlayArchetypes} overlay archetypes, ${c.androidOverlays} Android overlays, and navigation-taxonomy.v1.json are in full parity.`
+    `[screen-catalog-parity] PASS: ${c.coreScreens} core routes (inIndexHtml), ${c.extendedScreens} cross-platform React-only routes, ${c.androidUnmodeledScreens} Android-only unmodeled screen(s), ${c.appleUnmodeledScreens} Apple-only unmodeled screen(s), ${c.overlayArchetypes} overlay archetypes, ${c.androidOverlays} Android overlays, ${c.appleOverlays} Apple overlays, and navigation-taxonomy.v1.json are in full parity.`
   );
 }
