@@ -29,17 +29,34 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { useRovingNav } from "../hooks/useRovingNav.js";
 import * as KthemeReact from "@ktheme/react";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import {
+  MOTION_CONTRACTS,
+  formatCubicBezier,
+} from "../../../shared/motionContracts.js";
+
+const STANDARD_MOTION = MOTION_CONTRACTS.profiles.STANDARD;
+const REDUCED_MOTION = MOTION_CONTRACTS.profiles.REDUCED;
+const CONTRACT_SETTLE_DURATION = `${STANDARD_MOTION.settleMs}ms`;
+const CONTRACT_PRESS_DURATION = `${STANDARD_MOTION.pressMs}ms`;
+const CONTRACT_SETTLE_EASING = formatCubicBezier(STANDARD_MOTION.curves.settle);
+const CONTRACT_REDUCED_DURATION = `${REDUCED_MOTION.settleMs}ms`;
+const CONTRACT_REDUCED_EASING = formatCubicBezier(REDUCED_MOTION.curves.settle);
 
 const useFallbackMotionTokens = () => {
   const reducedMotion = usePrefersReducedMotion();
-  const duration = "300ms";
-  const easing = "cubic-bezier(0.25, 0.1, 0.25, 1.0)";
-  const durationReduced = "0ms";
-  const easingReduced = "cubic-bezier(0.0, 0.0, 1.0, 1.0)";
+  const duration = CONTRACT_SETTLE_DURATION;
+  const easing = CONTRACT_SETTLE_EASING;
+  const durationReduced = CONTRACT_REDUCED_DURATION;
+  const easingReduced = CONTRACT_REDUCED_EASING;
   const activeDuration = reducedMotion ? durationReduced : duration;
   const activeEasing = reducedMotion ? easingReduced : easing;
   const transition = (property = "all", overrideDuration, overrideEasing) => {
-    if (reducedMotion) return "none";
+    if (
+      reducedMotion &&
+      MOTION_CONTRACTS.reducedMotionPolicy.spatial.mode === "INSTANT"
+    ) {
+      return "none";
+    }
     const d = overrideDuration || activeDuration;
     const e = overrideEasing || activeEasing;
     return `${property} ${d} ${e}`;
@@ -891,24 +908,17 @@ function buildConsoleNav({
       : [58, 46, 52, 46, 48, 46, 50, 46]);
   const tint = [V.sec2, V.surf2, V.sec, V.surf2, V.sec2, V.sec, V.surf2, V.sec];
   const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
-  // Nav transition runs on the general motion duration (300ms), not the
-  // §2.3 press range (80–150ms): motion.duration is always defined, so
-  // the 150ms below is only the undefined-fallback, and the literal
-  // 150ms in the no-transition branch is the defensive fallback — the
-  // live value is 300ms (D135).
+  // Nav transition runs on the contracted STANDARD settle/press tokens from
+  // docs/shared/motionContracts.js and collapses to "none" under reducedMotionPolicy.spatial.
   const navTransition = isReduced
     ? "none"
     : motion?.transition
       ? motion.transition(
           "background",
-          "var(--ktheme-motion-duration-fast, " +
-            (motion.duration || "150ms") +
-            ")",
-          "var(--ktheme-motion-easing, " +
-            (motion.easing || "cubic-bezier(0.25, 0.1, 0.25, 1.0)") +
-            ")"
+          "var(--ktheme-motion-duration-fast, " + CONTRACT_PRESS_DURATION + ")",
+          "var(--ktheme-motion-easing, " + CONTRACT_SETTLE_EASING + ")"
         )
-      : "background var(--ktheme-motion-duration-fast, 150ms) var(--ktheme-motion-easing, cubic-bezier(0.25, 0.1, 0.25, 1.0))";
+      : `background var(--ktheme-motion-duration-fast, ${CONTRACT_PRESS_DURATION}) var(--ktheme-motion-easing, ${CONTRACT_SETTLE_EASING})`;
   const items = NAV_ALL.map((n, i) => {
     const on = navActive(state.screen, n.id, NAV_ALL_IDS);
     const bg =

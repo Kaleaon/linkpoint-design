@@ -633,7 +633,7 @@
       "Role.Switch",
       "TalkBack contentDescription / stateDescription",
       "48dp minimum interactive touch target",
-      "Reduced-motion / glass-effects toggle fallback"
+      "Glass-effects toggle fallback (reduced-motion governed by docs/motion-contracts.v1.json#reducedMotionPolicy)"
     ],
     "wearableAod": {
       "lowBitColorBudget": 4,
