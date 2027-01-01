@@ -326,4 +326,123 @@ describe("v2 schema and density parity validator", () => {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  it("fails when a light palette omits dark mappings or falls back to linkpoint-cobalt", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const bauhausPath = path.join(tmpRoot, "docs", "bauhaus.json");
+      const bauhaus = JSON.parse(fs.readFileSync(bauhausPath, "utf8"));
+      bauhaus.adaptation.wearableAdaptation.darkCounterpartId = null;
+      bauhaus.adaptation.wearableAdaptation.derivedDarkTokens = null;
+      fs.writeFileSync(bauhausPath, JSON.stringify(bauhaus, null, 2));
+
+      const solarpunkPath = path.join(tmpRoot, "docs", "solarpunk-civic.json");
+      const solarpunk = JSON.parse(fs.readFileSync(solarpunkPath, "utf8"));
+      solarpunk.adaptation.wearableAdaptation.darkCounterpartId =
+        "linkpoint-cobalt";
+      solarpunk.adaptation.wearableAdaptation.derivedDarkTokens = null;
+      fs.writeFileSync(solarpunkPath, JSON.stringify(solarpunk, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/bauhaus.json") &&
+            e.includes("wearableAdaptation[light-mapping]")
+        ),
+        `Expected missing light-mapping error for bauhaus, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/solarpunk-civic.json") &&
+            e.includes("linkpoint-cobalt")
+        ),
+        `Expected forbidden linkpoint-cobalt fallback error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when wearable ambientAod violates luminance ratio or WCAG 4.5:1 contrast", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const palPath = path.join(tmpRoot, "docs", "win95-classic.json");
+      const pal = JSON.parse(fs.readFileSync(palPath, "utf8"));
+      pal.adaptation.wearableAdaptation.ambientAod.maxOnPixelRatio = 0.25;
+      pal.adaptation.wearableAdaptation.ambientAod.textHex = "#FFFFFF";
+      pal.adaptation.wearableAdaptation.ambientAod.accentHex = "#222222";
+      fs.writeFileSync(palPath, JSON.stringify(pal, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/win95-classic.json") &&
+            e.includes("maxOnPixelRatio")
+        ),
+        `Expected maxOnPixelRatio error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/win95-classic.json") &&
+            e.includes("textHex") &&
+            e.includes("maxLuminance")
+        ),
+        `Expected textHex luminance cap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/win95-classic.json") &&
+            e.includes("accentHex") &&
+            e.includes("4.5:1")
+        ),
+        `Expected accentHex contrast error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a palette violates pure-black OLED canvas or surface elevation bounds", async () => {
+    const tmpRoot = makeTempDocsRepo();
+    try {
+      const palPath = path.join(tmpRoot, "docs", "linkpoint-cobalt.json");
+      const pal = JSON.parse(fs.readFileSync(palPath, "utf8"));
+      pal.adaptation.wearableAdaptation.oledCanvas = "#101010";
+      pal.adaptation.wearableAdaptation.derivedDarkTokens.surface = "#808080";
+      fs.writeFileSync(palPath, JSON.stringify(pal, null, 2));
+
+      const result = await validateV2Contracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/linkpoint-cobalt.json") && e.includes("oledCanvas")
+        ),
+        `Expected oledCanvas error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/linkpoint-cobalt.json") &&
+            e.includes("surfaceElevationBounds.maxLuminance")
+        ),
+        `Expected surface luminance bound error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });
