@@ -423,16 +423,23 @@ export async function diffAndroidContracts(
       path.join(designRoot, DESIGN_CONTRACT_REL_PATHS.declutterContracts)
     )
   );
-  const designDeclutterHash = computeSkinContractsHash(designDeclutter);
+  const designDeclutterHash = computeJsonContentHash(designDeclutter);
   if (fs.existsSync(androidDeclutterPath)) {
     const androidDeclutter = stripProvenance(readJson(androidDeclutterPath));
-    const androidDeclutterHash = computeSkinContractsHash(androidDeclutter);
+    // Preserve upstream-only sections (e.g. buildStudio, eepEditor, wearableHud)
+    // when syncing a partial Android declutter snapshot.
+    const mergedDeclutter = {
+      ...designDeclutter,
+      ...androidDeclutter,
+    };
+    const mergedDeclutterHash = computeJsonContentHash(mergedDeclutter);
     contracts.declutterContracts = {
       name: "declutter-contracts.v1.json",
-      changed: designDeclutterHash !== androidDeclutterHash,
+      changed: designDeclutterHash !== mergedDeclutterHash,
       designHash: designDeclutterHash,
-      androidHash: androidDeclutterHash,
-      androidDoc: androidDeclutter,
+      androidHash: computeJsonContentHash(androidDeclutter),
+      mergedHash: mergedDeclutterHash,
+      mergedDoc: mergedDeclutter,
     };
   } else {
     contracts.declutterContracts = {
@@ -440,7 +447,8 @@ export async function diffAndroidContracts(
       changed: false,
       designHash: designDeclutterHash,
       androidHash: designDeclutterHash,
-      androidDoc: designDeclutter,
+      mergedHash: designDeclutterHash,
+      mergedDoc: designDeclutter,
     };
   }
 
@@ -560,7 +568,7 @@ export async function applyAndroidContractSync(
       designRoot,
       DESIGN_CONTRACT_REL_PATHS.declutterContracts
     );
-    writeJson(declutterPath, diff.contracts.declutterContracts.androidDoc);
+    writeJson(declutterPath, diff.contracts.declutterContracts.mergedDoc);
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.declutterContracts);
   }
 
@@ -673,7 +681,7 @@ export function formatSyncPrBody({
     } |`,
     `| \`declutter-contracts.v1.json\` | ${
       c.declutterContracts.changed ? "Updated" : "In sync"
-    } | hash \`${c.declutterContracts.androidHash.slice(0, 19)}...\` |`,
+    } | hash \`${c.declutterContracts.mergedHash.slice(0, 19)}...\` |`,
     ""
   );
 

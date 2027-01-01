@@ -185,7 +185,8 @@ export async function buildReleaseBundle({
     version: 2,
   });
 
-  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json, screen-catalog.json.
+  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json,
+  //    declutter-contracts.v1.json, and screen-catalog.json.
   const iconRegistryRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "icon-registry.v1.json"),
@@ -202,11 +203,6 @@ export async function buildReleaseBundle({
   );
   const navTaxonomy = stampContractDocument(navTaxonomyRaw, resolvedCommit);
 
-  const screenCatalogRaw = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
-  );
-  const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
-
   const declutterContractsRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "declutter-contracts.v1.json"),
@@ -217,6 +213,11 @@ export async function buildReleaseBundle({
     declutterContractsRaw,
     resolvedCommit
   );
+
+  const screenCatalogRaw = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
+  );
+  const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
 
   fs.mkdirSync(outDir, { recursive: true });
 

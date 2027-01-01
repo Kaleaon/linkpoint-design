@@ -1860,6 +1860,7 @@ const NON_PALETTE_CONTRACT_FILES = new Set([
   "skin-contracts-schema.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
+  "android-overlay-allowlist.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "declutter-contracts-schema.v1.json",
@@ -2607,7 +2608,7 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // Validate all 6 SkinControlProfile enums (96 variants) + ChamferMode (3) + v1 chromeEnums
+  // Validate all 6 SkinControlProfile enums (97 variants) + ChamferMode (3) + v1 chromeEnums
   const allRequiredV2Enums = {
     ChamferMode: REQUIRED_CHAMFER_MODES,
     ...REQUIRED_SKIN_CONTROL_ENUMS,
