@@ -224,4 +224,32 @@ describe("AccessibleDialogPortal Component", () => {
     });
     expect(screen.getByRole("region", { name: "Base Overlay" })).toBeTruthy();
   });
+
+  it("omits role and aria-modal attributes when role={null} and isModal={false}", () => {
+    render(
+      <AppProvider>
+        <FocusStackProvider>
+          <KthemeProvider themeId="navy-gold">
+            <ThemeProvider>
+              <div id="app-root" />
+              <div id="modal-root" />
+              <AccessibleDialogPortal
+                isOpen={true}
+                isModal={false}
+                role={null}
+                ariaLabel="Non-Modal Surface"
+              >
+                <div data-testid="roleless-content">Roleless Content</div>
+              </AccessibleDialogPortal>
+            </ThemeProvider>
+          </KthemeProvider>
+        </FocusStackProvider>
+      </AppProvider>
+    );
+
+    const content = screen.getByTestId("roleless-content");
+    const container = content.parentElement;
+    expect(container.hasAttribute("role")).toBe(false);
+    expect(container.hasAttribute("aria-modal")).toBe(false);
+  });
 });

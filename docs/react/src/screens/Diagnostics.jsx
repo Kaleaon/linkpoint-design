@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
@@ -13,22 +13,16 @@ export default function Diagnostics() {
   const { state, actions } = useApp();
   const { V, t, LK = {} } = useTheme();
   const curSub = subView(state, "Diagnostics") || "AGNI";
+  const telemetryPaused = Boolean(
+    state.telemetryPaused ?? state.toggles?.telemetryPaused
+  );
+  const tick = useTelemetryTick({ intervalMs: 2500, paused: telemetryPaused });
 
-  const [simFps, setSimFps] = useState(44.8);
-  const [timeDilation, setTimeDilation] = useState(0.998);
-  const [packetLoss, setPacketLoss] = useState(0.02);
-  const [ping, setPing] = useState(48);
-
-  // Slight live telemetry drift for authentic feel
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSimFps(() => +(44.4 + Math.random() * 0.6).toFixed(1));
-      setTimeDilation(() => +(0.994 + Math.random() * 0.006).toFixed(3));
-      setPacketLoss(() => +(Math.random() * 0.05).toFixed(2));
-      setPing(() => Math.floor(45 + Math.random() * 8));
-    }, 2500);
-    return () => clearInterval(timer);
-  }, []);
+  // Deterministic simulated telemetry drift derived from the shared pausable tick
+  const simFps = +(44.4 + ((tick * 3 + 4) % 7) * 0.1).toFixed(1);
+  const timeDilation = +(0.994 + ((tick * 5 + 4) % 7) * 0.001).toFixed(3);
+  const packetLoss = +(((tick * 2 + 2) % 6) * 0.01).toFixed(2);
+  const ping = 45 + ((tick * 3 + 3) % 8);
 
   return (
     <ScreenContainer>
@@ -127,15 +121,42 @@ export default function Diagnostics() {
             </div>
           </div>
 
-          <ActionButton
-            onClick={() =>
-              actions.notify("Diagnostics snapshot dumped to log file")
-            }
-            aria-label="Dump logs"
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              flexWrap: "wrap",
+            }}
           >
-            <Icon name="file-text" size={13} />
-            <span>COPY TELEMETRY</span>
-          </ActionButton>
+            <ActionButton
+              onClick={() =>
+                actions.toggleTelemetryPaused
+                  ? actions.toggleTelemetryPaused()
+                  : actions.toggleSetting("telemetryPaused")
+              }
+              aria-pressed={telemetryPaused}
+              aria-label={
+                telemetryPaused
+                  ? "Resume live telemetry"
+                  : "Pause live telemetry"
+              }
+            >
+              <Icon name={telemetryPaused ? "play" : "pause"} size={13} />
+              <span>
+                {telemetryPaused ? "RESUME TELEMETRY" : "PAUSE TELEMETRY"}
+              </span>
+            </ActionButton>
+            <ActionButton
+              onClick={() =>
+                actions.notify("Diagnostics snapshot dumped to log file")
+              }
+              aria-label="Dump logs"
+            >
+              <Icon name="file-text" size={13} />
+              <span>COPY TELEMETRY</span>
+            </ActionButton>
+          </div>
         </div>
       </SurfacePanel>
 
