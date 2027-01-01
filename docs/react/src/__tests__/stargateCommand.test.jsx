@@ -469,7 +469,11 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
   });
 
   describe("Centralized Stargate chamfer helpers & six preview surfaces", () => {
-    function renderWithProviders(ui, stateOverrides = {}, actionOverrides = {}) {
+    function renderWithProviders(
+      ui,
+      stateOverrides = {},
+      actionOverrides = {}
+    ) {
       const state = buildTestState({
         loginMode: "grid",
         loginGrid: "sl",

@@ -145,7 +145,9 @@ export default function Login() {
           style={loginHeader.containerStyle}
         />
       ) : null}
-      {!isStargateLoginHeader && !loginHeader.hidden && loginHeader.fadeStyle ? (
+      {!isStargateLoginHeader &&
+      !loginHeader.hidden &&
+      loginHeader.fadeStyle ? (
         <div aria-hidden="true" style={loginHeader.fadeStyle} />
       ) : null}
 
