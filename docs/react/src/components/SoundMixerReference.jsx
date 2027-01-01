@@ -87,7 +87,6 @@ function SoundCollapsiblePanel({
       data-expanded={expanded ? "true" : "false"}
       pad="0"
       style={{
-        borderRadius: V.rl,
         overflow: "hidden",
       }}
     >
