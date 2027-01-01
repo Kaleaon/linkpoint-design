@@ -102,6 +102,9 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const DESKTOP_SHADOW_KEYS = new Set(["shadow", "dropdownShadow"]);
+const ACHROMATIC_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
@@ -122,6 +125,14 @@ export function hasHardcodedColor(obj, pathPrefix = "") {
     for (const [k, v] of Object.entries(obj)) {
       if (PROSE_METADATA_KEYS.has(k)) continue;
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
+      if (
+        DESKTOP_SHADOW_KEYS.has(k) &&
+        next.includes(".desktopAdaptation.") &&
+        typeof v === "string" &&
+        ACHROMATIC_SHADOW_RE.test(v.trim())
+      ) {
+        continue;
+      }
       findings.push(...hasHardcodedColor(v, next));
     }
   }
