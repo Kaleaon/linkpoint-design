@@ -5,12 +5,13 @@ on:
     tags:
       - "v*.*.*"
   schedule:
-    # Daily at 06:45 UTC (before Linkpoint-Android's Sync Design Tokens at 07:15 UTC)
-    - cron: "45 6 * * *"
+    # Daily at 06:30 UTC (ahead of Linkpoint-Android's 07:15 UTC sync and 07:45 UTC drift check).
+    # Automatically cuts v1.0.0 when no release exists yet, and bumps PATCH when bundle inputs change.
+    - cron: "30 6 * * *"
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Semantic release tag (for example, v1.0.0; leave blank to auto-compute next release)"
+        description: "Semantic release tag (for example, v1.0.0). Leave blank to auto-resolve v1.0.0 or next patch."
         required: false
         default: ""
         type: string
@@ -39,6 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -47,112 +49,64 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
 
-      - name: Install root dependencies
-        run: npm ci --no-audit --no-fund
-
       - name: Resolve release tag
         id: tag
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF: ${{ github.ref }}
           GITHUB_REF_NAME: ${{ github.ref_name }}
           INPUT_TAG: ${{ inputs.release_tag }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          SHOULD_RELEASE="true"
-          if [ "$EVENT_NAME" = "push" ]; then
-            TAG="$GITHUB_REF_NAME"
-            DRY_RUN="false"
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_TAG:-}" ]; then
-            TAG="$INPUT_TAG"
-            DRY_RUN="$INPUT_DRY_RUN"
-          else
-            if [ "$EVENT_NAME" = "schedule" ]; then
-              DRY_RUN="false"
-            else
-              DRY_RUN="$INPUT_DRY_RUN"
-            fi
-
+          LATEST_PUBLISHED_TAG=""
+          if [ "$EVENT_NAME" = "schedule" ] || { [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -z "${INPUT_TAG:-}" ]; }; then
             RELEASE_OUT="$(mktemp "${RUNNER_TEMP:-/tmp}/design-latest-release.XXXXXX")"
             RELEASE_ERR="$(mktemp "${RUNNER_TEMP:-/tmp}/design-latest-release-err.XXXXXX")"
             trap 'rm -f "${RELEASE_OUT}" "${RELEASE_ERR}"' EXIT
 
-            LATEST_TAG=""
             if gh api -i "repos/${GITHUB_REPOSITORY}/releases/latest" >"${RELEASE_OUT}" 2>"${RELEASE_ERR}"; then
-              LATEST_TAG="$(node -e '
-                const fs = require("node:fs");
-                let raw = fs.readFileSync(process.argv[1], "utf8");
-                while (raw.startsWith("HTTP/")) {
-                  const idx = raw.indexOf("\r\n\r\n");
-                  const idxLf = raw.indexOf("\n\n");
-                  if (idx !== -1 && (idxLf === -1 || idx < idxLf)) {
-                    raw = raw.slice(idx + 4);
-                  } else if (idxLf !== -1) {
-                    raw = raw.slice(idxLf + 2);
-                  } else {
-                    raw = "";
-                    break;
-                  }
-                }
-                const data = JSON.parse(raw);
-                const tag = data && typeof data.tag_name === "string" ? data.tag_name.trim() : "";
-                process.stdout.write(tag);
-              ' "${RELEASE_OUT}")"
-              if [ -z "${LATEST_TAG}" ]; then
+              LATEST_PUBLISHED_TAG="$(node -e '
+          const fs = require("node:fs");
+          let raw = fs.readFileSync(0, "utf8");
+          while (raw.startsWith("HTTP/")) {
+            const sep = raw.includes("\r\n\r\n") ? "\r\n\r\n" : "\n\n";
+            const idx = raw.indexOf(sep);
+            if (idx === -1) {
+              raw = "";
+              break;
+            }
+            raw = raw.slice(idx + sep.length);
+          }
+          const data = JSON.parse(raw);
+          console.log(typeof data.tag_name === "string" ? data.tag_name.trim() : "");
+          ' < "${RELEASE_OUT}")"
+              if [ -z "${LATEST_PUBLISHED_TAG}" ]; then
                 echo "::error::GitHub API returned HTTP 200 for ${GITHUB_REPOSITORY}/releases/latest without a tag_name."
                 exit 1
               fi
             else
               RELEASE_STATUS="$(awk '/^HTTP\// {status=$2} END {print status}' "${RELEASE_OUT}" | tr -d '\r')"
               if [ "${RELEASE_STATUS}" = "404" ]; then
-                echo "::notice::No published release found in ${GITHUB_REPOSITORY} yet (HTTP 404); preparing initial release v1.0.0."
-                LATEST_TAG=""
+                echo "::notice::No published release found in ${GITHUB_REPOSITORY} yet (HTTP 404); preparing initial release."
+                LATEST_PUBLISHED_TAG=""
               else
                 echo "::error::Failed to query ${GITHUB_REPOSITORY}/releases/latest (HTTP ${RELEASE_STATUS:-unknown})."
                 cat "${RELEASE_ERR}" >&2
                 exit 1
               fi
             fi
-
-            if [ -z "${LATEST_TAG}" ]; then
-              TAG="v1.0.0"
-            else
-              if [[ ! "${LATEST_TAG}" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-                echo "::error::Latest published release tag '${LATEST_TAG}' does not match vMAJOR.MINOR.PATCH; pass an explicit release_tag via workflow_dispatch."
-                exit 1
-              fi
-              MAJOR="${BASH_REMATCH[1]}"
-              MINOR="${BASH_REMATCH[2]}"
-              PATCH="${BASH_REMATCH[3]}"
-              BUNDLE_INPUT_PATHS=(
-                docs/
-                schemas/
-                scripts/export-android-tokens.mjs
-                scripts/android-overrides.mjs
-                scripts/build-release-bundle.mjs
-                tools/contracts-validator.mjs
-              )
-              if git rev-parse --verify "refs/tags/${LATEST_TAG}^{commit}" >/dev/null 2>&1 \
-                && git diff --quiet "${LATEST_TAG}" HEAD -- "${BUNDLE_INPUT_PATHS[@]}"; then
-                echo "::notice::No design bundle changes since ${LATEST_TAG}; skipping automated release."
-                TAG="${LATEST_TAG}"
-                SHOULD_RELEASE="false"
-              else
-                TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
-                echo "::notice::Detected design bundle changes since ${LATEST_TAG}; preparing release ${TAG}."
-              fi
-            fi
           fi
 
-          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Invalid semantic release tag '$TAG' (expected vMAJOR.MINOR.PATCH)."
-            exit 1
-          fi
-          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
-          echo "should_release=$SHOULD_RELEASE" >> "$GITHUB_OUTPUT"
+          LATEST_PUBLISHED_TAG="${LATEST_PUBLISHED_TAG}" \
+            node scripts/resolve-next-release-tag.mjs \
+            --github-output "${GITHUB_OUTPUT}"
+
+      - name: Install root dependencies
+        if: steps.tag.outputs.should_release == 'true'
+        run: npm ci --no-audit --no-fund
 
       - name: Run design validation suite
         if: steps.tag.outputs.should_release == 'true'
@@ -244,25 +198,28 @@ jobs:
 
       - name: Write release summary
         env:
-          RELEASE_TAG: ${{ steps.tag.outputs.release_tag }}
-          DRY_RUN: ${{ steps.tag.outputs.dry_run }}
           SHOULD_RELEASE: ${{ steps.tag.outputs.should_release }}
+          RELEASE_TAG: ${{ steps.tag.outputs.release_tag }}
+          LATEST_PUBLISHED_TAG: ${{ steps.tag.outputs.latest_published_tag }}
+          REASON: ${{ steps.tag.outputs.reason }}
+          DRY_RUN: ${{ steps.tag.outputs.dry_run }}
           SOURCE_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           if [ "${SHOULD_RELEASE}" != "true" ]; then
             {
-              echo "### Linkpoint Design Release (skipped)"
+              echo "### Linkpoint Design Release (Skipped: \`${REASON}\`)"
               echo
-              echo "- **Latest release:** \`${RELEASE_TAG}\`"
-              echo "- **Source commit:** \`${SOURCE_COMMIT}\`"
-              echo "- **Reason:** No bundle-relevant changes since \`${RELEASE_TAG}\`."
+              echo "- **Latest published release:** \`${LATEST_PUBLISHED_TAG}\`"
+              echo "- **Checked commit:** \`${SOURCE_COMMIT}\`"
+              echo "- **Result:** No bundle-affecting files changed since \`${LATEST_PUBLISHED_TAG}\`; no new release was cut."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           {
             echo "### Linkpoint Design Release (${RELEASE_TAG})"
             echo
+            echo "- **Reason:** \`${REASON}\`"
             echo "- **Source commit:** \`${SOURCE_COMMIT}\`"
             echo "- **Dry run:** \`${DRY_RUN}\`"
             echo "- **Bundles:**"

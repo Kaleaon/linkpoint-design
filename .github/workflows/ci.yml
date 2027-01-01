@@ -128,6 +128,9 @@ jobs:
       - name: Run Android Contract Sync Unit Tests
         run: npm run test:android-contracts
 
+      - name: Run Release Bundle & Tag Resolution Tests
+        run: npm run test:release-bundle
+
       - name: Run Python Tooling & Workflow Security Unit Tests
         run: npm run test:python
 
