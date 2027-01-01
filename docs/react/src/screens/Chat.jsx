@@ -452,11 +452,11 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
   return (
     <SurfacePanel
       pad="0"
+      tone="recessed"
       style={{
         marginTop: "8px",
         minHeight: "128px",
         overflow: "hidden",
-        background: V.bg,
         display: "flex",
         flexDirection: "row",
       }}
@@ -660,6 +660,7 @@ function LureCard({ msg, state, actions, V, t }) {
   return (
     <SurfacePanel
       pad="8px 10px"
+      tone="recessed"
       accent={
         response === "accepted"
           ? V.pri
@@ -669,7 +670,6 @@ function LureCard({ msg, state, actions, V, t }) {
       }
       style={{
         marginTop: "8px",
-        background: V.bg,
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -1334,15 +1334,15 @@ export default function Chat() {
                   }
                 : {
                     maxWidth: "88%",
-                    ...(m.me
-                      ? { background: V.priC }
-                      : m.sys
-                        ? {
-                            background: "transparent",
-                            borderStyle: "dashed",
-                          }
-                        : null),
                   };
+              const bubbleTone = bleed
+                ? "default"
+                : m.me
+                  ? "primary"
+                  : m.sys
+                    ? "ghost"
+                    : "default";
+              const bubbleBorderStyle = !bleed && m.sys ? "dashed" : "default";
               const headStyle = bleed
                 ? {
                     ...createTypographyStyle({
@@ -1381,6 +1381,8 @@ export default function Chat() {
                       bleed ? acc : m.me ? V.pri : m.sys ? V.info : undefined
                     }
                     pad={bleed ? pad + " 12px " + pad + " 10px" : "8px 10px"}
+                    tone={bubbleTone}
+                    borderStyle={bubbleBorderStyle}
                     style={bubbleStyle}
                   >
                     <div style={headStyle}>

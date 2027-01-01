@@ -1400,11 +1400,11 @@ export default function Settings() {
               <SurfacePanel
                 data-testid="backup-status-banner"
                 role={backupBanner.isError ? "alert" : "status"}
+                accent={backupBanner.isError ? V.err : V.ok}
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  border: "1px solid " + (backupBanner.isError ? V.err : V.ok),
                 }}
               >
                 <div
@@ -1814,11 +1814,11 @@ export default function Settings() {
                   data-testid="backup-reset-confirm-dialog"
                   role="alertdialog"
                   aria-label="Confirm settings reset"
+                  accent={V.err}
                   style={{
                     display: "flex",
                     flexDirection: "column",
                     gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    border: "1px solid " + V.err,
                   }}
                 >
                   <div

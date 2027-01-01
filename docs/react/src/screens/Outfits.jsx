@@ -607,9 +607,7 @@ export default function Outfits() {
           />
           <SearchCombobox
             id="outfits-search-input"
-            controlsId={
-              curSub === "WORN" ? "outfits-worn-list" : "outfits-saved-list"
-            }
+            clearable={false}
             resultCount={
               curSub === "WORN" ? filteredWornCount : filteredOutfits.length
             }

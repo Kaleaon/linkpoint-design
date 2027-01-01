@@ -242,7 +242,7 @@ export default function Radar() {
               >
                 <Icon name="search" size={14} style={{ color: V.ink2 }} />
                 <SearchCombobox
-                  controlsId="radar-avatar-results"
+                  clearable={false}
                   resultCount={rSrc.length}
                   itemLabel="avatars"
                   placeholder="Filter nearby avatars..."

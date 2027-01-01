@@ -26,9 +26,9 @@ function BlockedTypeBadge({ icon, tintColor, V, layoutId }) {
       style={{
         width: "36px",
         height: "36px",
-        borderRadius: V.rs,
-        background: badgeColors.containerColor,
-        borderColor: badgeColors.borderColor,
+        borderRadius: V.rs, // ktheme-ignore: tinted icon badge geometry
+        background: badgeColors.containerColor, // ktheme-ignore: resolveTintedSurfaceColors
+        borderColor: badgeColors.borderColor, // ktheme-ignore: resolveTintedSurfaceColors
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

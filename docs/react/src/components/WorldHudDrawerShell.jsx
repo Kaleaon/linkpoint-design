@@ -275,13 +275,13 @@ export function WorldHudDrawerShell({
       aria-label={inline ? `${title} Drawer` : undefined}
       pad="0"
       accent={V.pri}
+      elevation="floating"
       style={{
         pointerEvents: "auto",
         width: "100%",
         maxWidth: "100%",
         position: inline ? "relative" : undefined,
         zIndex: inline ? overlayZ : undefined,
-        borderRadius: V.rl || "8px",
         maxHeight: collapsed
           ? WORLD_HUD_DRAWER_CONTRACT.headerHeight
           : WORLD_HUD_DRAWER_CONTRACT.viewportHeightCap,

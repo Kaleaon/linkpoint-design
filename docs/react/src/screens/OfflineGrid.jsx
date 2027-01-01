@@ -326,7 +326,7 @@ export default function OfflineGrid() {
       </StatusBanner>
 
       {state.offlineAccountModal && (
-        <SurfacePanel accent={V.pri} pad="14px" style={{ background: V.surf2 }}>
+        <SurfacePanel accent={V.pri} pad="14px" tone="elevated">
           <Heading
             level={3}
             style={{

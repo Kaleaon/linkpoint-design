@@ -430,6 +430,7 @@ export default function Search() {
       if (item.sub === "FRIENDS") {
         return (
           <SurfacePanel
+            as="li"
             key={item.id}
             pad="10px 12px"
             accent={isSelected ? V.pri : undefined}
@@ -494,6 +495,7 @@ export default function Search() {
       if (item.sub === "NEARBY") {
         return (
           <SurfacePanel
+            as="li"
             key={item.id}
             pad="10px 12px"
             accent={isSelected ? V.pri : undefined}
@@ -587,6 +589,7 @@ export default function Search() {
       const canAdd = !item.isFriend && !st;
       return (
         <SurfacePanel
+          as="li"
           key={item.id}
           pad="10px 12px"
           accent={isSelected ? V.pri : undefined}
@@ -686,6 +689,7 @@ export default function Search() {
 
     return (
       <SurfacePanel
+        as="li"
         key={item.id}
         pad="10px 12px"
         accent={isSelected ? V.pri : undefined}
@@ -810,9 +814,9 @@ export default function Search() {
       <SurfacePanel
         accent={V.pri}
         pad="12px 14px"
+        tone="elevated"
         style={{
           margin: "0 16px 12px",
-          background: V.surf2 || V.surf,
           display: "flex",
           flexDirection: "column",
           gap,
@@ -1216,7 +1220,6 @@ export default function Search() {
         >
           <Icon name="search" size={16} style={{ color: V.ink2 }} />
           <SearchCombobox
-            controlsId="search-results-list"
             resultCount={items.length}
             itemLabel={
               directoryTab === "PEOPLE"
@@ -1231,6 +1234,10 @@ export default function Search() {
             value={state.searchQuery}
             onChange={(e) => {
               actions.setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              actions.setSearchQuery("");
               setPage(1);
             }}
             placeholder={
@@ -1403,6 +1410,8 @@ export default function Search() {
         >
           <ScreenContainer
             id="search-results-list"
+            role="region"
+            aria-label="Search results"
             padding="0 16px 16px"
             gap={LK?.gap ?? "8px"}
             style={{ minHeight: "300px" }}
@@ -1441,7 +1450,25 @@ export default function Search() {
               <SkeletonCardList style={{ minHeight: "300px" }} />
             ) : isSearchError ? null : (
               <>
-                {pageItems.map(renderRow)}
+                {pageItems.length > 0 ? (
+                  <ul
+                    aria-label={
+                      directoryTab === "PEOPLE"
+                        ? "Residents"
+                        : `${directoryTab.toLowerCase()} results`
+                    }
+                    style={{
+                      listStyle: "none",
+                      margin: 0,
+                      padding: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: LK?.gap ?? "8px",
+                    }}
+                  >
+                    {pageItems.map(renderRow)}
+                  </ul>
+                ) : null}
                 {items.length === 0 ? (
                   <div
                     style={{

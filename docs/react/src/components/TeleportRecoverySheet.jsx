@@ -70,6 +70,7 @@ export default function TeleportRecoverySheet({ style }) {
   return (
     <SurfacePanel
       accent={accentColor}
+      elevation="floating"
       role="alertdialog"
       aria-modal="false"
       aria-live="assertive"
@@ -80,8 +81,6 @@ export default function TeleportRecoverySheet({ style }) {
         display: "flex",
         flexDirection: "column",
         gap: "10px",
-        borderColor: accentColor,
-        background: V.surf,
         ...style,
       }}
     >
