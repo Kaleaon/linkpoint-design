@@ -1108,7 +1108,7 @@
       "name": "Metro Cyan",
       "note": "vivid single-accent cyan tiles on pure black",
       "extra": {
-        "muted": "#557B94",
+        "muted": "#7E9BAE",
         "bdg": "#00E5CC",
         "onbdg": "#001F1C",
         "info": "#00E5CC",
