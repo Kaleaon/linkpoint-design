@@ -8,7 +8,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lumFromRgb, ratio } from "../docs/react/src/theme/color.js";
 import { isValidAutoComplete } from "../docs/react/src/components/autocompleteValidation.js";
-import { validateV2Contracts } from "./v2-schema-validator.mjs";
+import {
+  validateV2Contracts,
+  validateWearablePaletteContracts,
+} from "./v2-schema-validator.mjs";
 import { validateBrandSkinContracts } from "./contracts-validator.mjs";
 
 const NON_PALETTE_CONTRACT_JSONS = new Set([
@@ -18,8 +21,13 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "skin-contracts.v2.json",
   "screen-catalog.json",
   "screen-catalog.schema.json",
+  "android-overlay-allowlist.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "motion-contracts.v1.json",
+  "guardrail-contracts.v1.json",
+  "form-factor-tokens.v1.json",
+  "wearable-component-states.v1.json",
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
 ]);
@@ -258,12 +266,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -663,21 +668,36 @@ async function taskUnitTests() {
   return success;
 }
 
-// Derive canonical palette family deterministically from Ktheme JSON metadata.
-function derivePaletteFamilyFromJson(paletteJson) {
-  if (paletteJson.darkMode === false) {
-    return "DAYLIGHT";
+const CANONICAL_PALETTE_FAMILIES = [
+  "TERMINAL & NEON",
+  "MODERN DARK",
+  "CONSOLE & AMBER",
+  "METAL & JEWEL",
+  "DAYLIGHT",
+];
+const CANONICAL_PALETTE_FAMILY_SET = new Set(CANONICAL_PALETTE_FAMILIES);
+
+// Read and validate explicit metadata.family from Ktheme JSON metadata.
+function readPaletteFamilyFromJson(paletteJson, fileLabel) {
+  const family = paletteJson.metadata?.family;
+  if (typeof family !== "string" || !CANONICAL_PALETTE_FAMILY_SET.has(family)) {
+    return {
+      error: `${fileLabel}: metadata.family must be one of ${CANONICAL_PALETTE_FAMILIES.join(
+        ", "
+      )} (got ${JSON.stringify(family)})`,
+    };
   }
-  if (paletteJson.effects?.metallic?.enabled === true) {
-    return "METAL & JEWEL";
+  if (family === "DAYLIGHT" && paletteJson.darkMode !== false) {
+    return {
+      error: `${fileLabel}: metadata.family "DAYLIGHT" requires darkMode: false (got ${paletteJson.darkMode})`,
+    };
   }
-  const tags = new Set(
-    (paletteJson.metadata?.tags || []).map((t) => String(t).toLowerCase())
-  );
-  if (tags.has("sci-fi") || tags.has("console") || tags.has("lcars")) {
-    return "CONSOLE & AMBER";
+  if (family !== "DAYLIGHT" && paletteJson.darkMode !== true) {
+    return {
+      error: `${fileLabel}: metadata.family "${family}" requires darkMode: true (got ${paletteJson.darkMode})`,
+    };
   }
-  return "TERMINAL & NEON";
+  return { family };
 }
 
 function parseGuidelinesFamilies(mdContent) {
@@ -767,12 +787,9 @@ async function verifyDesignPaletteCatalogParity() {
 
   const jsonById = new Map();
   const expectedFamilyById = new Map();
-  const expectedIdsByFamily = new Map([
-    ["TERMINAL & NEON", new Set()],
-    ["CONSOLE & AMBER", new Set()],
-    ["METAL & JEWEL", new Set()],
-    ["DAYLIGHT", new Set()],
-  ]);
+  const expectedIdsByFamily = new Map(
+    CANONICAL_PALETTE_FAMILIES.map((name) => [name, new Set()])
+  );
 
   for (const file of jsonFiles) {
     const filePath = path.join(docsDir, file);
@@ -802,7 +819,12 @@ async function verifyDesignPaletteCatalogParity() {
       );
     }
 
-    const derivedFamily = derivePaletteFamilyFromJson(data);
+    const familyResult = readPaletteFamilyFromJson(data, `docs/${file}`);
+    if (familyResult.error) {
+      errors.push(familyResult.error);
+      continue;
+    }
+    const derivedFamily = familyResult.family;
     jsonById.set(id, data);
     expectedFamilyById.set(id, derivedFamily);
     expectedIdsByFamily.get(derivedFamily).add(id);
@@ -1113,83 +1135,106 @@ async function taskSchemaValidation() {
   const binPath = path.join(targetDir, "node_modules", ".bin", "ktheme-schema");
   let cmd = "ktheme-schema";
   let cmdArgs = ["sync", "--check"];
-  const layoutVariationsFile = path.join(
-    targetDir,
-    "docs",
-    "layout-variations.json"
-  );
-  if (fs.existsSync(layoutVariationsFile)) {
-    try {
-      const lv = JSON.parse(fs.readFileSync(layoutVariationsFile, "utf8"));
-      if (typeof lv.schemaVersion === "number" && lv.schemaVersion > 2) {
-        // ktheme-schema only supports v2 theme files; layout-variations.json (v3+)
-        // is validated against layout-schema.v3.json by validateV2Contracts below.
-        const docsDir = path.join(targetDir, "docs");
-        const kthemeTargets = fs
-          .readdirSync(docsDir)
-          .filter(
-            (f) =>
-              f.endsWith(".json") &&
-              !f.includes("schema") &&
-              !NON_PALETTE_CONTRACT_JSONS.has(f)
-          )
-          .sort()
-          .map((f) => path.join("docs", f));
-        for (const extraDir of [
-          "themes",
-          "ktheme-pr",
-          "libs/ktheme-runtime/src/main/resources/themes",
-        ]) {
-          if (fs.existsSync(path.join(targetDir, extraDir))) {
-            kthemeTargets.push(extraDir);
-          }
+  let ok = true;
+  const collectV2KthemeTargets = () => {
+    const targets = [];
+    const checkJsonFile = (absPath, relPath) => {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(absPath, "utf8"));
+        if (
+          typeof parsed.schemaVersion !== "number" ||
+          parsed.schemaVersion <= 2
+        ) {
+          targets.push(relPath);
         }
-        if (kthemeTargets.length > 0) {
-          cmdArgs = ["sync", "--check", ...kthemeTargets];
+      } catch (_) {
+        targets.push(relPath);
+      }
+    };
+    const docsDir = path.join(targetDir, "docs");
+    if (fs.existsSync(docsDir)) {
+      for (const f of fs
+        .readdirSync(docsDir)
+        .filter(
+          (name) =>
+            name.endsWith(".json") &&
+            !name.includes("schema") &&
+            !NON_PALETTE_CONTRACT_JSONS.has(name)
+        )
+        .sort()) {
+        checkJsonFile(path.join(docsDir, f), path.join("docs", f));
+      }
+    }
+    const scanDir = (relDir) => {
+      const absDir = path.join(targetDir, relDir);
+      if (!fs.existsSync(absDir)) return;
+      for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+        const childRel = path.join(relDir, entry.name);
+        const childAbs = path.join(absDir, entry.name);
+        if (entry.isDirectory()) {
+          scanDir(childRel);
+        } else if (entry.name.endsWith(".json")) {
+          checkJsonFile(childAbs, childRel);
         }
       }
-    } catch (_) {
-      // Fall back to default ktheme-schema discovery
+    };
+    for (const extraDir of [
+      "themes",
+      "ktheme-pr",
+      "libs/ktheme-runtime/src/main/resources/themes",
+    ]) {
+      scanDir(extraDir);
     }
-  }
-  if (fs.existsSync(binPath)) {
-    cmd = binPath;
-  }
-  const runKthemeCheck = (command, argsList) =>
-    spawnSync(command, argsList, {
-      cwd: targetDir,
-      encoding: "utf8",
-      shell: false,
-    });
-  let res = runKthemeCheck(cmd, cmdArgs);
-  if (res.status !== 0 && !fs.existsSync(binPath)) {
-    // ktheme-schema is a vendored file: dependency (@kaleaon/ktheme-schema-cli)
-    // and is not published to the public npm registry, so never fall back to npx.
-    if (ensureDeps(targetDir) && fs.existsSync(binPath)) {
-      res = runKthemeCheck(binPath, cmdArgs);
-    }
-  }
-  if (res.status !== 0 && !fs.existsSync(binPath)) {
-    log(
-      `Missing vendored @kaleaon/ktheme-schema-cli binary (${binPath}). Run "npm install" to install local dependencies.`,
-      "error"
-    );
-  }
-  if (res.stdout) process.stdout.write(res.stdout);
-  if (res.stderr) process.stderr.write(res.stderr);
+    return targets;
+  };
 
-  const combinedOutput = `${res.stdout || ""}\n${res.stderr || ""}`;
-  let ok = res.status === 0;
-  if (/minimumMetadata/i.test(combinedOutput)) {
+  const kthemeTargets = collectV2KthemeTargets();
+  if (kthemeTargets.length > 0) {
+    cmdArgs = ["sync", "--check", ...kthemeTargets];
+    if (fs.existsSync(binPath)) {
+      cmd = binPath;
+    }
+    const runKthemeCheck = (command, argsList) =>
+      spawnSync(command, argsList, {
+        cwd: targetDir,
+        encoding: "utf8",
+        shell: false,
+      });
+    let res = runKthemeCheck(cmd, cmdArgs);
+    if (res.status !== 0 && !fs.existsSync(binPath)) {
+      // ktheme-schema is a vendored file: dependency (@kaleaon/ktheme-schema-cli)
+      // and is not published to the public npm registry, so never fall back to npx.
+      if (ensureDeps(targetDir) && fs.existsSync(binPath)) {
+        res = runKthemeCheck(binPath, cmdArgs);
+      }
+    }
+    if (res.status !== 0 && !fs.existsSync(binPath)) {
+      log(
+        `Missing vendored @kaleaon/ktheme-schema-cli binary (${binPath}). Run "npm install" to install local dependencies.`,
+        "error"
+      );
+    }
+    if (res.stdout) process.stdout.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+
+    const combinedOutput = `${res.stdout || ""}\n${res.stderr || ""}`;
+    ok = res.status === 0;
+    if (/minimumMetadata/i.test(combinedOutput)) {
+      log(
+        "ktheme-schema reported a minimumMetadata warning; move metadata floor into an approved field.",
+        "error"
+      );
+      ok = false;
+    }
+  } else {
     log(
-      "ktheme-schema reported a minimumMetadata warning; move metadata floor into an approved field.",
-      "error"
+      "All theme JSONs are schemaVersion >= 3; skipping v2-only ktheme-schema CLI in favor of v3/v4 schema validators.",
+      "info"
     );
-    ok = false;
   }
 
   log(
-    "Validating JSON schemas (layout-schema.v3.json, palette-schema.v2.json) and densityProfile parity...",
+    "Validating JSON schemas (layout-schema.v4.json, palette-schema.v3.json) and densityProfile parity...",
     "info"
   );
   const v2Result = await validateV2Contracts(targetDir);
@@ -1278,6 +1323,140 @@ async function taskPaletteCheck() {
     }
   }
 
+  // Peak Frutiger Aero AGSL sRGB specular highlight alpha (white over surface)
+  const AERO_GLOSS_SPECULAR_ALPHA = 0.14;
+
+  function compositeAeroGlossSurface(hex, alpha = AERO_GLOSS_SPECULAR_ALPHA) {
+    if (!hex) return null;
+    try {
+      const { r, g, b } = hexToRgb(hex);
+      const nr = Math.round(r * (1 - alpha) + 255 * alpha);
+      const ng = Math.round(g * (1 - alpha) + 255 * alpha);
+      const nb = Math.round(b * (1 - alpha) + 255 * alpha);
+      return (
+        "#" +
+        [nr, ng, nb]
+          .map((v) =>
+            Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")
+          )
+          .join("")
+          .toUpperCase()
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  // Ratcheted allowlists for pre-existing legacy fill-only palettes whose `sec`
+  // token has not yet been retuned for raw or gloss-composited surface text.
+  // Do NOT add new palettes or `aurora` / Frutiger Aero palettes here; prune
+  // entries as legacy palettes are retuned.
+  const LEGACY_SEC_RAW_ALLOWLIST = new Set([
+    "cassette",
+    "crimson",
+    "emerald",
+    "forest",
+    "frost",
+    "ink",
+    "liquid_sky",
+    "midcentury",
+    "nouveau",
+    "pipboy",
+    "pipboy_amber",
+    "retro_os",
+    "royalb",
+    "royals",
+    "slateg",
+    "solarpunk",
+    "vaulttec",
+  ]);
+
+  const LEGACY_SEC_GLOSS_ALLOWLIST = new Set([
+    "amber",
+    "cassette",
+    "celestial",
+    "cobalt",
+    "crimson",
+    "emerald",
+    "forest",
+    "frost",
+    "gold",
+    "ink",
+    "lcars",
+    "lcars_tng",
+    "liquid_glass_dark",
+    "material_design_dark",
+    "metro_magenta",
+    "midcentury",
+    "navy",
+    "nouveau",
+    "pipboy",
+    "pipboy_amber",
+    "pipboy_blue",
+    "retro_os",
+    "rose",
+    "royalb",
+    "royals",
+    "slateg",
+    "solarpunk",
+    "stargate_atlantis",
+    "vaulttec",
+  ]);
+
+  const LEGACY_JSON_SEC_RAW_ALLOWLIST = new Set([
+    "art-nouveau",
+    "cassette-futurism",
+    "emerald-silver",
+    "forest-copper",
+    "ink-terminal-modern",
+    "liquid-sky",
+    "mid-century",
+    "nordic-frost",
+    "obsidian-crimson",
+    "pipboy",
+    "pipboy-amber",
+    "retro-os",
+    "royal-bronze",
+    "royal-silver",
+    "slate-gunmetal",
+    "solarpunk-civic",
+    "vault-tec",
+  ]);
+
+  const LEGACY_JSON_SEC_GLOSS_ALLOWLIST = new Set([
+    "art-nouveau",
+    "cassette-futurism",
+    "celestial-sapphire",
+    "emerald-silver",
+    "forest-copper",
+    "ink-terminal-modern",
+    "lcars",
+    "lcars-tng",
+    "linkpoint-cobalt",
+    "linkpoint-gold",
+    "liquid-glass-dark",
+    "material-design-dark",
+    "metro-magenta",
+    "mid-century",
+    "midnight-amber",
+    "navy-gold",
+    "nordic-frost",
+    "obsidian-crimson",
+    "pipboy",
+    "pipboy-amber",
+    "pipboy-blue",
+    "retro-os",
+    "rose-gold",
+    "royal-bronze",
+    "royal-silver",
+    "slate-gunmetal",
+    "solarpunk-civic",
+    "stargate-atlantis",
+    "vault-tec",
+  ]);
+
+  const LEGACY_JSON_OUTLINE_BG_ALLOWLIST = new Set(["cassette-futurism"]);
+
   let totalAudited = 0;
   let totalErrors = 0;
   let loadedRuntimePalettes = null;
@@ -1313,6 +1492,62 @@ async function taskPaletteCheck() {
           }
         }
 
+        if (c.sec) {
+          let rawSecFailed = false;
+          let glossSecFailed = false;
+          for (const bgVal of bgSurfaces) {
+            totalAudited++;
+            const rawR = getContrastRatio(c.sec, bgVal);
+            if (rawR !== null && rawR < 4.5) {
+              rawSecFailed = true;
+              if (!LEGACY_SEC_RAW_ALLOWLIST.has(key)) {
+                totalErrors++;
+                log(
+                  `Palette "${key}" (${p.name}): secondary token "sec" (${
+                    c.sec
+                  }) vs raw surface (${bgVal}) contrast is ${rawR.toFixed(
+                    2
+                  )}:1 (required >= 4.5:1)`,
+                  "error"
+                );
+              }
+            }
+
+            const glossBg = compositeAeroGlossSurface(bgVal);
+            if (glossBg) {
+              totalAudited++;
+              const glossR = getContrastRatio(c.sec, glossBg);
+              if (glossR !== null && glossR < 4.5) {
+                glossSecFailed = true;
+                if (!LEGACY_SEC_GLOSS_ALLOWLIST.has(key)) {
+                  totalErrors++;
+                  log(
+                    `Palette "${key}" (${p.name}): secondary token "sec" (${
+                      c.sec
+                    }) vs gloss-composited surface (${bgVal} -> ${glossBg}) contrast is ${glossR.toFixed(
+                      2
+                    )}:1 (required >= 4.5:1)`,
+                    "error"
+                  );
+                }
+              }
+            }
+          }
+
+          if (!rawSecFailed && LEGACY_SEC_RAW_ALLOWLIST.has(key)) {
+            log(
+              `Palette "${key}" now passes raw "sec" contrast; remove it from LEGACY_SEC_RAW_ALLOWLIST to ratchet the gate.`,
+              "warn"
+            );
+          }
+          if (!glossSecFailed && LEGACY_SEC_GLOSS_ALLOWLIST.has(key)) {
+            log(
+              `Palette "${key}" now passes gloss-composited "sec" contrast; remove it from LEGACY_SEC_GLOSS_ALLOWLIST to ratchet the gate.`,
+              "warn"
+            );
+          }
+        }
+
         if (c.onsec && c.sec) {
           totalAudited++;
           const r = getContrastRatio(c.onsec, c.sec);
@@ -1339,33 +1574,106 @@ async function taskPaletteCheck() {
     }
   }
 
-  // 2. Check Ktheme JSON preset files if present
-  const kthemeJsonDir = path.join(cwd, "themes/examples");
-  if (fs.existsSync(kthemeJsonDir)) {
-    try {
-      const files = fs
-        .readdirSync(kthemeJsonDir)
-        .filter((f) => f.endsWith(".json"));
-      for (const file of files) {
-        const json = JSON.parse(
-          fs.readFileSync(path.join(kthemeJsonDir, file), "utf8")
-        );
-        const c = json.colorScheme;
-        if (!c) continue;
+  // 2. Check Ktheme JSON preset files (themes/examples and canonical docs/*.json)
+  const auditKthemeJsonFile = (
+    filePath,
+    label,
+    { isCanonicalDoc = false } = {}
+  ) => {
+    const json = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const c = json.colorScheme;
+    if (!c) return;
+    const themeId = json.metadata?.id || label.replace(/\.json$/, "");
 
-        const bgSurfaces = [c.background, c.surface, c.surfaceVariant].filter(
-          Boolean
+    const bgSurfaces = [c.background, c.surface, c.surfaceVariant].filter(
+      Boolean
+    );
+    if (c.onSurfaceVariant) {
+      for (const bg of bgSurfaces) {
+        totalAudited++;
+        const r = getContrastRatio(c.onSurfaceVariant, bg);
+        if (r !== null && r < 4.5) {
+          totalErrors++;
+          log(
+            `Theme preset "${label}": token "onSurfaceVariant" (${
+              c.onSurfaceVariant
+            }) vs surface (${bg}) contrast is ${r.toFixed(
+              2
+            )}:1 (required >= 4.5:1)`,
+            "error"
+          );
+        }
+      }
+    }
+
+    if (c.onSecondaryContainer && c.secondaryContainer) {
+      totalAudited++;
+      const r = getContrastRatio(c.onSecondaryContainer, c.secondaryContainer);
+      if (r !== null && r < 4.5) {
+        totalErrors++;
+        log(
+          `Theme preset "${label}": token "onSecondaryContainer" (${
+            c.onSecondaryContainer
+          }) vs secondaryContainer (${
+            c.secondaryContainer
+          }) contrast is ${r.toFixed(2)}:1 (required >= 4.5:1)`,
+          "error"
         );
-        if (c.onSurfaceVariant) {
-          for (const bg of bgSurfaces) {
-            totalAudited++;
-            const r = getContrastRatio(c.onSurfaceVariant, bg);
-            if (r !== null && r < 4.5) {
+      }
+    }
+
+    if (c.onSecondary && c.secondary) {
+      totalAudited++;
+      const r = getContrastRatio(c.onSecondary, c.secondary);
+      if (r !== null && r < 4.5) {
+        totalErrors++;
+        log(
+          `Theme preset "${label}": token "onSecondary" (${
+            c.onSecondary
+          }) vs secondary (${c.secondary}) contrast is ${r.toFixed(
+            2
+          )}:1 (required >= 4.5:1)`,
+          "error"
+        );
+      }
+    }
+
+    if (c.secondary) {
+      let rawSecFailed = false;
+      let glossSecFailed = false;
+      for (const bg of bgSurfaces) {
+        totalAudited++;
+        const rawR = getContrastRatio(c.secondary, bg);
+        if (rawR !== null && rawR < 4.5) {
+          rawSecFailed = true;
+          if (!isCanonicalDoc || !LEGACY_JSON_SEC_RAW_ALLOWLIST.has(themeId)) {
+            totalErrors++;
+            log(
+              `Theme preset "${label}": token "secondary" (${
+                c.secondary
+              }) vs raw surface (${bg}) contrast is ${rawR.toFixed(
+                2
+              )}:1 (required >= 4.5:1)`,
+              "error"
+            );
+          }
+        }
+
+        const glossBg = compositeAeroGlossSurface(bg);
+        if (glossBg) {
+          totalAudited++;
+          const glossR = getContrastRatio(c.secondary, glossBg);
+          if (glossR !== null && glossR < 4.5) {
+            glossSecFailed = true;
+            if (
+              !isCanonicalDoc ||
+              !LEGACY_JSON_SEC_GLOSS_ALLOWLIST.has(themeId)
+            ) {
               totalErrors++;
               log(
-                `Theme preset "${file}": token "onSurfaceVariant" (${
-                  c.onSurfaceVariant
-                }) vs surface (${bg}) contrast is ${r.toFixed(
+                `Theme preset "${label}": token "secondary" (${
+                  c.secondary
+                }) vs gloss-composited surface (${bg} -> ${glossBg}) contrast is ${glossR.toFixed(
                   2
                 )}:1 (required >= 4.5:1)`,
                 "error"
@@ -1373,49 +1681,95 @@ async function taskPaletteCheck() {
             }
           }
         }
+      }
 
-        if (c.onSecondaryContainer && c.secondaryContainer) {
-          totalAudited++;
-          const r = getContrastRatio(
-            c.onSecondaryContainer,
-            c.secondaryContainer
-          );
-          if (r !== null && r < 4.5) {
-            totalErrors++;
-            log(
-              `Theme preset "${file}": token "onSecondaryContainer" (${
-                c.onSecondaryContainer
-              }) vs secondaryContainer (${
-                c.secondaryContainer
-              }) contrast is ${r.toFixed(2)}:1 (required >= 4.5:1)`,
-              "error"
-            );
-          }
-        }
-
-        const outlineSurfaces = [...bgSurfaces, c.secondaryContainer].filter(
-          Boolean
+      if (
+        isCanonicalDoc &&
+        !rawSecFailed &&
+        LEGACY_JSON_SEC_RAW_ALLOWLIST.has(themeId)
+      ) {
+        log(
+          `Canonical theme "${label}" now passes raw "secondary" contrast; remove "${themeId}" from LEGACY_JSON_SEC_RAW_ALLOWLIST.`,
+          "warn"
         );
-        if (c.outline) {
-          for (const bg of outlineSurfaces) {
-            totalAudited++;
-            const r = getContrastRatio(c.outline, bg);
-            if (r !== null && r < 3.0) {
-              totalErrors++;
-              log(
-                `Theme preset "${file}": token "outline" (${
-                  c.outline
-                }) vs surface/container (${bg}) contrast is ${r.toFixed(
-                  2
-                )}:1 (required >= 3.0:1)`,
-                "error"
-              );
-            }
+      }
+      if (
+        isCanonicalDoc &&
+        !glossSecFailed &&
+        LEGACY_JSON_SEC_GLOSS_ALLOWLIST.has(themeId)
+      ) {
+        log(
+          `Canonical theme "${label}" now passes gloss-composited "secondary" contrast; remove "${themeId}" from LEGACY_JSON_SEC_GLOSS_ALLOWLIST.`,
+          "warn"
+        );
+      }
+    }
+
+    const outlineSurfaces = isCanonicalDoc
+      ? bgSurfaces
+      : [...bgSurfaces, c.secondaryContainer].filter(Boolean);
+    if (c.outline) {
+      for (const bg of outlineSurfaces) {
+        totalAudited++;
+        const r = getContrastRatio(c.outline, bg);
+        if (r !== null && r < 3.0) {
+          if (isCanonicalDoc && LEGACY_JSON_OUTLINE_BG_ALLOWLIST.has(themeId)) {
+            continue;
           }
+          totalErrors++;
+          log(
+            `Theme preset "${label}": token "outline" (${
+              c.outline
+            }) vs surface/container (${bg}) contrast is ${r.toFixed(
+              2
+            )}:1 (required >= 3.0:1)`,
+            "error"
+          );
         }
+      }
+    }
+  };
+
+  const kthemeJsonDir = path.join(cwd, "themes/examples");
+  if (fs.existsSync(kthemeJsonDir)) {
+    try {
+      const files = fs
+        .readdirSync(kthemeJsonDir)
+        .filter((f) => f.endsWith(".json"))
+        .sort();
+      for (const file of files) {
+        auditKthemeJsonFile(path.join(kthemeJsonDir, file), file, {
+          isCanonicalDoc: false,
+        });
       }
     } catch (err) {
       log(`Error evaluating Ktheme preset JSON files: ${err.message}`, "error");
+      totalErrors++;
+    }
+  }
+
+  const canonicalDocsDir = path.join(cwd, "docs");
+  if (fs.existsSync(canonicalDocsDir)) {
+    try {
+      const canonicalFiles = fs
+        .readdirSync(canonicalDocsDir)
+        .filter(
+          (f) =>
+            f.endsWith(".json") &&
+            !f.includes("schema") &&
+            !NON_PALETTE_CONTRACT_JSONS.has(f)
+        )
+        .sort();
+      for (const file of canonicalFiles) {
+        auditKthemeJsonFile(path.join(canonicalDocsDir, file), `docs/${file}`, {
+          isCanonicalDoc: true,
+        });
+      }
+    } catch (err) {
+      log(
+        `Error evaluating canonical docs/*.json Ktheme files: ${err.message}`,
+        "error"
+      );
       totalErrors++;
     }
   }
@@ -1453,11 +1807,13 @@ async function taskPaletteCheck() {
         .sort();
 
       const canonicalPalettes = [];
+      const palettesBySlug = new Map();
       for (const file of jsonFiles) {
         const json = JSON.parse(
           fs.readFileSync(path.join(docsDir, file), "utf8")
         );
         if (!json.colorScheme || !json.metadata?.id) continue;
+        palettesBySlug.set(file.replace(/\.json$/, ""), json);
         canonicalPalettes.push({
           id: json.metadata.id,
           file,
@@ -1466,6 +1822,14 @@ async function taskPaletteCheck() {
         });
       }
       jsonPaletteCount = canonicalPalettes.length;
+
+      // 3a-wearable. Audit wearable OLED & AOD contrast/luminance contracts across all palettes
+      const wearableErrors = validateWearablePaletteContracts(palettesBySlug);
+      totalAudited += palettesBySlug.size;
+      for (const wErr of wearableErrors) {
+        totalErrors++;
+        log(wErr, "error");
+      }
 
       for (let i = 0; i < canonicalPalettes.length; i++) {
         for (let j = i + 1; j < canonicalPalettes.length; j++) {
@@ -1955,6 +2319,93 @@ async function taskA11yAudit() {
             }
           }
 
+          // 1b. WAI-ARIA Tablist Audit (roving tabIndex & valid aria-controls)
+          const tablists = Array.from(
+            document.querySelectorAll('[role="tablist"]')
+          );
+          for (const tablist of tablists) {
+            if (tablist.offsetParent === null) continue;
+            auditedNodes++;
+            const tabs = Array.from(
+              tablist.querySelectorAll('[role="tab"]')
+            ).filter(
+              (tab) =>
+                tab.offsetParent !== null &&
+                tab.closest('[role="tablist"]') === tablist
+            );
+            if (tabs.length === 0) continue;
+
+            let zeroTabIndexCount = 0;
+            for (const tab of tabs) {
+              auditedNodes++;
+              const isSelected = tab.getAttribute("aria-selected") === "true";
+              const isDisabled =
+                tab.hasAttribute("disabled") ||
+                tab.getAttribute("aria-disabled") === "true";
+              const rawTabIndex = tab.getAttribute("tabindex");
+
+              if (rawTabIndex === null) {
+                issues.push({
+                  type: "aria-tablist-roving-tabindex",
+                  element: tab.tagName.toLowerCase(),
+                  snippet: tab.outerHTML.slice(0, 100),
+                  message: `Tab in role="tablist" is missing explicit roving tabindex ("0" or "-1")`,
+                });
+              } else {
+                const parsedTabIndex = parseInt(rawTabIndex, 10);
+                if (parsedTabIndex === 0) zeroTabIndexCount++;
+                if (isSelected && !isDisabled && parsedTabIndex !== 0) {
+                  issues.push({
+                    type: "aria-tablist-roving-tabindex",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Selected tab in role="tablist" must have tabindex="0" (found "${rawTabIndex}")`,
+                  });
+                } else if (!isSelected && parsedTabIndex !== -1) {
+                  issues.push({
+                    type: "aria-tablist-roving-tabindex",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Unselected tab in role="tablist" must have tabindex="-1" (found "${rawTabIndex}")`,
+                  });
+                }
+              }
+
+              if (tab.hasAttribute("aria-controls")) {
+                const controlsId = (
+                  tab.getAttribute("aria-controls") || ""
+                ).trim();
+                const target = controlsId
+                  ? document.getElementById(controlsId)
+                  : null;
+                if (!target) {
+                  issues.push({
+                    type: "aria-tablist-broken-controls",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Tab aria-controls references missing element id "${controlsId}"`,
+                  });
+                } else if (target.getAttribute("role") !== "tabpanel") {
+                  issues.push({
+                    type: "aria-tablist-broken-controls",
+                    element: tab.tagName.toLowerCase(),
+                    snippet: tab.outerHTML.slice(0, 100),
+                    message: `Tab aria-controls target "#${controlsId}" does not have role="tabpanel"`,
+                  });
+                }
+              }
+            }
+
+            if (tabs.length > 1 && zeroTabIndexCount !== 1) {
+              issues.push({
+                type: "aria-tablist-roving-tabindex",
+                element: tablist.tagName.toLowerCase(),
+                snippet: tablist.outerHTML.slice(0, 100),
+                message: `Visible role="tablist" must have exactly 1 tab with tabindex="0" (found ${zeroTabIndexCount} across ${tabs.length} tabs)`,
+              });
+            }
+          }
+
           // 2. WCAG Contrast Audit (collect DOM-composited channels; compute contrast in Node)
           const contrastCandidates = [];
           const textNodesSelector =
@@ -2115,60 +2566,56 @@ async function taskA11yAudit() {
             );
           };
 
-          // 3a. WorldHudDrawer overlay hit-target & interaction check
+          // 3a. WorldHudDrawerShell (PhototoolsDrawer) overlay hit-target & interaction check
           const worldHudBtn = page.getByRole("button", {
             name: "World HUD Drawer",
           });
           await worldHudBtn.click();
-          await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+          await page.waitForSelector('[data-drawer-shell="true"]', {
             state: "visible",
             timeout: 5000,
           });
 
           const drawerAudit = await checkOverlayHitTargets(
-            '[data-archetype="world-hud-drawer"]',
+            '[data-drawer-shell="true"]',
             "WorldHudDrawer"
           );
           auditResults.auditedNodes += drawerAudit.checkedCount;
           auditResults.issues.push(...drawerAudit.issues);
 
-          // Verify real pointer clicks reach tabs, switches, RESET PRESET, and CLOSE
+          // Verify real pointer clicks reach preset buttons, DoF toggle, and CLOSE
           if (drawerAudit.issues.length === 0) {
-            const drawerScope = page.locator(
-              '[data-archetype="world-hud-drawer"]'
-            );
-            const firstSwitch = drawerScope.locator('[role="switch"]').first();
-            const beforeChecked =
-              await firstSwitch.getAttribute("aria-checked");
-            await firstSwitch.click({ timeout: 5000 });
-            const afterChecked = await firstSwitch.getAttribute("aria-checked");
-            if (beforeChecked === afterChecked) {
+            const drawerScope = page.locator('[data-drawer-shell="true"]');
+            const dofToggle = drawerScope.getByRole("button", {
+              name: "Toggle Depth of Field",
+            });
+            const beforeText = await dofToggle.textContent();
+            await dofToggle.click({ timeout: 5000 });
+            const afterText = await dofToggle.textContent();
+            if (beforeText === afterText) {
               auditResults.issues.push({
                 type: "hit-target-click-failed",
-                element: "span[role='switch']",
-                snippet: "WorldHudDrawer switch",
+                element: "button[aria-label='Toggle Depth of Field']",
+                snippet: "WorldHudDrawer DoF toggle",
                 message:
-                  "[WorldHudDrawer] Clicking switch did not toggle aria-checked state",
+                  "[WorldHudDrawer] Clicking DoF toggle did not update state",
               });
             }
 
             await drawerScope
-              .getByRole("tab", { name: "Poser" })
+              .getByRole("button", { name: "Sky preset Midday" })
               .click({ timeout: 5000 });
             await drawerScope
-              .getByRole("button", { name: "RESET PRESET" })
+              .getByRole("button", { name: "Close PHOTOTOOLS" })
               .click({ timeout: 5000 });
-            await drawerScope
-              .getByRole("button", { name: "Close World HUD Drawer" })
-              .click({ timeout: 5000 });
-            await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+            await page.waitForSelector('[data-drawer-shell="true"]', {
               state: "detached",
               timeout: 5000,
             });
           } else {
             await page.keyboard.press("Escape");
             await page
-              .waitForSelector('[data-archetype="world-hud-drawer"]', {
+              .waitForSelector('[data-drawer-shell="true"]', {
                 state: "detached",
                 timeout: 5000,
               })

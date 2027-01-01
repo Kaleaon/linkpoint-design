@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { subView } from "../theme/constants.js";
 import Icon from "../components/Icon.jsx";
@@ -8,6 +8,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import FormInput from "../components/FormInput.jsx";
 import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import { validateCustomPaymentAmount } from "../components/SystemDialog.jsx";
@@ -322,7 +323,8 @@ const NEARBY_OBJECTS = [
 ];
 
 export default function Objects() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, LK = {}, ink, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const curSub = subView(state, "Objects") || "NEARBY";
 
@@ -366,7 +368,9 @@ export default function Objects() {
     setPayModalOpen(false);
     setCustomPayError("");
     actions.notify(
-      `Paid L$ ${amount.toLocaleString("en-US")} to ${selectedObj.name} (${selectedObj.owner})`
+      `Paid L$ ${amount.toLocaleString("en-US")} to ${selectedObj.name} (${
+        selectedObj.owner
+      })`
     );
   };
 
@@ -391,7 +395,11 @@ export default function Objects() {
     actions.setLindenBalance((b) => Math.max(0, b - saleInfo.price));
     setBuyModalOpen(false);
     actions.notify(
-      `Purchased ${selectedObj.name} (${saleInfo.saleType}) for L$ ${saleInfo.price.toLocaleString("en-US")} — delivered to ${saleInfo.deliveryFolder}`
+      `Purchased ${selectedObj.name} (${
+        saleInfo.saleType
+      }) for L$ ${saleInfo.price.toLocaleString("en-US")} — delivered to ${
+        saleInfo.deliveryFolder
+      }`
     );
   };
 
@@ -559,49 +567,40 @@ export default function Objects() {
             </div>
 
             {/* Filter Chips */}
-            <div
-              style={{
-                display: "flex",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                overflowX: "auto",
-                paddingBottom: "2px",
-              }}
-            >
-              {["ALL", "SCRIPTED", "MINE", "PHYSICAL", "PHANTOM", "TEMP"].map(
-                (f) => {
-                  const active = filter === f;
-                  return (
-                    <ActionButton
-                      compact
-                      primary={active}
-                      key={f}
-                      onClick={() => setFilter(f)}
-                      style={{
-                        minHeight: "36px",
-                        padding: `0 ${pad}`,
-                        borderRadius: V.rs,
-                        background: active ? V.pri : V.surf2,
-                        color: active
-                          ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                          : V.ink2,
-                        border: "1px solid " + (active ? V.pri : V.outv),
-                        ...createTypographyStyle({
-                          weight: "700",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1",
-                          family: t.dfont,
-                        }),
-                        letterSpacing: ".08em",
-                        cursor: "pointer",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {f}
-                    </ActionButton>
-                  );
-                }
-              )}
-            </div>
+            <TogglePillGroup
+              ariaLabel="Filter nearby objects"
+              options={[
+                "ALL",
+                "SCRIPTED",
+                "MINE",
+                "PHYSICAL",
+                "PHANTOM",
+                "TEMP",
+              ]}
+              value={filter}
+              onChange={setFilter}
+              compact
+              wrap={false}
+              gap={LK?.gap || "var(--ktheme-gap, 8px)"}
+              style={{ paddingBottom: "2px" }}
+              buttonStyle={(_opt, active) => ({
+                minHeight: "36px",
+                padding: `0 ${pad}`,
+                borderRadius: V.rs,
+                background: active ? V.pri : V.surf2,
+                color: active ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+                border: "1px solid " + (active ? V.pri : V.outv),
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".08em",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              })}
+            />
           </SurfacePanel>
 
           {/* Objects List */}
@@ -1053,7 +1052,9 @@ export default function Objects() {
                 <Icon name="shopping-bag" size={13} />
                 <span>
                   {saleInfo.forSale
-                    ? `BUY OBJECT (L$ ${saleInfo.price.toLocaleString("en-US")})`
+                    ? `BUY OBJECT (L$ ${saleInfo.price.toLocaleString(
+                        "en-US"
+                      )})`
                     : "BUY OBJECT"}
                 </span>
               </ActionButton>
@@ -1882,7 +1883,9 @@ export default function Objects() {
                   display: "flex",
                   justifyContent: "space-between",
                   gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  paddingTop: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.75)`,
+                  paddingTop: `calc(${
+                    LK?.gap || "var(--ktheme-gap, 8px)"
+                  } * 0.75)`,
                   borderTop: "1px solid " + V.outv,
                 }}
               >
@@ -1915,11 +1918,15 @@ export default function Objects() {
                   style={{
                     fontWeight: 600,
                     color:
-                      currentBalance >= saleInfo.price ? V.ink : V.err || V.warn,
+                      currentBalance >= saleInfo.price
+                        ? V.ink
+                        : V.err || V.warn,
                   }}
                 >
                   {currentBalance >= saleInfo.price
-                    ? `L$ ${(currentBalance - saleInfo.price).toLocaleString("en-US")}`
+                    ? `L$ ${(currentBalance - saleInfo.price).toLocaleString(
+                        "en-US"
+                      )}`
                     : "Insufficient L$ balance"}
                 </span>
               </div>

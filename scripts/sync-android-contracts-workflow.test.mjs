@@ -81,9 +81,11 @@ describe("sync-android-contracts workflow security invariants", () => {
       "docs/shared/android-overrides.json",
       "docs/icon-registry.v1.json",
       "docs/skin-contracts.v1.json",
+      "docs/skin-contracts.v2.json",
       "docs/screen-catalog.json",
       "docs/navigation-taxonomy.v1.json",
       "docs/shared/navigationTaxonomy.js",
+      "docs/declutter-contracts.v1.json",
     ]) {
       assert.ok(
         workflowText.includes(contractFile),

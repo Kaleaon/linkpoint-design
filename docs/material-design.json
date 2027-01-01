@@ -1,11 +1,12 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "metadata": {
     "id": "material-design",
     "name": "Material Design 3",
     "description": "M3 baseline light scheme, seed #6750A4",
     "author": "Ktheme",
     "version": "1.0.0",
+    "family": "DAYLIGHT",
     "tags": ["material", "light", "baseline", "m3"],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
@@ -85,7 +86,26 @@
         "accentBand": "primary",
         "showElbowBar": false
       }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#17151B",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": "material-design-dark",
+      "derivedDarkTokens": null,
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#ADA8AF",
+        "accentHex": "#B2A1DA",
+        "minTextContrastRatio": 4.5
+      }
     }
   },
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

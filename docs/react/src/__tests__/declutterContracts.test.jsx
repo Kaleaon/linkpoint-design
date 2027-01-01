@@ -10,6 +10,8 @@ import MoreHub from "../screens/MoreHub.jsx";
 import Settings from "../screens/Settings.jsx";
 import Chat from "../screens/Chat.jsx";
 import World3D from "../screens/World3D.jsx";
+import CreativeStudioSheet from "../components/CreativeStudioSheet.jsx";
+import Parcel from "../screens/Parcel.jsx";
 import Radar from "../screens/Radar.jsx";
 import Friends from "../screens/Friends.jsx";
 import Outfits from "../screens/Outfits.jsx";
@@ -23,6 +25,9 @@ import {
   isSettingsPanelExpanded,
   shouldShowChatAssistStrip,
   getDefaultWorldHudTopEssentials,
+  isEepSectionDefaultExpanded,
+  isParcelEstateSectionDefaultExpanded,
+  isParcelEstateDangerSection,
   isRadarFilterStripDefaultExpanded,
   isRadarModerationDefaultExpanded,
   isRadarSecondaryActionsDefaultExpanded,
@@ -335,6 +340,7 @@ describe("Declutter Contracts v1 React Parity", () => {
         "SOUND",
         "QUICK_PREFS",
         "TOOLS_MENU",
+        "SLT_CLOCK",
       ]);
 
       render(withProviders(<World3D />));
@@ -447,7 +453,106 @@ describe("Declutter Contracts v1 React Parity", () => {
     });
   });
 
-  describe("7. People Radar collapsed filter strip & overflow accordions", () => {
+  describe("7. EEP Environment Editor accordion disclosure & compact footer", () => {
+    it("resolves default EEP group expansion from contract and renders accordions with override badges and overflow footer", () => {
+      expect(isEepSectionDefaultExpanded("sun_moon_geometry")).toBe(true);
+      expect(isEepSectionDefaultExpanded("water_absorption_fog")).toBe(true);
+      expect(isEepSectionDefaultExpanded("day_cycle_scrubber")).toBe(true);
+      expect(isEepSectionDefaultExpanded("sunlight_horizon")).toBe(false);
+      expect(isEepSectionDefaultExpanded("atmosphere_clouds_ibl")).toBe(false);
+      expect(isEepSectionDefaultExpanded("surface_reflections")).toBe(false);
+
+      render(
+        withProviders(
+          <CreativeStudioSheet
+            inline={true}
+            formFactor="phone"
+            initialStudioId="eep-editor-dialog"
+          />
+        )
+      );
+
+      // Sky tab defaults: Sun & Moon Geometry expanded (4), Sunlight & Horizon (7) and Atmosphere (6) collapsed
+      expect(
+        screen.getByTestId("eep-section-toggle-sun_moon_geometry")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("eep-section-count-sun_moon_geometry")
+      ).toHaveTextContent("4");
+      expect(
+        screen.getByTestId("eep-section-toggle-sunlight_horizon")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-count-sunlight_horizon")
+      ).toHaveTextContent("7");
+      expect(
+        screen.getByTestId("eep-section-toggle-atmosphere_clouds_ibl")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-count-atmosphere_clouds_ibl")
+      ).toHaveTextContent("6");
+
+      // Expand Sunlight & Horizon, modify a slider, collapse -> active override badge appears
+      const sunlightToggle = screen.getByTestId(
+        "eep-section-toggle-sunlight_horizon"
+      );
+      fireEvent.click(sunlightToggle);
+      expect(sunlightToggle).toHaveAttribute("aria-expanded", "true");
+      fireEvent.change(screen.getByTestId("eep-slider-sunlightR"), {
+        target: { value: "1.4" },
+      });
+      fireEvent.click(sunlightToggle);
+      expect(sunlightToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-active-sunlight_horizon")
+      ).toBeInTheDocument();
+
+      // Switch to Water tab: Water Absorption & Fog expanded (5), Surface Reflections collapsed (4)
+      fireEvent.click(screen.getByRole("button", { name: "Water" }));
+      expect(
+        screen.getByTestId("eep-section-toggle-water_absorption_fog")
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByTestId("eep-section-count-water_absorption_fog")
+      ).toHaveTextContent("5");
+      expect(
+        screen.getByTestId("eep-section-toggle-surface_reflections")
+      ).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.getByTestId("eep-section-count-surface_reflections")
+      ).toHaveTextContent("4");
+
+      // Compact footer renders primary Apply/Save + overflow menu with secondary actions
+      expect(screen.getByTestId("eep-compact-footer")).toBeInTheDocument();
+      expect(screen.getByTestId("eep-footer-apply")).toBeInTheDocument();
+      expect(screen.getByTestId("eep-footer-save")).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("eep-footer-overflow-menu")
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("eep-footer-overflow-toggle"));
+      expect(
+        screen.getByTestId("eep-footer-overflow-menu")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("eep-overflow-apply-parcel")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("eep-overflow-apply-region")
+      ).toBeInTheDocument();
+      expect(screen.getByTestId("eep-overflow-load")).toBeInTheDocument();
+      expect(screen.getByTestId("eep-overflow-revert")).toBeInTheDocument();
+
+      // Revert clears active override badge
+      fireEvent.click(screen.getByTestId("eep-overflow-revert"));
+      fireEvent.click(screen.getByRole("button", { name: "Sky" }));
+      expect(
+        screen.queryByTestId("eep-section-active-sunlight_horizon")
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("8. People Radar collapsed filter strip & overflow accordions", () => {
     it("starts with filters collapsed, displays active filter badge, and collapses moderation in overflow sheet", () => {
       expect(isRadarFilterStripDefaultExpanded()).toBe(false);
       expect(isRadarSecondaryActionsDefaultExpanded()).toBe(true);
@@ -499,7 +604,7 @@ describe("Declutter Contracts v1 React Parity", () => {
     });
   });
 
-  describe("8. People Friends compact card disclosures", () => {
+  describe("9. People Friends compact card disclosures", () => {
     it("keeps primary IM visible and collapses per-card permissions and secondary actions by default", () => {
       expect(isFriendCardDisclosureDefaultExpanded()).toBe(false);
       expect(DECLUTTER_CONTRACTS.peopleFriends.primaryImAlwaysVisible).toBe(
@@ -537,7 +642,7 @@ describe("Declutter Contracts v1 React Parity", () => {
     });
   });
 
-  describe("9. Area Search filter accordion disclosure contract", () => {
+  describe("10. Area Search filter accordion disclosure contract", () => {
     it("expands display/range/sort by default, collapses advanced sections, and auto-expands active filters unless manually overridden", () => {
       expect(
         DECLUTTER_CONTRACTS.areaSearchFilters.defaultExpandedSections
@@ -575,7 +680,7 @@ describe("Declutter Contracts v1 React Parity", () => {
     });
   });
 
-  describe("10. Appearance editors & outfits progressive disclosure", () => {
+  describe("11. Appearance editors & outfits progressive disclosure", () => {
     it("evaluates appearanceEditors contract predicates accurately", () => {
       expect(isOutfitsWornGroupDefaultExpanded("body")).toBe(true);
       expect(isOutfitsWornGroupDefaultExpanded("clothing")).toBe(true);
@@ -741,6 +846,103 @@ describe("Declutter Contracts v1 React Parity", () => {
       expect(
         screen.queryByTestId("appearance-slider-head_stretch")
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("12. Parcel & Estate admin accordion disclosure", () => {
+    it("matches contract defaults and isolates Estate danger zones collapsed by default", () => {
+      expect(isParcelEstateSectionDefaultExpanded("parcel_hero")).toBe(true);
+      expect(isParcelEstateSectionDefaultExpanded("parcel_media_stream")).toBe(
+        true
+      );
+      expect(
+        isParcelEstateSectionDefaultExpanded("watchdog_urgent_leases")
+      ).toBe(true);
+      expect(isParcelEstateSectionDefaultExpanded("parcel_rights_flags")).toBe(
+        false
+      );
+      expect(isParcelEstateSectionDefaultExpanded("estate_region_flags")).toBe(
+        false
+      );
+      expect(
+        isParcelEstateSectionDefaultExpanded("estate_debug_switches")
+      ).toBe(false);
+      expect(isParcelEstateSectionDefaultExpanded("estate_object_return")).toBe(
+        false
+      );
+      expect(isParcelEstateDangerSection("estate_debug_switches")).toBe(true);
+      expect(isParcelEstateDangerSection("estate_object_return")).toBe(true);
+      expect(isParcelEstateDangerSection("estate_danger_actions")).toBe(true);
+      expect(isParcelEstateDangerSection("parcel_rights_flags")).toBe(false);
+
+      function ParcelHarness() {
+        const { actions } = useApp();
+        return (
+          <div>
+            <button
+              type="button"
+              data-testid="switch-to-estate"
+              onClick={() => actions.setTab("Parcel", "ESTATE")}
+            >
+              Estate Tab
+            </button>
+            <Parcel />
+          </div>
+        );
+      }
+
+      render(withProviders(<ParcelHarness />));
+
+      // Hero stays expanded; secondary GENERAL accordions start collapsed
+      expect(screen.getByTestId("parcel-hero-panel")).toBeInTheDocument();
+      const primToggle = screen.getByTestId(
+        "parcel-section-toggle-parcel_prim_capacity"
+      );
+      const flagsToggle = screen.getByTestId(
+        "parcel-section-toggle-parcel_rights_flags"
+      );
+      expect(primToggle).toHaveAttribute("aria-expanded", "false");
+      expect(flagsToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByRole("button", { name: "Apply parcel permissions" })
+      ).not.toBeInTheDocument();
+
+      // Expanding Rights & Flags reveals flag toggles + paired Apply button
+      fireEvent.click(flagsToggle);
+      expect(flagsToggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByRole("button", { name: "Apply parcel permissions" })
+      ).toBeInTheDocument();
+
+      // Switch to ESTATE sub-view and verify routine & danger accordions start collapsed
+      fireEvent.click(screen.getByTestId("switch-to-estate"));
+      expect(screen.getByTestId("estate-admin-prototype")).toBeInTheDocument();
+
+      const regionToggle = screen.getByTestId(
+        "estate-section-toggle-estate_region_flags"
+      );
+      const debugToggle = screen.getByTestId(
+        "estate-section-toggle-estate_debug_switches"
+      );
+      const returnToggle = screen.getByTestId(
+        "estate-section-toggle-estate_object_return"
+      );
+      expect(regionToggle).toHaveAttribute("aria-expanded", "false");
+      expect(debugToggle).toHaveAttribute("aria-expanded", "false");
+      expect(returnToggle).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByRole("button", { name: "Return resident objects" })
+      ).not.toBeInTheDocument();
+
+      // Expanding danger zone reveals destructive object return & kick actions
+      fireEvent.click(returnToggle);
+      expect(returnToggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByRole("button", { name: "Return resident objects" })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Kick resident from estate" })
+      ).toBeInTheDocument();
     });
   });
 });

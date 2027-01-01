@@ -1,6 +1,7 @@
-import { useState, useMemo } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useState, useMemo, useId } from "react";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 import {
   LOCAL_MSGS,
   IM_THREADS,
@@ -19,6 +20,7 @@ import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import {
   shouldShowChatAssistStrip,
   shouldShowVoiceChatBar,
@@ -38,6 +40,406 @@ export function parseChannelPrefix(rawText) {
   };
 }
 
+function ParticipantRosterRow({
+  member,
+  isSelected,
+  isOfficer,
+  activeChip,
+  actions,
+  onSelectMember,
+  V,
+  t,
+  LK,
+  pad,
+}) {
+  const rowId = useId();
+  const headingId = `moderation-heading-${rowId}`;
+  const moderationDisabled = !isOfficer || member.isSelf;
+
+  const moderationItems = useMemo(
+    () => [
+      { id: "mute", disabled: moderationDisabled },
+      { id: "kick", disabled: moderationDisabled },
+      { id: "profile", disabled: false },
+    ],
+    [moderationDisabled]
+  );
+
+  const handleSelectModeration = (item) => {
+    if (item.id === "mute") {
+      actions.dispatchIntent("GROUP_MODERATION_ACTION", {
+        action: "mute",
+        target: member.name,
+        group: activeChip,
+      });
+      actions.notify(`Muted ${member.name} in ${activeChip}`);
+    } else if (item.id === "kick") {
+      actions.dispatchIntent("GROUP_MODERATION_ACTION", {
+        action: "kick",
+        target: member.name,
+        group: activeChip,
+      });
+      actions.notify(`Ejected ${member.name} from ${activeChip}`);
+    } else if (item.id === "profile") {
+      actions.dispatchIntent("NAVIGATE_SCREEN", {
+        screen: "Profile",
+        target: member.name,
+      });
+      actions.setScreen("Profile");
+      actions.notify(`Viewing profile: ${member.name}`);
+    }
+  };
+
+  const { getTriggerProps, getMenuProps, getItemProps } = usePopupMenu({
+    isOpen: isSelected,
+    onOpenChange: (nextOpen) => onSelectMember(nextOpen ? member : null),
+    items: moderationItems,
+    onSelect: handleSelectModeration,
+    ariaLabelledby: headingId,
+    restoreFocusOnClose: true,
+  });
+
+  const triggerProps = getTriggerProps();
+  const menuProps = getMenuProps();
+  const muteItemProps = getItemProps(0, moderationItems[0]);
+  const kickItemProps = getItemProps(1, moderationItems[1]);
+  const profileItemProps = getItemProps(2, moderationItems[2]);
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        borderRadius: V.rs,
+        background: isSelected ? V.surf2 : "transparent",
+        border: "1px solid " + (isSelected ? V.pri : "transparent"),
+      }}
+    >
+      <ActionButton
+        {...triggerProps}
+        compact
+        type="button"
+        data-testid={`member-row-${member.name.replace(/\s+/g, "-")}`}
+        aria-label={`${member.name}, ${member.role}, ${
+          member.online ? "Online" : "Offline"
+        }${member.voice ? ", Voice active" : ""}`}
+        style={{
+          width: "100%",
+          padding: `calc(${pad} * 0.65) ${pad}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+          background: "transparent",
+          border: "none",
+          cursor: "pointer",
+          textAlign: "left",
+          textTransform: "none",
+          letterSpacing: "normal",
+          color: V.ink,
+        }}
+      >
+        {/* Online Indicator */}
+        <span
+          style={{
+            width: "8px",
+            height: "8px",
+            borderRadius: "50%",
+            flex: "none",
+            background: member.online ? V.ok || "#22c55e" : V.outv || "#64748b",
+          }}
+          title={member.online ? "Online" : "Offline"}
+        />
+
+        {/* Name and Role */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "600",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.2",
+                family: t.font,
+              }),
+              color: V.ink,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              display: "flex",
+              alignItems: "center",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
+            <span>{member.name}</span>
+            {member.isSelf && (
+              <span
+                style={{
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                  color: V.ink2,
+                }}
+              >
+                (You)
+              </span>
+            )}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+              marginTop: "3px",
+            }}
+          >
+            <span
+              style={{
+                ...createTypographyStyle({
+                  weight: "700",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".06em",
+                padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
+                borderRadius: V.rs,
+                background:
+                  member.role === "Founder / Owner" ? V.priC : V.surf2,
+                color: member.role === "Founder / Owner" ? V.pri : V.ink2,
+                textTransform: "uppercase",
+              }}
+            >
+              {member.role}
+            </span>
+          </div>
+        </div>
+
+        {/* Active Voice Indicator */}
+        {member.voice && (
+          <span
+            title="Active Voice"
+            data-testid={`voice-indicator-${member.name.replace(/\s+/g, "-")}`}
+            style={{
+              color: V.ok || "#22c55e",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: `calc(${pad} * 0.25)`,
+              borderRadius: "50%",
+              background:
+                "color-mix(in srgb, var(--ktheme-ok, #22c55e) 15%, transparent)",
+            }}
+          >
+            <Icon name="mic" size={12} />
+          </span>
+        )}
+
+        <Icon
+          name={isSelected ? "chevron-up" : "more-vertical"}
+          size={13}
+          style={{ color: V.ink2, flex: "none" }}
+        />
+      </ActionButton>
+
+      {/* Inline Moderation Actions Menu */}
+      {isSelected && (
+        <div
+          style={{
+            margin: "4px 8px 8px",
+            padding: `calc(${pad} * 0.5)`,
+            borderRadius: V.rs,
+            background: V.bg,
+            border: "1px solid " + V.outv,
+            boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+          }}
+        >
+          <div
+            id={headingId}
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              color: V.ink2,
+              letterSpacing: ".08em",
+              padding: `calc(${pad} * 0.35) calc(${pad} * 0.5)`,
+              borderBottom: "1px solid " + V.outv,
+              marginBottom: "4px",
+            }}
+          >
+            MODERATION CONTROLS
+          </div>
+
+          <div
+            {...menuProps}
+            data-testid="moderation-menu"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+            }}
+          >
+            {/* Mute action */}
+            <ActionButton
+              {...muteItemProps}
+              compact
+              type="button"
+              data-testid="moderation-mute-btn"
+              aria-label={`Mute ${member.name}`}
+              style={{
+                padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                borderRadius: V.rs,
+                border: "none",
+                background:
+                  isOfficer && !member.isSelf ? V.surf2 : "transparent",
+                color: isOfficer && !member.isSelf ? V.ink : V.ink2,
+                cursor: isOfficer && !member.isSelf ? "pointer" : "not-allowed",
+                opacity: isOfficer && !member.isSelf ? 1 : 0.5,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                textAlign: "left",
+                textTransform: "none",
+                letterSpacing: "normal",
+              }}
+            >
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <Icon name="volume-x" size={13} />
+                <span>Mute Member</span>
+              </span>
+              {!isOfficer && (
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    color: V.err || "#ef4444",
+                  }}
+                >
+                  OFFICER ONLY
+                </span>
+              )}
+            </ActionButton>
+
+            {/* Kick / Eject action */}
+            <ActionButton
+              {...kickItemProps}
+              compact
+              variant="danger"
+              type="button"
+              data-testid="moderation-kick-btn"
+              aria-label={`Kick ${member.name}`}
+              style={{
+                padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                borderRadius: V.rs,
+                border: "none",
+                background:
+                  isOfficer && !member.isSelf ? V.surf2 : "transparent",
+                color:
+                  isOfficer && !member.isSelf ? V.err || "#ef4444" : V.ink2,
+                cursor: isOfficer && !member.isSelf ? "pointer" : "not-allowed",
+                opacity: isOfficer && !member.isSelf ? 1 : 0.5,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                textAlign: "left",
+                textTransform: "none",
+                letterSpacing: "normal",
+              }}
+            >
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <Icon name="user-x" size={13} />
+                <span>Kick Member</span>
+              </span>
+              {!isOfficer && (
+                <span
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    color: V.err || "#ef4444",
+                  }}
+                >
+                  OFFICER ONLY
+                </span>
+              )}
+            </ActionButton>
+
+            {/* View Profile action */}
+            <ActionButton
+              {...profileItemProps}
+              compact
+              type="button"
+              data-testid="moderation-profile-btn"
+              aria-label={`View profile for ${member.name}`}
+              style={{
+                padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-start",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                borderRadius: V.rs,
+                border: "none",
+                background: V.surf2,
+                color: V.ink,
+                cursor: "pointer",
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                textAlign: "left",
+                textTransform: "none",
+                letterSpacing: "normal",
+              }}
+            >
+              <Icon name="user" size={13} />
+              <span>View Profile</span>
+            </ActionButton>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function LandmarkCard({ slurlData, state, actions, V, t }) {
   const { LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [imgFailed, setImgFailed] = useState(false);
@@ -50,11 +452,11 @@ function LandmarkCard({ slurlData, state, actions, V, t }) {
   return (
     <SurfacePanel
       pad="0"
+      tone="recessed"
       style={{
         marginTop: "8px",
         minHeight: "128px",
         overflow: "hidden",
-        background: V.bg,
         display: "flex",
         flexDirection: "row",
       }}
@@ -258,6 +660,7 @@ function LureCard({ msg, state, actions, V, t }) {
   return (
     <SurfacePanel
       pad="8px 10px"
+      tone="recessed"
       accent={
         response === "accepted"
           ? V.pri
@@ -267,7 +670,6 @@ function LureCard({ msg, state, actions, V, t }) {
       }
       style={{
         marginTop: "8px",
-        background: V.bg,
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -414,7 +816,8 @@ function LureCard({ msg, state, actions, V, t }) {
 }
 
 export default function Chat() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,
@@ -931,15 +1334,15 @@ export default function Chat() {
                   }
                 : {
                     maxWidth: "88%",
-                    ...(m.me
-                      ? { background: V.priC }
-                      : m.sys
-                        ? {
-                            background: "transparent",
-                            borderStyle: "dashed",
-                          }
-                        : null),
                   };
+              const bubbleTone = bleed
+                ? "default"
+                : m.me
+                  ? "primary"
+                  : m.sys
+                    ? "ghost"
+                    : "default";
+              const bubbleBorderStyle = !bleed && m.sys ? "dashed" : "default";
               const headStyle = bleed
                 ? {
                     ...createTypographyStyle({
@@ -978,6 +1381,8 @@ export default function Chat() {
                       bleed ? acc : m.me ? V.pri : m.sys ? V.info : undefined
                     }
                     pad={bleed ? pad + " 12px " + pad + " 10px" : "8px 10px"}
+                    tone={bubbleTone}
+                    borderStyle={bubbleBorderStyle}
                     style={bubbleStyle}
                   >
                     <div style={headStyle}>
@@ -1030,545 +1435,260 @@ export default function Chat() {
           </ScreenContainer>
         </TabPanel>
 
-        {curTab === "GROUP" && rosterOpen && (
-          <>
-            {isMobile && (
-              <div
-                data-testid="roster-backdrop"
+        {curTab === "GROUP" && rosterOpen && !isMobile && (
+          <aside
+            data-testid="participant-roster-drawer"
+            aria-label="Group participant roster"
+            style={{
+              width: "240px",
+              flex: "none",
+              background: V.surf,
+              borderLeft: "1px solid " + V.outv,
+              display: "flex",
+              flexDirection: "column",
+              zIndex: 5,
+            }}
+          >
+            {/* Drawer Header */}
+            <div
+              style={{
+                flex: "none",
+                padding: `${pad} ${pad}`,
+                borderBottom: "1px solid " + V.outv,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                background: V.bg,
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    color: V.ink,
+                    letterSpacing: ".08em",
+                  }}
+                >
+                  PARTICIPANTS
+                </div>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                    marginTop: "2px",
+                  }}
+                >
+                  {onlineCount} online · {participants.length} total
+                </div>
+              </div>
+
+              <ActionButton
+                compact
+                type="button"
+                data-testid="close-roster-btn"
                 onClick={() => {
                   setRosterOpen(false);
                   setSelectedMember(null);
                 }}
+                aria-label="Close participants drawer"
                 style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: "rgba(0,0,0,0.5)",
-                  zIndex: 20,
-                }}
-                aria-hidden="true"
-              />
-            )}
-            <aside
-              data-testid="participant-roster-drawer"
-              aria-label="Group participant roster"
-              style={
-                isMobile
-                  ? {
-                      position: "absolute",
-                      top: 0,
-                      right: 0,
-                      bottom: 0,
-                      width: "82%",
-                      maxWidth: "300px",
-                      background: V.surf,
-                      borderLeft: "1px solid " + V.outv,
-                      zIndex: 25,
-                      display: "flex",
-                      flexDirection: "column",
-                      boxShadow: "-4px 0 20px rgba(0,0,0,0.5)",
-                    }
-                  : {
-                      width: "240px",
-                      flex: "none",
-                      background: V.surf,
-                      borderLeft: "1px solid " + V.outv,
-                      display: "flex",
-                      flexDirection: "column",
-                      zIndex: 5,
-                    }
-              }
-            >
-              {/* Drawer Header */}
-              <div
-                style={{
-                  flex: "none",
-                  padding: `${pad} ${pad}`,
-                  borderBottom: "1px solid " + V.outv,
+                  background: "transparent",
+                  border: "none",
+                  color: V.ink2,
+                  cursor: "pointer",
+                  padding: `calc(${pad} * 0.35)`,
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  background: V.bg,
+                  justifyContent: "center",
+                  borderRadius: V.rs,
                 }}
               >
-                <div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "700",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.dfont,
-                      }),
-                      color: V.ink,
-                      letterSpacing: ".08em",
-                    }}
-                  >
-                    PARTICIPANTS
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "500",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.font,
-                      }),
-                      color: V.ink2,
-                      marginTop: "2px",
-                    }}
-                  >
-                    {onlineCount} online · {participants.length} total
-                  </div>
-                </div>
+                <Icon name="x" size={15} />
+              </ActionButton>
+            </div>
 
-                <ActionButton
-                  compact
-                  type="button"
-                  data-testid="close-roster-btn"
-                  onClick={() => {
-                    setRosterOpen(false);
-                    setSelectedMember(null);
-                  }}
-                  aria-label="Close participants drawer"
+            {/* Participant List */}
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                padding: `calc(${pad} * 0.5)`,
+              }}
+            >
+              {participants.map((member) => (
+                <ParticipantRosterRow
+                  key={member.id}
+                  member={member}
+                  isSelected={selectedMember?.id === member.id}
+                  isOfficer={isOfficer}
+                  activeChip={activeChip}
+                  actions={actions}
+                  onSelectMember={setSelectedMember}
+                  V={V}
+                  t={t}
+                  LK={LK}
+                  pad={pad}
+                />
+              ))}
+            </div>
+          </aside>
+        )}
+
+        <AccessibleDialogPortal
+          isOpen={Boolean(curTab === "GROUP" && rosterOpen && isMobile)}
+          isModal={true}
+          closeOnEscape={!selectedMember}
+          onClose={() => {
+            setRosterOpen(false);
+            setSelectedMember(null);
+          }}
+          ariaLabel="Group participant roster"
+        >
+          <div
+            data-testid="roster-backdrop"
+            onClick={() => {
+              setRosterOpen(false);
+              setSelectedMember(null);
+            }}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "rgba(0,0,0,0.5)",
+              zIndex: 999,
+            }}
+            aria-hidden="true"
+          />
+          <div
+            data-testid="participant-roster-drawer"
+            style={{
+              position: "fixed",
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: "82%",
+              maxWidth: "300px",
+              background: V.surf,
+              borderLeft: "1px solid " + V.outv,
+              zIndex: 1000,
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "-4px 0 20px rgba(0,0,0,0.5)",
+            }}
+          >
+            {/* Drawer Header */}
+            <div
+              style={{
+                flex: "none",
+                padding: `${pad} ${pad}`,
+                borderBottom: "1px solid " + V.outv,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                background: V.bg,
+              }}
+            >
+              <div>
+                <div
                   style={{
-                    background: "transparent",
-                    border: "none",
-                    color: V.ink2,
-                    cursor: "pointer",
-                    padding: `calc(${pad} * 0.35)`,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: V.rs,
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    color: V.ink,
+                    letterSpacing: ".08em",
                   }}
                 >
-                  <Icon name="x" size={15} />
-                </ActionButton>
+                  PARTICIPANTS
+                </div>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "500",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                    marginTop: "2px",
+                  }}
+                >
+                  {onlineCount} online · {participants.length} total
+                </div>
               </div>
 
-              {/* Participant List */}
-              <div
+              <ActionButton
+                compact
+                type="button"
+                data-testid="close-roster-btn"
+                onClick={() => {
+                  setRosterOpen(false);
+                  setSelectedMember(null);
+                }}
+                aria-label="Close participants drawer"
                 style={{
-                  flex: 1,
-                  minHeight: 0,
-                  overflowY: "auto",
+                  background: "transparent",
+                  border: "none",
+                  color: V.ink2,
+                  cursor: "pointer",
+                  padding: `calc(${pad} * 0.35)`,
                   display: "flex",
-                  flexDirection: "column",
-                  gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-                  padding: `calc(${pad} * 0.5)`,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: V.rs,
                 }}
               >
-                {participants.map((member) => {
-                  const isSelected = selectedMember?.id === member.id;
-                  return (
-                    <div
-                      key={member.id}
-                      style={{
-                        position: "relative",
-                        borderRadius: V.rs,
-                        background: isSelected ? V.surf2 : "transparent",
-                        border:
-                          "1px solid " + (isSelected ? V.pri : "transparent"),
-                      }}
-                    >
-                      <ActionButton
-                        compact
-                        type="button"
-                        data-testid={`member-row-${member.name.replace(
-                          /\s+/g,
-                          "-"
-                        )}`}
-                        onClick={() =>
-                          setSelectedMember(isSelected ? null : member)
-                        }
-                        aria-expanded={isSelected}
-                        aria-label={`${member.name}, ${member.role}, ${
-                          member.online ? "Online" : "Offline"
-                        }${member.voice ? ", Voice active" : ""}`}
-                        style={{
-                          width: "100%",
-                          padding: `calc(${pad} * 0.65) ${pad}`,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "flex-start",
-                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                          background: "transparent",
-                          border: "none",
-                          cursor: "pointer",
-                          textAlign: "left",
-                          textTransform: "none",
-                          letterSpacing: "normal",
-                          color: V.ink,
-                        }}
-                      >
-                        {/* Online Indicator */}
-                        <span
-                          style={{
-                            width: "8px",
-                            height: "8px",
-                            borderRadius: "50%",
-                            flex: "none",
-                            background: member.online
-                              ? V.ok || "#22c55e"
-                              : V.outv || "#64748b",
-                          }}
-                          title={member.online ? "Online" : "Offline"}
-                        />
+                <Icon name="x" size={15} />
+              </ActionButton>
+            </div>
 
-                        {/* Name and Role */}
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div
-                            style={{
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-small, 12px)",
-                                lineHeight: "1.2",
-                                family: t.font,
-                              }),
-                              color: V.ink,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: `calc(${
-                                LK?.gap || "var(--ktheme-gap, 8px)"
-                              } * 0.5)`,
-                            }}
-                          >
-                            <span>{member.name}</span>
-                            {member.isSelf && (
-                              <span
-                                style={{
-                                  ...createTypographyStyle({
-                                    weight: "400",
-                                    size: "var(--ktheme-font-size-micro, 10px)",
-                                    lineHeight: "1",
-                                    family: t.font,
-                                  }),
-                                  color: V.ink2,
-                                }}
-                              >
-                                (You)
-                              </span>
-                            )}
-                          </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: `calc(${
-                                LK?.gap || "var(--ktheme-gap, 8px)"
-                              } * 0.5)`,
-                              marginTop: "3px",
-                            }}
-                          >
-                            <span
-                              style={{
-                                ...createTypographyStyle({
-                                  weight: "700",
-                                  size: "var(--ktheme-font-size-micro, 10px)",
-                                  lineHeight: "1",
-                                  family: t.dfont,
-                                }),
-                                letterSpacing: ".06em",
-                                padding: `calc(${pad} * 0.25) calc(${pad} * 0.35)`,
-                                borderRadius: V.rs,
-                                background:
-                                  member.role === "Founder / Owner"
-                                    ? V.priC
-                                    : V.surf2,
-                                color:
-                                  member.role === "Founder / Owner"
-                                    ? V.pri
-                                    : V.ink2,
-                                textTransform: "uppercase",
-                              }}
-                            >
-                              {member.role}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Active Voice Indicator */}
-                        {member.voice && (
-                          <span
-                            title="Active Voice"
-                            data-testid={`voice-indicator-${member.name.replace(
-                              /\s+/g,
-                              "-"
-                            )}`}
-                            style={{
-                              color: V.ok || "#22c55e",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              padding: `calc(${pad} * 0.25)`,
-                              borderRadius: "50%",
-                              background:
-                                "color-mix(in srgb, var(--ktheme-ok, #22c55e) 15%, transparent)",
-                            }}
-                          >
-                            <Icon name="mic" size={12} />
-                          </span>
-                        )}
-
-                        <Icon
-                          name={isSelected ? "chevron-up" : "more-vertical"}
-                          size={13}
-                          style={{ color: V.ink2, flex: "none" }}
-                        />
-                      </ActionButton>
-
-                      {/* Inline Moderation Actions Menu */}
-                      {isSelected && (
-                        <div
-                          role="menu"
-                          data-testid="moderation-menu"
-                          style={{
-                            margin: "4px 8px 8px",
-                            padding: `calc(${pad} * 0.5)`,
-                            borderRadius: V.rs,
-                            background: V.bg,
-                            border: "1px solid " + V.outv,
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: `calc(${
-                              LK?.gap || "var(--ktheme-gap, 8px)"
-                            } * 0.5)`,
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-                          }}
-                        >
-                          <div
-                            style={{
-                              ...createTypographyStyle({
-                                weight: "700",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1",
-                                family: t.dfont,
-                              }),
-                              color: V.ink2,
-                              letterSpacing: ".08em",
-                              padding: `calc(${pad} * 0.35) calc(${pad} * 0.5)`,
-                              borderBottom: "1px solid " + V.outv,
-                              marginBottom: "2px",
-                            }}
-                          >
-                            MODERATION CONTROLS
-                          </div>
-
-                          {/* Mute action */}
-                          <ActionButton
-                            compact
-                            type="button"
-                            role="menuitem"
-                            data-testid="moderation-mute-btn"
-                            disabled={!isOfficer || member.isSelf}
-                            onClick={() => {
-                              actions.dispatchIntent(
-                                "GROUP_MODERATION_ACTION",
-                                {
-                                  action: "mute",
-                                  target: member.name,
-                                  group: activeChip,
-                                }
-                              );
-                              actions.notify(
-                                `Muted ${member.name} in ${activeChip}`
-                              );
-                              setSelectedMember(null);
-                            }}
-                            aria-label={`Mute ${member.name}`}
-                            style={{
-                              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                              borderRadius: V.rs,
-                              border: "none",
-                              background:
-                                isOfficer && !member.isSelf
-                                  ? V.surf2
-                                  : "transparent",
-                              color:
-                                isOfficer && !member.isSelf ? V.ink : V.ink2,
-                              cursor:
-                                isOfficer && !member.isSelf
-                                  ? "pointer"
-                                  : "not-allowed",
-                              opacity: isOfficer && !member.isSelf ? 1 : 0.5,
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1",
-                                family: t.font,
-                              }),
-                              textAlign: "left",
-                              textTransform: "none",
-                              letterSpacing: "normal",
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                              }}
-                            >
-                              <Icon name="volume-x" size={13} />
-                              <span>Mute Member</span>
-                            </span>
-                            {!isOfficer && (
-                              <span
-                                style={{
-                                  ...createTypographyStyle({
-                                    weight: "400",
-                                    size: "var(--ktheme-font-size-micro, 10px)",
-                                    lineHeight: "1",
-                                    family: t.dfont,
-                                  }),
-                                  color: V.err || "#ef4444",
-                                }}
-                              >
-                                OFFICER ONLY
-                              </span>
-                            )}
-                          </ActionButton>
-
-                          {/* Kick / Eject action */}
-                          <ActionButton
-                            compact
-                            variant="danger"
-                            type="button"
-                            role="menuitem"
-                            data-testid="moderation-kick-btn"
-                            disabled={!isOfficer || member.isSelf}
-                            onClick={() => {
-                              actions.dispatchIntent(
-                                "GROUP_MODERATION_ACTION",
-                                {
-                                  action: "kick",
-                                  target: member.name,
-                                  group: activeChip,
-                                }
-                              );
-                              actions.notify(
-                                `Ejected ${member.name} from ${activeChip}`
-                              );
-                              setSelectedMember(null);
-                            }}
-                            aria-label={`Kick ${member.name}`}
-                            style={{
-                              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                              borderRadius: V.rs,
-                              border: "none",
-                              background:
-                                isOfficer && !member.isSelf
-                                  ? V.surf2
-                                  : "transparent",
-                              color:
-                                isOfficer && !member.isSelf
-                                  ? V.err || "#ef4444"
-                                  : V.ink2,
-                              cursor:
-                                isOfficer && !member.isSelf
-                                  ? "pointer"
-                                  : "not-allowed",
-                              opacity: isOfficer && !member.isSelf ? 1 : 0.5,
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1",
-                                family: t.font,
-                              }),
-                              textAlign: "left",
-                              textTransform: "none",
-                              letterSpacing: "normal",
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                              }}
-                            >
-                              <Icon name="user-x" size={13} />
-                              <span>Kick Member</span>
-                            </span>
-                            {!isOfficer && (
-                              <span
-                                style={{
-                                  ...createTypographyStyle({
-                                    weight: "400",
-                                    size: "var(--ktheme-font-size-micro, 10px)",
-                                    lineHeight: "1",
-                                    family: t.dfont,
-                                  }),
-                                  color: V.err || "#ef4444",
-                                }}
-                              >
-                                OFFICER ONLY
-                              </span>
-                            )}
-                          </ActionButton>
-
-                          {/* View Profile action */}
-                          <ActionButton
-                            compact
-                            type="button"
-                            role="menuitem"
-                            data-testid="moderation-profile-btn"
-                            onClick={() => {
-                              actions.dispatchIntent("NAVIGATE_SCREEN", {
-                                screen: "Profile",
-                                target: member.name,
-                              });
-                              actions.setScreen("Profile");
-                              actions.notify(`Viewing profile: ${member.name}`);
-                              setSelectedMember(null);
-                            }}
-                            aria-label={`View profile for ${member.name}`}
-                            style={{
-                              padding: `calc(${pad} * 0.5) calc(${pad} * 0.65)`,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "flex-start",
-                              gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                              borderRadius: V.rs,
-                              border: "none",
-                              background: V.surf2,
-                              color: V.ink,
-                              cursor: "pointer",
-                              ...createTypographyStyle({
-                                weight: "600",
-                                size: "var(--ktheme-font-size-micro, 10px)",
-                                lineHeight: "1",
-                                family: t.font,
-                              }),
-                              textAlign: "left",
-                              textTransform: "none",
-                              letterSpacing: "normal",
-                            }}
-                          >
-                            <Icon name="user" size={13} />
-                            <span>View Profile</span>
-                          </ActionButton>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </aside>
-          </>
-        )}
+            {/* Participant List */}
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                padding: `calc(${pad} * 0.5)`,
+              }}
+            >
+              {participants.map((member) => (
+                <ParticipantRosterRow
+                  key={member.id}
+                  member={member}
+                  isSelected={selectedMember?.id === member.id}
+                  isOfficer={isOfficer}
+                  activeChip={activeChip}
+                  actions={actions}
+                  onSelectMember={setSelectedMember}
+                  V={V}
+                  t={t}
+                  LK={LK}
+                  pad={pad}
+                />
+              ))}
+            </div>
+          </div>
+        </AccessibleDialogPortal>
       </div>
 
       {showAssistStrip && (

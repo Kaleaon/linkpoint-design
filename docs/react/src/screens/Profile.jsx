@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { FRIEND_ROWS, PROFILE_BLOCKS } from "../data/content.js";
 import { subView } from "../theme/constants.js";
@@ -12,10 +12,8 @@ import ActionButton from "../components/ActionButton.jsx";
 
 // Ported from the `isProfile` <sc-if> block.
 export default function Profile() {
-  const {
-    state,
-    actions: { startIm, notify },
-  } = useApp();
+  const { state } = useAppStateContext();
+  const { startIm, notify } = useAppActions();
   const { LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mutedByResident, setMutedByResident] = useState({});

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
@@ -7,7 +7,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { NAV_ALL, NAV_ALL_IDS, HEAD } from "../data/content.js";
 import { resolveLayout } from "../theme/layouts.js";
 import { resolvePalette } from "../theme/palettes.js";
-import { navActive } from "../theme/look.js";
+import { CHAMFER_MODES, chamferClipPath, navActive } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
@@ -15,13 +15,18 @@ import ScreenBody from "./ScreenBody.jsx";
 import StargateChevronStrip from "./StargateChevronStrip.jsx";
 
 const SIM_NAME = "Heliotrope";
-const FRAME_CHAMFER_CLIP =
-  "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))";
-const ITEM_CHAMFER_CLIP =
-  "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))";
+const FRAME_CHAMFER_CLIP = chamferClipPath(
+  "10px",
+  CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+);
+const ITEM_CHAMFER_CLIP = chamferClipPath(
+  "6px",
+  CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+);
 
 export default function StargateCommandFrame() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, d, ink } = useTheme();
   const { openThemeStudio } = useShell();
   const tick = useTelemetryTick();

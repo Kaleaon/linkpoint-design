@@ -229,11 +229,71 @@ export function parseAndroidSubViewRegistry(registrySrc) {
   return { liveShellScreens, csub };
 }
 
+const ANDROID_KT_FILENAME_RE = /^[A-Za-z0-9_]+\.kt$/;
+const ANDROID_OVERLAY_FILENAME_RE = /(Sheet|Overlay|Dialog)\.kt$/;
+
 /**
- * Validates `androidOverlays[]` source file existence and AdaptiveSheetArchetype usage
+ * Parses a single or comma-separated `androidSource` string into `.kt` filenames.
+ * Returns null if the string is empty or any token is not a valid `.kt` filename.
+ */
+export function parseAndroidSourceFiles(androidSource) {
+  if (typeof androidSource !== "string" || androidSource.trim() === "") {
+    return null;
+  }
+  const files = androidSource
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (files.length === 0) return null;
+  if (!files.every((f) => ANDROID_KT_FILENAME_RE.test(f))) {
+    return null;
+  }
+  return files;
+}
+
+/**
+ * Collects all `*(Sheet|Overlay|Dialog).kt` filenames under `<repoDir>/app/src/main/kotlin/`.
+ */
+export function discoverAndroidAppOverlayFiles(repoDir) {
+  const discovered = new Set();
+  if (!repoDir) return discovered;
+  const appKotlinDir = path.join(repoDir, "app/src/main/kotlin");
+  if (!fs.existsSync(appKotlinDir)) return discovered;
+
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+      } else if (
+        entry.isFile() &&
+        ANDROID_OVERLAY_FILENAME_RE.test(entry.name)
+      ) {
+        discovered.add(entry.name);
+      }
+    }
+  };
+  walk(appKotlinDir);
+  return discovered;
+}
+
+/**
+ * Validates `androidOverlays[]` source file existence, AdaptiveSheetArchetype usage,
+ * and reverse discovery of `app/src/main/kotlin/** /*(Sheet|Overlay|Dialog).kt` files
  * against a local Linkpoint-Android checkout.
  */
-export function validateAndroidOverlays(repoDir, catalog, ktIndex = null) {
+export function validateAndroidOverlays(
+  repoDir,
+  catalog,
+  ktIndex = null,
+  overlayAllowlist = null
+) {
   const errors = [];
   const index = ktIndex || indexAndroidKotlinFiles(repoDir);
   const allFileContents = new Map();
@@ -244,7 +304,39 @@ export function validateAndroidOverlays(repoDir, catalog, ktIndex = null) {
     return allFileContents.get(filePath);
   };
 
+  const legacyArchetypeExemptions = new Set(
+    (overlayAllowlist?.legacyArchetypeExemptions || []).map(
+      (e) => `${e.archetype}:${e.androidSource}`
+    )
+  );
+
+  const isHostedInArchetype = (sources, archetypeConst) => {
+    const exportedFns = [];
+    for (const src of sources) {
+      for (const m of src.matchAll(
+        /^\s*(?:public\s+|internal\s+)?fun\s+([A-Z][A-Za-z0-9_]*)\s*\(/gm
+      )) {
+        exportedFns.push(m[1]);
+      }
+    }
+    if (exportedFns.length === 0) return false;
+    for (const paths of index.values()) {
+      for (const p of paths) {
+        const src = readKt(p);
+        if (
+          src.includes(archetypeConst) &&
+          exportedFns.some((fn) => src.includes(`${fn}(`))
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  const catalogOverlaySources = new Set();
   for (const overlay of catalog.androidOverlays || []) {
+    catalogOverlaySources.add(overlay.androidSource);
     const matches = index.get(overlay.androidSource) || [];
     if (matches.length === 0) {
       errors.push(
@@ -254,10 +346,16 @@ export function validateAndroidOverlays(repoDir, catalog, ktIndex = null) {
     }
     const sources = matches.map((p) => readKt(p));
     if (overlay.archetype === "content-reader-sheet") {
-      const usesReader = sources.some((src) =>
+      const usesReaderDirectly = sources.some((src) =>
         src.includes("AdaptiveSheetArchetype.CONTENT_READER")
       );
-      if (!usesReader) {
+      const hostedInReaderSheet =
+        !usesReaderDirectly &&
+        isHostedInArchetype(sources, "AdaptiveSheetArchetype.CONTENT_READER");
+      const isExempt = legacyArchetypeExemptions.has(
+        `content-reader-sheet:${overlay.androidSource}`
+      );
+      if (!usesReaderDirectly && !hostedInReaderSheet && !isExempt) {
         errors.push(
           `Cross-repo (android): content-reader-sheet overlay "${overlay.id}" (${overlay.androidSource}) must use AdaptiveSheetArchetype.CONTENT_READER`
         );
@@ -268,39 +366,57 @@ export function validateAndroidOverlays(repoDir, catalog, ktIndex = null) {
           src.includes("AdaptiveSheetArchetype.CREATIVE_STUDIO") ||
           src.includes("LocalAdaptiveSheetSpec")
       );
-      let hostedInStudioSheet = false;
-      if (!usesStudioDirectly) {
-        const exportedFns = [];
-        for (const src of sources) {
-          for (const m of src.matchAll(
-            /^\s*(?:public\s+|internal\s+)?fun\s+([A-Z][A-Za-z0-9_]*)\s*\(/gm
-          )) {
-            exportedFns.push(m[1]);
-          }
-        }
-        if (exportedFns.length > 0) {
-          for (const paths of index.values()) {
-            for (const p of paths) {
-              const src = readKt(p);
-              if (
-                src.includes("AdaptiveSheetArchetype.CREATIVE_STUDIO") &&
-                exportedFns.some((fn) => src.includes(`${fn}(`))
-              ) {
-                hostedInStudioSheet = true;
-                break;
-              }
-            }
-            if (hostedInStudioSheet) break;
-          }
-        }
-      }
-      if (!usesStudioDirectly && !hostedInStudioSheet) {
+      const hostedInStudioSheet =
+        !usesStudioDirectly &&
+        isHostedInArchetype(sources, "AdaptiveSheetArchetype.CREATIVE_STUDIO");
+      const isExempt = legacyArchetypeExemptions.has(
+        `creative-studio-sheet:${overlay.androidSource}`
+      );
+      if (!usesStudioDirectly && !hostedInStudioSheet && !isExempt) {
         errors.push(
           `Cross-repo (android): creative-studio-sheet overlay "${overlay.id}" (${overlay.androidSource}) must use AdaptiveSheetArchetype.CREATIVE_STUDIO or LocalAdaptiveSheetSpec`
         );
       }
     }
   }
+
+  // Reverse discovery: every *(Sheet|Overlay|Dialog).kt under app/src/main/kotlin/
+  // must be registered in catalog.androidOverlays or the versioned allowlist.
+  const discoveredAppOverlays = discoverAndroidAppOverlayFiles(repoDir);
+  const allowlistedSources = new Set([
+    ...(overlayAllowlist?.viewportAndHudPrimitives || []).map(
+      (e) => e.androidSource
+    ),
+    ...(overlayAllowlist?.legacyNonArchetypeOverlays || []).map(
+      (e) => e.androidSource
+    ),
+  ]);
+
+  for (const filename of sortedCopy(Array.from(discoveredAppOverlays))) {
+    if (
+      !catalogOverlaySources.has(filename) &&
+      !allowlistedSources.has(filename)
+    ) {
+      errors.push(
+        `Cross-repo (android): uncataloged Android overlay "${filename}" under app/src/main/kotlin/ must be registered in docs/screen-catalog.json androidOverlays or documented in docs/android-overlay-allowlist.json`
+      );
+    }
+  }
+
+  if (overlayAllowlist && discoveredAppOverlays.size > 0) {
+    for (const filename of sortedCopy(Array.from(allowlistedSources))) {
+      if (catalogOverlaySources.has(filename)) {
+        errors.push(
+          `Cross-repo (android): overlay "${filename}" appears in both docs/screen-catalog.json androidOverlays and docs/android-overlay-allowlist.json`
+        );
+      } else if (!discoveredAppOverlays.has(filename)) {
+        errors.push(
+          `Cross-repo (android): stale docs/android-overlay-allowlist.json entry "${filename}" not found under app/src/main/kotlin/`
+        );
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -377,15 +493,21 @@ export function extractAndroidRouteManifest(repoDir, catalog, ktIndex = null) {
   const index = ktIndex || indexAndroidKotlinFiles(repoDir);
   const screens = [];
   const allEntries = [
+    ...(catalog.screens || []),
     ...(catalog.extendedScreens || []),
     ...(catalog.androidUnmodeledScreens || []),
   ];
   for (const entry of allEntries) {
-    if (!entry.androidSource) continue;
-    const exists = (index.get(entry.androidSource) || []).length > 0;
+    const tagsAndroid =
+      Array.isArray(entry.platforms) && entry.platforms.includes("android");
+    if (!entry.androidSource && !tagsAndroid) continue;
+    const files = parseAndroidSourceFiles(entry.androidSource);
+    const exists =
+      Array.isArray(files) &&
+      files.every((f) => (index.get(f) || []).length > 0);
     screens.push({
       id: entry.id,
-      source: entry.androidSource,
+      source: entry.androidSource || null,
       ships: exists,
     });
   }
@@ -568,7 +690,7 @@ export async function validateScreenCatalog({
     seenIds.add(entry.id);
   }
 
-  // Verify all canonical screens tagging "apple" define an appleSource Swift file
+  // Verify all canonical screens tagging "apple" or "android" define valid platform sources
   for (const entry of coreScreens) {
     if (
       Array.isArray(entry.platforms) &&
@@ -578,6 +700,15 @@ export async function validateScreenCatalog({
     ) {
       errors.push(
         `docs/screen-catalog.json: canonical screen "${entry.id}" tags "apple" but is missing a valid appleSource Swift filename`
+      );
+    }
+    if (
+      Array.isArray(entry.platforms) &&
+      entry.platforms.includes("android") &&
+      !parseAndroidSourceFiles(entry.androidSource)
+    ) {
+      errors.push(
+        `docs/screen-catalog.json: canonical screen "${entry.id}" tags "android" but is missing a valid androidSource Kotlin filename`
       );
     }
   }
@@ -630,6 +761,7 @@ export async function validateScreenCatalog({
   }
 
   // 2. Verify docs/index.html is a clean React host entry (no legacy <x-dc> mockup)
+  //    and its meta descriptions report accurate screen, archetype, overlay, and pack counts
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
   if (/<x-dc[\s>]/i.test(indexHtml) || indexHtml.includes("support.js")) {
     errors.push(
@@ -640,6 +772,80 @@ export async function validateScreenCatalog({
     errors.push(
       'docs/index.html: hosted React entry must contain <div id="root">'
     );
+  }
+
+  const layoutsSharedPath = path.join(rootDir, "docs/shared/layouts.js");
+  const palettesSharedPath = path.join(rootDir, "docs/shared/palettes.js");
+  const [layoutsModule, palettesModule] = await Promise.all([
+    import(`${pathToFileURL(layoutsSharedPath).href}?t=${Date.now()}`),
+    import(`${pathToFileURL(palettesSharedPath).href}?t=${Date.now()}`),
+  ]);
+  const expectedMetaCounts = {
+    screens: coreScreens.length,
+    overlayArchetypes: (catalog.overlayArchetypes || []).length,
+    androidOverlays: (catalog.androidOverlays || []).length,
+    layoutPacks: Array.isArray(layoutsModule.PRIMARY_LAYOUT_KEYS)
+      ? layoutsModule.PRIMARY_LAYOUT_KEYS.length
+      : Object.keys(layoutsModule.LAYOUTS || {}).length,
+    colourPacks: Object.keys(palettesModule.PALETTES || {}).length,
+  };
+  const metaDescMatches = [
+    {
+      label: 'meta[name="description"]',
+      match: indexHtml.match(
+        /<meta\s+name="description"\s+content="([^"]+)"\s*\/?>/i
+      ),
+    },
+    {
+      label: 'meta[property="og:description"]',
+      match: indexHtml.match(
+        /<meta\s+property="og:description"\s+content="([^"]+)"\s*\/?>/i
+      ),
+    },
+  ];
+  for (const { label, match } of metaDescMatches) {
+    if (!match) {
+      errors.push(`docs/index.html: missing ${label} tag`);
+      continue;
+    }
+    const content = match[1];
+    const checks = [
+      {
+        name: "screens",
+        re: /\b(\d+)\s+screens\b/i,
+        expected: expectedMetaCounts.screens,
+      },
+      {
+        name: "overlay archetypes",
+        re: /\b(\d+)\s+overlay archetypes\b/i,
+        expected: expectedMetaCounts.overlayArchetypes,
+      },
+      {
+        name: "Android overlays",
+        re: /\b(\d+)\s+(?:mapped\s+)?Android overlays\b/i,
+        expected: expectedMetaCounts.androidOverlays,
+      },
+      {
+        name: "layout packs",
+        re: /\b(\d+)\+?\s+layout packs\b/i,
+        expected: expectedMetaCounts.layoutPacks,
+      },
+      {
+        name: "colour packs",
+        re: /\b(\d+)\s+colour packs\b/i,
+        expected: expectedMetaCounts.colourPacks,
+      },
+    ];
+    for (const check of checks) {
+      const m = content.match(check.re);
+      if (!m || Number(m[1]) !== check.expected) {
+        errors.push(
+          `docs/index.html: ${label} ${check.name} count (${
+            m ? m[1] : "missing"
+          }) does not match expected ${check.expected}`
+        );
+      }
+    }
   }
 
   // 3. Check schema-driven parity with ScreenBody.jsx, React screen files,
@@ -980,10 +1186,24 @@ export async function validateScreenCatalog({
   }
   if (androidRepoDir) {
     const ktIndex = indexAndroidKotlinFiles(androidRepoDir);
+    const allowlistPath = path.join(
+      rootDir,
+      "docs/android-overlay-allowlist.json"
+    );
+    const overlayAllowlist = fs.existsSync(allowlistPath)
+      ? JSON.parse(fs.readFileSync(allowlistPath, "utf8"))
+      : null;
     manifests.push(
       extractAndroidRouteManifest(androidRepoDir, catalog, ktIndex)
     );
-    errors.push(...validateAndroidOverlays(androidRepoDir, catalog, ktIndex));
+    errors.push(
+      ...validateAndroidOverlays(
+        androidRepoDir,
+        catalog,
+        ktIndex,
+        overlayAllowlist
+      )
+    );
     errors.push(
       ...validateAndroidSubViewParity(androidRepoDir, catalog, ktIndex)
     );

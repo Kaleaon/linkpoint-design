@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical skin-control and AGSL shader contracts schema (v1)",
-  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
+  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -129,6 +129,7 @@
         "fallbackMinApiLevel",
         "fallbackStrategy",
         "defaultCornerRadiusDp",
+        "wearablePolicy",
         "uniforms",
         "derivedBounds"
       ],
@@ -147,6 +148,39 @@
           "type": "number",
           "minimum": 0,
           "maximum": 64
+        },
+        "wearablePolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabledOnWearable",
+            "enabledInAmbientAod",
+            "flatSurfaceFallback"
+          ],
+          "properties": {
+            "enabledOnWearable": { "type": "boolean", "const": false },
+            "enabledInAmbientAod": { "type": "boolean", "const": false },
+            "flatSurfaceFallback": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "surfaceTreatment",
+                "canvasColor",
+                "borderStrokeDp",
+                "description"
+              ],
+              "properties": {
+                "surfaceTreatment": { "type": "string", "const": "STANDARD" },
+                "canvasColor": { "type": "string", "const": "#000000" },
+                "borderStrokeDp": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "description": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
         },
         "uniforms": {
           "type": "array",
@@ -187,6 +221,21 @@
     "schemaVersion": {
       "type": "integer",
       "const": 1
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|unknown)$",
+      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA stamped on exported/synced bundles."
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional deterministic SHA-256 digest of the canonical contract payload (excluding provenance fields)."
+    },
+    "sourceContentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional upstream SHA-256 content hash stamped on exported/synced bundles."
     },
     "metadata": {
       "type": "object",
@@ -240,6 +289,9 @@
           "name",
           "surfaceTreatment",
           "webCardLook",
+          "sliderTrackStyle",
+          "loginHeaderStyle",
+          "previewCardChrome",
           "requiresExplicitControlBranch",
           "description"
         ],
@@ -266,6 +318,65 @@
               "tonal"
             ]
           },
+          "sliderTrackStyle": {
+            "type": "string",
+            "enum": [
+              "ROUNDED",
+              "SHARP",
+              "HAIRLINE",
+              "TACTILE_GROOVE",
+              "CHAMFERED",
+              "SEGMENTED_BLOCKS",
+              "SEGMENTED_PILLS"
+            ]
+          },
+          "loginHeaderStyle": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LCARS_ELBOW",
+              "EDITORIAL_RULES",
+              "TERMINAL_BANNER",
+              "ORBITAL_BEACON",
+              "PIP_BOY_CONSOLE",
+              "STARGATE_CHEVRONS",
+              "LIQUID_GLASS_PILL",
+              "M3_EXPRESSIVE_PILL",
+              "WINAMP_DECK",
+              "WIN95_TITLEBAR",
+              "FRUTIGER_AERO_GLOSS",
+              "PSP_XMB_DOT",
+              "MAC_AQUA_TITLEBAR",
+              "SWISS_GRID_RULE",
+              "BRUTALIST_BLOCK",
+              "SKEUOMORPH_BEZEL",
+              "CYBERPUNK_HUD",
+              "DOCK_PILL",
+              "COMPACT_STRIP",
+              "ART_DECO_RULE",
+              "METRO_PIVOT"
+            ]
+          },
+          "previewCardChrome": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "LIQUID_GLASS",
+              "BEVEL_3D",
+              "FRUTIGER_AERO_GLOSS",
+              "SWISS_HAIRLINE",
+              "ART_DECO_STEPPED",
+              "BRUTALIST_FRAME",
+              "SKEUOMORPH_TACTILE",
+              "CYBERPUNK_CHAMFER",
+              "STARGATE_COMMAND",
+              "LCARS_CAP",
+              "MAC_AQUA_PINSTRIPE",
+              "CRT_TERMINAL",
+              "METRO_FLAT",
+              "PSP_XMB_FROSTED"
+            ]
+          },
           "requiresExplicitControlBranch": { "type": "boolean" },
           "description": { "type": "string", "minLength": 1 }
         }
@@ -274,7 +385,24 @@
     "chromeEnums": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["SliderTrackStyle", "LoginHeaderStyle", "PreviewCardChrome"],
+      "required": [
+        "SliderTrackStyle",
+        "LoginHeaderStyle",
+        "PreviewCardChrome",
+        "PresetGroupHeaderIndicator",
+        "ToolPanelLeadingBadge",
+        "SurfaceCornerFrame",
+        "WorldChatBarChromeStyle",
+        "NearbyChatToastChromeStyle",
+        "DialogFooterDividerKind",
+        "SectionTitleDividerKind",
+        "SectionTitleLeadingIndicator",
+        "RadarPerimeterStyle",
+        "SoundRadarReticleStyle",
+        "RadarCrosshairStyle",
+        "RadarRingStyle",
+        "ScreenHeaderDividerStyle"
+      ],
       "properties": {
         "SliderTrackStyle": {
           "type": "array",
@@ -291,6 +419,84 @@
         "PreviewCardChrome": {
           "type": "array",
           "minItems": 15,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "PresetGroupHeaderIndicator": {
+          "type": "array",
+          "minItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "ToolPanelLeadingBadge": {
+          "type": "array",
+          "minItems": 9,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SurfaceCornerFrame": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "WorldChatBarChromeStyle": {
+          "type": "array",
+          "minItems": 11,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "NearbyChatToastChromeStyle": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "DialogFooterDividerKind": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SectionTitleDividerKind": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SectionTitleLeadingIndicator": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarPerimeterStyle": {
+          "type": "array",
+          "minItems": 12,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "SoundRadarReticleStyle": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarCrosshairStyle": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "RadarRingStyle": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/chromeEnumEntry" }
+        },
+        "ScreenHeaderDividerStyle": {
+          "type": "array",
+          "minItems": 5,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/chromeEnumEntry" }
         }
@@ -346,7 +552,8 @@
         "minTouchTargetDp",
         "minChromeContrastRatio",
         "minTextContrastRatio",
-        "requiredSemantics"
+        "requiredSemantics",
+        "wearableAod"
       ],
       "properties": {
         "minTouchTargetDp": { "type": "integer", "minimum": 48 },
@@ -357,6 +564,46 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "wearableAod": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lowBitColorBudget",
+            "maxOnPixelLuminanceRatio",
+            "maxRelativeLuminance",
+            "minTextContrastRatio",
+            "minChromeContrastRatio",
+            "requirePureBlackCanvas",
+            "burnInShiftPx",
+            "disableRuntimeShaders"
+          ],
+          "properties": {
+            "lowBitColorBudget": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8
+            },
+            "maxOnPixelLuminanceRatio": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.15
+            },
+            "maxRelativeLuminance": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.6
+            },
+            "minTextContrastRatio": { "type": "number", "minimum": 4.5 },
+            "minChromeContrastRatio": { "type": "number", "minimum": 3.0 },
+            "requirePureBlackCanvas": { "type": "boolean", "const": true },
+            "burnInShiftPx": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 16
+            },
+            "disableRuntimeShaders": { "type": "boolean", "const": true }
+          }
         }
       }
     }

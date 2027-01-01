@@ -18,11 +18,13 @@ import {
   relativeLuminance,
 } from "./layout-validator/color-math.mjs";
 import {
+  DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST,
   REQUIRED_COLOR_SCHEME_ROLES,
   hasHardcodedColor,
   validateAccessibilityInvariants,
   validateArchetypeInvariants,
   validateColorSchemeCoverage,
+  validateDesktopAdaptationCoherence,
   validateLayoutTupleUniqueness,
   validateLcarsInvariants,
   validateMetroInvariants,
@@ -34,6 +36,7 @@ import {
   validateWcagContrast,
 } from "./layout-validator/rules.mjs";
 import {
+  LAYOUT_PAIRED_THEMES,
   auditRepository,
   discoverCatalogThemes,
   formatHumanReport,
@@ -713,7 +716,14 @@ describe("layout-family structural invariants", () => {
     );
   });
 
-  it("validates Retro OS / Win98 invariants (bevels, navy title bar, contrast)", () => {
+  it("validates Retro OS / Win98 invariants (bevels, navy title bar, zero-blur shadows, typography, contrast)", () => {
+    const validTypography = {
+      fontFamily: '"Tahoma", "Segoe UI", sans-serif',
+      fontSize: { small: 12, medium: 16, large: 20, xlarge: 28 },
+      fontWeight: { light: 300, regular: 400, medium: 500, bold: 700 },
+      lineHeight: 1.55,
+      letterSpacing: 0,
+    };
     const goodTheme = {
       id: "retro-os",
       source: "docs/retro-os.json",
@@ -728,6 +738,15 @@ describe("layout-family structural invariants", () => {
           surfaceVariant: "#D6D3CE",
           onSurfaceVariant: "#3D3D3D",
         }),
+        effects: {
+          shadows: {
+            enabled: true,
+            elevation: 2,
+            blur: 0,
+            color: "#00000073",
+          },
+        },
+        typography: validTypography,
         adaptation: {
           componentOverrides: [
             {
@@ -746,16 +765,55 @@ describe("layout-family structural invariants", () => {
               cornerStyle: "sharp",
               panelRadius: 0,
               controlRadius: 0,
+              shadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
+            },
+            menuBar: {
+              dropdownShadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
+            },
+            cameraHud: {
+              shadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
             },
           },
         },
       },
     };
+    const win95Theme = {
+      ...goodTheme,
+      id: "win95-classic",
+      source: "docs/win95-classic.json",
+      data: {
+        ...goodTheme.data,
+        colorScheme: makeValidColorScheme({
+          primary: "#0B2C8A",
+          onPrimary: "#FFFFFF",
+          background: "#DCE0E4",
+          onBackground: "#0B0E12",
+          surface: "#EAECEF",
+          onSurface: "#0B0E12",
+          surfaceVariant: "#C9CFD6",
+          onSurfaceVariant: "#333942",
+        }),
+      },
+    };
     const passChecks = validateRetroOsInvariants({
-      pairedThemes: [goodTheme],
+      pairedThemes: [goodTheme, win95Theme],
       impl: makePassingImpl(),
     });
-    assert.ok(passChecks.every((c) => c.status === "PASS"));
+    assert.ok(
+      passChecks.every((c) => c.status === "PASS"),
+      passChecks
+        .filter((c) => c.status !== "PASS")
+        .map((c) => `${c.id}: ${c.message}`)
+        .join("; ")
+    );
+    assert.deepEqual(LAYOUT_PAIRED_THEMES["retro-os"].themeIds, [
+      "retro-os",
+      "win95-classic",
+    ]);
+    assert.deepEqual(LAYOUT_PAIRED_THEMES["retro-os"].paletteKeys, [
+      "retro_os",
+      "win95_classic",
+    ]);
 
     const badTheme = {
       id: "retro-os",
@@ -767,6 +825,14 @@ describe("layout-family structural invariants", () => {
           surface: "#C3C7CB",
           onSurfaceVariant: "#999999",
         }),
+        effects: {
+          shadows: {
+            enabled: true,
+            elevation: 3,
+            blur: 6,
+            color: "#00000055",
+          },
+        },
         adaptation: {
           desktopAdaptation: {
             windowChrome: {
@@ -774,6 +840,13 @@ describe("layout-family structural invariants", () => {
               cornerStyle: "sharp",
               panelRadius: 4,
               controlRadius: 4,
+              shadow: "0 14px 34px rgba(0, 0, 0, 0.55)",
+            },
+            menuBar: {
+              dropdownShadow: "2px 2px 6px rgba(0, 0, 0, 0.45)",
+            },
+            cameraHud: {
+              shadow: "2px 2px 0 rgba(0, 0, 0, 0.45)",
             },
           },
         },
@@ -785,6 +858,20 @@ describe("layout-family structural invariants", () => {
     });
     assert.equal(
       failChecks.find((c) => c.id === "retro-os.classic-navy-titlebar").status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.zero-blur-effects-shadow")
+        .status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.zero-blur-desktop-shadows")
+        .status,
+      "FAIL"
+    );
+    assert.equal(
+      failChecks.find((c) => c.id === "retro-os.typography-tokens").status,
       "FAIL"
     );
     assert.equal(
@@ -1402,5 +1489,184 @@ describe("CLI, report formatters, and repository integration", () => {
     );
     assert.ok(written.layouts.every((l) => l.status === "PASS"));
     fs.unlinkSync(tmpOut);
+  });
+});
+
+describe("desktopAdaptation cornerProfile coherence and paired theme coverage", () => {
+  const genericRoundedDesktop = {
+    windowChrome: {
+      titleBarHeight: 28,
+      headerStyle: "standard",
+      cornerStyle: "rounded",
+      panelRadius: 10,
+      controlRadius: 8,
+      borderWidth: 1,
+      shadow: "0 12px 32px rgba(0, 0, 0, 0.35)",
+    },
+    menuBar: {
+      height: 28,
+      fontSize: 11,
+      letterSpacing: "0.06em",
+      textTransform: "uppercase",
+      dropdownRadius: 10,
+      dropdownShadow: "0 10px 24px rgba(0, 0, 0, 0.3)",
+    },
+    taskbar: {
+      height: 40,
+      buttonRadius: 8,
+      dockAlignment: "left",
+      quickChatBorderRadius: 8,
+    },
+    cameraHud: {
+      panelRadius: 10,
+      buttonRadius: 8,
+      shadow: "0 8px 20px rgba(0, 0, 0, 0.25)",
+    },
+    sweep: {
+      elbowWidth: 30,
+      titleCapRadius: "10px",
+      accentBand: "primary",
+      showElbowBar: false,
+    },
+  };
+
+  it("includes expanded sibling themes in LAYOUT_PAIRED_THEMES", () => {
+    for (const id of ["pipboy-blue", "pipboy-white", "pipboy-manual"]) {
+      assert.ok(
+        LAYOUT_PAIRED_THEMES.pipboy.themeIds.includes(id),
+        `LAYOUT_PAIRED_THEMES.pipboy missing ${id}`
+      );
+    }
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.terminal.themeIds.includes("phosphor-matrix"),
+      "LAYOUT_PAIRED_THEMES.terminal missing phosphor-matrix"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.press.themeIds.includes("parchment-warm"),
+      "LAYOUT_PAIRED_THEMES.press missing parchment-warm"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.stargate.themeIds.includes("stargate-destiny"),
+      "LAYOUT_PAIRED_THEMES.stargate missing stargate-destiny"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.stargate.themeIds.includes("stargate-atlantis"),
+      "LAYOUT_PAIRED_THEMES.stargate missing stargate-atlantis"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES.stargate.themeIds.includes("stargate-sg1"),
+      "LAYOUT_PAIRED_THEMES.stargate missing stargate-sg1"
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES["retro-os"].themeIds.includes("win95-classic"),
+      'LAYOUT_PAIRED_THEMES["retro-os"] missing win95-classic'
+    );
+    assert.ok(
+      LAYOUT_PAIRED_THEMES["retro-os"].paletteKeys.includes("win95_classic"),
+      'LAYOUT_PAIRED_THEMES["retro-os"] missing win95_classic'
+    );
+  });
+
+  it("fails coherence validation if any of the aligned variants reverts to generic rounded 10/8 chrome", () => {
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs/layout-variations.json"),
+        "utf8"
+      )
+    );
+    const layoutById = new Map(
+      layoutVariations.layouts.map((entry) => [entry.id, entry])
+    );
+
+    const alignedVariants = [
+      { themeId: "pipboy-blue", layoutId: "pipboy" },
+      { themeId: "pipboy-white", layoutId: "pipboy" },
+      { themeId: "pipboy-manual", layoutId: "pipboy" },
+      { themeId: "phosphor-matrix", layoutId: "terminal" },
+      { themeId: "parchment-warm", layoutId: "press" },
+      { themeId: "neo-noir-neon", layoutId: "cyberpunk" },
+      { themeId: "stargate-destiny", layoutId: "stargate" },
+      { themeId: "stargate-atlantis", layoutId: "stargate" },
+      { themeId: "stargate-sg1", layoutId: "stargate" },
+      { themeId: "cyber-ice", layoutId: "orbital" },
+    ];
+
+    for (const { themeId, layoutId } of alignedVariants) {
+      const layoutDef = layoutById.get(layoutId);
+      assert.ok(layoutDef, `Missing layoutDef for ${layoutId}`);
+      const doc = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, `docs/${themeId}.json`), "utf8")
+      );
+
+      // Live canonical manifest must pass coherence check
+      const liveChecks = validateDesktopAdaptationCoherence({
+        layoutDef,
+        pairedThemes: [
+          { id: themeId, source: `docs/${themeId}.json`, data: doc },
+        ],
+      });
+      assert.equal(liveChecks.length, 1);
+      assert.equal(
+        liveChecks[0].status,
+        "PASS",
+        `Expected ${themeId} (${layoutId}) to pass coherence check: ${liveChecks[0].message}`
+      );
+
+      // Reverting to generic rounded 10dp/8dp chrome must fail coherence check
+      const revertedDoc = structuredClone(doc);
+      revertedDoc.adaptation.desktopAdaptation = structuredClone(
+        genericRoundedDesktop
+      );
+      const revertedChecks = validateDesktopAdaptationCoherence({
+        layoutDef,
+        pairedThemes: [
+          { id: themeId, source: `docs/${themeId}.json`, data: revertedDoc },
+        ],
+      });
+      assert.equal(revertedChecks.length, 1);
+      assert.equal(
+        revertedChecks[0].status,
+        "FAIL",
+        `Expected reverted generic rounded 10/8 ${themeId} (${layoutId}) to fail coherence check`
+      );
+    }
+  });
+
+  it("honors explicit glass allowlist for aero-aurora and rejects unallowlisted headerStyle drift", () => {
+    assert.ok(DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST["aero-aurora"]);
+    assert.equal(
+      DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST["stargate-atlantis"],
+      undefined
+    );
+    const orbitalDef = { id: "orbital", cornerProfile: "PILLED" };
+    const auroraDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs/aero-aurora.json"), "utf8")
+    );
+
+    const passChecks = validateDesktopAdaptationCoherence({
+      layoutDef: orbitalDef,
+      pairedThemes: [
+        {
+          id: "aero-aurora",
+          source: "docs/aero-aurora.json",
+          data: auroraDoc,
+        },
+      ],
+    });
+    assert.equal(passChecks[0].status, "PASS");
+
+    const drifted = structuredClone(auroraDoc);
+    drifted.adaptation.desktopAdaptation.windowChrome.headerStyle = "standard";
+    const failChecks = validateDesktopAdaptationCoherence({
+      layoutDef: orbitalDef,
+      pairedThemes: [
+        {
+          id: "aero-aurora",
+          source: "docs/aero-aurora.json",
+          data: drifted,
+        },
+      ],
+    });
+    assert.equal(failChecks[0].status, "FAIL");
   });
 });

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import Icon from "../components/Icon.jsx";
@@ -15,6 +15,14 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import StargateChevronStrip from "../components/StargateChevronStrip.jsx";
+import {
+  isStargateChrome,
+  loginHeaderStyle,
+  stargateChamferStyle,
+} from "../theme/look.js";
+import StatusBanner from "../components/StatusBanner.jsx";
+import ToggleGroup, { ToggleButton } from "../components/ToggleGroup.jsx";
 import {
   LOGIN_AUTH_PHASES,
   MFA_MAX_LENGTH,
@@ -41,15 +49,18 @@ export const PRE_LOGIN_HEADER_CONTRACT = Object.freeze({
 
 // Refined Login / Splash Page component using LinkpointCanvasLogo
 export default function Login() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,
     headLook,
     isFloat,
     isConsole,
+    isStargate,
     isStargateConsole,
     LK = {},
+    layoutId,
     pad = "var(--ktheme-pad, 12px)",
   } = useTheme();
   const { openThemeStudio } = useShell();
@@ -57,6 +68,10 @@ export default function Login() {
     headLook === "none" && !isFloat && !isConsole && !isStargateConsole;
   const targetMin = state?.device === "desk" ? "24px" : "44px";
   const [animatedLogo, setAnimatedLogo] = useState(true);
+  const [fieldErrors, setFieldErrors] = useState({
+    avatarName: "",
+    password: "",
+  });
   const [joinSheetOpen, setJoinSheetOpen] = useState(false);
   const createAccountBtnRef = useRef(null);
 
@@ -87,34 +102,55 @@ export default function Login() {
   const hasSavedAccounts = Boolean(
     state.storedAccounts && state.storedAccounts.length > 0
   );
+  const loginHeader = loginHeaderStyle(LK?.loginHeaderStyle, V, LK);
+  const isStargateLoginHeader =
+    Boolean(isStargate) ||
+    loginHeader.styleName === "STARGATE_CHEVRONS" ||
+    isStargateChrome(layoutId, LK, V);
+  const stargateHeaderChrome = isStargateLoginHeader
+    ? stargateChamferStyle(V, {
+        layoutId: layoutId || "stargate",
+        LK,
+        variant: "frame",
+        accentColor: V.pri,
+        withTopRule: true,
+      })
+    : null;
+  const loginErrorId = "login-error-banner";
+
+  const handleConnect = () => {
+    const nextErrors = {
+      avatarName: !(state.loginAvatarName || "").trim()
+        ? "Avatar name is required."
+        : "",
+      password:
+        isGrid && !(state.loginPassword || "").trim()
+          ? "Password is required."
+          : "",
+    };
+    if (nextErrors.avatarName || nextErrors.password) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+    setFieldErrors({ avatarName: "", password: "" });
+    actions.connectLogin();
+  };
 
   return (
     <ScreenContainer padding={0} gap={0} style={{ position: "relative" }}>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 0,
-          height: "120px",
-          background:
-            "repeating-linear-gradient(135deg," +
-            V.surf2 +
-            " 0 12px," +
-            V.surf +
-            " 12px 24px)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 0,
-          height: "160px",
-          background: "linear-gradient(180deg,transparent 0%," + V.bg + " 88%)",
-        }}
-      />
+      {!isStargateLoginHeader && !loginHeader.hidden ? (
+        <div
+          aria-hidden="true"
+          data-testid="login-header-chrome"
+          data-login-header-style={loginHeader.styleName}
+          style={loginHeader.containerStyle}
+        />
+      ) : null}
+      {!isStargateLoginHeader &&
+      !loginHeader.hidden &&
+      loginHeader.fadeStyle ? (
+        <div aria-hidden="true" style={loginHeader.fadeStyle} />
+      ) : null}
 
       <div
         style={{
@@ -125,6 +161,22 @@ export default function Login() {
           alignItems: "center",
         }}
       >
+        {isStargateLoginHeader ? (
+          <div
+            data-testid="login-header-chrome"
+            data-login-header-style="STARGATE_CHEVRONS"
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              marginBottom: "10px",
+              padding: `calc(${pad} * 0.6) calc(${pad} * 0.8)`,
+              background: V.surf,
+              ...stargateHeaderChrome,
+            }}
+          >
+            <StargateChevronStrip />
+          </div>
+        ) : null}
         {/* Pre-login header (PRE_LOGIN_HEADER_CONTRACT): no separate Sound button; at most one master mute control, full audio via Settings */}
         {showBareThemeTrigger ? (
           <div
@@ -230,7 +282,8 @@ export default function Login() {
             gap: LK?.gap || "var(--ktheme-gap, 8px)",
           }}
         >
-          <div
+          <ToggleGroup
+            label="Login mode"
             style={{
               display: "flex",
               border: "1px solid " + V.outv,
@@ -245,52 +298,30 @@ export default function Login() {
             ].map((x) => {
               const active = x.mode === state.loginMode;
               return (
-                <div
+                <ToggleButton
                   key={x.mode}
-                  onClick={() => {
-                    if (!loginBusy) actions.setLoginMode(x.mode);
-                  }}
-                  role="button"
-                  tabIndex={loginBusy ? -1 : 0}
+                  variant="segmented"
+                  active={active}
+                  label={x.label}
+                  disabled={loginBusy}
                   aria-disabled={loginBusy ? "true" : undefined}
-                  onKeyDown={(e) => {
-                    if (!loginBusy && (e.key === "Enter" || e.key === " ")) {
-                      e.preventDefault();
+                  onClick={() => {
+                    if (!loginBusy) {
+                      setFieldErrors({ avatarName: "", password: "" });
                       actions.setLoginMode(x.mode);
                     }
                   }}
-                  aria-label={x.label}
-                  style={{
-                    flex: 1,
-                    minHeight: "44px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textAlign: "center",
-                    padding: `calc(${pad} * 0.65) 0`,
-                    cursor: loginBusy ? "not-allowed" : "pointer",
-                    opacity: loginBusy ? 0.5 : 1,
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-small, 12px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                    letterSpacing: ".18em",
-                    ...(active
-                      ? {
-                          background: V.priC,
-                          color: V.onpriC,
-                          borderBottom: "2px solid " + V.pri,
-                        }
-                      : { color: V.ink2 }),
-                  }}
+                  style={
+                    loginBusy
+                      ? { cursor: "not-allowed", opacity: 0.5 }
+                      : undefined
+                  }
                 >
                   {x.label}
-                </div>
+                </ToggleButton>
               );
             })}
-          </div>
+          </ToggleGroup>
 
           {isGrid ? (
             <div>
@@ -309,7 +340,8 @@ export default function Login() {
               >
                 GRID
               </div>
-              <div
+              <ToggleGroup
+                label="Target grid"
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
@@ -319,65 +351,35 @@ export default function Login() {
                 {grids.map((g) => {
                   const active = state.loginGrid === g.key;
                   return (
-                    <div
+                    <ToggleButton
                       key={g.key}
+                      variant="chip"
+                      active={active}
+                      label={"Select grid " + g.label}
+                      disabled={loginBusy}
+                      aria-disabled={loginBusy ? "true" : undefined}
                       onClick={() => {
                         if (!loginBusy) actions.setLoginGrid(g.key);
                       }}
-                      role="button"
-                      tabIndex={loginBusy ? -1 : 0}
-                      aria-disabled={loginBusy ? "true" : undefined}
-                      onKeyDown={(e) => {
-                        if (
-                          !loginBusy &&
-                          (e.key === "Enter" || e.key === " ")
-                        ) {
-                          e.preventDefault();
-                          actions.setLoginGrid(g.key);
-                        }
-                      }}
-                      aria-label={"Select grid " + g.label}
-                      style={{
-                        flex: "1 1 80px",
-                        minHeight: "44px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        textAlign: "center",
-                        padding: `calc(${pad} * 0.5) calc(${pad} * 0.35)`,
-                        border: "1px solid " + (active ? V.pri : V.outv),
-                        borderRadius: V.rs,
-                        ...createTypographyStyle({
-                          weight: "600",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1",
-                          family: t.font,
-                        }),
-                        letterSpacing: ".04em",
-                        color: active ? V.onpriC : V.ink2,
-                        background: active ? V.priC : "transparent",
-                        cursor: loginBusy ? "not-allowed" : "pointer",
-                        opacity: loginBusy ? 0.5 : 1,
-                      }}
+                      style={
+                        loginBusy
+                          ? { cursor: "not-allowed", opacity: 0.5 }
+                          : undefined
+                      }
                     >
                       {g.label}
-                    </div>
+                    </ToggleButton>
                   );
                 })}
-                <div
+                <KInteractive
+                  as="button"
+                  type="button"
+                  disabled={loginBusy}
+                  aria-disabled={loginBusy ? "true" : undefined}
                   onClick={() => {
                     if (!loginBusy) actions.openAddGrid();
                   }}
-                  role="button"
-                  tabIndex={loginBusy ? -1 : 0}
-                  aria-disabled={loginBusy ? "true" : undefined}
-                  onKeyDown={(e) => {
-                    if (!loginBusy && (e.key === "Enter" || e.key === " ")) {
-                      e.preventDefault();
-                      actions.openAddGrid();
-                    }
-                  }}
-                  aria-label="Add custom grid"
+                  label="Add custom grid"
                   style={{
                     flex: "1 1 80px",
                     minHeight: "44px",
@@ -402,8 +404,8 @@ export default function Login() {
                   }}
                 >
                   + CUSTOM
-                </div>
-              </div>
+                </KInteractive>
+              </ToggleGroup>
 
               {state.addGrid ? (
                 <div
@@ -710,12 +712,26 @@ export default function Login() {
             </FormField>
           ) : null}
 
-          <FormField label="AVATAR NAME" autoComplete="username">
+          <FormField
+            label="AVATAR NAME"
+            autoComplete="username"
+            required
+            error={fieldErrors.avatarName || undefined}
+          >
             <FormInput
               value={state.loginAvatarName || ""}
-              onChange={(e) => actions.setLoginAvatarName(e.target.value)}
+              onChange={(e) => {
+                if (fieldErrors.avatarName) {
+                  setFieldErrors((prev) => ({ ...prev, avatarName: "" }));
+                }
+                actions.setLoginAvatarName(e.target.value);
+              }}
               placeholder="e.g. Ruth Resident"
               aria-label="Avatar Name"
+              aria-invalid={
+                Boolean(fieldErrors.avatarName || state.loginError) || undefined
+              }
+              aria-describedby={state.loginError ? loginErrorId : undefined}
               style={{
                 minHeight: "44px",
                 height: "44px",
@@ -724,7 +740,9 @@ export default function Login() {
                 display: "flex",
                 alignItems: "center",
                 padding: `0 ${pad}`,
-                border: "1px solid " + V.outv,
+                border:
+                  "1px solid " +
+                  (fieldErrors.avatarName || state.loginError ? V.err : V.outv),
                 borderRadius: V.rs,
                 background: V.bg,
                 ...createTypographyStyle({
@@ -739,34 +757,129 @@ export default function Login() {
           </FormField>
 
           {isGrid ? (
-            <FormField label="PASSWORD" autoComplete="current-password">
-              <FormInput
-                type="password"
-                value={state.loginPassword || ""}
-                onChange={(e) => actions.setLoginPassword(e.target.value)}
-                placeholder="••••••••"
-                aria-label="Password"
-                style={{
-                  minHeight: "44px",
-                  height: "44px",
-                  width: "100%",
-                  boxSizing: "border-box",
-                  display: "flex",
-                  alignItems: "center",
-                  padding: `0 ${pad}`,
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
-                  background: V.bg,
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink,
-                }}
-              />
-            </FormField>
+            <>
+              <FormField
+                label="PASSWORD"
+                autoComplete="current-password"
+                required
+                error={fieldErrors.password || undefined}
+              >
+                <FormInput
+                  type="password"
+                  value={state.loginPassword || ""}
+                  onChange={(e) => {
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: "" }));
+                    }
+                    actions.setLoginPassword(e.target.value);
+                  }}
+                  placeholder="••••••••"
+                  aria-label="Password"
+                  aria-invalid={
+                    Boolean(fieldErrors.password || state.loginError) ||
+                    undefined
+                  }
+                  aria-describedby={state.loginError ? loginErrorId : undefined}
+                  style={{
+                    minHeight: "44px",
+                    height: "44px",
+                    width: "100%",
+                    boxSizing: "border-box",
+                    display: "flex",
+                    alignItems: "center",
+                    padding: `0 ${pad}`,
+                    border:
+                      "1px solid " +
+                      (fieldErrors.password || state.loginError
+                        ? V.err
+                        : V.outv),
+                    borderRadius: V.rs,
+                    background: V.bg,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                  }}
+                />
+              </FormField>
+
+              <FormField
+                label="START AT"
+                description="Choose where to spawn on login"
+                id="login-start-location"
+              >
+                <FormSelect
+                  id="login-start-location"
+                  aria-describedby="login-start-location-desc"
+                  value={state.loginStartLocation || "last"}
+                  onChange={(e) =>
+                    actions.setLoginStartLocation(e.target.value)
+                  }
+                  style={{
+                    width: "100%",
+                    minHeight: "44px",
+                    height: "44px",
+                    boxSizing: "border-box",
+                    padding: `0 ${pad}`,
+                    border: "1px solid " + V.outv,
+                    borderRadius: V.rs,
+                    background: V.bg,
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-small, 12px)",
+                      lineHeight: "1",
+                      family: t.font,
+                    }),
+                    color: V.ink,
+                    cursor: "pointer",
+                  }}
+                >
+                  <option value="last">Last location</option>
+                  <option value="home">Home</option>
+                  <option value="custom">Custom region or SLURL</option>
+                </FormSelect>
+              </FormField>
+
+              {state.loginStartLocation === "custom" ? (
+                <FormField
+                  label="CUSTOM REGION OR SLURL"
+                  description="Region name or secondlife:// SLURL"
+                  id="login-custom-start"
+                >
+                  <FormInput
+                    id="login-custom-start"
+                    value={state.loginCustomStart || ""}
+                    onChange={(e) =>
+                      actions.setLoginCustomStart(e.target.value)
+                    }
+                    placeholder="e.g. Da Boom or secondlife://Ahern/128/128/24"
+                    aria-label="Custom region or SLURL"
+                    style={{
+                      minHeight: "44px",
+                      height: "44px",
+                      width: "100%",
+                      boxSizing: "border-box",
+                      display: "flex",
+                      alignItems: "center",
+                      padding: `0 ${pad}`,
+                      border: "1px solid " + V.outv,
+                      borderRadius: V.rs,
+                      background: V.bg,
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                      color: V.ink,
+                    }}
+                  />
+                </FormField>
+              ) : null}
+            </>
           ) : null}
 
           {isMfaActive ? (
@@ -973,7 +1086,7 @@ export default function Login() {
                     ? "Connect to Grid"
                     : "Enter Offline"
             }
-            onClick={actions.connectLogin}
+            onClick={handleConnect}
             style={{
               marginTop: "10px",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -1072,75 +1185,63 @@ export default function Login() {
             SETTINGS
           </ActionButton>
 
-          {state.loginError ? (
-            <div
-              role="alert"
-              data-login-error-panel="true"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.4",
-                  family: t.font,
-                }),
-                color: V.err,
-                marginTop: "6px",
-                border: "1px solid " + V.err,
-                borderRadius: V.rs,
-                padding: `calc(${pad} * 0.65)`,
-              }}
-            >
-              <div>&gt; {state.loginError}</div>
-              {isBadCredentials && showForgotPassword ? (
-                <div
-                  data-login-recovery-actions="true"
+          <StatusBanner
+            id={loginErrorId}
+            severity="error"
+            variant="inline"
+            message={state.loginError}
+            data-login-error-panel={state.loginError ? "true" : undefined}
+            style={{ marginTop: "6px" }}
+          >
+            {state.loginError && isBadCredentials && showForgotPassword ? (
+              <div
+                data-login-recovery-actions="true"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  marginTop: "6px",
+                }}
+              >
+                <ActionButton
+                  flex={1}
+                  disabled={loginBusy}
+                  label="Reset Password"
+                  onClick={() => {
+                    if (!loginBusy && forgotPasswordUrl) {
+                      openExternalSafeUrl(forgotPasswordUrl);
+                    }
+                  }}
                   style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                    letterSpacing: ".1em",
                   }}
                 >
-                  <ActionButton
-                    flex={1}
-                    disabled={loginBusy}
-                    label="Reset Password"
-                    onClick={() => {
-                      if (!loginBusy && forgotPasswordUrl) {
-                        openExternalSafeUrl(forgotPasswordUrl);
-                      }
-                    }}
-                    style={{
-                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-                      letterSpacing: ".1em",
-                    }}
-                  >
-                    <Icon name="key" size={13} />
-                    RESET PASSWORD
-                  </ActionButton>
-                  <ActionButton
-                    flex={1}
-                    disabled={loginBusy}
-                    label="Help"
-                    onClick={() => {
-                      if (!loginBusy && helpUrl) {
-                        openExternalSafeUrl(helpUrl);
-                      }
-                    }}
-                    style={{
-                      gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
-                      letterSpacing: ".1em",
-                    }}
-                  >
-                    <Icon name="circle-help" size={13} />
-                    HELP
-                  </ActionButton>
-                </div>
-              ) : null}
-            </div>
-          ) : !isMfaActive && state.loginStatusMessage ? (
+                  <Icon name="key" size={13} />
+                  RESET PASSWORD
+                </ActionButton>
+                <ActionButton
+                  flex={1}
+                  disabled={loginBusy}
+                  label="Help"
+                  onClick={() => {
+                    if (!loginBusy && helpUrl) {
+                      openExternalSafeUrl(helpUrl);
+                    }
+                  }}
+                  style={{
+                    gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
+                    letterSpacing: ".1em",
+                  }}
+                >
+                  <Icon name="circle-help" size={13} />
+                  HELP
+                </ActionButton>
+              </div>
+            ) : null}
+          </StatusBanner>
+          {state.loginError ? null : !isMfaActive &&
+            state.loginStatusMessage ? (
             <div
               role="status"
               aria-live="polite"

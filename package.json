@@ -16,6 +16,8 @@
     "check:parity": "node scripts/sync-community-themes.mjs --check",
     "check:catalog": "node scripts/validate-screen-catalog.mjs",
     "test:catalog": "node --test scripts/validate-screen-catalog.test.mjs",
+    "check:guardrails": "node scripts/check-ci-guardrails.mjs",
+    "test:guardrails": "node --test scripts/check-ci-guardrails.test.mjs",
     "test:layouts": "node --test tools/validate-layouts.test.mjs",
     "test:schema-validator": "node --test tools/v2-schema-validator.test.mjs",
     "test:contracts": "node --test tools/contracts-validator.test.mjs",
@@ -31,6 +33,8 @@
     "export:android-tokens": "node scripts/export-android-tokens.mjs",
     "validate:android-tokens": "node scripts/export-android-tokens.mjs --validate",
     "test:android-tokens": "node --test scripts/export-android-tokens.test.mjs scripts/android-overrides.test.mjs",
+    "release:bundle": "node scripts/build-release-bundle.mjs",
+    "test:release-bundle": "node --test scripts/build-release-bundle.test.mjs",
     "lint": "eslint .",
     "build": "node scripts/build-hosted-app.mjs"
   },

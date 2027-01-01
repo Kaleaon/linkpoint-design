@@ -1,8 +1,9 @@
 name: Sync Android Contracts
 
 # Automated upstream contract capture from Kaleaon/Linkpoint-Android.
-# Diffs all five shared contract files (canonical-tokens.json, icon-registry.v1.json,
-# skin-contracts.v1.json, screen-catalog.json, navigation-taxonomy.v1.json) and opens
+# Diffs all seven shared contract files (canonical-tokens.json, icon-registry.v1.json,
+# skin-contracts.v1.json, skin-contracts.v2.json, screen-catalog.json,
+# navigation-taxonomy.v1.json, declutter-contracts.v1.json) and opens
 # or updates a single review pull request on linkpoint-design.
 #
 # Guardrails:
@@ -63,13 +64,13 @@ jobs:
           echo "android_ref=${ANDROID_REF}" >> "$GITHUB_OUTPUT"
 
       - name: Check out linkpoint-design
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: linkpoint-design
           persist-credentials: false
 
       - name: Check out Linkpoint-Android
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Kaleaon/Linkpoint-Android
           ref: ${{ steps.validate-ref.outputs.android_ref }}
@@ -78,7 +79,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -149,9 +150,11 @@ jobs:
             docs/shared/android-overrides.json
             docs/icon-registry.v1.json
             docs/skin-contracts.v1.json
+            docs/skin-contracts.v2.json
             docs/screen-catalog.json
             docs/navigation-taxonomy.v1.json
             docs/shared/navigationTaxonomy.js
+            docs/declutter-contracts.v1.json
           commit-message: "chore(contracts): sync upstream Android contract updates"
           title: "chore(contracts): sync upstream Android contract updates"
           body-path: /tmp/android-contract-sync-pr.md

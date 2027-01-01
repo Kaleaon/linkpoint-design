@@ -14,6 +14,7 @@ import {
   validateAccessibilityInvariants,
   validateArchetypeInvariants,
   validateColorSchemeCoverage,
+  validateDesktopAdaptationCoherence,
   validateLayoutTupleUniqueness,
   validateLcarsInvariants,
   validateMetroInvariants,
@@ -34,12 +35,24 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     paletteKeys: ["lcars", "lcars_tng"],
   },
   pipboy: {
-    themeIds: ["pipboy", "pipboy-amber"],
-    paletteKeys: ["pipboy", "pipboy_amber"],
+    themeIds: [
+      "pipboy",
+      "pipboy-amber",
+      "pipboy-blue",
+      "pipboy-white",
+      "pipboy-manual",
+    ],
+    paletteKeys: [
+      "pipboy",
+      "pipboy_amber",
+      "pipboy_blue",
+      "pipboy_white",
+      "pipboy_manual",
+    ],
   },
   "retro-os": {
-    themeIds: ["retro-os"],
-    paletteKeys: ["retro_os"],
+    themeIds: ["retro-os", "win95-classic"],
+    paletteKeys: ["retro_os", "win95_classic"],
   },
   frutiger_aero: {
     themeIds: ["frutiger-aero"],
@@ -50,8 +63,8 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     paletteKeys: ["deco"],
   },
   terminal: {
-    themeIds: ["ink-terminal-modern"],
-    paletteKeys: ["ink"],
+    themeIds: ["ink-terminal-modern", "phosphor-matrix"],
+    paletteKeys: ["ink", "phosphor"],
   },
   modern_glass: {
     themeIds: ["liquid-glass", "liquid-glass-dark"],
@@ -66,8 +79,8 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     paletteKeys: ["neon"],
   },
   press: {
-    themeIds: ["paper-ink"],
-    paletteKeys: ["paper"],
+    themeIds: ["paper-ink", "parchment-warm"],
+    paletteKeys: ["paper", "parchment"],
   },
   swiss: {
     themeIds: ["bauhaus"],
@@ -94,8 +107,8 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     paletteKeys: ["obsidian_copper", "frost"],
   },
   stargate: {
-    themeIds: ["stargate-destiny"],
-    paletteKeys: ["stargate_destiny"],
+    themeIds: ["stargate-destiny", "stargate-atlantis", "stargate-sg1"],
+    paletteKeys: ["stargate_destiny", "stargate_atlantis", "stargate_sg1"],
   },
   winamp: {
     themeIds: ["winamp-classic"],
@@ -346,6 +359,12 @@ export function auditLayoutTarget({
         reactLayout,
         legacyLayout,
         source: "docs/layout-variations.json",
+      })
+    );
+    checks.push(
+      ...validateDesktopAdaptationCoherence({
+        layoutDef,
+        pairedThemes,
       })
     );
   }

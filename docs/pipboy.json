@@ -1,5 +1,5 @@
 {
-  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v2.json",
+  "$schema": "https://kaleaon.github.io/linkpoint-design/palette-schema.v3.json",
   "adaptation": {
     "desktopAdaptation": {
       "cameraHud": {
@@ -35,6 +35,34 @@
         "panelRadius": 2,
         "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)",
         "titleBarHeight": 26
+      }
+    },
+    "wearableAdaptation": {
+      "oledCanvas": "#000000",
+      "surfaceElevationBounds": {
+        "minLuminance": 0,
+        "maxLuminance": 0.06,
+        "maxSurfaceHex": "#062613",
+        "maxElevationDp": 4
+      },
+      "darkCounterpartId": null,
+      "derivedDarkTokens": {
+        "background": "#000000",
+        "surface": "#062613",
+        "onSurface": "#A8FFBE",
+        "primary": "#00FF69",
+        "onPrimary": "#02150A",
+        "secondary": "#619476",
+        "onSecondary": "#000000",
+        "outline": "#368F5A"
+      },
+      "ambientAod": {
+        "lowBitColorBudget": 4,
+        "maxOnPixelRatio": 0.15,
+        "maxLuminance": 0.45,
+        "textHex": "#79B889",
+        "accentHex": "#00C451",
+        "minTextContrastRatio": 4.5
       }
     }
   },
@@ -96,9 +124,10 @@
     "name": "Pip-Boy Phosphor",
     "tags": ["terminal", "retro", "dark", "mono", "phosphor", "crt"],
     "updatedAt": "2026-12-11T00:00:00.000Z",
-    "version": "1.1.0"
+    "version": "1.1.0",
+    "family": "TERMINAL & NEON"
   },
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "typography": {
     "fontFamily": "\"Share Tech Mono\", \"JetBrains Mono\", \"IBM Plex Mono\", monospace",
     "fontSize": {
