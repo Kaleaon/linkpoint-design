@@ -321,7 +321,8 @@
               "quick_settings",
               "shortcut",
               "complication",
-              "tile"
+              "tile",
+              "wear"
             ]
           },
           "viewportDp": {
