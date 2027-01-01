@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import {
@@ -92,7 +92,8 @@ function maturityTone(rating, V) {
 // points from Friends (SEARCH), Chat (FRIENDS), and MoreHub (SEARCH) by
 // nesting FRIENDS / NEARBY / GRID as sub-filters under PEOPLE.
 export default function Search() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const {
     V,
     t,

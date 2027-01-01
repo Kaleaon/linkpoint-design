@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -52,7 +52,7 @@ const INITIAL_ROUTINES = [
 ];
 
 export default function RoutinesAndRules() {
-  const { actions } = useApp();
+  const actions = useAppActions();
   const { V, t, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const gap = LK?.gap || "var(--ktheme-gap, 8px)";
 

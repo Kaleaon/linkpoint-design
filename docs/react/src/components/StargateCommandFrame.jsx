@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useShell } from "../context/ShellContext.jsx";
 import { useTelemetryTick } from "../hooks/useTelemetryTick.js";
@@ -21,7 +21,8 @@ const ITEM_CHAMFER_CLIP =
   "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))";
 
 export default function StargateCommandFrame() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t, d, ink } = useTheme();
   const { openThemeStudio } = useShell();
   const tick = useTelemetryTick();
