@@ -1,14 +1,17 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { useEffect } from "react";
 import { render } from "@testing-library/react";
 import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
-import { LAYOUTS } from "../theme/layouts.js";
+import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
+import { ratio } from "../theme/color.js";
 import {
   actionButtonStyle,
   panelLook,
@@ -181,6 +184,270 @@ describe("Shared layout surface primitives contract", () => {
       expect(s.borderBottomStyle).toBe("solid");
       expect(s.borderTopStyle).toBe("none");
       expect(s.borderRadius).toBe("0px");
+    });
+
+    it("emits backgroundColor longhand across all 21 canonical layouts and preserves backgroundImage gradients on frutiger_aero and skeuomorph", () => {
+      expect(PRIMARY_LAYOUT_KEYS.length).toBe(21);
+      for (const layoutId of PRIMARY_LAYOUT_KEYS) {
+        const tokens = getTokens(layoutId);
+        const s = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          undefined,
+          tokens.layoutId
+        );
+        expect(
+          s.background,
+          `${layoutId} should emit backgroundColor longhand instead of background shorthand`
+        ).toBeUndefined();
+        expect(
+          s.backgroundColor,
+          `${layoutId} should define backgroundColor`
+        ).toBeTruthy();
+
+        for (const tone of [
+          "default",
+          "recessed",
+          "elevated",
+          "primary",
+          "ghost",
+        ]) {
+          const toned = panelLook(
+            tokens.V,
+            tokens.LK,
+            tokens.pad,
+            undefined,
+            tokens.layoutId,
+            { tone }
+          );
+          if (layoutId === "frutiger_aero" || layoutId === "skeuomorph") {
+            expect(
+              toned.backgroundImage,
+              `${layoutId} tone=${tone} must retain linear-gradient backgroundImage`
+            ).toContain("linear-gradient(");
+          }
+          if (layoutId === "retro_os") {
+            expect(toned.borderTopWidth).toBe("2px");
+            expect(toned.borderBottomWidth).toBe("2px");
+            expect(toned.borderTopColor).not.toBe(toned.borderBottomColor);
+            expect(toned.borderRadius).toBe("0px");
+          }
+        }
+      }
+    });
+
+    it("keeps transparent backgrounds on rule and quiet layouts unless elevation=floating or tone=primary", () => {
+      for (const layoutId of ["swiss", "art_deco", "press"]) {
+        const tokens = getTokens(layoutId);
+        for (const tone of ["default", "recessed", "elevated", "ghost"]) {
+          const s = panelLook(
+            tokens.V,
+            tokens.LK,
+            tokens.pad,
+            undefined,
+            tokens.layoutId,
+            { tone }
+          );
+          expect(
+            s.backgroundColor,
+            `${layoutId} tone=${tone} must stay transparent`
+          ).toBe("transparent");
+        }
+
+        const primaryPanel = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          undefined,
+          tokens.layoutId,
+          { tone: "primary" }
+        );
+        expect(primaryPanel.backgroundColor).toBe(tokens.V.priC);
+        expect(primaryPanel.color).toBe(tokens.V.onpriC);
+
+        const floatingPanel = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          undefined,
+          tokens.layoutId,
+          { elevation: "floating" }
+        );
+        expect(floatingPanel.backgroundColor).not.toBe("transparent");
+      }
+    });
+
+    it("respects shadowPolicy on elevation=floating and composes with cardAccentStyle inset bars", () => {
+      for (const layoutId of PRIMARY_LAYOUT_KEYS) {
+        const tokens = getTokens(layoutId);
+        const floating = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          tokens.V.pri,
+          tokens.layoutId,
+          { elevation: "floating" }
+        );
+
+        if (tokens.LK.shadowPolicy === "none") {
+          expect(
+            floating.boxShadow,
+            `${layoutId} has shadowPolicy=none and must remain shadow-free`
+          ).toBeUndefined();
+        } else {
+          expect(
+            floating.boxShadow,
+            `${layoutId} with elevation=floating should emit boxShadow`
+          ).toBeTruthy();
+        }
+
+        if (
+          layoutId === "frutiger_aero" ||
+          layoutId === "skeuomorph" ||
+          layoutId === "modern_glass"
+        ) {
+          expect(floating.boxShadow).toContain(`inset 4px 0 0 ${tokens.V.pri}`);
+        }
+      }
+    });
+
+    it("applies shape=sheet corner flattening only on rounded layouts while preserving sharp 0px and lcars cap geometry", () => {
+      const sharpLayouts = [
+        "retro_os",
+        "brutalist",
+        "metro",
+        "swiss",
+        "art_deco",
+        "press",
+        "cyberpunk",
+      ];
+      for (const layoutId of sharpLayouts) {
+        const tokens = getTokens(layoutId);
+        const s = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          undefined,
+          tokens.layoutId,
+          { shape: "sheet" }
+        );
+        expect(s.borderRadius, `${layoutId} shape=sheet must remain 0px`).toBe(
+          "0px"
+        );
+      }
+
+      const lcarsTokens = getTokens("lcars");
+      const lcarsBase = panelLook(
+        lcarsTokens.V,
+        lcarsTokens.LK,
+        lcarsTokens.pad,
+        undefined,
+        "lcars"
+      );
+      const lcarsSheet = panelLook(
+        lcarsTokens.V,
+        lcarsTokens.LK,
+        lcarsTokens.pad,
+        undefined,
+        "lcars",
+        { shape: "sheet" }
+      );
+      expect(lcarsSheet.borderRadius).toBe(lcarsBase.borderRadius);
+
+      for (const roundedId of [
+        "terminal",
+        "modern_glass",
+        "frutiger_aero",
+        "material3",
+        "skeuomorph",
+      ]) {
+        const tokens = getTokens(roundedId);
+        const s = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          undefined,
+          roundedId,
+          { shape: "sheet" }
+        );
+        expect(s.borderRadius).toBe(`${tokens.V.rl} ${tokens.V.rl} 0 0`);
+      }
+    });
+
+    it("updates only active border sides for borderStyle=dashed while preserving single-side structure and retro_os bevels", () => {
+      for (const [layoutId, activeSide] of [
+        ["swiss", "Top"],
+        ["art_deco", "Top"],
+        ["press", "Bottom"],
+        ["lcars", "Left"],
+        ["metro", "Left"],
+      ]) {
+        const tokens = getTokens(layoutId);
+        const s = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          undefined,
+          layoutId,
+          { borderStyle: "dashed" }
+        );
+        for (const side of ["Top", "Right", "Bottom", "Left"]) {
+          expect(
+            s[`border${side}Style`],
+            `${layoutId} ${side} border style`
+          ).toBe(side === activeSide ? "dashed" : "none");
+        }
+      }
+
+      const retroTokens = getTokens("retro_os");
+      const retroDashed = panelLook(
+        retroTokens.V,
+        retroTokens.LK,
+        retroTokens.pad,
+        undefined,
+        "retro_os",
+        { borderStyle: "dashed" }
+      );
+      expect(retroDashed.borderTopStyle).toBe("dashed");
+      expect(retroDashed.borderBottomStyle).toBe("dashed");
+      expect(retroDashed.borderTopColor).not.toBe(
+        retroDashed.borderBottomColor
+      );
+
+      const m3Tokens = getTokens("material3");
+      const m3Dashed = panelLook(
+        m3Tokens.V,
+        m3Tokens.LK,
+        m3Tokens.pad,
+        undefined,
+        "material3",
+        { borderStyle: "dashed" }
+      );
+      expect(m3Dashed.border).toBe("none");
+      expect(m3Dashed.outline).toContain("dashed");
+    });
+
+    it("maintains >= 4.5:1 contrast for tone=primary (V.priC + V.onpriC) across all palettes", () => {
+      for (const paletteKey of Object.keys(PALETTES)) {
+        const tokens = computeThemeTokens({
+          layout: "modern_glass",
+          palette: paletteKey,
+          device: "phone",
+          customPalettes: {},
+        });
+        const s = panelLook(
+          tokens.V,
+          tokens.LK,
+          tokens.pad,
+          tokens.V.pri,
+          "modern_glass",
+          { tone: "primary" }
+        );
+        expect(s.backgroundColor).toBe(tokens.V.priC);
+        expect(s.color).toBe(tokens.V.onpriC);
+        expect(ratio(s.color, s.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+      }
     });
 
     it("produces distinct panelLook chrome for all 7 promoted layouts without falling back to modern_glass, retro_os, cyberpunk, or generic box", () => {
@@ -712,6 +979,146 @@ describe("Shared layout surface primitives contract", () => {
         }
       }
       expect(unreferenced).toEqual([]);
+    });
+
+    it("forbids inline SurfacePanel surface-chrome style overrides across docs/react/src/ and catches regressions in both unit audit and ktheme-style-lint.py", () => {
+      const FORBIDDEN_SURFACE_PROPS_RE =
+        /\b(background|backgroundColor|border|borderColor|borderStyle|boxShadow|borderRadius)\s*:/g;
+
+      const findSurfacePanelOverrides = (source) => {
+        const lines = source.split("\n");
+        const hits = [];
+        const openRe = /<SurfacePanel\b/g;
+        let match;
+        while ((match = openRe.exec(source)) !== null) {
+          const start = match.index;
+          const tagLineNo = source.slice(0, start).split("\n").length;
+          if (
+            /ktheme-ignore|ktheme-style-lint-disable/.test(lines[tagLineNo - 1])
+          ) {
+            continue;
+          }
+          // Walk to matching '>' outside braces/strings
+          let i = start;
+          let depth = 0;
+          let inStr = null;
+          while (i < source.length) {
+            const ch = source[i];
+            if (inStr) {
+              if (ch === "\\" && i + 1 < source.length) {
+                i += 2;
+                continue;
+              }
+              if (ch === inStr) inStr = null;
+            } else if (ch === "'" || ch === '"' || ch === "`") {
+              inStr = ch;
+            } else if (ch === "{") {
+              depth += 1;
+            } else if (ch === "}") {
+              depth = Math.max(0, depth - 1);
+            } else if (ch === ">" && depth === 0) {
+              break;
+            }
+            i += 1;
+          }
+          const tag = source.slice(start, i + 1);
+          const styleMatch = /\bstyle\s*=\s*\{/.exec(tag);
+          if (!styleMatch) continue;
+          const styleBody = tag.slice(styleMatch.index);
+          let propMatch;
+          FORBIDDEN_SURFACE_PROPS_RE.lastIndex = 0;
+          while (
+            (propMatch = FORBIDDEN_SURFACE_PROPS_RE.exec(styleBody)) !== null
+          ) {
+            const absOffset = start + styleMatch.index + propMatch.index;
+            const propLineNo = source.slice(0, absOffset).split("\n").length;
+            if (
+              /ktheme-ignore|ktheme-style-lint-disable/.test(
+                lines[propLineNo - 1]
+              )
+            ) {
+              continue;
+            }
+            hits.push({ line: propLineNo, prop: propMatch[1] });
+          }
+        }
+        return hits;
+      };
+
+      const srcRoot = path.resolve(__dirname, "..");
+      const allSrcFiles = [];
+      const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            if (entry.name === "__tests__") continue;
+            walk(full);
+          } else if (
+            /\.(jsx?|tsx?)$/.test(entry.name) &&
+            !entry.name.includes(".test.")
+          ) {
+            allSrcFiles.push(full);
+          }
+        }
+      };
+      walk(srcRoot);
+
+      const repoViolations = [];
+      for (const file of allSrcFiles) {
+        const src = fs.readFileSync(file, "utf8");
+        if (!src.includes("<SurfacePanel")) continue;
+        for (const hit of findSurfacePanelOverrides(src)) {
+          repoViolations.push(
+            `${path.relative(srcRoot, file)}:${hit.line} (${hit.prop})`
+          );
+        }
+      }
+      expect(repoViolations).toEqual([]);
+
+      // Verify regression fixture triggers both the unit audit and scripts/ktheme-style-lint.py
+      const badFixture =
+        "export function Demo({ V }) { return <SurfacePanel style={{ background: V.surf2 }} />; }\n";
+      expect(findSurfacePanelOverrides(badFixture)).toEqual([
+        { line: 1, prop: "background" },
+      ]);
+
+      const repoRoot = path.resolve(__dirname, "../../../..");
+      const lintScript = path.join(repoRoot, "scripts", "ktheme-style-lint.py");
+      const tmpDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "surface-panel-lint-")
+      );
+      try {
+        const badFile = path.join(tmpDir, "BadSurfacePanel.jsx");
+        fs.writeFileSync(badFile, badFixture);
+        let lintErr = null;
+        try {
+          execFileSync("python3", [lintScript, badFile], {
+            encoding: "utf8",
+            stdio: "pipe",
+          });
+        } catch (err) {
+          lintErr = err;
+        }
+        expect(lintErr).not.toBeNull();
+        expect(lintErr.status).not.toBe(0);
+        expect(lintErr.stdout).toContain("SurfacePanel");
+        expect(lintErr.stdout).toContain("background");
+
+        // Escape hatch with ktheme-ignore passes both checks
+        const ignoredFixture =
+          "export function Demo({ V }) { return <SurfacePanel style={{ background: V.surf2 }} />; } // ktheme-ignore\n";
+        expect(findSurfacePanelOverrides(ignoredFixture)).toEqual([]);
+        const ignoredFile = path.join(tmpDir, "IgnoredSurfacePanel.jsx");
+        fs.writeFileSync(ignoredFile, ignoredFixture);
+        expect(() =>
+          execFileSync("python3", [lintScript, ignoredFile], {
+            encoding: "utf8",
+            stdio: "pipe",
+          })
+        ).not.toThrow();
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
     });
   });
 });

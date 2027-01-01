@@ -279,7 +279,6 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     backdropFilter: "blur(16px) saturate(160%)",
     WebkitBackdropFilter: "blur(16px) saturate(160%)",
   };
-
   const softBase = {
     ...fullBorder("1px", V.outv || "rgba(255,255,255,0.16)"),
     borderRadius: V.rp || "14px",
@@ -337,14 +336,14 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     ? {
         ...fullBorder("1px", V.outv),
         borderRadius: V.rs || "4px",
-        background: surfC,
+        backgroundColor: surfC,
         padding: compactPadValue(pad),
         boxShadow: "inset 2px 0 0 " + (V.pri || V.outv),
       }
     : {
         ...fullBorder("1px", V.outv),
         borderRadius: V.rs || V.rp,
-        background: surfC,
+        backgroundColor: surfC,
         padding: pad,
       };
 
@@ -363,7 +362,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
       ? {
           ...retroBevelRaised(),
           borderRadius: "0px",
-          background: surfC,
+          backgroundColor: surfC,
           padding: pad,
         }
       : {
@@ -392,7 +391,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     : {
         ...fullBorder(chamferBorderWidth, V.pri || V.outv),
         borderRadius: "0px",
-        background: surfC,
+        backgroundColor: surfC,
         padding: pad,
         clipPath:
           "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
@@ -403,13 +402,13 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     crt: {
       ...fullBorder("1px", V.outv),
       borderRadius: V.rs || V.rp,
-      background: surfC,
+      backgroundColor: surfC,
       padding: pad,
     },
     flat: {
       ...sideBorder("Left", "4px", V.pri || "transparent"),
       borderRadius: "0px",
-      background: surfLow,
+      backgroundColor: surfLow,
       padding: pad,
     },
     bevel,
@@ -430,19 +429,19 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     rule: {
       ...sideBorder("Top", "1px", V.outv),
       borderRadius: "0px",
-      background: "transparent",
+      backgroundColor: "transparent",
       padding: pad + " 2px",
     },
     quiet: {
       ...sideBorder("Bottom", "1px", V.outv),
       borderRadius: "0px",
-      background: "transparent",
+      backgroundColor: "transparent",
       padding: "4px 0 " + pad,
     },
     cap: {
       ...sideBorder("Left", "10px", V.sec2 || V.pri),
       borderRadius: "0 " + (V.rp || "22px") + " " + (V.rp || "22px") + " 0",
-      background: surfC,
+      backgroundColor: surfC,
       padding: pad,
     },
     tonal: {
@@ -450,7 +449,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         ? { border: "none" }
         : fullBorder(tonalBorderWidth, V.outv)),
       borderRadius: V.rp || "16px",
-      background: V.surf2 || V.surf,
+      backgroundColor: V.surf2 || V.surf,
       padding: pad,
       boxShadow: "0 2px 8px rgba(0,0,0,.18)",
     },
@@ -552,24 +551,35 @@ export function cardAccentStyle(cardKind, V, accent, layoutId) {
   };
 }
 
-export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
-  const opts =
-    typeof layoutIdOrOptions === "string"
-      ? { layoutId: layoutIdOrOptions }
-      : layoutIdOrOptions || {};
+export function panelLook(V, LK, pad, accent, layoutIdOrOptions, maybeOptions) {
+  let layoutId;
+  let options = {};
+  if (layoutIdOrOptions && typeof layoutIdOrOptions === "object") {
+    options = layoutIdOrOptions;
+    layoutId = options.layoutId || LK?.layoutId || V?.layoutId;
+  } else {
+    layoutId = layoutIdOrOptions || LK?.layoutId || V?.layoutId;
+    if (maybeOptions && typeof maybeOptions === "object") {
+      options = maybeOptions;
+    }
+  }
+
   const {
-    layoutId = LK?.layoutId || V?.layoutId,
     highContrast = false,
     useDefaultBorder = true,
     allowBorderlessInBrutalist = false,
     allowOnTonal = false,
     hasExplicitBorder = false,
-  } = opts;
+    tone = "default",
+    elevation = "default",
+    shape = "default",
+    borderStyle = "default",
+  } = options;
   const cardKind = LK?.card || "box";
   const looks = cardLooks(V, pad, { layoutId, highContrast, allowOnTonal });
   const base = looks[cardKind] || looks.box;
   const acc = cardAccentStyle(cardKind, V, accent, layoutId);
-  const resolved = { ...base, ...acc };
+  const result = { ...base, ...acc };
   if (!useDefaultBorder) {
     const brutalistPolicy = resolveBrutalistBorderPolicy({
       layoutId,
@@ -578,10 +588,96 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions) {
       hasExplicitBorder,
     });
     if (!brutalistPolicy.renderBorder) {
-      return { ...resolved, ...noBorder() };
+      Object.assign(result, noBorder());
     }
   }
-  return resolved;
+
+  const isTransparentCard = cardKind === "rule" || cardKind === "quiet";
+  const isFloating = elevation === "floating";
+
+  // 1. Semantic surface tone (preserves backgroundImage gradients and transparent rule/quiet rules)
+  if (tone === "primary") {
+    result.backgroundColor = V.priC || V.pri || result.backgroundColor;
+    if (V.onpriC || V.onpri) {
+      result.color = V.onpriC || V.onpri;
+    }
+  } else if (tone === "ghost") {
+    result.backgroundColor = "transparent";
+  } else if (tone === "recessed") {
+    if (!isTransparentCard || isFloating) {
+      result.backgroundColor =
+        V.bg || V.surfaceContainerLowest || V.surf || result.backgroundColor;
+    }
+  } else if (tone === "elevated") {
+    if (!isTransparentCard || isFloating) {
+      result.backgroundColor =
+        V.surfaceContainerHigh || V.surf2 || V.surf || result.backgroundColor;
+    }
+  } else if (isFloating && isTransparentCard) {
+    // Floating overlays on rule/quiet layouts need an opaque fill for legibility
+    result.backgroundColor =
+      V.surfaceContainer || V.surf || V.bg || result.backgroundColor;
+  }
+
+  // 2. Semantic elevation (respects shadowPolicy and composes cleanly with inset accent bars)
+  if (isFloating) {
+    const isSharpBevel =
+      cardKind === "bevel" && (V?.rp === "0px" || V?.rs === "0px");
+    const shadowPolicy =
+      LK?.shadowPolicy ||
+      (layoutId === "brutalist" || layoutId === "metro" || layoutId === "lcars"
+        ? "none"
+        : isSharpBevel
+          ? "bevel"
+          : "elevated");
+
+    if (shadowPolicy === "bevel") {
+      const bevelDrop = "3px 3px 0 rgba(0, 0, 0, 0.36)";
+      result.boxShadow =
+        result.boxShadow && result.boxShadow !== "none"
+          ? result.boxShadow + ", " + bevelDrop
+          : bevelDrop;
+    } else if (shadowPolicy !== "none") {
+      const floatingShadow =
+        V?.elevation?.[3] || "0 8px 24px rgba(0, 0, 0, 0.32)";
+      result.boxShadow =
+        result.boxShadow && result.boxShadow !== "none"
+          ? result.boxShadow + ", " + floatingShadow
+          : floatingShadow;
+    }
+  }
+
+  // 3. Semantic shape (flattens bottom corners only on rounded layouts; preserves sharp 0px and lcars cap)
+  if (shape === "sheet") {
+    const isSharpRadius =
+      result.borderRadius === "0px" ||
+      result.borderRadius === "0" ||
+      result.borderRadius === 0;
+    if (cardKind !== "cap" && !isSharpRadius) {
+      const topRadius = V.rl || result.borderRadius;
+      if (topRadius && topRadius !== "0px" && topRadius !== "0") {
+        result.borderRadius = topRadius + " " + topRadius + " 0 0";
+      }
+    }
+  }
+
+  // 4. Semantic borderStyle (updates only active border sides; preserves single-side & retro bevels)
+  if (borderStyle === "dashed") {
+    let updatedAnySide = false;
+    for (const side of SIDES) {
+      const styleKey = "border" + side + "Style";
+      if (result[styleKey] && result[styleKey] !== "none") {
+        result[styleKey] = "dashed";
+        updatedAnySide = true;
+      }
+    }
+    if (!updatedAnySide && cardKind === "tonal") {
+      result.outline = "1px dashed " + (accent || V.outv || "currentColor");
+      result.outlineOffset = "-1px";
+    }
+  }
+
+  return result;
 }
 
 export function actionButtonStyle(
