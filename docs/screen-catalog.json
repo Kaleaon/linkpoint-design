@@ -1119,6 +1119,19 @@
       "summary": "Inspect allowed, blocked, and admin-owned Second Life experiences and permissions."
     },
     {
+      "id": "EVIDENCE_LOCKER",
+      "label": "Evidence Locker",
+      "sourceKind": "more-route",
+      "androidRoute": "MoreScreen.EVIDENCE_LOCKER",
+      "androidSource": "IncidentEvidenceLockerSheet.kt",
+      "tier": "secondary",
+      "category": "Social and Grid",
+      "platforms": ["android"],
+      "status": "android-only",
+      "subViews": [],
+      "summary": "Review saved grief panic snapshots and draft abuse reports from captured incident evidence."
+    },
+    {
       "id": "DEBUG_SETTINGS",
       "label": "Debug Settings",
       "sourceKind": "more-route",

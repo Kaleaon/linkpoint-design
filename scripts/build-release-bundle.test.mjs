@@ -190,10 +190,10 @@ test("release-design-bundles.yml configures scheduled and manual semantic releas
   );
   const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.match(workflow, /^\s*schedule:\s*$/m);
-  assert.match(workflow, /cron:\s*"45 6 \* \* \*"/);
+  assert.match(workflow, /cron:\s*"30 6 \* \* \*"/);
   assert.match(workflow, /required:\s*false/);
   assert.match(workflow, /releases\/latest/);
-  assert.match(workflow, /TAG="v1\.0\.0"/);
+  assert.match(workflow, /scripts\/resolve-next-release-tag\.mjs/);
   assert.match(workflow, /--target "\$SOURCE_COMMIT"/);
   assert.match(workflow, /^permissions:\n {2}contents: read$/m);
 });
