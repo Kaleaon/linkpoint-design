@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import {
@@ -1634,6 +1635,12 @@ const NON_PALETTE_CONTRACT_FILES = new Set([
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
   "declutter-contracts-schema.v1.json",
+  "motion-contracts.v1.json",
+  "motion-contracts-schema.v1.json",
+  "guardrail-contracts.v1.json",
+  "guardrail-contracts-schema.v1.json",
+  "form-factor-tokens.v1.json",
+  "form-factor-tokens-schema.v1.json",
   "wearable-component-states.v1.json",
   "wearable-component-states-schema.v1.json",
   "wearable-ergonomics.v1.json",
@@ -1678,6 +1685,192 @@ export function validateWearablePaletteCoverage(repoRoot = DEFAULT_REPO_ROOT) {
     counts: {
       palettes: paletteFiles.length,
       lightPalettes,
+    },
+  };
+}
+
+export const REQUIRED_MOTION_PROFILES = ["STANDARD", "EXPRESSIVE", "REDUCED"];
+
+function loadMotionContractsEsm(esmPath) {
+  const source = fs.readFileSync(esmPath, "utf8");
+  const transformed = source
+    .replace(/\bexport\s+const\s+/g, "const ")
+    .replace(/\bexport\s+function\s+/g, "function ");
+  const script = new vm.Script(`${transformed}\n;({ MOTION_CONTRACTS });`, {
+    filename: esmPath,
+  });
+  const sandbox = {};
+  const result = script.runInNewContext(sandbox);
+  return result?.MOTION_CONTRACTS;
+}
+
+/**
+ * Validates docs/motion-contracts.v1.json against docs/motion-contracts-schema.v1.json,
+ * checks spring bounds and reduced-motion invariants, and enforces exact JSON-to-ESM
+ * parity with docs/shared/motionContracts.js.
+ */
+export function validateMotionContracts(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "motion-contracts-schema.v1.json");
+  const dataPath = path.join(docsDir, "motion-contracts.v1.json");
+  const esmPath = path.join(docsDir, "shared", "motionContracts.js");
+
+  if (!fs.existsSync(schemaPath)) {
+    return {
+      valid: false,
+      errors: [`docs/motion-contracts-schema.v1.json: file not found`],
+      counts: { profiles: 0, reducedMotionRules: 0 },
+    };
+  }
+  if (!fs.existsSync(dataPath)) {
+    return {
+      valid: false,
+      errors: [`docs/motion-contracts.v1.json: file not found`],
+      counts: { profiles: 0, reducedMotionRules: 0 },
+    };
+  }
+
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/motion-contracts.v1.json: $schema (${data.$schema}) does not match motion-contracts-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/motion-contracts.v1.json: ${err}`);
+  }
+
+  const bounds = data.springBounds || {};
+  for (const profileName of REQUIRED_MOTION_PROFILES) {
+    const profile = data.profiles?.[profileName];
+    if (!profile) {
+      errors.push(
+        `docs/motion-contracts.v1.json: missing required motion profile "${profileName}"`
+      );
+      continue;
+    }
+
+    if (
+      Array.isArray(profile.pressRangeMs) &&
+      profile.pressRangeMs.length === 2
+    ) {
+      const [minPress, maxPress] = profile.pressRangeMs;
+      if (minPress > maxPress) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" pressRangeMs min (${minPress}) exceeds max (${maxPress})`
+        );
+      } else if (profile.pressMs < minPress || profile.pressMs > maxPress) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" pressMs (${profile.pressMs}) is outside pressRangeMs [${minPress}, ${maxPress}]`
+        );
+      }
+    }
+
+    if (profileName === "REDUCED") {
+      for (const field of [
+        "settleMs",
+        "pressMs",
+        "reflowMs",
+        "toggleSlideMs",
+        "overlayMs",
+      ]) {
+        if (profile[field] !== 0) {
+          errors.push(
+            `docs/motion-contracts.v1.json: REDUCED profile ${field} must be 0 (got ${profile[field]})`
+          );
+        }
+      }
+      if (profile.spring?.enabled !== false) {
+        errors.push(
+          `docs/motion-contracts.v1.json: REDUCED profile spring.enabled must be false`
+        );
+      }
+    }
+
+    const spring = profile.spring || {};
+    for (const [param, range] of Object.entries(bounds)) {
+      const val = spring[param];
+      if (
+        typeof val === "number" &&
+        range &&
+        typeof range.min === "number" &&
+        typeof range.max === "number" &&
+        (val < range.min || val > range.max)
+      ) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" spring.${param} (${val}) outside springBounds [${range.min}, ${range.max}]`
+        );
+      }
+    }
+
+    // Verify cubic-bezier x-coordinates are within [0, 1]
+    for (const [curveName, tuple] of Object.entries(profile.curves || {})) {
+      if (
+        !Array.isArray(tuple) ||
+        tuple.length !== 4 ||
+        tuple[0] < 0 ||
+        tuple[0] > 1 ||
+        tuple[2] < 0 ||
+        tuple[2] > 1
+      ) {
+        errors.push(
+          `docs/motion-contracts.v1.json: profile "${profileName}" curve "${curveName}" has invalid cubic-bezier x-coordinates`
+        );
+      }
+    }
+  }
+
+  // Verify reducedMotionPolicy invariants
+  const rmp = data.reducedMotionPolicy || {};
+  for (const key of ["imperative", "spatial", "infinite"]) {
+    if (rmp[key]?.durationMs !== 0) {
+      errors.push(
+        `docs/motion-contracts.v1.json: reducedMotionPolicy.${key}.durationMs must be 0`
+      );
+    }
+  }
+  if (rmp.overlay?.mode === "INSTANT" && rmp.overlay?.durationMs !== 0) {
+    errors.push(
+      `docs/motion-contracts.v1.json: reducedMotionPolicy.overlay.durationMs must be 0 when mode is INSTANT`
+    );
+  }
+  if (rmp.overlay?.mode === "CROSSFADE" && rmp.overlay?.durationMs <= 0) {
+    errors.push(
+      `docs/motion-contracts.v1.json: reducedMotionPolicy.overlay.durationMs must be > 0 when mode is CROSSFADE`
+    );
+  }
+
+  // Enforce exact JSON-to-ESM parity with docs/shared/motionContracts.js
+  if (!fs.existsSync(esmPath)) {
+    errors.push(
+      `docs/shared/motionContracts.js: missing ESM mirror of docs/motion-contracts.v1.json`
+    );
+  } else {
+    try {
+      const esmData = loadMotionContractsEsm(esmPath);
+      if (JSON.stringify(esmData) !== JSON.stringify(data)) {
+        errors.push(
+          `docs/shared/motionContracts.js: MOTION_CONTRACTS ESM mirror drifted from docs/motion-contracts.v1.json`
+        );
+      }
+    } catch (err) {
+      errors.push(
+        `docs/shared/motionContracts.js: failed to load ESM mirror (${err.message})`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      profiles: Object.keys(data.profiles || {}).length,
+      reducedMotionRules: Object.keys(data.reducedMotionPolicy || {}).length,
     },
   };
 }
@@ -2429,11 +2622,291 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
   };
 }
 
+export const REQUIRED_WEAR_PALETTE_CONSTS = [
+  "ONLINE_ARGB",
+  "AWAY_ARGB",
+  "BUSY_ARGB",
+  "OFFLINE_ARGB",
+  "ERROR_ARGB",
+  "CARD_SURFACE_ARGB",
+  "TILE_BACKGROUND_ARGB",
+  "TEXT_PRIMARY_ARGB",
+  "TEXT_SECONDARY_ARGB",
+  "TEXT_ON_AMBER_ARGB",
+  "VOICE_LIVE_ARGB",
+  "VOICE_MUTED_ARGB",
+  "CHIP_SURFACE_ARGB",
+  "CHIP_DISABLED_ARGB",
+  "DANGER_ARGB",
+];
+
+function linearizeSrgbChannel(channel) {
+  return channel <= 0.03928
+    ? channel / 12.92
+    : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+
+export function relativeLuminanceHex(hex) {
+  const match = /^#([0-9A-Fa-f]{6})$/.exec(String(hex || "").trim());
+  if (!match) return null;
+  const raw = match[1];
+  const r = linearizeSrgbChannel(parseInt(raw.slice(0, 2), 16) / 255);
+  const g = linearizeSrgbChannel(parseInt(raw.slice(2, 4), 16) / 255);
+  const b = linearizeSrgbChannel(parseInt(raw.slice(4, 6), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatioHex(hexA, hexB) {
+  const l1 = relativeLuminanceHex(hexA);
+  const l2 = relativeLuminanceHex(hexB);
+  if (l1 === null || l2 === null) return null;
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Validates docs/guardrail-contracts.v1.json against
+ * docs/guardrail-contracts-schema.v1.json and verifies semantic invariants.
+ */
+export function validateGuardrailContracts(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "guardrail-contracts-schema.v1.json");
+  const dataPath = path.join(docsDir, "guardrail-contracts.v1.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/guardrail-contracts.v1.json: $schema (${data.$schema}) does not match guardrail-contracts-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/guardrail-contracts.v1.json: ${err}`);
+  }
+
+  const androidPrefix = data.exemptionCommentPrefixes?.android?.prefix || "";
+  const androidMarkers =
+    data.exemptionCommentPrefixes?.android?.inlineMarkers || {};
+  for (const [key, marker] of Object.entries(androidMarkers)) {
+    if (typeof marker !== "string" || !marker.startsWith(androidPrefix)) {
+      errors.push(
+        `docs/guardrail-contracts.v1.json: android inline marker "${key}" ("${marker}") must start with prefix "${androidPrefix}"`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      ruleCategories: 7,
+      androidInlineMarkers: Object.keys(androidMarkers).length,
+      appleDirectionalSymbols: (
+        data.rtlDirectionalSymbols?.apple?.bannedUnmirroredSymbols || []
+      ).length,
+      appleRequiredLocales: (
+        data.rtlDirectionalSymbols?.apple?.requiredLocales || []
+      ).length,
+    },
+  };
+}
+
+/**
+ * Validates docs/form-factor-tokens.v1.json against
+ * docs/form-factor-tokens-schema.v1.json and verifies WCAG AA contrast for all
+ * Wear OS foreground tokens against #171A21 and #000000 surfaces.
+ */
+export function validateFormFactorTokens(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(docsDir, "form-factor-tokens-schema.v1.json");
+  const dataPath = path.join(docsDir, "form-factor-tokens.v1.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/form-factor-tokens.v1.json: $schema (${data.$schema}) does not match form-factor-tokens-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/form-factor-tokens.v1.json: ${err}`);
+  }
+
+  const wear = data.wearOs || {};
+  const minContrast =
+    typeof wear.minForegroundContrastRatio === "number"
+      ? wear.minForegroundContrastRatio
+      : 4.5;
+  const cardSurfaceHex = wear.surfaces?.cardSurface;
+  const tileBackgroundHex = wear.surfaces?.tileBackground;
+
+  const paletteEntries = Array.isArray(wear.palette) ? wear.palette : [];
+  const byName = new Map();
+  const seenConsts = new Set();
+
+  for (const entry of paletteEntries) {
+    if (byName.has(entry.name)) {
+      errors.push(
+        `docs/form-factor-tokens.v1.json: duplicate Wear OS token name "${entry.name}"`
+      );
+    }
+    byName.set(entry.name, entry);
+
+    if (seenConsts.has(entry.androidConst)) {
+      errors.push(
+        `docs/form-factor-tokens.v1.json: duplicate Wear OS androidConst "${entry.androidConst}"`
+      );
+    }
+    seenConsts.add(entry.androidConst);
+
+    if (
+      typeof entry.hex === "string" &&
+      typeof entry.argb === "string" &&
+      entry.argb !== `0xFF${entry.hex.slice(1)}`
+    ) {
+      errors.push(
+        `docs/form-factor-tokens.v1.json: Wear OS token "${entry.name}" argb (${entry.argb}) does not match hex (${entry.hex})`
+      );
+    }
+  }
+
+  for (const reqConst of REQUIRED_WEAR_PALETTE_CONSTS) {
+    if (!seenConsts.has(reqConst)) {
+      errors.push(
+        `docs/form-factor-tokens.v1.json: missing required Wear OS token "${reqConst}"`
+      );
+    }
+  }
+
+  if (
+    byName.has("cardSurface") &&
+    cardSurfaceHex &&
+    byName.get("cardSurface").hex !== cardSurfaceHex
+  ) {
+    errors.push(
+      `docs/form-factor-tokens.v1.json: wearOs.surfaces.cardSurface (${cardSurfaceHex}) does not match palette cardSurface (${
+        byName.get("cardSurface").hex
+      })`
+    );
+  }
+  if (
+    byName.has("tileBackground") &&
+    tileBackgroundHex &&
+    byName.get("tileBackground").hex !== tileBackgroundHex
+  ) {
+    errors.push(
+      `docs/form-factor-tokens.v1.json: wearOs.surfaces.tileBackground (${tileBackgroundHex}) does not match palette tileBackground (${
+        byName.get("tileBackground").hex
+      })`
+    );
+  }
+
+  let foregroundContrastPairsChecked = 0;
+  for (const entry of paletteEntries) {
+    if (entry.role === "foreground") {
+      const targetNames = new Set([
+        "cardSurface",
+        "tileBackground",
+        ...(entry.contrastTargets || []),
+      ]);
+      for (const targetName of targetNames) {
+        const targetHex =
+          targetName === "cardSurface"
+            ? cardSurfaceHex
+            : targetName === "tileBackground"
+              ? tileBackgroundHex
+              : byName.get(targetName)?.hex;
+        if (!targetHex) {
+          errors.push(
+            `docs/form-factor-tokens.v1.json: Wear OS foreground token "${entry.name}" references unknown contrastTarget "${targetName}"`
+          );
+          continue;
+        }
+        const ratio = contrastRatioHex(entry.hex, targetHex);
+        foregroundContrastPairsChecked += 1;
+        if (ratio === null || ratio < minContrast) {
+          errors.push(
+            `docs/form-factor-tokens.v1.json: Wear OS foreground token "${
+              entry.name
+            }" (${
+              entry.hex
+            }) fails WCAG AA contrast against "${targetName}" (${targetHex}): ${
+              ratio === null ? "invalid" : ratio.toFixed(2)
+            }:1 < ${minContrast}:1`
+          );
+        }
+      }
+    } else if (entry.role === "onContainer") {
+      for (const targetName of entry.contrastTargets || []) {
+        const targetHex = byName.get(targetName)?.hex;
+        if (!targetHex) {
+          errors.push(
+            `docs/form-factor-tokens.v1.json: Wear OS onContainer token "${entry.name}" references unknown contrastTarget "${targetName}"`
+          );
+          continue;
+        }
+        const ratio = contrastRatioHex(entry.hex, targetHex);
+        foregroundContrastPairsChecked += 1;
+        if (ratio === null || ratio < minContrast) {
+          errors.push(
+            `docs/form-factor-tokens.v1.json: Wear OS onContainer token "${
+              entry.name
+            }" (${
+              entry.hex
+            }) fails WCAG AA contrast against "${targetName}" (${targetHex}): ${
+              ratio === null ? "invalid" : ratio.toFixed(2)
+            }:1 < ${minContrast}:1`
+          );
+        }
+      }
+    }
+  }
+
+  const split = data.desktopAndSpatial?.adaptiveSplitCockpit;
+  if (split) {
+    if (split.minPaneWidthPt > split.maxPaneWidthPt) {
+      errors.push(
+        `docs/form-factor-tokens.v1.json: adaptiveSplitCockpit.minPaneWidthPt (${split.minPaneWidthPt}) exceeds maxPaneWidthPt (${split.maxPaneWidthPt})`
+      );
+    }
+    if (split.wideLayoutMinWidthPt < split.maxPaneWidthPt) {
+      errors.push(
+        `docs/form-factor-tokens.v1.json: adaptiveSplitCockpit.wideLayoutMinWidthPt (${split.wideLayoutMinWidthPt}) must be >= maxPaneWidthPt (${split.maxPaneWidthPt})`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      wearPaletteTokens: paletteEntries.length,
+      wearContrastPairsChecked: foregroundContrastPairsChecked,
+      macOsDetachableWindows: (
+        data.desktopAndSpatial?.macOs?.detachableWindowIds || []
+      ).length,
+      splitCockpitPanes: (
+        data.desktopAndSpatial?.adaptiveSplitCockpit?.panes || []
+      ).length,
+    },
+  };
+}
+
 export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const icons = validateIconRegistry(repoRoot);
   const skins = validateSkinContracts(repoRoot);
   const skinsV2 = validateSkinContractsV2(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
+  const motion = validateMotionContracts(repoRoot);
+  const guardrails = validateGuardrailContracts(repoRoot);
+  const formFactors = validateFormFactorTokens(repoRoot);
   const wearablePalettes = validateWearablePaletteCoverage(repoRoot);
   const wearable = validateWearableErgonomics(repoRoot);
   const wearableStates = validateWearableComponentStates(repoRoot);
@@ -2444,6 +2917,9 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       skins.valid &&
       skinsV2.valid &&
       declutter.valid &&
+      motion.valid &&
+      guardrails.valid &&
+      formFactors.valid &&
       wearablePalettes.valid &&
       wearable.valid &&
       wearableStates.valid &&
@@ -2453,6 +2929,9 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       ...skins.errors,
       ...skinsV2.errors,
       ...declutter.errors,
+      ...motion.errors,
+      ...guardrails.errors,
+      ...formFactors.errors,
       ...wearablePalettes.errors,
       ...wearable.errors,
       ...wearableStates.errors,
@@ -2462,6 +2941,9 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     skins,
     skinsV2,
     declutter,
+    motion,
+    guardrails,
+    formFactors,
     wearablePalettes,
     wearable,
     wearableStates,
@@ -2481,6 +2963,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.wearablePalettes.counts.palettes} wearable palettes (${result.wearablePalettes.counts.lightPalettes} light), ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.motion.counts.profiles} motion profiles (${result.motion.counts.reducedMotionRules} reduced-motion rules), ${result.guardrails.counts.ruleCategories} guardrail rule categories, ${result.formFactors.counts.wearPaletteTokens} Wear OS tokens (${result.formFactors.counts.wearContrastPairsChecked} WCAG AA contrast pairs), ${result.formFactors.counts.macOsDetachableWindows} macOS detachable windows, ${result.wearablePalettes.counts.palettes} wearable palettes (${result.wearablePalettes.counts.lightPalettes} light), ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }

@@ -25,6 +25,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import {
   DECLUTTER_CONTRACTS,
@@ -168,7 +169,6 @@ export default function World3D() {
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: V.rl + " " + V.rl + " 0 0",
     maxHeight: "62%",
     overflowY: "auto",
   };
@@ -632,6 +632,7 @@ export default function World3D() {
             return (
               <KInteractive
                 key={n.id}
+                current={active ? "page" : undefined}
                 onClick={() => {
                   actions.setScreen(n.id);
                   actions.setNavPeek(false);
@@ -645,10 +646,13 @@ export default function World3D() {
                   padding: `0 ${pad}`,
                   cursor: "pointer",
                   borderRadius: V.rs,
+                  borderLeft: active
+                    ? "3px solid currentColor"
+                    : "3px solid transparent",
                   background: active ? V.pri : "transparent",
                   color: active ? V.onpri : V.ink,
                   ...createTypographyStyle({
-                    weight: "600",
+                    weight: active ? "700" : "600",
                     size: "var(--ktheme-font-size-micro, 10px)",
                     lineHeight: "1",
                     family: t.font,
@@ -658,6 +662,15 @@ export default function World3D() {
               >
                 <Icon name={n.icon} size={18} />
                 <span>{n.label}</span>
+                {active ? (
+                  <Icon
+                    name="check"
+                    size={12}
+                    aria-hidden="true"
+                    data-active-indicator="true"
+                    style={{ marginLeft: "auto" }}
+                  />
+                ) : null}
               </KInteractive>
             );
           })}
@@ -881,6 +894,15 @@ export default function World3D() {
               data-testid={`world-hud-essential-${chipId.toLowerCase()}`}
               data-sound-state={isSound ? soundIndicator.state : undefined}
               label={isSound ? soundIndicator.label : label}
+              aria-expanded={
+                isTools
+                  ? toolsMenuOpen
+                  : isQuickPrefs
+                    ? activeDrawer === "quick_prefs"
+                    : isSound
+                      ? Boolean(state?.soundSheetOpen)
+                      : undefined
+              }
               onClick={() => {
                 if (isTools) {
                   actions.setHudPicker(false);
@@ -919,6 +941,14 @@ export default function World3D() {
             >
               <Icon name={iconName} size={13} />
               <span>{label}</span>
+              {active ? (
+                <Icon
+                  name="check"
+                  size={10}
+                  aria-hidden="true"
+                  data-active-indicator="true"
+                />
+              ) : null}
             </KInteractive>
           );
         })}
@@ -1110,48 +1140,38 @@ export default function World3D() {
               />
             </div>
           ) : (
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            <TogglePillGroup
+              ariaLabel="Camera presets"
+              options={["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => ({
+                value: cp,
+                label: cp,
+                ariaLabel: `Camera ${cp}`,
+              }))}
+              value={state.camPreset}
+              onChange={(cp) => {
+                actions.setCamPreset(cp);
+                actions.notify("Camera \u2014 " + cp);
               }}
-            >
-              {["FRONT", "ORBIT", "MOUSELOOK"].map((cp) => {
-                const on = state.camPreset === cp;
-                return (
-                  <KInteractive
-                    key={cp}
-                    onClick={() => {
-                      actions.setCamPreset(cp);
-                      actions.notify("Camera \u2014 " + cp);
-                    }}
-                    label={`Camera ${cp}`}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      minHeight: V.touchTargetMinDesktop,
-                      padding: `calc(${pad} * 0.5) ${pad}`,
-                      background: on ? V.priC : V.surf,
-                      border: "1px solid " + (on ? V.pri : V.outv),
-                      borderRadius: V.rs,
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1",
-                        family: t.dfont,
-                      }),
-                      letterSpacing: ".14em",
-                      color: on ? V.onpriC : V.ink2,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {cp}
-                  </KInteractive>
-                );
+              compact
+              gap={LK?.gap || "var(--ktheme-gap, 8px)"}
+              style={{ justifyContent: "center" }}
+              buttonStyle={(_opt, on) => ({
+                minHeight: V.touchTargetMinDesktop,
+                padding: `calc(${pad} * 0.5) ${pad}`,
+                background: on ? V.priC : V.surf,
+                border: "1px solid " + (on ? V.pri : V.outv),
+                borderRadius: V.rs,
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.dfont,
+                }),
+                letterSpacing: ".14em",
+                color: on ? V.onpriC : V.ink2,
+                cursor: "pointer",
               })}
-            </div>
+            />
           )}
         </div>
       ) : null}
@@ -1467,6 +1487,7 @@ export default function World3D() {
       <KInteractive
         label="Open World Tools"
         data-testid="world-tools-trigger"
+        aria-expanded={Boolean(toolsMenuOpen || activeDrawer)}
         onClick={() => {
           actions.setHudPicker(false);
           setActionSheetTarget(null);
@@ -1478,12 +1499,28 @@ export default function World3D() {
           left: "68px",
           bottom: "14px",
           zIndex: 7,
-          ...(activeDrawer
+          ...(toolsMenuOpen || activeDrawer
             ? { background: V.pri, color: V.onpri, borderColor: V.pri }
             : null),
         }}
       >
         <Icon name="wrench" size={20} />
+        {toolsMenuOpen || activeDrawer ? (
+          <span
+            aria-hidden="true"
+            data-active-indicator="true"
+            style={{
+              position: "absolute",
+              left: "10px",
+              right: "10px",
+              bottom: "4px",
+              height: "3px",
+              background: "currentColor",
+              borderRadius: V.rs,
+              pointerEvents: "none",
+            }}
+          />
+        ) : null}
       </KInteractive>
 
       <KInteractive
@@ -1652,6 +1689,8 @@ export default function World3D() {
             data-testid="target-picker-sheet"
             pad="16px 16px 20px"
             accent={V.pri}
+            shape="sheet"
+            elevation="floating"
             style={sheetStyle}
             onClick={(e) => e.stopPropagation()}
           >
@@ -2274,7 +2313,7 @@ export function World3DActionBar() {
         <ActionButton
           key={a.label}
           flex={1}
-          variant={a.active ? "primary" : "default"}
+          pressed={typeof a.active === "boolean" ? a.active : undefined}
           label={a.label}
           onClick={() => handleAction(a.label)}
           style={{

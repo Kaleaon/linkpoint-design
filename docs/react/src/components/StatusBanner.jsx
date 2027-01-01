@@ -90,8 +90,8 @@ export function StatusBanner({
           <SurfacePanel
             accent={accentColor}
             pad={padOverride || (align === "center" ? "20px 16px" : "14px")}
+            tone="elevated"
             style={{
-              background: V.surf2 || FALLBACK_V.surf2,
               textAlign: align,
               display: "flex",
               flexDirection: "column",

@@ -813,9 +813,9 @@ export default function Search() {
       <SurfacePanel
         accent={V.pri}
         pad="12px 14px"
+        tone="elevated"
         style={{
           margin: "0 16px 12px",
-          background: V.surf2 || V.surf,
           display: "flex",
           flexDirection: "column",
           gap,

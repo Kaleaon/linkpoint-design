@@ -9,6 +9,7 @@ import {
 import AccordionSection from "../components/AccordionSection.jsx";
 import Icon from "../components/Icon.jsx";
 import KInteractive from "../components/KInteractive.jsx";
+import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import SegmentedMeter from "../components/SegmentedMeter.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
@@ -1051,33 +1052,34 @@ export default function Parcel() {
                     >
                       VOL:
                     </span>
-                    {["Muted", "25%", "50%", "70%", "100%"].map((v) => {
-                      const on = state.prefs.volume === v;
-                      return (
-                        <KInteractive
-                          key={v}
-                          label={`Volume ${v}`}
-                          onClick={() => actions.setPref("volume", v)}
-                          style={{
-                            padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
-                            background: on ? V.pri : V.surf2,
-                            color: on
-                              ? ink(V.pri, [V.bg, V.onpri, V.ink])
-                              : V.ink2,
-                            borderRadius: V.rs,
-                            ...createTypographyStyle({
-                              weight: "600",
-                              size: "var(--ktheme-font-size-micro, 10px)",
-                              lineHeight: "1",
-                              family: t.dfont,
-                            }),
-                            cursor: "pointer",
-                          }}
-                        >
-                          {v}
-                        </KInteractive>
-                      );
-                    })}
+                    <TogglePillGroup
+                      ariaLabel="Audio stream volume"
+                      options={["Muted", "25%", "50%", "70%", "100%"].map(
+                        (v) => ({
+                          value: v,
+                          label: v,
+                          ariaLabel: `Volume ${v}`,
+                        })
+                      )}
+                      value={state.prefs.volume}
+                      onChange={(v) => actions.setPref("volume", v)}
+                      compact
+                      gap={`calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`}
+                      buttonStyle={(_opt, on) => ({
+                        padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+                        background: on ? V.pri : V.surf2,
+                        color: on ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
+                        border: "1px solid " + (on ? V.pri : V.outv),
+                        borderRadius: V.rs,
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.dfont,
+                        }),
+                        cursor: "pointer",
+                      })}
+                    />
                   </div>
                 </div>
               </div>
