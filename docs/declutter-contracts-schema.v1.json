@@ -1374,10 +1374,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": [
-              "vehicle_cockpit_throttle_row",
-              "vehicle_cockpit_trim_row"
-            ]
+            "enum": ["vehicle_cockpit_throttle_row", "vehicle_cockpit_trim_row"]
           }
         },
         "minTouchTargetDp": {
