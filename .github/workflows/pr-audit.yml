@@ -11,7 +11,7 @@ name: PR Deduplication Audit
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   schedule:
     - cron: "45 7 * * *"
   workflow_dispatch:
@@ -53,7 +53,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.repository.default_branch || github.ref }}
           fetch-depth: 1
           persist-credentials: false
 
@@ -69,6 +69,10 @@ jobs:
           INPUT_PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || '' }}
         run: |
           set -euo pipefail
+          if [ ! -f tools/ci/audit_open_prs.py ]; then
+            echo "tools/ci/audit_open_prs.py is not yet present on the checked-out base branch; skipping audit until merged."
+            exit 0
+          fi
           ARGS=(
             --repo "${GITHUB_REPOSITORY}"
             --base-branch main

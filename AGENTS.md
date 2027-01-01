@@ -48,7 +48,7 @@ If an override variable is set and the target directory does not contain a valid
 
 ### 3. Parity, Catalog, Tokens & Layout Validation
 
-Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, contract tests, schema validator tests, and layout validation suite:
+Run the parity checks, screen catalog checks, Android & Wear companion token tests/validation, Android contract sync tests, Python tooling tests, contract tests, schema validator tests, and layout validation suite:
 
 ```bash
 npm run check:guardrails
@@ -57,6 +57,8 @@ npm run test:parity
 npm run check:catalog
 npm run test:catalog
 npm run test:android-tokens
+npm run test:android-contracts
+npm run test:python
 npm run validate:wear-tokens
 npm run test:wear-tokens
 npm run test:contracts
@@ -78,4 +80,18 @@ To verify todo sync changes locally before opening or updating a pull request:
 python3 tools/sync_todos.py
 pre-commit run --files docs/react-linkpoint-todo.md
 python3 -m unittest discover -s tools -p 'test_*.py' -v
+```
+
+### 5. Upstream Android Contract Sync (`scripts/sync-android-contracts.mjs`)
+
+Automated upstream contract updates from `Kaleaon/Linkpoint-Android` run via `.github/workflows/sync-android-contracts.yml`, which opens or updates a review pull request from `chore/sync-android-contracts` into `main` using the repository-scoped GitHub App secrets (`TODO_SYNC_APP_CLIENT_ID` and `TODO_SYNC_APP_PRIVATE_KEY` with `contents: write` and `pull-requests: write` on `Kaleaon/linkpoint-design`) so `ci.yml`, `pr-validation.yml`, and `validation.yml` run automatically. Auto-merge is intentionally disabled so maintainers review every contract sync pull request.
+
+To verify Android contract sync changes locally against a sibling `../Linkpoint-Android` checkout before opening or updating a pull request:
+
+```bash
+node scripts/sync-android-contracts.mjs --android-repo ../Linkpoint-Android --check
+npm run validate:contracts
+npm run check:catalog
+npm run validate:android-tokens
+node --test scripts/sync-android-contracts-workflow.test.mjs
 ```

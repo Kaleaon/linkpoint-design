@@ -138,18 +138,18 @@ export async function buildReleaseBundle({
       )}`
     );
   }
-  const declutterValidation = validateDeclutterContracts(repoRoot);
-  if (!declutterValidation.valid) {
-    throw new Error(
-      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
-        "\n  - "
-      )}`
-    );
-  }
   const iconValidation = validateIconRegistry(repoRoot);
   if (!iconValidation.valid) {
     throw new Error(
       `icon-registry.v1.json validation failed:\n  - ${iconValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const declutterValidation = validateDeclutterContracts(repoRoot);
+  if (!declutterValidation.valid) {
+    throw new Error(
+      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -177,6 +177,7 @@ export async function buildReleaseBundle({
   const skinContracts = exportAndroidSkinContracts({
     repoRoot,
     sourceCommit: resolvedCommit,
+    version: 1,
   });
   const skinContractsV2 = exportAndroidSkinContracts({
     repoRoot,
@@ -185,7 +186,7 @@ export async function buildReleaseBundle({
   });
 
   // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json,
-  //    declutter-contracts.v1.json, and screen-catalog.json.
+  //    screen-catalog.json, and declutter-contracts.v1.json.
   const iconRegistryRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "icon-registry.v1.json"),
@@ -202,6 +203,11 @@ export async function buildReleaseBundle({
   );
   const navTaxonomy = stampContractDocument(navTaxonomyRaw, resolvedCommit);
 
+  const screenCatalogRaw = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
+  );
+  const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
+
   const declutterContractsRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "declutter-contracts.v1.json"),
@@ -212,11 +218,6 @@ export async function buildReleaseBundle({
     declutterContractsRaw,
     resolvedCommit
   );
-
-  const screenCatalogRaw = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
-  );
-  const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
 
   fs.mkdirSync(outDir, { recursive: true });
 

@@ -293,13 +293,23 @@ describe("sync-android-contracts", () => {
       });
       writeJson(aNavPath, aNav);
 
+      // 4. Update declutter-contracts.v1.json description on Android to verify 7th contract sync
+      const aDeclutterPath = path.join(
+        androidRoot,
+        ANDROID_CONTRACT_REL_PATHS.declutterContracts
+      );
+      const aDeclutter = JSON.parse(fs.readFileSync(aDeclutterPath, "utf8"));
+      aDeclutter.description = `${aDeclutter.description} (synthetic sync check)`;
+      writeJson(aDeclutterPath, aDeclutter);
+
       const { diff, updatedFiles } = await applyAndroidContractSync(
         androidRoot,
         designRoot
       );
       assert.equal(diff.changed, true);
-      assert.equal(diff.changedCount, 4);
+      assert.equal(diff.changedCount, 5);
       assert.equal(diff.contracts.skinContractsV2.changed, true);
+      assert.equal(diff.contracts.declutterContracts.changed, true);
       assert.deepEqual(diff.contracts.iconRegistry.addedIcons, [
         "world.synthetic_beacon",
       ]);
@@ -313,6 +323,7 @@ describe("sync-android-contracts", () => {
       assert.ok(updatedFiles.includes("docs/screen-catalog.json"));
       assert.ok(updatedFiles.includes("docs/navigation-taxonomy.v1.json"));
       assert.ok(updatedFiles.includes("docs/shared/navigationTaxonomy.js"));
+      assert.ok(updatedFiles.includes("docs/declutter-contracts.v1.json"));
 
       const validators = await runDesignValidators(designRoot);
       assert.equal(

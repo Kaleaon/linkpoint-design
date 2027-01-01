@@ -39,6 +39,7 @@ import {
 } from "./sync-android.mjs";
 import {
   validateBrandSkinContracts,
+  validateDeclutterContracts,
   validateSkinContractsV2,
 } from "../tools/contracts-validator.mjs";
 import { validateScreenCatalog } from "./validate-screen-catalog.mjs";
@@ -576,11 +577,12 @@ export async function applyAndroidContractSync(
 }
 
 /**
- * Run all three linkpoint-design contract validators and return structured results.
+ * Run all linkpoint-design contract validators and return structured results.
  */
 export async function runDesignValidators(designRoot = DEFAULT_DESIGN_ROOT) {
   const contractsResult = validateBrandSkinContracts(designRoot);
   const contractsV2Result = validateSkinContractsV2(designRoot);
+  const declutterResult = validateDeclutterContracts(designRoot);
   const catalogResult = await validateScreenCatalog({ rootDir: designRoot });
   const tokensBundle = await exportAndroidTokens({
     repoRoot: designRoot,
@@ -595,11 +597,19 @@ export async function runDesignValidators(designRoot = DEFAULT_DESIGN_ROOT) {
     allPassed:
       contractsResult.valid &&
       contractsV2Result.valid &&
+      declutterResult.valid &&
       catalogResult.ok &&
       tokensResult.valid,
     contracts: {
-      ok: contractsResult.valid && contractsV2Result.valid,
-      errors: [...contractsResult.errors, ...contractsV2Result.errors],
+      ok:
+        contractsResult.valid &&
+        contractsV2Result.valid &&
+        declutterResult.valid,
+      errors: [
+        ...contractsResult.errors,
+        ...contractsV2Result.errors,
+        ...declutterResult.errors,
+      ],
       counts: {
         icons: contractsResult.icons.counts.totalIcons,
         shaders: contractsResult.skins.counts.shaders,
