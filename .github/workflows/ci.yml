@@ -91,6 +91,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install Root Dependencies
+        run: npm ci
 
       - name: Install JSON Schema Validator
         run: pip install check-jsonschema
