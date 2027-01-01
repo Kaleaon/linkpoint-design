@@ -699,6 +699,9 @@
         "onSecondaryContainer": {
           "$ref": "#/$defs/hexColor"
         },
+        "onTertiary": {
+          "$ref": "#/$defs/hexColor"
+        },
         "tertiaryContainer": {
           "$ref": "#/$defs/hexColor"
         },
@@ -715,6 +718,15 @@
           "$ref": "#/$defs/hexColor"
         },
         "outline": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inverseSurface": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inverseOnSurface": {
+          "$ref": "#/$defs/hexColor"
+        },
+        "inversePrimary": {
           "$ref": "#/$defs/hexColor"
         }
       }

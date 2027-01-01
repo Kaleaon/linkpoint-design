@@ -1410,15 +1410,44 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    if (profileDef.desktopAdaptation) {
-      customDesktopAdaptationLayoutIds.add(canonicalId);
+    if (
+      !profileDef.desktopAdaptation ||
+      typeof profileDef.desktopAdaptation !== "object"
+    ) {
+      throw new Error(
+        `Layout "${canonicalId}" missing required desktopAdaptation block in docs/layout-variations.json`
+      );
     }
-    const layoutDesktopAdaptation = profileDef.desktopAdaptation
-      ? convertDesktopAdaptation(
-          profileDef.desktopAdaptation,
-          `layouts.${canonicalId}.desktopAdaptation`
-        )
-      : structuredClone(desktopAdaptation);
+    customDesktopAdaptationLayoutIds.add(canonicalId);
+    const layoutDesktopAdaptation = convertDesktopAdaptation(
+      profileDef.desktopAdaptation,
+      `layouts.${canonicalId}.desktopAdaptation`
+    );
+    const cornerSmallDp = parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`);
+    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
+    const cornerLargeDp = parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`);
+    const normalizedShadowPolicy = normalizeShadowPolicy(
+      profileDef.shadowPolicy,
+      `${canonicalId}.shadowPolicy`
+    );
+    const desktopAdaptationErrors = validateLayoutDesktopAdaptation(
+      canonicalId,
+      layoutDesktopAdaptation,
+      {
+        cornerProfile: profileDef.cornerProfile,
+        cornerMediumDp,
+        shadowPolicy: normalizedShadowPolicy,
+        borderWidthDp: meta.borderWidthDp,
+        headLook: look.head,
+      }
+    );
+    if (desktopAdaptationErrors.length > 0) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation contradicts canonical tokens:\n  - ${desktopAdaptationErrors.join(
+          "\n  - "
+        )}`
+      );
+    }
 
     const stargateTelemetry = profileDef.stargateTelemetry
       ? convertStargateTelemetry(

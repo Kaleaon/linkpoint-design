@@ -148,6 +148,22 @@ async function createTempRepos() {
     }
   );
 
+  const designDeclutter = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.declutterContracts),
+    {
+      ...designDeclutter,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeJsonContentHash(designDeclutter),
+      sourceContentHash: computeJsonContentHash(designDeclutter),
+    }
+  );
+
   return { tmpRoot, designRoot, androidRoot };
 }
 

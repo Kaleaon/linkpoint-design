@@ -141,12 +141,6 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
     const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
     assert.ok(stargate, "Missing stargate layout");
     assert.equal(
-      stargate.desktopAdaptation.windowChrome.headerStyle,
-      "STARGATE_TACTICAL"
-    );
-    assert.equal(Object.keys(stargate.stargateTelemetry).length, 38);
-    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
-    assert.equal(stargate.stargateTelemetry.notchCount, 3);
       stargate.desktopAdaptation?.windowChrome?.headerStyle,
       "STARGATE_TACTICAL"
     );
@@ -160,6 +154,8 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
       STARGATE_TELEMETRY_KEYS.length
     );
     assert.equal(STARGATE_TELEMETRY_KEYS.length, 38);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
   });
 
   it("preserves exact layoutAliases and paletteAliases", async () => {

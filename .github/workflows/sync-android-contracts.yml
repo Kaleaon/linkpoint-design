@@ -1,10 +1,10 @@
 name: Sync Android Contracts
 
 # Automated upstream contract capture from Kaleaon/Linkpoint-Android.
-# Diffs all six shared contract files (canonical-tokens.json, icon-registry.v1.json,
+# Diffs all seven shared contract files (canonical-tokens.json, icon-registry.v1.json,
 # skin-contracts.v1.json, skin-contracts.v2.json, screen-catalog.json,
-# navigation-taxonomy.v1.json) and opens or updates a single review pull request
-# on linkpoint-design.
+# navigation-taxonomy.v1.json, declutter-contracts.v1.json) and opens or updates a
+# single review pull request on linkpoint-design.
 #
 # Guardrails:
 #   - Never pushes directly to main; always opens/updates a PR gated by
@@ -119,7 +119,8 @@ jobs:
             docs/skin-contracts.v2.json \
             docs/screen-catalog.json \
             docs/navigation-taxonomy.v1.json \
-            docs/shared/navigationTaxonomy.js
+            docs/shared/navigationTaxonomy.js \
+            docs/declutter-contracts.v1.json
           git commit -m "chore(contracts): sync upstream Android contract updates"
           git push --force-with-lease origin "HEAD:refs/heads/${SYNC_BRANCH}"
 
