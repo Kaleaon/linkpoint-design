@@ -101,7 +101,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       result.icons.counts.totalIcons
     );
     assert.ok(result.icons.counts.wearableIcons >= 20);
-    assert.equal(result.icons.counts.androidDrawables, 16);
+    assert.equal(result.icons.counts.androidDrawables, 42);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 151);
@@ -216,6 +216,33 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes("ic_launcher_foreground.xml")),
         `Expected missing drawable error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a required Wear UI or app drawable is removed from icon-registry.v1.json", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      reg.androidSystemDrawables = reg.androidSystemDrawables.filter(
+        (d) =>
+          d.fileName !== "ic_wear_chat.xml" &&
+          d.fileName !== "ic_qs_pocket_mode.xml"
+      );
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("ic_wear_chat.xml")),
+        `Expected missing Wear drawable error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("ic_qs_pocket_mode.xml")),
+        `Expected missing app drawable error, got: ${result.errors.join("; ")}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
