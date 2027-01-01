@@ -1,4 +1,4 @@
-import { useApp } from "../context/AppContext.jsx";
+import { useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import SkipLink from "./SkipLink.jsx";
 import MenuBar from "./MenuBar.jsx";
@@ -20,7 +20,7 @@ import { ShellContext } from "../context/ShellContext.jsx";
 // presentation canvas. Device bezels, fake OS chrome and design pickers remain
 // in docs/index.html; this root deliberately fills its host viewport.
 export default function DeviceFrame({ showSkipLink = true } = {}) {
-  const { state } = useApp();
+  const { state } = useAppStateContext();
   const { V, t, LK, isFloat, isConsole, isStargateConsole } = useTheme();
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
@@ -85,10 +85,12 @@ export default function DeviceFrame({ showSkipLink = true } = {}) {
           <BottomTabs />
           <TileNav />
           <XmbNav />
-          <ThemeStudio
-            open={themeStudioOpen}
-            onClose={() => setThemeStudioOpen(false)}
-          />
+          {themeStudioOpen ? (
+            <ThemeStudio
+              open={themeStudioOpen}
+              onClose={() => setThemeStudioOpen(false)}
+            />
+          ) : null}
           {isCrt ? (
             // Subtle CRT screen treatment: tuned 8% scanlines and soft edge
             // vignette preserve >=4.5:1 text contrast across the viewport while

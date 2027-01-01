@@ -1,5 +1,5 @@
-import { Suspense, lazy } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { Suspense, lazy, memo } from "react";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme, useThemeRuntime } from "../context/ThemeContext.jsx";
 import {
   CSUB,
@@ -65,8 +65,9 @@ const DeveloperSettings = lazy(
 // Ported from the big content column inside `shellStyle` (headers -> segTabs
 // -> chips -> the 22 screens' bodies + More hub), plus the split-view detail
 // pane that sits beside it on tablet/foldable devices.
-export default function ScreenBody({ as = "main" } = {}) {
-  const { state, actions } = useApp();
+function ScreenBody({ as = "main" } = {}) {
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V } = useTheme();
   const { norm, scr } = useThemeRuntime();
 
@@ -259,3 +260,5 @@ export default function ScreenBody({ as = "main" } = {}) {
     </div>
   );
 }
+
+export default memo(ScreenBody);

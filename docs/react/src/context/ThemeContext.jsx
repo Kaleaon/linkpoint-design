@@ -7,7 +7,7 @@ import {
   useRef,
 } from "react";
 import { batchSetCssVariables, flushCssVariables } from "@ktheme/react";
-import { useApp } from "./AppContext.jsx";
+import { useAppActions, useAppStateContext } from "./AppContext.jsx";
 import {
   computeThemeTokens,
   computeThemeRuntime,
@@ -123,7 +123,8 @@ export const ThemeRuntimeContext = createContext(null);
 export const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
 
   const tokens = useMemo(
     () => computeThemeTokens(state),
