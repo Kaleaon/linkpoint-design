@@ -48,6 +48,8 @@ const EXCLUDED_JSON_FILES = new Set([
   "skin-contracts.v1.json",
   "skin-contracts.v2.json",
   "declutter-contracts.v1.json",
+  "guardrail-contracts.v1.json",
+  "form-factor-tokens.v1.json",
   "wearable-component-states.v1.json",
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
