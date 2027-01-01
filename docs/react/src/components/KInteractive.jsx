@@ -23,6 +23,7 @@ export const KInteractive = React.forwardRef(function KInteractive(
     role,
     tabIndex,
     disabled = false,
+    current,
     className = "",
     style,
     type,
@@ -171,6 +172,12 @@ export const KInteractive = React.forwardRef(function KInteractive(
 
   const combinedClassName = `k-interactive ${className}`.trim();
   const ariaLabel = label || props["aria-label"];
+  const ariaCurrent =
+    current !== undefined
+      ? current === true
+        ? "true"
+        : current || undefined
+      : props["aria-current"];
 
   const holdProps = hasPressHold
     ? {
@@ -202,7 +209,9 @@ export const KInteractive = React.forwardRef(function KInteractive(
       tabIndex={disabled ? -1 : tabIndex ?? 0}
       disabled={isButton ? disabled : undefined}
       aria-label={ariaLabel}
+      aria-current={ariaCurrent}
       aria-disabled={disabled ? true : undefined}
+      data-current={ariaCurrent ? String(ariaCurrent) : undefined}
       data-target-size={targetSize === "inline" ? "inline" : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
