@@ -3,7 +3,7 @@
  * Deterministic Release Bundle & Manifest Builder for Kaleaon/linkpoint-design.
  *
  * Builds validated, deterministic JSON bundles for GitHub Releases:
- *   - canonical-tokens.json       (schema v6, with promoted Android overrides)
+ *   - canonical-tokens.json       (schema v7, with promoted Android overrides)
  *   - icon-registry.v1.json       (schema v1, stamped with provenance)
  *   - skin-contracts.v1.json      (schema v1, stamped with provenance)
  *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
@@ -133,7 +133,7 @@ export async function buildReleaseBundle({
     );
   }
 
-  // 2. Export canonical-tokens.json (schema v6, with promoted Android overrides).
+  // 2. Export canonical-tokens.json (schema v7, with promoted Android overrides).
   const canonicalTokens = await exportAndroidTokens({
     repoRoot,
     sourceCommit: resolvedCommit,
@@ -141,7 +141,7 @@ export async function buildReleaseBundle({
   });
   const tokenValidation = validateAndroidTokenBundle(
     canonicalTokens,
-    path.join(repoRoot, "schemas", "android-canonical-tokens.schema.v6.json")
+    path.join(repoRoot, "schemas", "android-canonical-tokens.schema.v7.json")
   );
   if (!tokenValidation.valid) {
     throw new Error(

@@ -31,6 +31,11 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+input.form-input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 button.k-interactive {
   font: inherit;
   color: inherit;
