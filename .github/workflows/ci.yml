@@ -117,11 +117,11 @@ jobs:
           npm run test:wear-tokens
           npm run test:contracts
 
-      - name: Export & Validate Android Schema v6 Token Bundle
+      - name: Export & Validate Android Schema v7 Token Bundle
         run: |
-          check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v6.json
+          check-jsonschema --check-metaschema schemas/android-canonical-tokens.schema.v7.json
           node scripts/export-android-tokens.mjs --out /tmp/canonical-tokens.json --validate
-          check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v6.json /tmp/canonical-tokens.json
+          check-jsonschema --schemafile schemas/android-canonical-tokens.schema.v7.json /tmp/canonical-tokens.json
 
       - name: Run Layout Validator Unit Tests
         run: npm run test:layouts

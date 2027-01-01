@@ -45,6 +45,10 @@ import KInteractive from "./KInteractive.jsx";
 import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import { NAVIGATION_TAXONOMY } from "../../../shared/navigationTaxonomy.js";
+import {
+  MOTION_CONTRACTS,
+  formatCubicBezier,
+} from "../../../shared/motionContracts.js";
 
 // The pivot's peer sections, in order, governed by docs/navigation-taxonomy.v1.json.
 // Screens are the mockup's own names; ids are the Ktheme PIVOT_SECTIONS ids.
@@ -52,8 +56,10 @@ export const PIVOT_SECTIONS = NAVIGATION_TAXONOMY.compactPivotSections.map(
   (section) => ({ ...section })
 );
 
-const PIVOT_SETTLE_MS = 280; // motion.tokens.settle (DESIGN_LANGUAGE §2.3): 280ms ease-out, no bounce or fade
-const PIVOT_SETTLE_EASE = "cubic-bezier(0.1, 0.9, 0.2, 1)";
+const PIVOT_SETTLE_MS = MOTION_CONTRACTS.profiles.STANDARD.settleMs; // docs/motion-contracts.v1.json STANDARD.settleMs (280ms)
+const PIVOT_SETTLE_EASE = formatCubicBezier(
+  MOTION_CONTRACTS.profiles.STANDARD.curves.settle
+);
 const PIVOT_MAX_SECTIONS = 5; // tiles.pivot.maxSections
 const PIVOT_UNSELECTED_OPACITY = 0.75; // tiles.pivot.selectedState — D155: 0.71 is the
 // contrast floor over all 37 palettes (worst 5.11 at 0.75); the proposed 45-60% fails 10/37.

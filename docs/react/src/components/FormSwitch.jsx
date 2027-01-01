@@ -1,6 +1,16 @@
 import { forwardRef, useContext } from "react";
 import { FormFieldContext } from "./FormField.jsx";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
+import {
+  MOTION_CONTRACTS,
+  formatCubicBezier,
+} from "../../../shared/motionContracts.js";
+
+const TOGGLE_SLIDE_MS = MOTION_CONTRACTS.profiles.STANDARD.toggleSlideMs;
+const TOGGLE_SLIDE_EASE = formatCubicBezier(
+  MOTION_CONTRACTS.profiles.STANDARD.curves.toggleSlide
+);
 
 const FormSwitch = forwardRef(function FormSwitch(
   {
@@ -22,6 +32,17 @@ const FormSwitch = forwardRef(function FormSwitch(
   ref
 ) {
   const context = useContext(FormFieldContext);
+  const reducedMotion = usePrefersReducedMotion();
+  const trackTransition =
+    reducedMotion &&
+    MOTION_CONTRACTS.reducedMotionPolicy.spatial.mode === "INSTANT"
+      ? "none"
+      : `background-color ${TOGGLE_SLIDE_MS}ms ${TOGGLE_SLIDE_EASE}`;
+  const knobTransition =
+    reducedMotion &&
+    MOTION_CONTRACTS.reducedMotionPolicy.spatial.mode === "INSTANT"
+      ? "none"
+      : `transform ${TOGGLE_SLIDE_MS}ms ${TOGGLE_SLIDE_EASE}`;
 
   let V = {};
   try {
@@ -81,7 +102,7 @@ const FormSwitch = forwardRef(function FormSwitch(
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,
         background: defaultTrackBg,
-        transition: "background-color .18s ease",
+        transition: trackTransition,
         ...style,
       }}
       {...props}
@@ -96,7 +117,7 @@ const FormSwitch = forwardRef(function FormSwitch(
           left: "3px",
           transform: isOn === false ? "translateX(0)" : "translateX(18px)",
           background: defaultKnobBg,
-          transition: "transform .18s ease",
+          transition: knobTransition,
         }}
       />
     </span>
