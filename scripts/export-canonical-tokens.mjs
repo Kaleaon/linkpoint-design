@@ -987,6 +987,85 @@ export function convertDesktopAdaptation(
   };
 }
 
+export function validateLayoutDesktopAdaptation(
+  canonicalId,
+  layoutDesktopAdaptation,
+  { cornerProfile, cornerMediumDp, shadowPolicy, borderWidthDp, headLook }
+) {
+  const errors = [];
+  const prefix = `layouts.${canonicalId}.desktopAdaptation`;
+  const wc = layoutDesktopAdaptation.windowChrome;
+  const mb = layoutDesktopAdaptation.menuBar;
+  const hud = layoutDesktopAdaptation.cameraHud;
+
+  const normalizedCornerProfile = String(cornerProfile || "").toUpperCase();
+  if (normalizedCornerProfile === "SHARP") {
+    if (wc.cornerStyle !== "SHARP" && wc.cornerStyle !== "QUIET") {
+      errors.push(
+        `${prefix}.windowChrome.cornerStyle: expected "SHARP" or "QUIET" for SHARP cornerProfile, got "${wc.cornerStyle}"`
+      );
+    }
+    if (wc.panelRadiusDp > 6) {
+      errors.push(
+        `${prefix}.windowChrome.panelRadiusDp: expected <= 6 for SHARP cornerProfile, got ${wc.panelRadiusDp}`
+      );
+    }
+    if (wc.controlRadiusDp > 4) {
+      errors.push(
+        `${prefix}.windowChrome.controlRadiusDp: expected <= 4 for SHARP cornerProfile, got ${wc.controlRadiusDp}`
+      );
+    }
+    if (cornerMediumDp === 0 && wc.panelRadiusDp !== 0) {
+      errors.push(
+        `${prefix}.windowChrome.panelRadiusDp: expected 0 to match canonical 0dp corners, got ${wc.panelRadiusDp}`
+      );
+    }
+  } else if (normalizedCornerProfile === "PILLED") {
+    if (wc.cornerStyle !== "PILL") {
+      errors.push(
+        `${prefix}.windowChrome.cornerStyle: expected "PILL" for PILLED cornerProfile, got "${wc.cornerStyle}"`
+      );
+    }
+  } else if (normalizedCornerProfile === "ROUNDED") {
+    if (wc.cornerStyle !== "ROUNDED" && wc.cornerStyle !== "PILL") {
+      errors.push(
+        `${prefix}.windowChrome.cornerStyle: expected "ROUNDED" or "PILL" for ROUNDED cornerProfile, got "${wc.cornerStyle}"`
+      );
+    }
+  }
+
+  const expectedShadowsEnabled = shadowPolicy === "ELEVATED";
+  const shadowChecks = [
+    ["windowChrome.shadow", wc.shadow],
+    ["menuBar.dropdownShadow", mb.dropdownShadow],
+    ["cameraHud.shadow", hud.shadow],
+  ];
+  for (const [shadowPath, shadowSpec] of shadowChecks) {
+    if (shadowSpec.enabled !== expectedShadowsEnabled) {
+      errors.push(
+        `${prefix}.${shadowPath}.enabled: expected ${expectedShadowsEnabled} for shadowPolicy "${shadowPolicy}", got ${shadowSpec.enabled}`
+      );
+    }
+  }
+
+  if (wc.borderWidthDp !== borderWidthDp) {
+    errors.push(
+      `${prefix}.windowChrome.borderWidthDp: expected ${borderWidthDp} to match canonical borderWidthDp, got ${wc.borderWidthDp}`
+    );
+  }
+
+  if (
+    String(headLook || "").toUpperCase() === "SWEEP" &&
+    wc.headerStyle === "STANDARD"
+  ) {
+    errors.push(
+      `${prefix}.windowChrome.headerStyle: SWEEP layout must not use "STANDARD" headerStyle`
+    );
+  }
+
+  return errors;
+}
+
 function buildPaletteJsonMap(docsDir, paletteAliases) {
   const keyToJsonId = new Map();
   for (const [alias, canonicalKey] of Object.entries(paletteAliases)) {
@@ -1175,12 +1254,43 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    const layoutDesktopAdaptation = profileDef.desktopAdaptation
-      ? convertDesktopAdaptation(
-          profileDef.desktopAdaptation,
-          `layouts.${canonicalId}.desktopAdaptation`
-        )
-      : structuredClone(desktopAdaptation);
+    if (
+      !profileDef.desktopAdaptation ||
+      typeof profileDef.desktopAdaptation !== "object"
+    ) {
+      throw new Error(
+        `Layout "${canonicalId}" missing required desktopAdaptation block in docs/layout-variations.json`
+      );
+    }
+    const layoutDesktopAdaptation = convertDesktopAdaptation(
+      profileDef.desktopAdaptation,
+      `layouts.${canonicalId}.desktopAdaptation`
+    );
+    const cornerSmallDp = parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`);
+    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
+    const cornerLargeDp = parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`);
+    const normalizedShadowPolicy = normalizeShadowPolicy(
+      profileDef.shadowPolicy,
+      `${canonicalId}.shadowPolicy`
+    );
+    const desktopAdaptationErrors = validateLayoutDesktopAdaptation(
+      canonicalId,
+      layoutDesktopAdaptation,
+      {
+        cornerProfile: profileDef.cornerProfile,
+        cornerMediumDp,
+        shadowPolicy: normalizedShadowPolicy,
+        borderWidthDp: meta.borderWidthDp,
+        headLook: look.head,
+      }
+    );
+    if (desktopAdaptationErrors.length > 0) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation contradicts canonical tokens:\n  - ${desktopAdaptationErrors.join(
+          "\n  - "
+        )}`
+      );
+    }
 
     const sliderTrackStyle =
       profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
@@ -1222,9 +1332,9 @@ export async function readCanonicalTokenSources({
       sliderTrackStyle,
       loginHeaderStyle,
       previewCardChrome,
-      cornerSmallDp: parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`),
-      cornerMediumDp: parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`),
-      cornerLargeDp: parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`),
+      cornerSmallDp,
+      cornerMediumDp,
+      cornerLargeDp,
       navIndicatorRadiusDp: parseCornerRadiiDp(
         layoutDef.s.navr,
         `${canonicalId}.s.navr`
@@ -1242,10 +1352,7 @@ export async function readCanonicalTokenSources({
       cornerProfile: profileDef.cornerProfile,
       densityProfile: profileDef.densityProfile,
       motionProfile: profileDef.motionProfile,
-      shadowPolicy: normalizeShadowPolicy(
-        profileDef.shadowPolicy,
-        `${canonicalId}.shadowPolicy`
-      ),
+      shadowPolicy: normalizedShadowPolicy,
       desktopAdaptation: layoutDesktopAdaptation,
     };
   });

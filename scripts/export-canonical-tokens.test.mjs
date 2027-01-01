@@ -18,6 +18,7 @@ import {
   exportCanonicalTokens,
   serializeCanonicalTokenBundle,
   validateCanonicalTokenBundle,
+  validateLayoutDesktopAdaptation,
 } from "./export-canonical-tokens.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -146,6 +147,178 @@ describe("Platform-neutral schema v6 canonical token exporter", () => {
     assert.equal(bundle.layoutAliases.retro_os, "win95");
     assert.equal(bundle.layoutAliases["psp-xmb"], "psp_xmb");
     assert.equal(bundle.layoutAliases["mac-aqua"], "mac_aqua");
+  });
+
+  it("exports resolved per-layout desktopAdaptation blocks for all 21 layouts including the 8 formerly contradicting packs and stargate", async () => {
+    const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
+    const byId = new Map(bundle.layouts.map((l) => [l.canonicalId, l]));
+
+    const terminal = byId.get("terminal");
+    assert.equal(terminal.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(terminal.desktopAdaptation.windowChrome.shadow.enabled, true);
+    assert.equal(
+      terminal.desktopAdaptation.menuBar.dropdownShadow.enabled,
+      true
+    );
+    assert.equal(terminal.desktopAdaptation.cameraHud.shadow.enabled, true);
+
+    for (const bevelId of ["retro_os", "winamp"]) {
+      const layout = byId.get(bevelId);
+      assert.equal(layout.desktopAdaptation.windowChrome.borderWidthDp, 1.5);
+      assert.equal(layout.desktopAdaptation.windowChrome.shadow.enabled, false);
+      assert.equal(
+        layout.desktopAdaptation.menuBar.dropdownShadow.enabled,
+        false
+      );
+      assert.equal(layout.desktopAdaptation.cameraHud.shadow.enabled, false);
+    }
+
+    const cyberpunk = byId.get("cyberpunk");
+    assert.equal(cyberpunk.desktopAdaptation.windowChrome.panelRadiusDp, 0);
+    assert.notEqual(
+      cyberpunk.desktopAdaptation.windowChrome.headerStyle,
+      "STANDARD"
+    );
+
+    const swiss = byId.get("swiss");
+    assert.equal(swiss.desktopAdaptation.windowChrome.shadow.enabled, true);
+
+    for (const borderlessId of ["lcars", "metro"]) {
+      const layout = byId.get(borderlessId);
+      assert.equal(layout.desktopAdaptation.windowChrome.borderWidthDp, 0);
+    }
+
+    const orbital = byId.get("orbital");
+    assert.equal(orbital.desktopAdaptation.windowChrome.cornerStyle, "PILL");
+
+    const stargate = byId.get("stargate");
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
+    assert.equal(stargate.desktopAdaptation.windowChrome.panelRadiusDp, 6);
+    assert.equal(stargate.desktopAdaptation.windowChrome.controlRadiusDp, 4);
+    assert.equal(stargate.desktopAdaptation.windowChrome.borderWidthDp, 1);
+  });
+
+  it("rejects layouts missing desktopAdaptation or contradicting canonical corner, shadow, border, or sweep rules", async () => {
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-desktop-adaptation-")
+    );
+    try {
+      const tmpDocsDir = path.join(tmpDir, "docs");
+      fs.mkdirSync(tmpDocsDir, { recursive: true });
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "shared"),
+        path.join(tmpDocsDir, "shared"),
+        "dir"
+      );
+      fs.symlinkSync(
+        path.join(REPO_ROOT, "docs", "react"),
+        path.join(tmpDocsDir, "react"),
+        "dir"
+      );
+
+      const originalVariations = JSON.parse(
+        fs.readFileSync(
+          path.join(REPO_ROOT, "docs", "layout-variations.json"),
+          "utf8"
+        )
+      );
+
+      // 1. Missing desktopAdaptation must throw instead of falling back to global default
+      const missingBlock = structuredClone(originalVariations);
+      delete missingBlock.layouts.find((l) => l.id === "terminal")
+        .desktopAdaptation;
+      fs.writeFileSync(
+        path.join(tmpDocsDir, "layout-variations.json"),
+        JSON.stringify(missingBlock, null, 2),
+        "utf8"
+      );
+      await assert.rejects(
+        () => exportCanonicalTokens({ repoRoot: tmpDir }),
+        /Layout "terminal" missing required desktopAdaptation block/
+      );
+
+      // 2. Corner, shadow, border, and sweep header contradictions must throw
+      const contradictionCases = [
+        {
+          id: "terminal",
+          mutate: (l) => {
+            l.desktopAdaptation.windowChrome.cornerStyle = "rounded";
+          },
+          pattern: /cornerStyle.*SHARP/,
+        },
+        {
+          id: "retro_os",
+          mutate: (l) => {
+            l.desktopAdaptation.windowChrome.shadow =
+              "2px 2px 0 rgba(0,0,0,0.45)";
+          },
+          pattern: /windowChrome\.shadow\.enabled.*BEVEL/,
+        },
+        {
+          id: "lcars",
+          mutate: (l) => {
+            l.desktopAdaptation.windowChrome.borderWidth = 1;
+          },
+          pattern: /borderWidthDp.*expected 0/,
+        },
+        {
+          id: "cyberpunk",
+          mutate: (l) => {
+            l.desktopAdaptation.windowChrome.panelRadius = 6;
+            l.desktopAdaptation.windowChrome.headerStyle = "standard";
+          },
+          pattern: /panelRadiusDp.*0dp.*SWEEP/s,
+        },
+        {
+          id: "orbital",
+          mutate: (l) => {
+            l.desktopAdaptation.windowChrome.cornerStyle = "rounded";
+          },
+          pattern: /cornerStyle.*PILL/,
+        },
+      ];
+
+      for (const { id, mutate, pattern } of contradictionCases) {
+        const broken = structuredClone(originalVariations);
+        const entry = broken.layouts.find((l) => l.id === id);
+        mutate(entry);
+        fs.writeFileSync(
+          path.join(tmpDocsDir, "layout-variations.json"),
+          JSON.stringify(broken, null, 2),
+          "utf8"
+        );
+        await assert.rejects(
+          () => exportCanonicalTokens({ repoRoot: tmpDir }),
+          pattern,
+          `Expected exportCanonicalTokens to reject contradiction on ${id}`
+        );
+      }
+
+      // Direct unit check on validateLayoutDesktopAdaptation
+      const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
+      const swiss = bundle.layouts.find((l) => l.canonicalId === "swiss");
+      const disabledShadow = structuredClone(swiss.desktopAdaptation);
+      disabledShadow.windowChrome.shadow.enabled = false;
+      const directErrors = validateLayoutDesktopAdaptation(
+        "swiss",
+        disabledShadow,
+        {
+          cornerProfile: swiss.cornerProfile,
+          cornerMediumDp: swiss.cornerMediumDp,
+          shadowPolicy: swiss.shadowPolicy,
+          borderWidthDp: swiss.borderWidthDp,
+          headLook: swiss.look.head,
+        }
+      );
+      assert.equal(directErrors.length, 1);
+      assert.match(directErrors[0], /shadowPolicy "ELEVATED"/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it("supports CLI --validate, --check-deterministic, and --out end-to-end", () => {

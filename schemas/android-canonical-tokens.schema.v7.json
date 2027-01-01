@@ -257,6 +257,7 @@
                 "LCARS_ELBOW",
                 "RULE",
                 "STANDARD",
+                "STARGATE_TACTICAL",
                 "TERMINAL_BAR"
               ]
             },
@@ -465,7 +466,8 @@
         "cornerProfile",
         "densityProfile",
         "motionProfile",
-        "shadowPolicy"
+        "shadowPolicy",
+        "desktopAdaptation"
       ],
       "additionalProperties": false,
       "properties": {
@@ -670,6 +672,9 @@
         "shadowPolicy": {
           "type": "string",
           "enum": ["BEVEL", "ELEVATED", "NONE"]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
         }
       }
     },
