@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import {
   DEFAULT_PARCEL_AUDIO_TITLE,
@@ -25,7 +25,8 @@ const SECTION_LABEL_STYLE = (t, V) => ({
 });
 
 export default function SoundSheet({ open, onClose, initialSection = null }) {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const [voiceExpanded, setVoiceExpanded] = useState(true);
 

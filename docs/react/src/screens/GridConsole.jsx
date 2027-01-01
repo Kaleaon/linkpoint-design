@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import FormInput from "../components/FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -19,7 +19,8 @@ function normalizeLevel(level) {
 }
 
 export default function GridConsole() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, LK = {}, pad = "var(--ktheme-pad, 12px)" } = useTheme();
   const [activeLevels, setActiveLevels] = useState(DEFAULT_ACTIVE_LEVELS);
   const [isPaused, setIsPaused] = useState(false);

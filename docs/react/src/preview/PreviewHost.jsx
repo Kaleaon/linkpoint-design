@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { AppProvider, useApp } from "../context/AppContext.jsx";
+import {
+  AppProvider,
+  useAppActions,
+  useAppStateContext,
+} from "../context/AppContext.jsx";
 import { ThemeProvider, useTheme } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
@@ -37,7 +41,8 @@ function overlayFormFactor(deviceKey) {
 }
 
 function PreviewShell() {
-  const { state, actions } = useApp();
+  const { state } = useAppStateContext();
+  const actions = useAppActions();
   const { V, t } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 900 : true

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "../context/AppContext.jsx";
+import { useAppStateContext } from "../context/AppContext.jsx";
 
 /**
  * LiveRegionAnnouncer: Accessible ARIA live region for screen readers.
@@ -8,7 +8,7 @@ import { useApp } from "../context/AppContext.jsx";
  * WCAG 2.2 SC 4.1.2 (Name, Role, Value): https://www.w3.org/TR/WCAG22/#name-role-value
  */
 export default function LiveRegionAnnouncer() {
-  const { state } = useApp();
+  const { state } = useAppStateContext();
   const [announcement, setAnnouncement] = useState("");
   const prevScreenRef = useRef(state?.screen);
   const prevToastRef = useRef("");
