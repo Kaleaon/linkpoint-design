@@ -20,6 +20,7 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "wearable-component-states.v1.json",
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
 ]);
@@ -2112,7 +2113,7 @@ async function taskA11yAudit() {
             );
           };
 
-          // 3a. WorldHudDrawer (WorldHudDrawerShell / PhototoolsDrawer) overlay hit-target & interaction check
+          // 3a. WorldHudDrawer overlay hit-target & interaction check
           const worldHudBtn = page.getByRole("button", {
             name: "World HUD Drawer",
           });
@@ -2129,7 +2130,7 @@ async function taskA11yAudit() {
           auditResults.auditedNodes += drawerAudit.checkedCount;
           auditResults.issues.push(...drawerAudit.issues);
 
-          // Verify real pointer clicks reach drawer controls and CLOSE
+          // Verify real pointer clicks reach preset buttons, DoF toggle, and CLOSE
           if (drawerAudit.issues.length === 0) {
             const drawerScope = page.locator('[data-drawer-shell="true"]');
             const dofToggle = drawerScope.getByRole("button", {
@@ -2144,7 +2145,7 @@ async function taskA11yAudit() {
                 element: "button[aria-label='Toggle Depth of Field']",
                 snippet: "WorldHudDrawer DoF toggle",
                 message:
-                  "[WorldHudDrawer] Clicking Toggle Depth of Field did not toggle state",
+                  "[WorldHudDrawer] Clicking DoF toggle did not update state",
               });
             }
 

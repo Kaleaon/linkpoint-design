@@ -268,8 +268,20 @@ describe("Android design token overrides", () => {
 
       // Verify all four contract files have Android-compatible canonical hashes
       for (const relPath of [
-        path.join("app", "src", "main", "design-tokens", "skin-contracts.v1.json"),
-        path.join("app", "src", "main", "design-tokens", "icon-registry.v1.json"),
+        path.join(
+          "app",
+          "src",
+          "main",
+          "design-tokens",
+          "skin-contracts.v1.json"
+        ),
+        path.join(
+          "app",
+          "src",
+          "main",
+          "design-tokens",
+          "icon-registry.v1.json"
+        ),
         path.join("app", "src", "test", "resources", "screen-catalog.json"),
         path.join(
           "app",
@@ -284,7 +296,11 @@ describe("Android design token overrides", () => {
           fs.readFileSync(path.join(tmpAndroidRoot, relPath), "utf8")
         );
         const expectedHash = computeSkinContractsHash(doc);
-        assert.equal(doc.contentHash, expectedHash, `contentHash mismatch for ${relPath}`);
+        assert.equal(
+          doc.contentHash,
+          expectedHash,
+          `contentHash mismatch for ${relPath}`
+        );
         assert.equal(
           doc.sourceContentHash,
           expectedHash,
@@ -306,7 +322,11 @@ describe("Android design token overrides", () => {
       }
 
       const okCheck = await checkAgainstAndroid(tmpAndroidRoot, REPO_ROOT);
-      assert.equal(okCheck.inSync, true, `Expected sync OK, got: ${okCheck.diffs.join("; ")}`);
+      assert.equal(
+        okCheck.inSync,
+        true,
+        `Expected sync OK, got: ${okCheck.diffs.join("; ")}`
+      );
 
       // Mutate navigation-taxonomy.v1.json and verify drift is detected
       const navPath = path.join(
@@ -326,7 +346,9 @@ describe("Android design token overrides", () => {
       assert.equal(driftCheck.inSync, false);
       assert.ok(
         driftCheck.diffs.some((d) => d.includes("navigation-taxonomy.v1.json")),
-        `Expected navigation-taxonomy drift, got: ${driftCheck.diffs.join("; ")}`
+        `Expected navigation-taxonomy drift, got: ${driftCheck.diffs.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpAndroidRoot, { recursive: true, force: true });
