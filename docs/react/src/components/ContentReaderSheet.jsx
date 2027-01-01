@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useThemeTokens } from "../context/ThemeContext.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import Icon from "./Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 export const CONTENT_READER_SHEETS = [
@@ -118,9 +119,11 @@ export default function ContentReaderSheet({
     CONTENT_READER_SHEETS[0].embeddedItems || []
   );
 
-  const sheet =
-    CONTENT_READER_SHEETS.find((s) => s.id === sheetId) ||
-    CONTENT_READER_SHEETS[0];
+  const activeIndex = Math.max(
+    0,
+    CONTENT_READER_SHEETS.findIndex((s) => s.id === sheetId)
+  );
+  const sheet = CONTENT_READER_SHEETS[activeIndex];
   const isNotecard = sheet.id === "notecard-viewer-sheet";
   const isEditingNotecard = isNotecard && notecardMode === "edit";
   const notecardDirty = notecardDraftBody !== notecardSavedBody;
@@ -238,201 +241,193 @@ export default function ContentReaderSheet({
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Content Reader Sheet variants"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "6px",
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.surf2,
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const item = CONTENT_READER_SHEETS[idx];
+          if (item) {
+            setSheetId(item.id);
+            setFeedback("");
+          }
         }}
       >
-        {CONTENT_READER_SHEETS.map((item) => {
-          const active = item.id === sheet.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setSheetId(item.id);
-                setFeedback("");
-              }}
-              style={{
-                minHeight: "44px",
-                padding: "0 10px",
-                border: "1px solid " + (active ? V.pri : V.outv),
-                borderRadius: V.rs,
-                background: active ? V.pri : V.surf,
-                color: active ? V.onpri : V.ink,
-                cursor: "pointer",
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 11px)",
-                  lineHeight: "1",
-                  family: t.font,
-                }),
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+        <TabList
+          aria-label="Content Reader Sheet variants"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
+            padding: "8px 16px",
+            borderBottom: "1px solid " + V.outv,
+            background: V.surf2,
+          }}
+        >
+          {CONTENT_READER_SHEETS.map((item, idx) => {
+            const active = item.id === sheet.id;
+            return (
+              <Tab
+                key={item.id}
+                as="button"
+                type="button"
+                index={idx}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 10px",
+                  border: "1px solid " + (active ? V.pri : V.outv),
+                  borderRadius: V.rs,
+                  background: active ? V.pri : V.surf,
+                  color: active ? V.onpri : V.ink,
+                  cursor: "pointer",
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-micro, 11px)",
+                    lineHeight: "1",
+                    family: t.font,
+                  }),
+                }}
+              >
+                {item.label}
+              </Tab>
+            );
+          })}
+        </TabList>
 
-      <div
-        style={{
-          padding: "8px 16px",
-          borderBottom: "1px solid " + V.outv,
-          background: V.bg,
-          color: V.ink2,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "8px",
-          ...createTypographyStyle({
-            weight: "500",
-            size: "var(--ktheme-font-size-micro, 11px)",
-            lineHeight: "1.3",
-            family: t.font,
-          }),
-        }}
-      >
-        <span>{sheet.meta}</span>
-        {isNotecard ? (
+        <TabPanel
+          index={activeIndex}
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            minHeight: 0,
+            overflow: "hidden",
+          }}
+        >
           <div
             style={{
+              padding: "8px 16px",
+              borderBottom: "1px solid " + V.outv,
+              background: V.bg,
+              color: V.ink2,
               display: "flex",
               alignItems: "center",
-              gap: "8px",
+              justifyContent: "space-between",
               flexWrap: "wrap",
+              gap: "8px",
+              ...createTypographyStyle({
+                weight: "500",
+                size: "var(--ktheme-font-size-micro, 11px)",
+                lineHeight: "1.3",
+                family: t.font,
+              }),
             }}
           >
-            <span
-              data-testid="notecard-draft-status"
-              style={{
-                padding: "4px 8px",
-                borderRadius: V.rs,
-                border: "1px solid " + (notecardDirty ? V.pri : V.outv),
-                background: notecardDirty ? V.priC : V.surf2,
-                color: notecardDirty ? V.onpriC : V.ink2,
-                ...createTypographyStyle({
-                  weight: "600",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.2",
-                  family: t.font,
-                }),
-              }}
-            >
-              {notecardDirty
-                ? "Unsaved changes"
-                : isEditingNotecard
-                  ? "Editing draft"
-                  : "Read-only"}
-            </span>
-            <div
-              role="group"
-              aria-label="Notecard mode"
-              style={{ display: "flex", gap: "6px" }}
-            >
-              <button
-                type="button"
-                aria-pressed={!isEditingNotecard}
-                onClick={() => {
-                  setNotecardMode("read");
-                  setFeedback("Switched to Read mode");
-                }}
+            <span>{sheet.meta}</span>
+            {isNotecard ? (
+              <div
                 style={{
-                  minHeight: "44px",
-                  minWidth: "44px",
-                  padding: "0 12px",
-                  border: "1px solid " + (!isEditingNotecard ? V.pri : V.outv),
-                  borderRadius: V.rs,
-                  background: !isEditingNotecard ? V.pri : V.surf2,
-                  color: !isEditingNotecard ? V.onpri : V.ink,
-                  cursor: "pointer",
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 11px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
                 }}
               >
-                READ
-              </button>
-              <button
-                type="button"
-                aria-pressed={isEditingNotecard}
-                onClick={() => {
-                  setNotecardMode("edit");
-                  setFeedback("Editing notecard");
-                }}
-                style={{
-                  minHeight: "44px",
-                  minWidth: "44px",
-                  padding: "0 12px",
-                  border: "1px solid " + (isEditingNotecard ? V.pri : V.outv),
-                  borderRadius: V.rs,
-                  background: isEditingNotecard ? V.pri : V.surf2,
-                  color: isEditingNotecard ? V.onpri : V.ink,
-                  cursor: "pointer",
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 11px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                }}
-              >
-                EDIT
-              </button>
-            </div>
+                <span
+                  data-testid="notecard-draft-status"
+                  style={{
+                    padding: "4px 8px",
+                    borderRadius: V.rs,
+                    border: "1px solid " + (notecardDirty ? V.pri : V.outv),
+                    background: notecardDirty ? V.priC : V.surf2,
+                    color: notecardDirty ? V.onpriC : V.ink2,
+                    ...createTypographyStyle({
+                      weight: "600",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.2",
+                      family: t.font,
+                    }),
+                  }}
+                >
+                  {notecardDirty
+                    ? "Unsaved changes"
+                    : isEditingNotecard
+                      ? "Editing draft"
+                      : "Read-only"}
+                </span>
+                <div
+                  role="group"
+                  aria-label="Notecard mode"
+                  style={{ display: "flex", gap: "6px" }}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!isEditingNotecard}
+                    onClick={() => {
+                      setNotecardMode("read");
+                      setFeedback("Switched to Read mode");
+                    }}
+                    style={{
+                      minHeight: "44px",
+                      minWidth: "44px",
+                      padding: "0 12px",
+                      border:
+                        "1px solid " + (!isEditingNotecard ? V.pri : V.outv),
+                      borderRadius: V.rs,
+                      background: !isEditingNotecard ? V.pri : V.surf2,
+                      color: !isEditingNotecard ? V.onpri : V.ink,
+                      cursor: "pointer",
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 11px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                    }}
+                  >
+                    READ
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={isEditingNotecard}
+                    onClick={() => {
+                      setNotecardMode("edit");
+                      setFeedback("Editing notecard");
+                    }}
+                    style={{
+                      minHeight: "44px",
+                      minWidth: "44px",
+                      padding: "0 12px",
+                      border:
+                        "1px solid " + (isEditingNotecard ? V.pri : V.outv),
+                      borderRadius: V.rs,
+                      background: isEditingNotecard ? V.pri : V.surf2,
+                      color: isEditingNotecard ? V.onpri : V.ink,
+                      cursor: "pointer",
+                      ...createTypographyStyle({
+                        weight: "600",
+                        size: "var(--ktheme-font-size-micro, 11px)",
+                        lineHeight: "1",
+                        family: t.font,
+                      }),
+                    }}
+                  >
+                    EDIT
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
-        ) : null}
-      </div>
 
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "16px",
-          background: V.bg,
-          color: V.ink,
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-          ...createTypographyStyle({
-            weight: "400",
-            size: largeText
-              ? "var(--ktheme-font-size-large, 16px)"
-              : "var(--ktheme-font-size-body, 13px)",
-            lineHeight: "1.6",
-            family: t.font,
-          }),
-        }}
-      >
-        {isEditingNotecard ? (
-          <textarea
-            aria-label="Notecard body editor"
-            value={notecardDraftBody}
-            onChange={(e) => setNotecardDraftBody(e.target.value)}
-            rows={6}
+          <div
             style={{
-              width: "100%",
-              minHeight: "140px",
-              padding: "12px",
-              boxSizing: "border-box",
-              background: V.surf,
+              flex: 1,
+              overflowY: "auto",
+              padding: "16px",
+              background: V.bg,
               color: V.ink,
-              border: "1px solid " + V.pri,
-              borderRadius: V.rs,
-              resize: "vertical",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
               ...createTypographyStyle({
                 weight: "400",
                 size: largeText
@@ -442,171 +437,203 @@ export default function ContentReaderSheet({
                 family: t.font,
               }),
             }}
-          />
-        ) : (
-          <div style={{ whiteSpace: "pre-wrap" }}>
-            {isNotecard ? notecardSavedBody : sheet.body}
-          </div>
-        )}
-
-        {isNotecard ? (
-          <div
-            role="region"
-            aria-label="Embedded items"
-            style={{
-              padding: "10px 12px",
-              border: "1px solid " + V.outv,
-              borderRadius: V.rs,
-              background: V.surf2,
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
-            }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "8px",
-                flexWrap: "wrap",
-              }}
-            >
-              <div
+            {isEditingNotecard ? (
+              <textarea
+                aria-label="Notecard body editor"
+                value={notecardDraftBody}
+                onChange={(e) => setNotecardDraftBody(e.target.value)}
+                rows={6}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
+                  width: "100%",
+                  minHeight: "140px",
+                  padding: "12px",
+                  boxSizing: "border-box",
+                  background: V.surf,
                   color: V.ink,
+                  border: "1px solid " + V.pri,
+                  borderRadius: V.rs,
+                  resize: "vertical",
                   ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-micro, 11px)",
-                    lineHeight: "1.2",
+                    weight: "400",
+                    size: largeText
+                      ? "var(--ktheme-font-size-large, 16px)"
+                      : "var(--ktheme-font-size-body, 13px)",
+                    lineHeight: "1.6",
                     family: t.font,
                   }),
                 }}
-              >
-                <Icon name="paperclip" size={14} style={{ color: V.pri }} />
-                <span>Embedded Items ({embeddedItems.length})</span>
+              />
+            ) : (
+              <div style={{ whiteSpace: "pre-wrap" }}>
+                {isNotecard ? notecardSavedBody : sheet.body}
               </div>
-              {isEditingNotecard ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextIndex = embeddedItems.length + 1;
-                    const added = {
-                      id: `emb-added-${nextIndex}`,
-                      name: `Sandbox Note Attachment ${nextIndex}`,
-                      type: "Object",
-                      icon: "box",
-                      perms: "Copy/Mod/Trans",
-                    };
-                    setEmbeddedItems((prev) => [...prev, added]);
-                    setFeedback(`Attached ${added.name}`);
-                  }}
-                  style={{
-                    minHeight: "44px",
-                    padding: "0 12px",
-                    border: "1px solid " + V.pri,
-                    borderRadius: V.rs,
-                    background: V.surf,
-                    color: V.pri,
-                    cursor: "pointer",
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-micro, 11px)",
-                      lineHeight: "1",
-                      family: t.font,
-                    }),
-                  }}
-                >
-                  ATTACH ITEM
-                </button>
-              ) : null}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "8px",
-              }}
-            >
-              {embeddedItems.map((item) => (
+            )}
+
+            {isNotecard ? (
+              <div
+                role="region"
+                aria-label="Embedded items"
+                style={{
+                  padding: "10px 12px",
+                  border: "1px solid " + V.outv,
+                  borderRadius: V.rs,
+                  background: V.surf2,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                }}
+              >
                 <div
-                  key={item.id}
                   style={{
-                    display: "inline-flex",
+                    display: "flex",
                     alignItems: "center",
-                    gap: "6px",
-                    border: "1px solid " + V.outv,
-                    borderRadius: V.rs,
-                    background: V.surf,
-                    padding: "2px 4px",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    flexWrap: "wrap",
                   }}
                 >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFeedback(
-                        `Opened embedded ${item.type.toLowerCase()}: ${
-                          item.name
-                        }`
-                      )
-                    }
+                  <div
                     style={{
-                      minHeight: "44px",
-                      padding: "0 10px",
-                      border: "none",
-                      background: "transparent",
-                      color: V.ink,
-                      display: "inline-flex",
+                      display: "flex",
                       alignItems: "center",
                       gap: "6px",
-                      cursor: "pointer",
+                      color: V.ink,
                       ...createTypographyStyle({
-                        weight: "600",
+                        weight: "700",
                         size: "var(--ktheme-font-size-micro, 11px)",
                         lineHeight: "1.2",
                         family: t.font,
                       }),
                     }}
                   >
-                    <Icon name={item.icon} size={14} style={{ color: V.pri }} />
-                    <span>{item.name}</span>
-                  </button>
+                    <Icon name="paperclip" size={14} style={{ color: V.pri }} />
+                    <span>Embedded Items ({embeddedItems.length})</span>
+                  </div>
                   {isEditingNotecard ? (
                     <button
                       type="button"
-                      aria-label={`Remove ${item.name}`}
                       onClick={() => {
-                        setEmbeddedItems((prev) =>
-                          prev.filter((entry) => entry.id !== item.id)
-                        );
-                        setFeedback(`Removed ${item.name}`);
+                        const nextIndex = embeddedItems.length + 1;
+                        const added = {
+                          id: `emb-added-${nextIndex}`,
+                          name: `Sandbox Note Attachment ${nextIndex}`,
+                          type: "Object",
+                          icon: "box",
+                          perms: "Copy/Mod/Trans",
+                        };
+                        setEmbeddedItems((prev) => [...prev, added]);
+                        setFeedback(`Attached ${added.name}`);
                       }}
                       style={{
                         minHeight: "44px",
-                        minWidth: "44px",
-                        padding: "0 8px",
-                        border: "none",
-                        borderLeft: "1px solid " + V.outv,
-                        background: "transparent",
-                        color: V.ink2,
+                        padding: "0 12px",
+                        border: "1px solid " + V.pri,
+                        borderRadius: V.rs,
+                        background: V.surf,
+                        color: V.pri,
                         cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 11px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
                       }}
                     >
-                      <Icon name="x" size={14} />
+                      ATTACH ITEM
                     </button>
                   ) : null}
                 </div>
-              ))}
-            </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                  }}
+                >
+                  {embeddedItems.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        border: "1px solid " + V.outv,
+                        borderRadius: V.rs,
+                        background: V.surf,
+                        padding: "2px 4px",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFeedback(
+                            `Opened embedded ${item.type.toLowerCase()}: ${
+                              item.name
+                            }`
+                          )
+                        }
+                        style={{
+                          minHeight: "44px",
+                          padding: "0 10px",
+                          border: "none",
+                          background: "transparent",
+                          color: V.ink,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          cursor: "pointer",
+                          ...createTypographyStyle({
+                            weight: "600",
+                            size: "var(--ktheme-font-size-micro, 11px)",
+                            lineHeight: "1.2",
+                            family: t.font,
+                          }),
+                        }}
+                      >
+                        <Icon
+                          name={item.icon}
+                          size={14}
+                          style={{ color: V.pri }}
+                        />
+                        <span>{item.name}</span>
+                      </button>
+                      {isEditingNotecard ? (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => {
+                            setEmbeddedItems((prev) =>
+                              prev.filter((entry) => entry.id !== item.id)
+                            );
+                            setFeedback(`Removed ${item.name}`);
+                          }}
+                          style={{
+                            minHeight: "44px",
+                            minWidth: "44px",
+                            padding: "0 8px",
+                            border: "none",
+                            borderLeft: "1px solid " + V.outv,
+                            background: "transparent",
+                            color: V.ink2,
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Icon name="x" size={14} />
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
-        ) : null}
-      </div>
+        </TabPanel>
+      </TabGroup>
 
       <div
         style={{
