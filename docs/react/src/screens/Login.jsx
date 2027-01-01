@@ -15,6 +15,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import { loginHeaderStyle } from "../theme/look.js";
 import StatusBanner from "../components/StatusBanner.jsx";
 import ToggleGroup, { ToggleButton } from "../components/ToggleGroup.jsx";
 import {
@@ -94,6 +95,7 @@ export default function Login() {
   const hasSavedAccounts = Boolean(
     state.storedAccounts && state.storedAccounts.length > 0
   );
+  const loginHeader = loginHeaderStyle(LK?.loginHeaderStyle, V, LK);
   const loginErrorId = "login-error-banner";
 
   const handleConnect = () => {
@@ -116,31 +118,17 @@ export default function Login() {
 
   return (
     <ScreenContainer padding={0} gap={0} style={{ position: "relative" }}>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 0,
-          height: "120px",
-          background:
-            "repeating-linear-gradient(135deg," +
-            V.surf2 +
-            " 0 12px," +
-            V.surf +
-            " 12px 24px)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 0,
-          height: "160px",
-          background: "linear-gradient(180deg,transparent 0%," + V.bg + " 88%)",
-        }}
-      />
+      {!loginHeader.hidden ? (
+        <div
+          aria-hidden="true"
+          data-testid="login-header-chrome"
+          data-login-header-style={loginHeader.styleName}
+          style={loginHeader.containerStyle}
+        />
+      ) : null}
+      {!loginHeader.hidden && loginHeader.fadeStyle ? (
+        <div aria-hidden="true" style={loginHeader.fadeStyle} />
+      ) : null}
 
       <div
         style={{

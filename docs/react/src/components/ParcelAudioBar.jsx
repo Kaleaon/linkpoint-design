@@ -9,6 +9,7 @@ import {
 } from "../hooks/useAppState.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
+import FormInput from "./FormInput.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { shouldShowParcelAudioBar } from "../theme/declutterContracts.js";
 
@@ -506,7 +507,7 @@ export default function ParcelAudioBar({
             borderTop: "1px solid " + V.outv,
           }}
         >
-          <input
+          <FormInput
             type="range"
             min={0}
             max={100}
@@ -520,8 +521,6 @@ export default function ParcelAudioBar({
             data-testid="parcel-audio-volume-slider"
             style={{
               flex: 1,
-              accentColor: V.pri,
-              cursor: "pointer",
               margin: 0,
             }}
           />

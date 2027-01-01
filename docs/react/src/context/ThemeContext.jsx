@@ -174,6 +174,30 @@ export function ThemeProvider({ children }) {
       } else {
         rootEl.removeAttribute("data-head-look");
       }
+      if (tokens.LK?.sliderTrackStyle) {
+        rootEl.setAttribute(
+          "data-slider-track-style",
+          tokens.LK.sliderTrackStyle
+        );
+      } else {
+        rootEl.removeAttribute("data-slider-track-style");
+      }
+      if (tokens.LK?.loginHeaderStyle) {
+        rootEl.setAttribute(
+          "data-login-header-style",
+          tokens.LK.loginHeaderStyle
+        );
+      } else {
+        rootEl.removeAttribute("data-login-header-style");
+      }
+      if (tokens.LK?.previewCardChrome) {
+        rootEl.setAttribute(
+          "data-preview-card-chrome",
+          tokens.LK.previewCardChrome
+        );
+      } else {
+        rootEl.removeAttribute("data-preview-card-chrome");
+      }
       if (state.toggles?.largeType) {
         rootEl.setAttribute("data-large-type", "true");
       } else {
