@@ -358,12 +358,12 @@ export default function GridConsole() {
               <div
                 key={i}
                 style={{
-                  ...createTypographyStyle(
-                    400,
-                    "var(--ktheme-font-size-xs)",
-                    1.5,
-                    "var(--ktheme-font, system-ui, sans-serif)"
-                  ),
+                  ...createTypographyStyle({
+                    weight: 400,
+                    size: "var(--ktheme-font-size-small, 12px)",
+                    lineHeight: 1.5,
+                    family: "var(--ktheme-font, system-ui, sans-serif)",
+                  }),
                   color: col,
                   display: "flex",
                   flexWrap: "wrap",

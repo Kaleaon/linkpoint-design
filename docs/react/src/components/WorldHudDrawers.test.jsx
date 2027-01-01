@@ -33,13 +33,21 @@ const mockTheme = {
     err: "#ff5566",
     rs: "4px",
     rl: "8px",
+    z: {
+      overlay: 100,
+      modal: 500,
+    },
   },
   t: { font: "sans-serif", dfont: "monospace" },
 };
 
 function renderWithTheme(ui) {
   return render(
-    <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+    <div id="app-root">
+      <FocusStackProvider>
+        <ThemeContext.Provider value={mockTheme}>{ui}</ThemeContext.Provider>
+      </FocusStackProvider>
+    </div>
   );
 }
 
@@ -80,14 +88,18 @@ describe("WorldToolsMenu", () => {
 
     // Enabling Developer Mode reveals the Diagnostics category
     rerender(
-      <ThemeContext.Provider value={mockTheme}>
-        <WorldToolsMenu
-          activeDrawer="Phototools"
-          onSelectTool={onSelectTool}
-          onTeleport={onTeleport}
-          developerMode={true}
-        />
-      </ThemeContext.Provider>
+      <div id="app-root">
+        <FocusStackProvider>
+          <ThemeContext.Provider value={mockTheme}>
+            <WorldToolsMenu
+              activeDrawer="Phototools"
+              onSelectTool={onSelectTool}
+              onTeleport={onTeleport}
+              developerMode={true}
+            />
+          </ThemeContext.Provider>
+        </FocusStackProvider>
+      </div>
     );
     expect(screen.getByTestId("tools-category-diagnostics")).toBeTruthy();
 
@@ -135,6 +147,38 @@ describe("WorldToolsMenu", () => {
       expect.objectContaining({ region: "Heliotrope" })
     );
   });
+
+  it("portals through AccessibleDialogPortal at V.z.modal (500), traps focus, and dismisses sub-panel before closing on Escape", () => {
+    const onClose = vi.fn();
+    renderWithTheme(<WorldToolsMenu onClose={onClose} />);
+
+    const modalRoot = document.getElementById("modal-root");
+    const backdrop = screen.getByTestId("world-tools-menu-backdrop");
+    const dialog = screen.getByRole("dialog", { name: "World Tools Menu" });
+    expect(modalRoot.contains(backdrop)).toBe(true);
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(backdrop.style.zIndex).toBe("500");
+    expect(modalRoot.querySelector('[data-sentinel="start"]')).toBeTruthy();
+    expect(modalRoot.querySelector('[data-sentinel="end"]')).toBeTruthy();
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      true
+    );
+
+    // Enter Teleport History sub-panel; first Escape returns to main tools view
+    fireEvent.click(
+      screen.getByTestId("tools-accordion-toggle-navigation_world")
+    );
+    fireEvent.click(screen.getByTestId("tool-teleport-history"));
+    expect(screen.getByTestId("tools-teleport-history-panel")).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("tools-teleport-history-panel")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Second Escape closes the dialog
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("WornHudPanel", () => {
@@ -164,18 +208,52 @@ describe("WornHudPanel", () => {
 
     expect(visToggle.getAttribute("role")).toBe("switch");
     expect(visToggle.getAttribute("aria-checked")).toBe("true");
-    expect(visToggle.style.minHeight).toBe("44px");
+    expect(visToggle.getAttribute("aria-label")).toBe(
+      "Toggle visibility for Vista AO"
+    );
+    expect(visToggle.classList.contains("form-switch")).toBe(true);
+    expect(visToggle.style.position).toBe("relative");
+    expect(visToggle.style.width).toBe("42px");
+    expect(visToggle.style.height).toBe("24px");
     expect(adjustBtn.style.minHeight).toBe("44px");
     expect(detachBtn.style.minHeight).toBe("44px");
 
     fireEvent.click(visToggle);
     expect(onToggleVisibility).toHaveBeenCalledWith("ao");
 
+    fireEvent.keyDown(visToggle, { key: " " });
+    fireEvent.keyDown(visToggle, { key: "Enter" });
+    expect(onToggleVisibility).toHaveBeenCalledTimes(3);
+
     fireEvent.click(adjustBtn);
     expect(onAdjust).toHaveBeenCalledWith(sampleHuds[0]);
 
     fireEvent.click(detachBtn);
     expect(onDetach).toHaveBeenCalledWith(sampleHuds[0]);
+  });
+
+  it("portals through AccessibleDialogPortal at V.z.modal (500), marks background inert, and closes on Escape", () => {
+    const onClose = vi.fn();
+    renderWithTheme(
+      <WornHudPanel
+        huds={sampleHuds}
+        hudOn={{ ao: true, meter: false }}
+        onClose={onClose}
+      />
+    );
+
+    const modalRoot = document.getElementById("modal-root");
+    const backdrop = screen.getByTestId("worn-hud-panel-backdrop");
+    const dialog = screen.getByRole("dialog", { name: "Worn HUDs" });
+    expect(modalRoot.contains(backdrop)).toBe(true);
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(backdrop.style.zIndex).toBe("500");
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      true
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -490,4 +568,64 @@ describe("WorldHudDrawerShell & all 5 World HUD drawers", () => {
       expect(document.activeElement).toBe(trigger);
     }
   );
+
+  it("portals non-modally at V.z.overlay (100) with Escape close and supports inline preview mode", () => {
+    const onClose = vi.fn();
+    const { unmount } = renderWithTheme(<PhototoolsDrawer onClose={onClose} />);
+
+    const modalRoot = document.getElementById("modal-root");
+    const portalLayer = screen.getByTestId("hud-drawer-portal-Phototools");
+    expect(modalRoot.contains(portalLayer)).toBe(true);
+    expect(portalLayer.style.zIndex).toBe("100");
+    expect(portalLayer.style.pointerEvents).toBe("none");
+    expect(document.getElementById("app-root").hasAttribute("inert")).toBe(
+      false
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+
+    // Inline mode renders directly inside container without portaling
+    const { container } = renderWithTheme(
+      <PhototoolsDrawer inline={true} onClose={onClose} />
+    );
+    const inlineShell = screen.getByTestId("hud-drawer-Phototools");
+    expect(container.contains(inlineShell)).toBe(true);
+    expect(screen.queryByTestId("hud-drawer-portal-Phototools")).toBeNull();
+    expect(inlineShell.style.zIndex).toBe("100");
+  });
+
+  it("PoserDrawer keeps Quick Presets and Reset visible and collapses secondary sections with active-override badges", () => {
+    const onAction = vi.fn();
+    renderWithTheme(<PoserDrawer onAction={onAction} />);
+
+    expect(screen.getByLabelText("Pose Stand")).toBeTruthy();
+    expect(screen.getByLabelText("Reset Avatar Pose")).toBeTruthy();
+
+    for (const id of [
+      "publish_capture",
+      "timeline",
+      "spatial_alignment",
+      "group_presets",
+    ]) {
+      const toggle = screen.getByTestId(`poser-accordion-toggle-${id}`);
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.style.minHeight).toBe("44px");
+      expect(screen.queryByTestId(`poser-accordion-active-${id}`)).toBeNull();
+    }
+
+    const spatialToggle = screen.getByTestId(
+      "poser-accordion-toggle-spatial_alignment"
+    );
+    fireEvent.click(spatialToggle);
+    fireEvent.click(screen.getByTestId("poser-spatial-nudge-right"));
+    expect(onAction).toHaveBeenCalledWith("Spatial X offset: 0.1m");
+
+    fireEvent.click(spatialToggle);
+    expect(spatialToggle.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen.getByTestId("poser-accordion-active-spatial_alignment")
+    ).toBeTruthy();
+  });
 });

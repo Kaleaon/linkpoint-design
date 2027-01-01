@@ -27,6 +27,10 @@ function TestWrapper({ children }) {
       sec: "#ff00ff",
       sec2: "#880088",
       touchTargetMinDesktop: "24px",
+      z: {
+        overlay: 100,
+        modal: 500,
+      },
     },
     t: { font: "sans-serif", dfont: "monospace" },
     ink: (bg, candidates) => (candidates && candidates[0]) || "#000000",
@@ -457,5 +461,46 @@ describe("World3D - Opt-in Collapsible CAM/GFX Strip", () => {
     expect(screen.queryByTestId("target-picker-sheet")).toBeNull();
     expect(appRoot.hasAttribute("inert")).toBe(false);
     expect(document.activeElement).toBe(targetTrigger);
+  });
+
+  it("portals targetPicker and stacks modal Escape above an open WorldHudDrawerShell", () => {
+    render(
+      <TestWrapper>
+        <World3D />
+      </TestWrapper>
+    );
+
+    const modalRoot = document.getElementById("modal-root");
+    const appRoot = document.getElementById("app-root");
+
+    // 1. Open Phototools drawer (non-modal portal at V.z.overlay = 100)
+    fireEvent.click(screen.getByTestId("world-tools-trigger"));
+    fireEvent.click(screen.getByTestId("tool-phototools"));
+    const drawerPortal = screen.getByTestId("hud-drawer-portal-Phototools");
+    expect(modalRoot.contains(drawerPortal)).toBe(true);
+    expect(drawerPortal.style.zIndex).toBe("100");
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+
+    // 2. Open targetPicker modal over the open Phototools drawer
+    const targetTrigger = screen.getByLabelText("Open target picker");
+    targetTrigger.focus();
+    fireEvent.click(targetTrigger);
+
+    const targetBackdrop = screen.getByTestId("target-picker-backdrop");
+    expect(modalRoot.contains(targetBackdrop)).toBe(true);
+    expect(targetBackdrop.style.zIndex).toBe("500");
+    expect(screen.getByRole("dialog", { name: "Pick a target" })).toBeTruthy();
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+
+    // First Escape closes ONLY the topmost targetPicker modal and restores focus to trigger
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("target-picker-backdrop")).toBeNull();
+    expect(screen.getByTestId("hud-drawer-Phototools")).toBeTruthy();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(targetTrigger);
+
+    // Second Escape closes the Phototools drawer
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("hud-drawer-Phototools")).toBeNull();
   });
 });

@@ -7,6 +7,10 @@ import SurfacePanel from "./SurfacePanel.jsx";
 import ActionButton from "./ActionButton.jsx";
 import AccordionSection from "./AccordionSection.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
+import {
+  getPoserDrawerDefaultCollapsedSections,
+  isPoserSectionDefaultExpanded,
+} from "../theme/declutterContracts.js";
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -19,6 +23,10 @@ const FALLBACK_V = {
   ink2: "var(--ktheme-ink2)",
   rs: "4px",
   rl: "8px",
+  z: {
+    overlay: 100,
+    modal: 500,
+  },
 };
 
 /**
@@ -231,6 +239,7 @@ export function HudDrawerSection({
  */
 export function WorldHudDrawerShell({
   isOpen = true,
+  inline = false,
   drawerId,
   title,
   subtitle,
@@ -242,7 +251,11 @@ export function WorldHudDrawerShell({
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
-  const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
+  const V = {
+    ...FALLBACK_V,
+    ...(ctx?.V || {}),
+    z: { ...FALLBACK_V.z, ...(ctx?.V?.z || {}) },
+  };
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
     dfont: "var(--ktheme-display-font, monospace)",
@@ -250,6 +263,147 @@ export function WorldHudDrawerShell({
 
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const bodyId = `hud-drawer-body-${drawerId}`;
+  const overlayZ = V.z?.overlay ?? 100;
+
+  const panel = (
+    <SurfacePanel
+      data-testid={`hud-drawer-${drawerId}`}
+      data-drawer-shell="true"
+      data-collapsed={collapsed ? "true" : "false"}
+      role={inline ? "region" : undefined}
+      aria-label={inline ? `${title} Drawer` : undefined}
+      pad="0"
+      accent={V.pri}
+      style={{
+        pointerEvents: "auto",
+        width: "100%",
+        maxWidth: "100%",
+        position: inline ? "relative" : undefined,
+        zIndex: inline ? overlayZ : undefined,
+        borderRadius: V.rl || "8px",
+        maxHeight: collapsed
+          ? WORLD_HUD_DRAWER_CONTRACT.headerHeight
+          : WORLD_HUD_DRAWER_CONTRACT.viewportHeightCap,
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
+    >
+      {/* Standardized Drawer Header */}
+      <div
+        data-testid={`hud-drawer-header-${drawerId}`}
+        style={{
+          minHeight: WORLD_HUD_DRAWER_CONTRACT.headerHeight,
+          padding: "2px 8px 2px 12px",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          borderBottom: collapsed ? "none" : "1px solid " + V.outv,
+          background: V.surf2,
+          flex: "none",
+        }}
+      >
+        <Icon name={icon} size={17} style={{ color: V.pri }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-small, 12px)",
+                lineHeight: "1.2",
+                family: t.dfont,
+              }),
+              letterSpacing: ".14em",
+              color: V.pri,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {title}
+          </div>
+          {subtitle ? (
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.2",
+                  family: t.font,
+                }),
+                color: V.ink2,
+              }}
+            >
+              {subtitle}
+            </div>
+          ) : null}
+        </div>
+        <KInteractive
+          as="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+          aria-controls={bodyId}
+          data-testid={`hud-drawer-collapse-${drawerId}`}
+          label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+          style={{
+            minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+            minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: V.rs,
+            background: "transparent",
+            border: "1px solid " + V.outv,
+            color: V.ink,
+            cursor: "pointer",
+          }}
+        >
+          <Icon name={collapsed ? "chevron-up" : "chevron-down"} size={16} />
+        </KInteractive>
+        <KInteractive
+          as="button"
+          onClick={onClose}
+          data-testid={`hud-drawer-close-${drawerId}`}
+          label={`Close ${title}`}
+          style={{
+            minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+            minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: V.rs,
+            background: "transparent",
+            border: "1px solid " + V.outv,
+            color: V.ink,
+            cursor: "pointer",
+          }}
+        >
+          <Icon name="x" size={16} />
+        </KInteractive>
+      </div>
+
+      {/* Scrollable Body with Standardized Section Spacing */}
+      {!collapsed ? (
+        <div
+          id={bodyId}
+          data-testid={`hud-drawer-body-${drawerId}`}
+          style={{
+            padding: WORLD_HUD_DRAWER_CONTRACT.bodyPadding,
+            display: "flex",
+            flexDirection: "column",
+            gap: WORLD_HUD_DRAWER_CONTRACT.sectionGap,
+            overflowY: "auto",
+          }}
+        >
+          {children}
+        </div>
+      ) : null}
+    </SurfacePanel>
+  );
+
+  if (inline) {
+    return isOpen ? panel : null;
+  }
 
   return (
     <AccessibleDialogPortal
@@ -261,10 +415,11 @@ export function WorldHudDrawerShell({
       ariaLabel={`${title} Drawer`}
     >
       <div
+        data-testid={`hud-drawer-portal-${drawerId}`}
         style={{
           position: "fixed",
           inset: 0,
-          zIndex: 960,
+          zIndex: overlayZ,
           pointerEvents: "none",
           display: "flex",
           alignItems: "flex-end",
@@ -272,137 +427,7 @@ export function WorldHudDrawerShell({
           padding: "8px",
         }}
       >
-        <SurfacePanel
-          data-testid={`hud-drawer-${drawerId}`}
-          data-drawer-shell="true"
-          data-collapsed={collapsed ? "true" : "false"}
-          pad="0"
-          accent={V.pri}
-          style={{
-            pointerEvents: "auto",
-            width: "100%",
-            borderRadius: V.rl || "8px",
-            maxHeight: collapsed
-              ? WORLD_HUD_DRAWER_CONTRACT.headerHeight
-              : WORLD_HUD_DRAWER_CONTRACT.viewportHeightCap,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-          }}
-        >
-          {/* Standardized Drawer Header */}
-          <div
-            data-testid={`hud-drawer-header-${drawerId}`}
-            style={{
-              minHeight: WORLD_HUD_DRAWER_CONTRACT.headerHeight,
-              padding: "2px 8px 2px 12px",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              borderBottom: collapsed ? "none" : "1px solid " + V.outv,
-              background: V.surf2,
-              flex: "none",
-            }}
-          >
-            <Icon name={icon} size={17} style={{ color: V.pri }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "700",
-                    size: "var(--ktheme-font-size-small, 12px)",
-                    lineHeight: "1.2",
-                    family: t.dfont,
-                  }),
-                  letterSpacing: ".14em",
-                  color: V.pri,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {title}
-              </div>
-              {subtitle ? (
-                <div
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "400",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1.2",
-                      family: t.font,
-                    }),
-                    color: V.ink2,
-                  }}
-                >
-                  {subtitle}
-                </div>
-              ) : null}
-            </div>
-            <KInteractive
-              as="button"
-              onClick={() => setCollapsed((c) => !c)}
-              aria-expanded={!collapsed}
-              aria-controls={bodyId}
-              data-testid={`hud-drawer-collapse-${drawerId}`}
-              label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
-              style={{
-                minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-                minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: V.rs,
-                background: "transparent",
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                cursor: "pointer",
-              }}
-            >
-              <Icon
-                name={collapsed ? "chevron-up" : "chevron-down"}
-                size={16}
-              />
-            </KInteractive>
-            <KInteractive
-              as="button"
-              onClick={onClose}
-              data-testid={`hud-drawer-close-${drawerId}`}
-              label={`Close ${title}`}
-              style={{
-                minWidth: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-                minHeight: WORLD_HUD_DRAWER_CONTRACT.minTouchTarget,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: V.rs,
-                background: "transparent",
-                border: "1px solid " + V.outv,
-                color: V.ink,
-                cursor: "pointer",
-              }}
-            >
-              <Icon name="x" size={16} />
-            </KInteractive>
-          </div>
-
-          {/* Scrollable Body with Standardized Section Spacing */}
-          {!collapsed ? (
-            <div
-              id={bodyId}
-              data-testid={`hud-drawer-body-${drawerId}`}
-              style={{
-                padding: WORLD_HUD_DRAWER_CONTRACT.bodyPadding,
-                display: "flex",
-                flexDirection: "column",
-                gap: WORLD_HUD_DRAWER_CONTRACT.sectionGap,
-                overflowY: "auto",
-              }}
-            >
-              {children}
-            </div>
-          ) : null}
-        </SurfacePanel>
+        {panel}
       </div>
     </AccessibleDialogPortal>
   );
@@ -421,6 +446,8 @@ export const QUICK_PREFS_SECONDARY_SECTIONS = [
 ];
 
 export function QuickPrefsDrawer({
+  isOpen = true,
+  inline = false,
   prefs = {
     draw: "96 m",
     quality: "Balanced",
@@ -448,6 +475,8 @@ export function QuickPrefsDrawer({
 }) {
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="QuickPrefs"
       title="QUICK PREFS"
       subtitle="Routines, Essentials & Collapsible Controls"
@@ -743,7 +772,12 @@ export function QuickPrefsDrawer({
   );
 }
 
-export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
+export function PlacesDrawer({
+  isOpen = true,
+  inline = false,
+  onTeleport = () => {},
+  onClose = () => {},
+}) {
   const [tab, setTab] = useState("Landmarks");
   const items =
     tab === "Landmarks"
@@ -758,6 +792,8 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="Places"
       title="PLACES"
       subtitle="Landmarks & Teleport"
@@ -800,7 +836,12 @@ export function PlacesDrawer({ onTeleport = () => {}, onClose = () => {} }) {
   );
 }
 
-export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
+export function PhototoolsDrawer({
+  isOpen = true,
+  inline = false,
+  onAction = () => {},
+  onClose = () => {},
+}) {
   const [sky, setSky] = useState("Sunset");
   const [dof, setDof] = useState(false);
   const [weather, setWeather] = useState("Clear");
@@ -810,6 +851,8 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="Phototools"
       title="PHOTOTOOLS"
       subtitle="Environment & Lens"
@@ -949,22 +992,43 @@ export function PhototoolsDrawer({ onAction = () => {}, onClose = () => {} }) {
   );
 }
 
-export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
+export const POSER_SECONDARY_SECTIONS =
+  getPoserDrawerDefaultCollapsedSections();
+
+export function PoserDrawer({
+  isOpen = true,
+  inline = false,
+  onAction = () => {},
+  onClose = () => {},
+}) {
   const [pose, setPose] = useState("Stand");
+  const [keyframes, setKeyframes] = useState(1);
+  const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const [timelineLoop, setTimelineLoop] = useState(false);
+  const [spatialOffsetX, setSpatialOffsetX] = useState(0);
+  const [groupPreset, setGroupPreset] = useState(null);
+
+  const hasActivePoseBones = pose !== "Stand" || keyframes > 1;
+  const hasTimelineOverride = keyframes > 1 || timelinePlaying;
+  const hasSpatialOverride = spatialOffsetX !== 0;
+  const hasGroupPresetOverride = groupPreset !== null;
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="Poser"
       title="POSER"
       subtitle="Avatar Joint & Pose Controls"
       icon="accessibility"
       onClose={onClose}
     >
-      <HudDrawerSection title="Pose Presets">
+      <HudDrawerSection title="Quick Presets">
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           {["Stand", "Portrait", "Sit", "Heroic"].map((preset) => (
             <ActionButton
               key={preset}
+              data-testid={`poser-preset-${preset.toLowerCase()}`}
               variant={pose === preset ? "primary" : "default"}
               label={`Pose ${preset}`}
               onClick={() => {
@@ -981,9 +1045,15 @@ export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
       <HudDrawerSection title="Reset">
         <ActionButton
           fullWidth
+          data-testid="poser-reset-pose"
           label="Reset Avatar Pose"
           onClick={() => {
             setPose("Stand");
+            setKeyframes(1);
+            setTimelinePlaying(false);
+            setTimelineLoop(false);
+            setSpatialOffsetX(0);
+            setGroupPreset(null);
             onAction("Avatar pose reset");
           }}
           style={{ minHeight: "44px" }}
@@ -992,17 +1062,198 @@ export function PoserDrawer({ onAction = () => {}, onClose = () => {} }) {
           <span>Reset Pose</span>
         </ActionButton>
       </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="publish_capture"
+        title="Publish & Capture"
+        icon="camera"
+        count={3}
+        defaultExpanded={isPoserSectionDefaultExpanded("publish_capture")}
+        hasActiveOverride={hasActivePoseBones}
+        testIdPrefix="poser-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            data-testid="poser-capture-pose"
+            label="Capture Pose"
+            onClick={() => {
+              setPose("Portrait");
+              onAction("Captured pose from camera");
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <Icon name="camera" size={15} />
+            <span>Capture Pose</span>
+          </ActionButton>
+          <ActionButton
+            data-testid="poser-publish-anim"
+            variant={hasActivePoseBones ? "primary" : "default"}
+            label="Publish Animation"
+            onClick={() => onAction("Opened Publish Animation dialog")}
+            style={{ minHeight: "44px" }}
+          >
+            <Icon name="upload" size={15} />
+            <span>Publish .anim</span>
+          </ActionButton>
+          <ActionButton
+            data-testid="poser-export-anim"
+            label="Export Animation"
+            onClick={() => onAction("Exported pose .anim")}
+            style={{ minHeight: "44px" }}
+          >
+            <Icon name="download" size={15} />
+            <span>Export .anim</span>
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="timeline"
+        title="Timeline"
+        icon="play"
+        count={3}
+        defaultExpanded={isPoserSectionDefaultExpanded("timeline")}
+        hasActiveOverride={hasTimelineOverride}
+        testIdPrefix="poser-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            data-testid="poser-timeline-play"
+            variant={timelinePlaying ? "primary" : "default"}
+            label={timelinePlaying ? "Pause Timeline" : "Play Timeline"}
+            onClick={() => {
+              const next = !timelinePlaying;
+              setTimelinePlaying(next);
+              onAction(next ? "Timeline playing" : "Timeline paused");
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <Icon name="play" size={15} />
+            <span>{timelinePlaying ? "Pause" : "Play"}</span>
+          </ActionButton>
+          <ActionButton
+            data-testid="poser-timeline-add-keyframe"
+            label="Add Keyframe"
+            onClick={() => {
+              const next = keyframes + 1;
+              setKeyframes(next);
+              onAction(`Added keyframe ${next}`);
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <span>+ Keyframe ({keyframes})</span>
+          </ActionButton>
+          <ActionButton
+            data-testid="poser-timeline-loop"
+            variant={timelineLoop ? "primary" : "default"}
+            label="Toggle Timeline Loop"
+            onClick={() => {
+              const next = !timelineLoop;
+              setTimelineLoop(next);
+              onAction(`Timeline loop ${next ? "enabled" : "disabled"}`);
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <span>Loop: {timelineLoop ? "ON" : "OFF"}</span>
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="spatial_alignment"
+        title="Spatial Alignment"
+        icon="move"
+        count={3}
+        defaultExpanded={isPoserSectionDefaultExpanded("spatial_alignment")}
+        hasActiveOverride={hasSpatialOverride}
+        testIdPrefix="poser-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          <ActionButton
+            data-testid="poser-spatial-nudge-left"
+            label="Nudge X -0.1m"
+            onClick={() => {
+              const next = Number((spatialOffsetX - 0.1).toFixed(1));
+              setSpatialOffsetX(next);
+              onAction(`Spatial X offset: ${next}m`);
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <span>X -0.1m</span>
+          </ActionButton>
+          <ActionButton
+            data-testid="poser-spatial-nudge-right"
+            label="Nudge X +0.1m"
+            onClick={() => {
+              const next = Number((spatialOffsetX + 0.1).toFixed(1));
+              setSpatialOffsetX(next);
+              onAction(`Spatial X offset: ${next}m`);
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <span>X +0.1m</span>
+          </ActionButton>
+          <ActionButton
+            data-testid="poser-spatial-reset"
+            label="Reset Spatial Offset"
+            onClick={() => {
+              setSpatialOffsetX(0);
+              onAction("Spatial offset reset");
+            }}
+            style={{ minHeight: "44px" }}
+          >
+            <span>Reset ({spatialOffsetX.toFixed(1)}m)</span>
+          </ActionButton>
+        </div>
+      </HudDrawerSection>
+      <HudDrawerSection
+        collapsible
+        id="group_presets"
+        title="Group Presets"
+        icon="users"
+        count={2}
+        defaultExpanded={isPoserSectionDefaultExpanded("group_presets")}
+        hasActiveOverride={hasGroupPresetOverride}
+        testIdPrefix="poser-accordion"
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+          {["Couple Portrait", "Trio Circle"].map((preset) => (
+            <ActionButton
+              key={preset}
+              data-testid={`poser-group-preset-${preset
+                .toLowerCase()
+                .replace(/\s+/g, "-")}`}
+              variant={groupPreset === preset ? "primary" : "default"}
+              label={`Group preset ${preset}`}
+              onClick={() => {
+                setGroupPreset(preset);
+                onAction(`Applied group preset: ${preset}`);
+              }}
+              style={{ minHeight: "44px" }}
+            >
+              {preset}
+            </ActionButton>
+          ))}
+        </div>
+      </HudDrawerSection>
     </WorldHudDrawerShell>
   );
 }
 
-export function WorldAoDrawer({ onAction = () => {}, onClose = () => {} }) {
+export function WorldAoDrawer({
+  isOpen = true,
+  inline = false,
+  onAction = () => {},
+  onClose = () => {},
+}) {
   const [aoEnabled, setAoEnabled] = useState(true);
   const [sitOverride, setSitOverride] = useState(true);
   const [activeSet, setActiveSet] = useState("Casual Bento");
 
   return (
     <WorldHudDrawerShell
+      isOpen={isOpen}
+      inline={inline}
       drawerId="WorldAo"
       title="WORLD AO"
       subtitle="Animation Overrider"

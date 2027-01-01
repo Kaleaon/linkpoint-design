@@ -31,6 +31,10 @@ const FALLBACK_V = {
   ink2: "var(--ktheme-ink2)",
   rs: "4px",
   rl: "8px",
+  z: {
+    overlay: 100,
+    modal: 500,
+  },
 };
 
 /**
@@ -171,7 +175,11 @@ export default function WorldToolsMenu({
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
-  const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
+  const V = {
+    ...FALLBACK_V,
+    ...(ctx?.V || {}),
+    z: { ...FALLBACK_V.z, ...(ctx?.V?.z || {}) },
+  };
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
     dfont: "var(--ktheme-display-font, monospace)",
@@ -254,7 +262,7 @@ export default function WorldToolsMenu({
           position: "fixed",
           inset: 0,
           background: "rgba(0,0,0,.55)",
-          zIndex: 999,
+          zIndex: V.z?.modal ?? 500,
         }}
       >
         <SurfacePanel

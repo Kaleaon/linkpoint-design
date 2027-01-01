@@ -25,6 +25,10 @@ const FALLBACK_V = {
   warn: "var(--ktheme-warn)",
   rs: "4px",
   rl: "8px",
+  z: {
+    overlay: 100,
+    modal: 500,
+  },
 };
 
 export const MAX_PRIMARY_ACTIONS = 6;
@@ -192,7 +196,11 @@ export default function WorldActionSheet({
   const tokensCtx = useContext(ThemeTokensContext);
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
-  const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
+  const V = {
+    ...FALLBACK_V,
+    ...(ctx?.V || {}),
+    z: { ...FALLBACK_V.z, ...(ctx?.V?.z || {}) },
+  };
   const t = ctx?.t || {
     font: "var(--ktheme-font, system-ui, sans-serif)",
     dfont: "var(--ktheme-display-font, monospace)",
@@ -288,7 +296,7 @@ export default function WorldActionSheet({
           position: "fixed",
           inset: 0,
           background: "rgba(0,0,0,.55)",
-          zIndex: 999,
+          zIndex: V.z?.modal ?? 500,
         }}
       >
         <SurfacePanel
@@ -447,7 +455,7 @@ export default function WorldActionSheet({
                 style={{
                   position: "fixed",
                   inset: 0,
-                  zIndex: 1010,
+                  zIndex: V.z?.modal ?? 500,
                   background: "rgba(0,0,0,.55)",
                   display: "flex",
                   alignItems: "center",

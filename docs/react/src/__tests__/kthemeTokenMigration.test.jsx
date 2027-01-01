@@ -1,16 +1,22 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, act, cleanup } from "@testing-library/react";
+import { render, act, cleanup, fireEvent } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { flushCssVariables } from "@ktheme/react";
-import { AppProvider, useApp } from "../context/AppContext.jsx";
+import { AppContext, AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
 import CrystalLoader from "../components/CrystalLoader.jsx";
 import ElevationBadge from "../components/ElevationBadge.jsx";
 import { GlobalErrorBoundary } from "../components/StateBlock.jsx";
-import { computeThemeTokens } from "../theme/computeTheme.js";
+import Settings from "../screens/Settings.jsx";
+import GridConsole from "../screens/GridConsole.jsx";
+import Inventory from "../screens/Inventory.jsx";
+import {
+  computeThemeTokens,
+  createTypographyStyle,
+} from "../theme/computeTheme.js";
 import { PALETTES } from "../theme/palettes.js";
 import { ratio } from "../theme/color.js";
 
@@ -341,6 +347,7 @@ describe("Canonical --ktheme-* token migration & contrast regression suite", () 
       "docs/react/src/components/VoiceChatBar.jsx",
       "docs/react/src/components/BlockKeypad.jsx",
       "docs/react/src/screens/GridConsole.jsx",
+      "docs/react/src/screens/Inventory.jsx",
       "docs/react/src/screens/OfflineGrid.jsx",
       "docs/react/src/screens/Profile.jsx",
       "docs/react/src/screens/Settings.jsx",
@@ -396,7 +403,7 @@ describe("Canonical --ktheme-* token migration & contrast regression suite", () 
       expect(rgbaError.status).not.toBe(0);
       expect(rgbaError.stdout).toContain("rgba(56, 189, 248, 0.15)");
 
-      // Fixture 3: benign neutral black drop shadow and explicit ktheme-ignore opt-out pass
+      // Fixture 3: benign neutral black drop shadow, canonical typography call, and explicit ktheme-ignore opt-out pass
       const goodFile = path.join(tmpDir, "Good.jsx");
       fs.writeFileSync(
         goodFile,
@@ -404,6 +411,8 @@ describe("Canonical --ktheme-* token migration & contrast regression suite", () 
           'export const a = { boxShadow: "0 1px 2px rgba(0,0,0,0.4)" };',
           'export const b = { background: "rgba(56, 189, 248, 0.15)" }; // ktheme-ignore',
           'export const c = { color: "var(--ktheme-sec2, #38bdf8)" };',
+          'export const d = createTypographyStyle({ weight: 600, size: "var(--ktheme-font-size-small, 12px)", lineHeight: 1.3 });',
+          "export const e = createTypographyStyle();",
         ].join("\n") + "\n"
       );
       expect(() =>
@@ -412,8 +421,245 @@ describe("Canonical --ktheme-* token migration & contrast regression suite", () 
           stdio: "pipe",
         })
       ).not.toThrow();
+
+      // Fixture 4: undefined --ktheme-font-size-{2xs,xs,sm} tokens must be rejected
+      for (const badToken of [
+        "--ktheme-font-size-2xs",
+        "--ktheme-font-size-xs",
+        "--ktheme-font-size-sm",
+      ]) {
+        const badFontVarFile = path.join(
+          tmpDir,
+          `Bad_${badToken.replace(/[^a-z0-9]/gi, "_")}.jsx`
+        );
+        fs.writeFileSync(
+          badFontVarFile,
+          `export const s = { fontSize: "var(${badToken})" };\n`
+        );
+        let fontVarError = null;
+        try {
+          execFileSync("python3", [lintScript, badFontVarFile], {
+            encoding: "utf8",
+            stdio: "pipe",
+          });
+        } catch (err) {
+          fontVarError = err;
+        }
+        expect(fontVarError).not.toBeNull();
+        expect(fontVarError.status).not.toBe(0);
+        expect(fontVarError.stdout).toContain(badToken);
+      }
+
+      // Fixture 5: positional and non-object createTypographyStyle(...) calls must be rejected
+      const badPositionalFile = path.join(tmpDir, "BadPositional.jsx");
+      fs.writeFileSync(
+        badPositionalFile,
+        [
+          'export const a = createTypographyStyle(600, "var(--ktheme-font-size-small, 12px)");',
+          "export const b = createTypographyStyle(",
+          "  400,",
+          '  "var(--ktheme-font-size-micro, 10px)",',
+          "  1.5",
+          ");",
+          "export const c = createTypographyStyle(500);",
+        ].join("\n") + "\n"
+      );
+      let posError = null;
+      try {
+        execFileSync("python3", [lintScript, badPositionalFile], {
+          encoding: "utf8",
+          stdio: "pipe",
+        });
+      } catch (err) {
+        posError = err;
+      }
+      expect(posError).not.toBeNull();
+      expect(posError.status).not.toBe(0);
+      expect(posError.stdout).toContain("createTypographyStyle");
+      expect(posError.stdout).toContain("Found 3 style violation(s)");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("createTypographyStyle throws loudly on positional or non-object arguments and succeeds on options objects", () => {
+    expect(() =>
+      createTypographyStyle(600, "var(--ktheme-font-size-small)")
+    ).toThrow(TypeError);
+    expect(() => createTypographyStyle(600)).toThrow(TypeError);
+    expect(() => createTypographyStyle("small")).toThrow(TypeError);
+    expect(() => createTypographyStyle(null)).toThrow(TypeError);
+    expect(() => createTypographyStyle(["600"])).toThrow(TypeError);
+    expect(() =>
+      createTypographyStyle(
+        { size: "var(--ktheme-font-size-small, 12px)" },
+        "extra"
+      )
+    ).toThrow(TypeError);
+
+    expect(createTypographyStyle()).toMatchObject({
+      lineHeight: "1",
+    });
+    expect(
+      createTypographyStyle({
+        weight: 600,
+        size: "var(--ktheme-font-size-small, 12px)",
+        lineHeight: 1.3,
+      })
+    ).toMatchObject({
+      fontSize: "var(--ktheme-font-size-small, 12px)",
+      fontWeight: "600",
+      lineHeight: "1.3",
+    });
+  });
+
+  it("scales Settings save-error alert, GridConsole log rows, and Inventory grid-view names and versions when Large Type is toggled", () => {
+    let actionsRef;
+
+    function SettingsHarness() {
+      const { actions } = useApp();
+      actionsRef = actions;
+      return <Settings />;
+    }
+
+    // 1. Settings save-error alert
+    const settingsRender = render(
+      <AppProvider>
+        <ThemeProvider>
+          <SettingsHarness />
+        </ThemeProvider>
+      </AppProvider>
+    );
+    const setItemSpy = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("QuotaExceededError");
+      });
+    fireEvent.click(
+      settingsRender.getByRole("button", { name: "Save preferences" })
+    );
+    setItemSpy.mockRestore();
+
+    const alertEl = settingsRender.getByRole("alert");
+    expect(alertEl.style.fontSize).toBe("var(--ktheme-font-size-small, 12px)");
+    expect(alertEl.style.fontWeight).toBe("600");
+    expect(alertEl.style.lineHeight).toBe("1.3");
+    expect(readRootVar("--ktheme-font-size-small")).toBe("12px");
+
+    act(() => {
+      actionsRef.toggleSetting("largeType");
+    });
+    flushCssVariables();
+    expect(readRootVar("--ktheme-font-size-small")).toBe("15px");
+    expect(alertEl.style.fontSize).toBe("var(--ktheme-font-size-small, 12px)");
+    cleanup();
+    localStorage.clear();
+
+    // 2. GridConsole log rows
+    function ConsoleHarness() {
+      const { actions } = useApp();
+      actionsRef = actions;
+      return <GridConsole />;
+    }
+
+    const consoleRender = render(
+      <AppProvider>
+        <ThemeProvider>
+          <ConsoleHarness />
+        </ThemeProvider>
+      </AppProvider>
+    );
+    const infoBadges = consoleRender.getAllByText("INFO");
+    expect(infoBadges.length).toBeGreaterThan(0);
+    const logRow = infoBadges[0].parentElement;
+    expect(logRow.style.fontSize).toBe("var(--ktheme-font-size-small, 12px)");
+    expect(logRow.style.fontWeight).toBe("400");
+    expect(logRow.style.lineHeight).toBe("1.5");
+    expect(readRootVar("--ktheme-font-size-small")).toBe("12px");
+
+    act(() => {
+      actionsRef.toggleSetting("largeType");
+    });
+    flushCssVariables();
+    expect(readRootVar("--ktheme-font-size-small")).toBe("15px");
+    expect(logRow.style.fontSize).toBe("var(--ktheme-font-size-small, 12px)");
+    cleanup();
+    localStorage.clear();
+
+    // 3. Inventory grid-view item name and version metadata
+    function InventoryWithVersionedItem() {
+      const baseCtx = useApp();
+      actionsRef = baseCtx.actions;
+      const customCtx = {
+        ...baseCtx,
+        state: {
+          ...baseCtx.state,
+          invItems: [
+            {
+              name: "Inventory",
+              icon: "folder-root",
+              depth: 0,
+              parent: null,
+              ver: "v42",
+              tags: [],
+              isFolder: true,
+            },
+            {
+              name: "Aurora HUD",
+              icon: "box",
+              depth: 1,
+              parent: "Inventory",
+              ver: "v3.2",
+              tags: ["recent"],
+              isFolder: false,
+            },
+          ],
+        },
+      };
+      return (
+        <AppContext.Provider value={customCtx}>
+          <Inventory />
+        </AppContext.Provider>
+      );
+    }
+
+    const invRender = render(
+      <AppProvider>
+        <ThemeProvider>
+          <InventoryWithVersionedItem />
+        </ThemeProvider>
+      </AppProvider>
+    );
+
+    fireEvent.click(
+      invRender.getByRole("button", { name: "Switch to grid view" })
+    );
+
+    const versionSpan = invRender.getByText("v3.2");
+    const nameSpan = invRender.getByText("Aurora HUD");
+
+    expect(versionSpan.style.fontSize).toBe(
+      "var(--ktheme-font-size-micro, 10px)"
+    );
+    expect(versionSpan.style.fontWeight).toBe("400");
+    expect(versionSpan.style.lineHeight).toBe("1");
+
+    expect(nameSpan.style.fontSize).toBe("var(--ktheme-font-size-small, 12px)");
+    expect(nameSpan.style.fontWeight).toBe("500");
+    expect(nameSpan.style.lineHeight).toBe("1.25");
+
+    expect(readRootVar("--ktheme-font-size-micro")).toBe("10px");
+    expect(readRootVar("--ktheme-font-size-small")).toBe("12px");
+
+    act(() => {
+      actionsRef.toggleSetting("largeType");
+    });
+    flushCssVariables();
+    expect(readRootVar("--ktheme-font-size-micro")).toBe("14px");
+    expect(readRootVar("--ktheme-font-size-small")).toBe("15px");
+    expect(versionSpan.style.fontSize).toBe(
+      "var(--ktheme-font-size-micro, 10px)"
+    );
+    expect(nameSpan.style.fontSize).toBe("var(--ktheme-font-size-small, 12px)");
   });
 });

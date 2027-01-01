@@ -10,6 +10,9 @@ import {
   validateIconRegistry,
   validateSkinContracts,
   validateSkinContractsV2,
+  validateWearableComponentStates,
+  validateWearableErgonomics,
+  validateWearablePaletteCoverage,
 } from "./contracts-validator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +47,10 @@ function makeTempContractsRepo() {
     "skin-contracts-schema.v2.json",
     "declutter-contracts.v1.json",
     "declutter-contracts-schema.v1.json",
+    "wearable-component-states.v1.json",
+    "wearable-component-states-schema.v1.json",
+    "wearable-ergonomics.v1.json",
+    "wearable-ergonomics-schema.v1.json",
     "wear-companion-tokens.v1.json",
     "wear-companion-tokens-schema.v1.json",
     "layout-variations.json",
@@ -70,7 +77,12 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     );
     assert.ok(result.icons.counts.totalIcons >= 320);
     assert.ok(result.icons.counts.directReactIcons >= 84);
-    assert.equal(result.icons.counts.androidDrawables, 10);
+    assert.equal(
+      result.icons.counts.appleSfSymbols,
+      result.icons.counts.totalIcons
+    );
+    assert.ok(result.icons.counts.wearableIcons >= 20);
+    assert.equal(result.icons.counts.androidDrawables, 16);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
     assert.equal(result.skins.counts.chromeEnumValues, 44);
@@ -78,8 +90,21 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
-    assert.equal(result.declutter.counts.contracts, 6);
+    assert.equal(result.declutter.counts.contracts, 13);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.wearablePalettes.counts.palettes, 64);
+    assert.equal(result.wearablePalettes.counts.lightPalettes, 17);
+    assert.ok(result.declutter.counts.parcelEstateAdminSections >= 16);
+    assert.ok(result.declutter.counts.parcelEstateDangerSections >= 3);
+    assert.equal(result.declutter.counts.areaSearchSections, 9);
+    assert.equal(result.wearableStates.counts.screens, 8);
+    assert.equal(result.wearableStates.counts.semanticRoles, 4);
+    assert.equal(result.wearableStates.counts.freshnessTiers, 3);
+    assert.equal(result.wearableStates.counts.bidiSlots, 7);
+    assert.equal(result.wearable.counts.overviewSections, 3);
+    assert.ok(result.wearable.counts.overviewActions >= 12);
+    assert.equal(result.wearable.counts.complicationStates, 3);
+    assert.ok(result.wearable.counts.tileQuickActions >= 4);
     assert.equal(result.wear.counts.resolvedPaletteProperties, 27);
     assert.equal(result.wear.counts.spacingTokens, 8);
     assert.equal(result.wear.counts.auditedPalettes, 64);
@@ -215,6 +240,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       declutter.splitPane.defaultVisible = true;
       declutter.moreHub.defaultExpandedCategories.push("System and Account");
       declutter.voiceBar.hiddenSessionStates.push("connected");
+      declutter.areaSearchFilters.defaultExpandedSections.push("objectFlags");
       fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
 
       const result = validateDeclutterContracts(tmpRoot);
@@ -234,6 +260,53 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes('voiceBar state "connected"')),
         `Expected voiceBar overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('areaSearchFilters section "objectFlags"')
+        ),
+        `Expected areaSearchFilters overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when parcelEstateAdmin danger sections are expanded or overlap with defaultCollapsedSections", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.parcelEstateAdmin.defaultExpandedSections.push(
+        "estate_object_return"
+      );
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('parcelEstateAdmin section "estate_object_return"')
+        ),
+        `Expected parcelEstateAdmin overlap error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes(
+            'parcelEstateAdmin danger section "estate_object_return" cannot be in defaultExpandedSections'
+          )
+        ),
+        `Expected parcelEstateAdmin danger error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -300,6 +373,232 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
+  it("fails when an AGSL shader enables wearable rendering or omits flat-surface fallback", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.shaders.REFRACTIVE_GLASS_AGSL.wearablePolicy.enabledOnWearable = true;
+      skin.shaders.FRUTIGER_AERO_GLOSS_AGSL.wearablePolicy.flatSurfaceFallback.canvasColor =
+        "#111111";
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("REFRACTIVE_GLASS_AGSL") &&
+            e.includes("enabledOnWearable")
+        ),
+        `Expected unguarded watch shader error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("FRUTIGER_AERO_GLOSS_AGSL") &&
+            e.includes("flatSurfaceFallback")
+        ),
+        `Expected flat-surface fallback error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when an icon is missing or has an invalid appleSfSymbol mapping", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      delete reg.icons[0].appleSfSymbol;
+      reg.icons[1].appleSfSymbol.name = "INVALID SYMBOL!";
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("missing appleSfSymbol")),
+        `Expected missing appleSfSymbol error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("invalid appleSfSymbol.name")),
+        `Expected invalid appleSfSymbol.name error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when skin-contracts.v1.json declares invalid AOD luminance or on-pixel ratios", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.accessibilityGuardrails.wearableAod.maxOnPixelLuminanceRatio = 0.35;
+      skin.accessibilityGuardrails.wearableAod.maxRelativeLuminance = 0.9;
+      skin.accessibilityGuardrails.wearableAod.minTextContrastRatio = 3.0;
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("maxOnPixelLuminanceRatio")),
+        `Expected maxOnPixelLuminanceRatio error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("maxRelativeLuminance")),
+        `Expected maxRelativeLuminance error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("minTextContrastRatio")),
+        `Expected minTextContrastRatio error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when an icon entry has an out-of-range wearable.opticalSizeDp", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const regPath = path.join(tmpRoot, "docs", "icon-registry.v1.json");
+      const reg = JSON.parse(fs.readFileSync(regPath, "utf8"));
+      const chatIcon = reg.icons.find((i) => i.key === "comms.chat");
+      chatIcon.wearable.opticalSizeDp = 24;
+      fs.writeFileSync(regPath, JSON.stringify(reg, null, 2));
+
+      const result = validateIconRegistry(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("opticalSizeDp")),
+        `Expected wearable.opticalSizeDp error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when declutter-contracts.v1.json exposes secondary HUD chrome in ambient AOD mode", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const declutterPath = path.join(
+        tmpRoot,
+        "docs",
+        "declutter-contracts.v1.json"
+      );
+      const declutter = JSON.parse(fs.readFileSync(declutterPath, "utf8"));
+      declutter.wearableHud.ambientAodMode.hideSecondaryHudChrome = false;
+      declutter.wearableHud.ambientAodMode.hiddenElements =
+        declutter.wearableHud.ambientAodMode.hiddenElements.filter(
+          (el) => el !== "VOICE_STATUS"
+        );
+      fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
+
+      const result = validateDeclutterContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("hideSecondaryHudChrome")),
+        `Expected hideSecondaryHudChrome error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("VOICE_STATUS")),
+        `Expected VOICE_STATUS ambient hide error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails in validateWearablePaletteCoverage when a light palette omits dark mappings", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const bauhausSrc = path.join(REPO_ROOT, "docs", "bauhaus.json");
+      const bauhausDest = path.join(tmpRoot, "docs", "bauhaus.json");
+      const pal = JSON.parse(fs.readFileSync(bauhausSrc, "utf8"));
+      pal.adaptation.wearableAdaptation.darkCounterpartId = null;
+      pal.adaptation.wearableAdaptation.derivedDarkTokens = null;
+      fs.writeFileSync(bauhausDest, JSON.stringify(pal, null, 2));
+
+      const result = validateWearablePaletteCoverage(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("docs/bauhaus.json") &&
+            e.includes("wearableAdaptation[light-mapping]")
+        ),
+        `Expected missing light-mapping error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when wearable-ergonomics.v1.json references unknown icons, ineligible complication icons, redundant Back buttons, or launcher tile preview", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearPath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-ergonomics.v1.json"
+      );
+      const wear = JSON.parse(fs.readFileSync(wearPath, "utf8"));
+      wear.navigation.allowRedundantBackButton = true;
+      wear.overviewGroups.sections[0].items[0].iconKey = "nonexistent.icon";
+      const unreadIm = wear.complications.states.find(
+        (s) => s.state === "unread_im"
+      );
+      unreadIm.deepLinkRoute = "OVERVIEW";
+      unreadIm.iconKey = "media.camera";
+      wear.tilePreview.previewDrawableResource = "ic_launcher_foreground";
+      fs.writeFileSync(wearPath, JSON.stringify(wear, null, 2));
+
+      const result = validateWearableErgonomics(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("navigation.allowRedundantBackButton")
+        ),
+        `Expected allowRedundantBackButton error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("nonexistent.icon")),
+        `Expected unknown icon error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes('deepLinkRoute "IM"')),
+        `Expected unread_im deepLinkRoute error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("complicationEligible")),
+        `Expected complicationEligible error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("ic_launcher_foreground")),
+        `Expected launcher icon reuse error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("validates live docs/skin-contracts.v2.json with all 96 control variants and 21 packs", () => {
     const result = validateSkinContractsV2(REPO_ROOT);
     assert.equal(
@@ -356,6 +655,137 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes("searchInputPreset")),
         `Expected searchInputPreset error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a wearable companion sub-screen omits offline gating", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      const radar = wearable.connectionStates.screens.find(
+        (s) => s.screen === "Radar"
+      );
+      radar.showDisconnectedHintWhenOffline = false;
+      radar.disableMutationsWhenOffline = false;
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('mutating screen "Radar"') &&
+            e.includes("showDisconnectedHintWhenOffline")
+        ),
+        `Expected Radar offline hint error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('mutating screen "Radar"') &&
+            e.includes("disableMutationsWhenOffline")
+        ),
+        `Expected Radar offline mutation gating error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a non-voice wearable action maps to voiceLive", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      const acceptOffer = wearable.semanticActionTokens.actionBindings.find(
+        (b) => b.actionId === "acceptOffer"
+      );
+      acceptOffer.tokenRole = "voiceLive";
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('non-voice action "acceptOffer"') &&
+            e.includes("voiceLive")
+        ),
+        `Expected voiceLive misuse error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when wearable snapshot freshness thresholds are unordered", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      const agingTier = wearable.snapshotFreshness.tiers.find(
+        (t) => t.tier === "aging"
+      );
+      agingTier.minAgeMs = 15000;
+      agingTier.maxAgeMs = 45000;
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes("aging tier thresholds (15000..45000)")
+        ),
+        `Expected unordered freshness threshold error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when a required wearable BiDi dynamic-name slot is omitted", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const wearablePath = path.join(
+        tmpRoot,
+        "docs",
+        "wearable-component-states.v1.json"
+      );
+      const wearable = JSON.parse(fs.readFileSync(wearablePath, "utf8"));
+      wearable.bidiIsolation.slots = wearable.bidiIsolation.slots.filter(
+        (s) => s.slot !== "peerName"
+      );
+      fs.writeFileSync(wearablePath, JSON.stringify(wearable, null, 2));
+
+      const result = validateWearableComponentStates(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('missing required dynamic-name slot "peerName"')
+        ),
+        `Expected missing peerName BiDi slot error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });

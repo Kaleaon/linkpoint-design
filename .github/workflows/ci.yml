@@ -18,6 +18,7 @@ jobs:
   pre-commit:
     name: Pre-commit Hooks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -25,6 +26,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: .github/workflows/ci.yml
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -37,7 +40,13 @@ jobs:
         run: npm ci
 
       - name: Install Pre-commit
-        run: pip install pre-commit check-jsonschema
+        run: pip install pre-commit==4.7.0 check-jsonschema==0.40.0
+
+      - name: Cache Pre-commit Environments
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-py3.12-node22-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run Pre-commit Hooks
         run: pre-commit run --all-files
@@ -111,6 +120,9 @@ jobs:
 
       - name: Run Layout Validator Unit Tests
         run: npm run test:layouts
+
+      - name: Run V2 Schema Validator Unit Tests
+        run: npm run test:schema-validator
 
       - name: Run Layout Design & Accessibility Audit
         run: node tools/validate-layouts.mjs --no-color --json-out layout-audit-report.json

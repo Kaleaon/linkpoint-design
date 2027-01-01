@@ -1285,6 +1285,7 @@ export default function Chat() {
               channelName={voiceChannel}
               sessionState={voiceSessionState}
               pttActive={Boolean(state?.voice?.pttActive)}
+              onOpenSoundSheet={() => actions?.setSoundSheetOpen?.(true)}
             />
           </div>
         </div>
