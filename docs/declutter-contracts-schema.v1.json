@@ -347,7 +347,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU"]
+            "enum": ["SOUND", "QUICK_PREFS", "TOOLS_MENU", "SLT_CLOCK"]
           }
         },
         "defaultTransientOverlaysCollapsed": {

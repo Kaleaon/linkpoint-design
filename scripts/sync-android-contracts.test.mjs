@@ -65,7 +65,7 @@ async function createTempRepos() {
     path.join(designRoot, "scripts", "theme-catalog-overlay.json")
   );
 
-  // Seed Android repo with exact in-sync copies of all 5 contracts
+  // Seed Android repo with exact in-sync copies of all 7 contracts
   const exportedTokens = await exportAndroidTokens({
     repoRoot: designRoot,
     includeAndroidOverrides: true,
@@ -106,6 +106,21 @@ async function createTempRepos() {
     contentHash: computeSkinContractsHash(designSkins),
   });
 
+  const designSkinsV2 = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "skin-contracts.v2.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.skinContractsV2),
+    {
+      ...designSkinsV2,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeSkinContractsHash(designSkinsV2),
+    }
+  );
+
   const designCatalog = JSON.parse(
     fs.readFileSync(
       path.join(designRoot, "docs", "screen-catalog.json"),
@@ -130,6 +145,21 @@ async function createTempRepos() {
       ...designNav,
       sourceCommit: "0123456789abcdef0123456789abcdef01234567",
       contentHash: computeJsonContentHash(designNav),
+    }
+  );
+
+  const designDeclutter = JSON.parse(
+    fs.readFileSync(
+      path.join(designRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  writeJson(
+    path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.declutterContracts),
+    {
+      ...designDeclutter,
+      sourceCommit: "0123456789abcdef0123456789abcdef01234567",
+      contentHash: computeSkinContractsHash(designDeclutter),
     }
   );
 
@@ -169,7 +199,7 @@ describe("sync-android-contracts", () => {
     );
   });
 
-  it("reports zero drift when all five contracts match", async () => {
+  it("reports zero drift when all seven contracts match", async () => {
     const { tmpRoot, designRoot, androidRoot } = await createTempRepos();
     try {
       const diff = await diffAndroidContracts(androidRoot, designRoot);
@@ -205,6 +235,13 @@ describe("sync-android-contracts", () => {
           family: "Filled",
           name: "Sensors",
           autoMirrored: false,
+        },
+        appleSfSymbol: {
+          name: "dot.radiowaves.left.and.right",
+          renderingMode: "monochrome",
+          minIosVersion: "16.0",
+          mirrorsInRtl: false,
+          requiresExplicitRtlFlip: false,
         },
         androidDrawable: null,
       });

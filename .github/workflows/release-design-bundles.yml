@@ -110,8 +110,10 @@ jobs:
             dist/release/canonical-tokens.json
             dist/release/icon-registry.v1.json
             dist/release/skin-contracts.v1.json
+            dist/release/skin-contracts.v2.json
             dist/release/navigation-taxonomy.v1.json
             dist/release/screen-catalog.json
+            dist/release/declutter-contracts.v1.json
             dist/release/manifest.json
           )
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
