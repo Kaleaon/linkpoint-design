@@ -17,6 +17,7 @@ import {
   exportCanonicalTokens,
   serializeCanonicalTokenBundle,
   validateCanonicalTokenBundle,
+  validateLayoutDesktopAdaptation,
 } from "./export-canonical-tokens.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -158,5 +159,119 @@ describe("Platform-neutral schema v6 canonical token exporter", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("rejects missing per-layout desktopAdaptation and canonical geometry/policy contradictions", async () => {
+    const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.layouts.length, 21);
+
+    // Every exported layout must satisfy canonical desktopAdaptation invariants
+    for (const layout of bundle.layouts) {
+      assert.doesNotThrow(() =>
+        validateLayoutDesktopAdaptation(
+          layout.canonicalId,
+          layout.desktopAdaptation,
+          {
+            cornerProfile: layout.cornerProfile,
+            shadowPolicy: layout.shadowPolicy,
+            borderWidthDp: layout.borderWidthDp,
+            cornerMediumDp: layout.cornerMediumDp,
+            lookHead: layout.look.head,
+          }
+        )
+      );
+    }
+
+    // Mutating a layout to omit desktopAdaptation in docs/layout-variations.json must fail export
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "missing-da-"));
+    try {
+      fs.cpSync(path.join(REPO_ROOT, "docs"), path.join(tmpRoot, "docs"), {
+        recursive: true,
+      });
+      const lvPath = path.join(tmpRoot, "docs", "layout-variations.json");
+      const lv = JSON.parse(fs.readFileSync(lvPath, "utf8"));
+      delete lv.layouts[0].desktopAdaptation;
+      fs.writeFileSync(lvPath, `${JSON.stringify(lv, null, 2)}\n`, "utf8");
+
+      await assert.rejects(
+        () => exportCanonicalTokens({ repoRoot: tmpRoot }),
+        /missing required desktopAdaptation block/
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+
+    // Contradiction checks
+    const terminal = bundle.layouts.find((l) => l.canonicalId === "terminal");
+    const badCorner = structuredClone(terminal.desktopAdaptation);
+    badCorner.windowChrome.cornerStyle = "ROUNDED";
+    assert.throws(
+      () =>
+        validateLayoutDesktopAdaptation("terminal", badCorner, {
+          cornerProfile: "SHARP",
+          shadowPolicy: "ELEVATED",
+          borderWidthDp: 1,
+          cornerMediumDp: 4,
+          lookHead: "STACK",
+        }),
+      /contradicts cornerProfile=SHARP/
+    );
+
+    const badShadow = structuredClone(terminal.desktopAdaptation);
+    badShadow.windowChrome.shadow.enabled = false;
+    assert.throws(
+      () =>
+        validateLayoutDesktopAdaptation("terminal", badShadow, {
+          cornerProfile: "SHARP",
+          shadowPolicy: "ELEVATED",
+          borderWidthDp: 1,
+          cornerMediumDp: 4,
+          lookHead: "STACK",
+        }),
+      /shadow must be enabled when shadowPolicy=ELEVATED/
+    );
+
+    const badBorder = structuredClone(terminal.desktopAdaptation);
+    badBorder.windowChrome.borderWidthDp = 2;
+    assert.throws(
+      () =>
+        validateLayoutDesktopAdaptation("terminal", badBorder, {
+          cornerProfile: "SHARP",
+          shadowPolicy: "ELEVATED",
+          borderWidthDp: 1,
+          cornerMediumDp: 4,
+          lookHead: "STACK",
+        }),
+      /contradicts canonical borderWidthDp/
+    );
+
+    const cyberpunk = bundle.layouts.find((l) => l.canonicalId === "cyberpunk");
+    const badRadius = structuredClone(cyberpunk.desktopAdaptation);
+    badRadius.windowChrome.panelRadiusDp = 6;
+    assert.throws(
+      () =>
+        validateLayoutDesktopAdaptation("cyberpunk", badRadius, {
+          cornerProfile: "SHARP",
+          shadowPolicy: "ELEVATED",
+          borderWidthDp: 1,
+          cornerMediumDp: 0,
+          lookHead: "SWEEP",
+        }),
+      /contradicts canonical 0dp corners/
+    );
+
+    const badHeader = structuredClone(cyberpunk.desktopAdaptation);
+    badHeader.windowChrome.headerStyle = "STANDARD";
+    assert.throws(
+      () =>
+        validateLayoutDesktopAdaptation("cyberpunk", badHeader, {
+          cornerProfile: "SHARP",
+          shadowPolicy: "ELEVATED",
+          borderWidthDp: 1,
+          cornerMediumDp: 0,
+          lookHead: "SWEEP",
+        }),
+      /headerStyle must not be STANDARD when look\.head=SWEEP/
+    );
   });
 });

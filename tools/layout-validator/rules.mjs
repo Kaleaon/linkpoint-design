@@ -102,11 +102,21 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const ACHROMATIC_DESKTOP_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0|1|0?\.\d+)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
   if (obj === null || obj === undefined) return findings;
   if (typeof obj === "string") {
+    if (
+      /(?:^|\.)desktopAdaptation\.(?:windowChrome\.shadow|menuBar\.dropdownShadow|cameraHud\.shadow)$/.test(
+        pathPrefix
+      ) &&
+      ACHROMATIC_DESKTOP_SHADOW_RE.test(obj.trim())
+    ) {
+      return findings;
+    }
     if (HARDCODED_COLOR_RE.test(obj)) {
       findings.push({ path: pathPrefix, value: obj });
     }

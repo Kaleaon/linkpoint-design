@@ -983,6 +983,88 @@ export function convertDesktopAdaptation(
   };
 }
 
+export function validateLayoutDesktopAdaptation(
+  canonicalId,
+  adaptation,
+  { cornerProfile, shadowPolicy, borderWidthDp, cornerMediumDp, lookHead }
+) {
+  const wc = adaptation.windowChrome;
+  const mb = adaptation.menuBar;
+  const hud = adaptation.cameraHud;
+
+  if (cornerProfile === "PILLED" && wc.cornerStyle !== "PILL") {
+    throw new Error(
+      `Layout "${canonicalId}" desktopAdaptation.windowChrome.cornerStyle (${wc.cornerStyle}) contradicts cornerProfile=${cornerProfile} (expected PILL)`
+    );
+  }
+  if (cornerProfile === "ROUNDED" && wc.cornerStyle !== "ROUNDED") {
+    throw new Error(
+      `Layout "${canonicalId}" desktopAdaptation.windowChrome.cornerStyle (${wc.cornerStyle}) contradicts cornerProfile=${cornerProfile} (expected ROUNDED)`
+    );
+  }
+  if (
+    cornerProfile === "SHARP" &&
+    wc.cornerStyle !== "SHARP" &&
+    wc.cornerStyle !== "QUIET"
+  ) {
+    throw new Error(
+      `Layout "${canonicalId}" desktopAdaptation.windowChrome.cornerStyle (${wc.cornerStyle}) contradicts cornerProfile=${cornerProfile} (expected SHARP or QUIET)`
+    );
+  }
+
+  if (shadowPolicy === "NONE" || shadowPolicy === "BEVEL") {
+    if (wc.shadow.enabled) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation.windowChrome.shadow must be disabled when shadowPolicy=${shadowPolicy}`
+      );
+    }
+    if (mb.dropdownShadow.enabled) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation.menuBar.dropdownShadow must be disabled when shadowPolicy=${shadowPolicy}`
+      );
+    }
+    if (hud.shadow.enabled) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation.cameraHud.shadow must be disabled when shadowPolicy=${shadowPolicy}`
+      );
+    }
+  } else if (shadowPolicy === "ELEVATED") {
+    if (!wc.shadow.enabled) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation.windowChrome.shadow must be enabled when shadowPolicy=ELEVATED`
+      );
+    }
+    if (!mb.dropdownShadow.enabled) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation.menuBar.dropdownShadow must be enabled when shadowPolicy=ELEVATED`
+      );
+    }
+    if (!hud.shadow.enabled) {
+      throw new Error(
+        `Layout "${canonicalId}" desktopAdaptation.cameraHud.shadow must be enabled when shadowPolicy=ELEVATED`
+      );
+    }
+  }
+
+  if (wc.borderWidthDp !== borderWidthDp) {
+    throw new Error(
+      `Layout "${canonicalId}" desktopAdaptation.windowChrome.borderWidthDp (${wc.borderWidthDp}) contradicts canonical borderWidthDp (${borderWidthDp})`
+    );
+  }
+
+  if (cornerMediumDp === 0 && wc.panelRadiusDp !== 0) {
+    throw new Error(
+      `Layout "${canonicalId}" desktopAdaptation.windowChrome.panelRadiusDp (${wc.panelRadiusDp}) contradicts canonical 0dp corners`
+    );
+  }
+
+  if (lookHead === "SWEEP" && wc.headerStyle === "STANDARD") {
+    throw new Error(
+      `Layout "${canonicalId}" desktopAdaptation.windowChrome.headerStyle must not be STANDARD when look.head=SWEEP`
+    );
+  }
+}
+
 function buildPaletteJsonMap(docsDir, paletteAliases) {
   const keyToJsonId = new Map();
   for (const [alias, canonicalKey] of Object.entries(paletteAliases)) {
@@ -1171,12 +1253,27 @@ export async function readCanonicalTokenSources({
       );
     }
 
-    const layoutDesktopAdaptation = profileDef.desktopAdaptation
-      ? convertDesktopAdaptation(
-          profileDef.desktopAdaptation,
-          `layouts.${canonicalId}.desktopAdaptation`
-        )
-      : structuredClone(desktopAdaptation);
+    if (!profileDef.desktopAdaptation) {
+      throw new Error(
+        `Layout "${canonicalId}" missing required desktopAdaptation block in docs/layout-variations.json`
+      );
+    }
+    const layoutDesktopAdaptation = convertDesktopAdaptation(
+      profileDef.desktopAdaptation,
+      `layouts.${canonicalId}.desktopAdaptation`
+    );
+    const normalizedShadowPolicy = normalizeShadowPolicy(
+      profileDef.shadowPolicy,
+      `${canonicalId}.shadowPolicy`
+    );
+    const cornerMediumDp = parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`);
+    validateLayoutDesktopAdaptation(canonicalId, layoutDesktopAdaptation, {
+      cornerProfile: profileDef.cornerProfile,
+      shadowPolicy: normalizedShadowPolicy,
+      borderWidthDp: meta.borderWidthDp,
+      cornerMediumDp,
+      lookHead: look.head,
+    });
 
     const sliderTrackStyle =
       profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
@@ -1219,7 +1316,7 @@ export async function readCanonicalTokenSources({
       loginHeaderStyle,
       previewCardChrome,
       cornerSmallDp: parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`),
-      cornerMediumDp: parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`),
+      cornerMediumDp,
       cornerLargeDp: parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`),
       navIndicatorRadiusDp: parseCornerRadiiDp(
         layoutDef.s.navr,
@@ -1238,10 +1335,7 @@ export async function readCanonicalTokenSources({
       cornerProfile: profileDef.cornerProfile,
       densityProfile: profileDef.densityProfile,
       motionProfile: profileDef.motionProfile,
-      shadowPolicy: normalizeShadowPolicy(
-        profileDef.shadowPolicy,
-        `${canonicalId}.shadowPolicy`
-      ),
+      shadowPolicy: normalizedShadowPolicy,
       desktopAdaptation: layoutDesktopAdaptation,
     };
   });
