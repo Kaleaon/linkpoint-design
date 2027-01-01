@@ -17,6 +17,7 @@ import Icon from "./Icon.jsx";
 import Heading from "./Heading.jsx";
 import A11yControl from "./A11yControl.jsx";
 import KInteractive from "./KInteractive.jsx";
+import DirectionalPad from "./DirectionalPad.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import { navActive } from "../theme/look.js";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
@@ -1383,6 +1384,59 @@ function ConsoleScene() {
           MOVE PAD
         </A11yControl>
       )}
+
+      <div
+        data-testid="console-camera-pad"
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        style={{
+          position: "absolute",
+          right: (C.wide ? 24 : 14) + "px",
+          bottom: (C.wide ? 24 : 14) + "px",
+          padding: "6px",
+          background: palLight ? V.ink : V.surf,
+          border: "1px solid " + V.outv,
+          borderRadius: V.rp || V.rs,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "4px",
+        }}
+      >
+        <span
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.dfont,
+            }),
+            letterSpacing: ".12em",
+            color: palLight ? V.bg : V.ink2,
+          }}
+        >
+          CAM
+        </span>
+        <DirectionalPad
+          buttonSize={C.wide ? "32px" : "28px"}
+          iconSize={14}
+          gap={C.gap + "px"}
+          groupLabel="Console camera orbit controls"
+          testIdPrefix="console-camera"
+          onUp={() => actions.orbitCamera?.(0, -10)}
+          onDown={() => actions.orbitCamera?.(0, 10)}
+          onLeft={() => actions.orbitCamera?.(-15, 0)}
+          onRight={() => actions.orbitCamera?.(15, 0)}
+          onReset={() => actions.resetCamera?.()}
+          labels={{
+            up: "Orbit camera up",
+            down: "Orbit camera down",
+            left: "Orbit camera left",
+            right: "Orbit camera right",
+            reset: "Reset camera",
+          }}
+        />
+      </div>
     </div>
   );
 }
