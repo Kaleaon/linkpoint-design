@@ -132,14 +132,6 @@ export function hasHardcodedColor(obj, pathPrefix = "") {
         continue;
       }
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
-      if (
-        DESKTOP_SHADOW_KEYS.has(k) &&
-        next.includes(".desktopAdaptation.") &&
-        typeof v === "string" &&
-        ACHROMATIC_SHADOW_RE.test(v.trim())
-      ) {
-        continue;
-      }
       findings.push(...hasHardcodedColor(v, next));
     }
   }
