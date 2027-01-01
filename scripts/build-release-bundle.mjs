@@ -6,8 +6,10 @@
  *   - canonical-tokens.json       (schema v7, with promoted Android overrides)
  *   - icon-registry.v1.json       (schema v1, stamped with provenance)
  *   - skin-contracts.v1.json      (schema v1, stamped with provenance)
+ *   - skin-contracts.v2.json      (schema v2, stamped with provenance)
  *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
  *   - screen-catalog.json         (schema v1, stamped with provenance)
+ *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
  *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
  *
  * Usage:
@@ -30,6 +32,7 @@ import {
   validateAndroidTokenBundle,
 } from "./export-android-tokens.mjs";
 import {
+  validateDeclutterContracts,
   validateIconRegistry,
   validateSkinContracts,
   validateSkinContractsV2,
@@ -51,6 +54,7 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "skin-contracts.v2.json",
   "navigation-taxonomy.v1.json",
   "screen-catalog.json",
+  "declutter-contracts.v1.json",
 ]);
 
 export function sha256Hex(bufferOrString) {
@@ -102,7 +106,7 @@ function writeDeterministicBundle(outDir, filename, serializedText, parsedDoc) {
 }
 
 /**
- * Build all 5 deterministic release bundles and manifest.json in `outDir`.
+ * Build all 7 deterministic release bundles and manifest.json in `outDir`.
  */
 export async function buildReleaseBundle({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -138,6 +142,14 @@ export async function buildReleaseBundle({
   if (!iconValidation.valid) {
     throw new Error(
       `icon-registry.v1.json validation failed:\n  - ${iconValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const declutterValidation = validateDeclutterContracts(repoRoot);
+  if (!declutterValidation.valid) {
+    throw new Error(
+      `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -195,6 +207,17 @@ export async function buildReleaseBundle({
   );
   const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
 
+  const declutterContractsRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "declutter-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  const declutterContracts = stampContractDocument(
+    declutterContractsRaw,
+    resolvedCommit
+  );
+
   fs.mkdirSync(outDir, { recursive: true });
 
   const bundles = {
@@ -233,6 +256,12 @@ export async function buildReleaseBundle({
       "screen-catalog.json",
       `${JSON.stringify(screenCatalog, null, 2)}\n`,
       screenCatalog
+    ),
+    "declutter-contracts.v1.json": writeDeterministicBundle(
+      outDir,
+      "declutter-contracts.v1.json",
+      `${JSON.stringify(declutterContracts, null, 2)}\n`,
+      declutterContracts
     ),
   };
 

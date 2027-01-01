@@ -34,12 +34,12 @@ repos:
         exclude: ^(dist/|node_modules/|build/|docs/app/)
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.28.0
+    rev: 0.40.0
     hooks:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|guardrail-contracts\.v\d+\.json|form-factor-tokens\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
+        exclude: ^docs/(.*-schema\.v\d+\.json|layout-variations\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|motion-contracts\.v\d+\.json|guardrail-contracts\.v\d+\.json|form-factor-tokens\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
@@ -47,6 +47,11 @@ repos:
         files: ^(docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)|schemas/[^/]+\.json)$
         types: [json]
         args: ["--check-metaschema"]
+      - id: check-jsonschema
+        name: check-jsonschema (layout variations)
+        files: ^docs/layout-variations\.json$
+        types: [json]
+        args: ["--schemafile", "docs/layout-schema.v4.json"]
       - id: check-jsonschema
         name: check-jsonschema (icon registry)
         files: ^docs/icon-registry\.v1\.json$
@@ -117,6 +122,18 @@ repos:
         language: system
         pass_filenames: false
         files: ^docs/(layout-variations\.json|shared/layouts\.js|react/src/theme/layouts\.js)$
+      - id: screen-catalog-parity-check
+        name: screen-catalog-parity-check
+        entry: node scripts/validate-screen-catalog.mjs
+        language: system
+        pass_filenames: false
+        files: ^docs/(navigation-taxonomy\.v1\.json|screen-catalog\.json|shared/navigationTaxonomy\.js)$
+      - id: ci-guardrails-check
+        name: ci-guardrails-check
+        entry: node scripts/check-ci-guardrails.mjs
+        language: system
+        pass_filenames: false
+        files: ^(\.pre-commit-config\.yaml|\.github/workflows/.*\.ya?ml|tools/ci-runner\.mjs|scripts/check-ci-guardrails\.mjs)$
       - id: ktheme-style-lint
         name: ktheme-style-lint
         entry: python3 scripts/ktheme-style-lint.py
