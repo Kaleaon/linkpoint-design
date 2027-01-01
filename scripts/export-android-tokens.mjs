@@ -17,7 +17,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { applyOverrides } from "./android-overrides.mjs";
+import {
+  applyOverrides,
+  findRedundantOverrides,
+} from "./android-overrides.mjs";
 import {
   COLOR_SCHEME_OVERRIDE_KEYS,
   DEFAULT_REPO_ROOT,
@@ -39,6 +42,7 @@ import {
   resolveSourceCommit,
   serializeCanonicalTokenBundle,
   toEnumToken,
+  validateShadowPolicyParity,
 } from "./export-canonical-tokens.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
 import {
@@ -261,6 +265,7 @@ export async function exportAndroidTokens({
   repoRoot = DEFAULT_REPO_ROOT,
   sourceCommit,
   includeAndroidOverrides = true,
+  overridesPath,
 } = {}) {
   const docsDir = path.join(repoRoot, "docs");
   const {
@@ -344,13 +349,12 @@ export async function exportAndroidTokens({
   };
 
   if (includeAndroidOverrides) {
-    const overridesPath = path.join(
-      docsDir,
-      "shared",
-      "android-overrides.json"
-    );
-    if (fs.existsSync(overridesPath)) {
-      const overrides = JSON.parse(fs.readFileSync(overridesPath, "utf8"));
+    const resolvedOverridesPath =
+      overridesPath ?? path.join(docsDir, "shared", "android-overrides.json");
+    if (fs.existsSync(resolvedOverridesPath)) {
+      const overrides = JSON.parse(
+        fs.readFileSync(resolvedOverridesPath, "utf8")
+      );
       payloadCore = applyOverrides(payloadCore, overrides);
     }
   }
@@ -373,20 +377,116 @@ export async function exportAndroidTokens({
   };
 }
 
+const DEFAULT_SCHEMA_PATH = path.join(
+  DEFAULT_REPO_ROOT,
+  "schemas",
+  "android-canonical-tokens.schema.v7.json"
+);
+
+const DEFAULT_LAYOUT_VARIATIONS_PATH = path.join(
+  DEFAULT_REPO_ROOT,
+  "docs",
+  "layout-variations.json"
+);
+
 /**
- * Validate an exported schema v7 canonical token bundle against
- * schemas/android-canonical-tokens.schema.v7.json.
+ * Load docs/shared/android-overrides.json (or a custom overridesPath) if it exists.
+ */
+export function loadAndroidOverrides(
+  repoRoot = DEFAULT_REPO_ROOT,
+  overridesPath
+) {
+  const resolvedPath =
+    overridesPath ??
+    path.join(repoRoot, "docs", "shared", "android-overrides.json");
+  if (!fs.existsSync(resolvedPath)) {
+    return null;
+  }
+  return JSON.parse(fs.readFileSync(resolvedPath, "utf8"));
+}
+
+function resolveAllowedSurfaceVariantExceptions(options = {}) {
+  const allowed = new Set();
+  const explicit = options.allowedSurfaceVariantExceptions;
+  if (explicit instanceof Set || Array.isArray(explicit)) {
+    for (const id of explicit) {
+      if (typeof id === "string" && id.trim() !== "") {
+        allowed.add(id);
+      }
+    }
+  } else if (explicit && typeof explicit === "object") {
+    for (const [id, reason] of Object.entries(explicit)) {
+      if (typeof reason === "string" && reason.trim() !== "") {
+        allowed.add(id);
+      }
+    }
+  }
+  const policy = options.overrides?.surfaceVariantExceptions;
+  if (policy && typeof policy === "object" && !Array.isArray(policy)) {
+    for (const [id, reason] of Object.entries(policy)) {
+      if (typeof reason === "string" && reason.trim() !== "") {
+        allowed.add(id);
+      }
+    }
+  }
+  return allowed;
+}
+
+/**
+ * Validate an exported schema v7 Android token bundle against
+ * schemas/android-canonical-tokens.schema.v7.json, verify layout `shadowPolicy`
+ * parity against `docs/layout-variations.json`, enforce `colors.surf2` vs
+ * `colorScheme.surfaceVariant` coherence across all palettes (unless exempted
+ * by an explicit override policy), and reject redundant overrides when
+ * `baseBundle` and `overrides` are provided.
  */
 export function validateAndroidTokenBundle(
   bundle,
-  schemaPath = path.join(
-    DEFAULT_REPO_ROOT,
-    "schemas",
-    "android-canonical-tokens.schema.v7.json"
-  )
+  schemaPath = DEFAULT_SCHEMA_PATH,
+  options = {}
 ) {
-  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
-  const errors = validateJsonAgainstSchema(bundle, schema);
+  const normalizedOptions =
+    typeof options === "string"
+      ? { layoutVariationsPath: options }
+      : options ?? {};
+  const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
+  const resolvedLayoutVariationsPath =
+    normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;
+  const schema = JSON.parse(fs.readFileSync(resolvedSchemaPath, "utf8"));
+  const errors = [
+    ...validateJsonAgainstSchema(bundle, schema),
+    ...validateShadowPolicyParity(bundle, resolvedLayoutVariationsPath),
+  ];
+
+  const allowedSurfaceVariantExceptions =
+    resolveAllowedSurfaceVariantExceptions(normalizedOptions);
+  if (Array.isArray(bundle?.palettes)) {
+    for (let idx = 0; idx < bundle.palettes.length; idx += 1) {
+      const palette = bundle.palettes[idx];
+      const surf2 = palette?.colors?.surf2;
+      const surfaceVariant = palette?.colorScheme?.surfaceVariant;
+      if (
+        typeof surf2 === "string" &&
+        typeof surfaceVariant === "string" &&
+        surf2.toUpperCase() !== surfaceVariant.toUpperCase() &&
+        !allowedSurfaceVariantExceptions.has(palette.canonicalId)
+      ) {
+        errors.push(
+          `palettes[${idx}] (${palette.canonicalId}): colors.surf2 (${surf2}) does not match colorScheme.surfaceVariant (${surfaceVariant})`
+        );
+      }
+    }
+  }
+
+  if (normalizedOptions.baseBundle && normalizedOptions.overrides) {
+    errors.push(
+      ...findRedundantOverrides(
+        normalizedOptions.baseBundle,
+        normalizedOptions.overrides
+      )
+    );
+  }
+
   return {
     valid: errors.length === 0,
     errors,
@@ -402,6 +502,7 @@ function parseCliArgs(argv) {
     outPath: null,
     skinContractsOutPath: null,
     skinContractsV2OutPath: null,
+    overridesPath: null,
     validate: false,
     sourceCommit: null,
     help: false,
@@ -437,6 +538,13 @@ function parseCliArgs(argv) {
         );
       }
       options.skinContractsV2OutPath = next;
+      i += 1;
+    } else if (arg === "--overrides") {
+      const next = argv[i + 1];
+      if (!next) {
+        throw new Error("--overrides requires a JSON file path");
+      }
+      options.overridesPath = next;
       i += 1;
     } else if (arg === "--source-commit") {
       const next = argv[i + 1];
@@ -543,13 +651,32 @@ async function main() {
     }
   }
 
+  const resolvedOverridesPath = options.overridesPath
+    ? path.resolve(process.cwd(), options.overridesPath)
+    : undefined;
+
   const bundle = await exportAndroidTokens({
     repoRoot: DEFAULT_REPO_ROOT,
     sourceCommit: options.sourceCommit ?? undefined,
+    overridesPath: resolvedOverridesPath,
   });
 
   if (options.validate) {
-    const result = validateAndroidTokenBundle(bundle);
+    const overrides = loadAndroidOverrides(
+      DEFAULT_REPO_ROOT,
+      resolvedOverridesPath
+    );
+    const baseBundle = overrides
+      ? await exportAndroidTokens({
+          repoRoot: DEFAULT_REPO_ROOT,
+          sourceCommit: options.sourceCommit ?? undefined,
+          includeAndroidOverrides: false,
+        })
+      : null;
+    const result = validateAndroidTokenBundle(bundle, undefined, {
+      baseBundle,
+      overrides,
+    });
     if (!result.valid) {
       console.error(
         `[export-android-tokens] Schema v${bundle.schemaVersion} validation failed (${result.errors.length} error(s)):`

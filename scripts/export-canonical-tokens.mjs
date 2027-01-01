@@ -175,7 +175,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "Monospace",
     displayFontToken: "JETBRAINS_MONO",
     bodyFontToken: "JETBRAINS_MONO",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.2,
   },
   pipboy: {
@@ -191,7 +190,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "Monospace",
     displayFontToken: "SHARE_TECH_MONO",
     bodyFontToken: "SHARE_TECH_MONO",
-    shadowPolicy: "NONE",
     headerLetterSpacing: 1.3,
   },
   swiss: {
@@ -208,7 +206,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "INTER",
     bodyFontToken: "INTER",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.2,
   },
   brutalist: {
@@ -225,7 +222,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "MONOSPACE",
     bodyFontToken: "SANS_SERIF",
-    shadowPolicy: "NONE",
     headerLetterSpacing: 0,
   },
   skeuomorph: {
@@ -242,7 +238,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "SANS_SERIF",
     bodyFontToken: "SANS_SERIF",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.1,
   },
   lcars: {
@@ -258,7 +253,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "ANTONIO",
     bodyFontToken: "NUNITO_SANS",
-    shadowPolicy: "NONE",
     headerLetterSpacing: 1.5,
   },
   metro: {
@@ -274,7 +268,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "OPEN_SANS",
     bodyFontToken: "OPEN_SANS",
-    shadowPolicy: "NONE",
     headerLetterSpacing: -0.25,
   },
   frutiger_aero: {
@@ -290,7 +283,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "NUNITO_SANS",
     bodyFontToken: "NUNITO_SANS",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.96,
   },
   art_deco: {
@@ -306,7 +298,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "JOST",
     bodyFontToken: "JOST",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.4,
   },
   press: {
@@ -322,7 +313,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "Serif",
     displayFontToken: "JOST",
     bodyFontToken: "SOURCE_SERIF_4",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.4,
   },
   modern_glass: {
@@ -339,7 +329,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "SANS_SERIF",
     bodyFontToken: "SANS_SERIF",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.64,
   },
   material3: {
@@ -355,7 +344,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "ROBOTO",
     bodyFontToken: "ROBOTO",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0,
   },
   cyberpunk: {
@@ -371,7 +359,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "Monospace",
     displayFontToken: "JETBRAINS_MONO",
     bodyFontToken: "JETBRAINS_MONO",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.2,
   },
   retro_os: {
@@ -387,7 +374,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "SANS_SERIF",
     bodyFontToken: "SANS_SERIF",
-    shadowPolicy: "BEVEL",
     headerLetterSpacing: 0,
   },
   polished: {
@@ -403,7 +389,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "INTER",
     bodyFontToken: "INTER",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.2,
   },
   orbital: {
@@ -420,7 +405,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "INTER",
     bodyFontToken: "INTER",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.8,
   },
   compact: {
@@ -437,7 +421,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "INTER",
     bodyFontToken: "INTER",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.2,
   },
   stargate: {
@@ -454,7 +437,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "INTER",
     bodyFontToken: "INTER",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 1.2,
   },
   winamp: {
@@ -471,7 +453,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "Monospace",
     displayFontToken: "JETBRAINS_MONO",
     bodyFontToken: "JETBRAINS_MONO",
-    shadowPolicy: "BEVEL",
     headerLetterSpacing: 0.9,
   },
   psp_xmb: {
@@ -488,7 +469,6 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "INTER",
     bodyFontToken: "INTER",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.4,
   },
   mac_aqua: {
@@ -505,10 +485,63 @@ export const LAYOUT_METADATA = Object.freeze({
     bodyFontFamily: "SansSerif",
     displayFontToken: "SANS_SERIF",
     bodyFontToken: "SANS_SERIF",
-    shadowPolicy: "ELEVATED",
     headerLetterSpacing: 0.1,
   },
 });
+
+function normalizeShadowPolicy(rawPolicy, label = "shadowPolicy") {
+  if (typeof rawPolicy !== "string" || rawPolicy.trim() === "") {
+    throw new Error(
+      `Missing shadowPolicy for ${label}: ${JSON.stringify(rawPolicy)}`
+    );
+  }
+  const normalized = rawPolicy.trim().toUpperCase();
+  if (!VALID_SHADOW_POLICIES.includes(normalized)) {
+    throw new Error(
+      `Unsupported shadowPolicy for ${label}: "${rawPolicy}" (expected one of ${VALID_SHADOW_POLICIES.join(
+        ", "
+      )})`
+    );
+  }
+  return normalized;
+}
+
+export function validateShadowPolicyParity(
+  bundle,
+  layoutVariationsPath = path.join(
+    DEFAULT_REPO_ROOT,
+    "docs",
+    "layout-variations.json"
+  )
+) {
+  const errors = [];
+  if (
+    bundle &&
+    Array.isArray(bundle.layouts) &&
+    layoutVariationsPath &&
+    fs.existsSync(layoutVariationsPath)
+  ) {
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(layoutVariationsPath, "utf8")
+    );
+    const expectedShadowByLayout = new Map(
+      (layoutVariations.layouts || []).map((entry) => [
+        entry.id,
+        String(entry.shadowPolicy || "").toUpperCase(),
+      ])
+    );
+    for (const layout of bundle.layouts) {
+      if (!layout || typeof layout !== "object") continue;
+      const expected = expectedShadowByLayout.get(layout.canonicalId);
+      if (expected && layout.shadowPolicy !== expected) {
+        errors.push(
+          `layouts[${layout.canonicalId}].shadowPolicy: expected "${expected}" from docs/layout-variations.json, got "${layout.shadowPolicy}"`
+        );
+      }
+    }
+  }
+  return errors;
+}
 
 /**
  * Explicit dp/pt approximations for CSS `ch` reading-measure tokens.
@@ -1044,6 +1077,29 @@ export async function readCanonicalTokenSources({
       );
     }
 
+    const parityChecks = [
+      ["cardLook", profileDef.cardLook, layoutDef.look?.card, "look.card"],
+      ["headLook", profileDef.headLook, layoutDef.look?.head, "look.head"],
+      ["segLook", profileDef.segLook, layoutDef.look?.seg, "look.seg"],
+      ["navModel", profileDef.navModel, layoutDef.nav, "nav"],
+    ];
+    for (const [
+      jsonField,
+      jsonValue,
+      layoutValue,
+      layoutField,
+    ] of parityChecks) {
+      if (jsonValue !== layoutValue) {
+        throw new Error(
+          `Layout "${canonicalId}" parity mismatch: docs/layout-variations.json has ${jsonField}=${JSON.stringify(
+            jsonValue
+          )}, but docs/react/src/theme/layouts.js has ${layoutField}=${JSON.stringify(
+            layoutValue
+          )}`
+        );
+      }
+    }
+
     const look = {
       head: String(layoutDef.look.head).toUpperCase(),
       card: String(layoutDef.look.card).toUpperCase(),
@@ -1096,7 +1152,10 @@ export async function readCanonicalTokenSources({
       cornerProfile: profileDef.cornerProfile,
       densityProfile: profileDef.densityProfile,
       motionProfile: profileDef.motionProfile,
-      shadowPolicy: meta.shadowPolicy,
+      shadowPolicy: normalizeShadowPolicy(
+        profileDef.shadowPolicy,
+        `${canonicalId}.shadowPolicy`
+      ),
       desktopAdaptation: layoutDesktopAdaptation,
     };
   });
@@ -1239,10 +1298,18 @@ export function validateCanonicalTokenBundle(
     DEFAULT_REPO_ROOT,
     "schemas",
     "canonical-tokens.schema.v6.json"
+  ),
+  layoutVariationsPath = path.join(
+    DEFAULT_REPO_ROOT,
+    "docs",
+    "layout-variations.json"
   )
 ) {
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
-  const errors = validateJsonAgainstSchema(bundle, schema);
+  const errors = [
+    ...validateJsonAgainstSchema(bundle, schema),
+    ...validateShadowPolicyParity(bundle, layoutVariationsPath),
+  ];
   return {
     valid: errors.length === 0,
     errors,
