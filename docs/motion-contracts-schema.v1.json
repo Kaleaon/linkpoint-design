@@ -1,0 +1,278 @@
+{
+  "$id": "https://kaleaon.github.io/linkpoint-design/motion-contracts-schema.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkpoint canonical motion and reduced-motion contract schema (v1)",
+  "description": "Schema for docs/motion-contracts.v1.json: defines cross-platform animation durations, cubic-bezier curves, spring physics parameters with SwiftUI bounds, and structured reduced-motion rules shared across Web, Android, and Apple clients.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "id",
+    "description",
+    "systemReserved",
+    "springBounds",
+    "profiles",
+    "reducedMotionPolicy"
+  ],
+  "$defs": {
+    "cubicBezier": {
+      "type": "array",
+      "description": "Four-number CSS / Compose / SwiftUI cubic-bezier tuple [x1, y1, x2, y2].",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number"
+      }
+    },
+    "numericRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "profileCurves": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["settle", "press", "reflow", "toggleSlide", "overlay"],
+      "properties": {
+        "settle": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "press": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "reflow": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "toggleSlide": {
+          "$ref": "#/$defs/cubicBezier"
+        },
+        "overlay": {
+          "$ref": "#/$defs/cubicBezier"
+        }
+      }
+    },
+    "profileSpring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "dampingRatio",
+        "stiffness",
+        "swiftUiResponseSec",
+        "swiftUiDampingFraction"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "dampingRatio": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1.0
+        },
+        "stiffness": {
+          "type": "number",
+          "minimum": 50.0,
+          "maximum": 10000.0
+        },
+        "swiftUiResponseSec": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.6
+        },
+        "swiftUiDampingFraction": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1.0
+        }
+      }
+    },
+    "motionProfileTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settleMs",
+        "pressMs",
+        "reflowMs",
+        "toggleSlideMs",
+        "overlayMs",
+        "pressRangeMs",
+        "curves",
+        "spring"
+      ],
+      "properties": {
+        "settleMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "pressMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "reflowMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "toggleSlideMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "overlayMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "pressRangeMs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "curves": {
+          "$ref": "#/$defs/profileCurves"
+        },
+        "spring": {
+          "$ref": "#/$defs/profileSpring"
+        }
+      }
+    },
+    "reducedRuleInstantOrDisabled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "durationMs"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["INSTANT", "DISABLED"]
+        },
+        "durationMs": {
+          "type": "integer",
+          "const": 0
+        }
+      }
+    },
+    "reducedOverlayRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "durationMs", "curve"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["INSTANT", "CROSSFADE"]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "curve": {
+          "$ref": "#/$defs/cubicBezier"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://kaleaon.github.io/linkpoint-design/motion-contracts-schema.v1.json"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "const": "linkpoint-motion-contracts-v1"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "systemReserved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screenTransitions"],
+      "properties": {
+        "screenTransitions": {
+          "type": "string",
+          "const": "PLATFORM_RESERVED"
+        }
+      }
+    },
+    "springBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dampingRatio",
+        "stiffness",
+        "swiftUiResponseSec",
+        "swiftUiDampingFraction"
+      ],
+      "properties": {
+        "dampingRatio": {
+          "$ref": "#/$defs/numericRange"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/numericRange"
+        },
+        "swiftUiResponseSec": {
+          "$ref": "#/$defs/numericRange"
+        },
+        "swiftUiDampingFraction": {
+          "$ref": "#/$defs/numericRange"
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["STANDARD", "EXPRESSIVE", "REDUCED"],
+      "properties": {
+        "STANDARD": {
+          "$ref": "#/$defs/motionProfileTokens"
+        },
+        "EXPRESSIVE": {
+          "$ref": "#/$defs/motionProfileTokens"
+        },
+        "REDUCED": {
+          "$ref": "#/$defs/motionProfileTokens"
+        }
+      }
+    },
+    "reducedMotionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["imperative", "spatial", "infinite", "overlay"],
+      "properties": {
+        "imperative": {
+          "$ref": "#/$defs/reducedRuleInstantOrDisabled"
+        },
+        "spatial": {
+          "$ref": "#/$defs/reducedRuleInstantOrDisabled"
+        },
+        "infinite": {
+          "$ref": "#/$defs/reducedRuleInstantOrDisabled"
+        },
+        "overlay": {
+          "$ref": "#/$defs/reducedOverlayRule"
+        }
+      }
+    }
+  }
+}
