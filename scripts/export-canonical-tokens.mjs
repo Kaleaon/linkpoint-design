@@ -38,10 +38,51 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const CANONICAL_SCHEMA_ID =
-  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v6.json";
+  "https://kaleaon.github.io/linkpoint-design/schemas/canonical-tokens.schema.v7.json";
 export const SOURCE_URL = "https://github.com/Kaleaon/linkpoint-design";
+
+export const STARGATE_TELEMETRY_KEYS = Object.freeze([
+  "chevronCount",
+  "chevronNarrowWidthThresholdDp",
+  "chevronFullPreferredGapDp",
+  "chevronNarrowMinGapDp",
+  "chevronNarrowMaxGapDp",
+  "chevronTipMaxWidthRatio",
+  "chevronTipMaxHeightRatio",
+  "chevronMaxTipDp",
+  "chevronMinStripHeightDp",
+  "chevronAccentPreferredGapDp",
+  "chevronAccentMaxTipDp",
+  "chevronAccentTipMaxWidthRatio",
+  "notchCount",
+  "notchMinSurfaceWidthDp",
+  "notchMinSurfaceHeightDp",
+  "notchWidthDp",
+  "notchHeightDp",
+  "notchGapDp",
+  "notchTipInsetDp",
+  "notchCenterAlpha",
+  "notchSideAlpha",
+  "headerCompactInlineMinWidthDp",
+  "headerCompactInlineWideWidthDp",
+  "headerCompactInlineStripWideWidthDp",
+  "headerCompactInlineStripCompactWidthDp",
+  "headerCompactInlineStripHeightDp",
+  "headerCompactInlineReadoutMaxWidthDp",
+  "headerCompactHairlineStripMaxWidthDp",
+  "headerCompactHairlineStripHeightDp",
+  "headerFullStripMaxWidthDp",
+  "headerFullStripHeightDp",
+  "desktopMenuStripWideWidthDp",
+  "desktopMenuReadoutBreakpointDp",
+  "desktopMenuMediumBreakpointDp",
+  "desktopMenuStripMinBreakpointDp",
+  "desktopMenuStripMediumWidthDp",
+  "desktopMenuStripCompactWidthDp",
+  "desktopMenuReadoutMaxWidthDp",
+]);
 
 export const PALETTE_COLOR_KEYS = [
   "bg",
@@ -76,12 +117,16 @@ export const PALETTE_COLOR_KEYS = [
 export const COLOR_SCHEME_OVERRIDE_KEYS = [
   "secondaryContainer",
   "onSecondaryContainer",
+  "onTertiary",
   "tertiaryContainer",
   "onTertiaryContainer",
   "errorContainer",
   "onErrorContainer",
   "surfaceVariant",
   "outline",
+  "inverseSurface",
+  "inverseOnSurface",
+  "inversePrimary",
 ];
 
 export const SURFACE_TOKEN_KEYS = [
@@ -864,9 +909,27 @@ function parseEmToNumber(rawValue, label) {
   return Number(match[1]);
 }
 
+export function convertStargateTelemetry(
+  rawTelemetry,
+  label = "stargateTelemetry"
+) {
+  if (!rawTelemetry || typeof rawTelemetry !== "object") {
+    throw new Error(`Invalid ${label} block in canonical design sources`);
+  }
+  const result = {};
+  for (const key of STARGATE_TELEMETRY_KEYS) {
+    const val = requireFiniteNumber(rawTelemetry[key], `${label}.${key}`);
+    if (val < 0) {
+      throw new Error(`Negative number for ${label}.${key}: ${val}`);
+    }
+    result[key] = val;
+  }
+  return result;
+}
+
 /**
  * Convert a canonical `adaptation.desktopAdaptation` source block into the
- * schema v6 desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
+ * schema v7 desktopAdaptation object (dp/sp numbers, enum tokens, #RRGGBBAA
  * shadow colors).
  */
 export function convertDesktopAdaptation(
@@ -981,6 +1044,85 @@ export function convertDesktopAdaptation(
       showElbowBar: Boolean(sweep.showElbowBar),
     },
   };
+}
+
+export function validateLayoutDesktopAdaptation(
+  canonicalId,
+  layoutDesktopAdaptation,
+  { cornerProfile, cornerMediumDp, shadowPolicy, borderWidthDp, headLook }
+) {
+  const errors = [];
+  const prefix = `layouts.${canonicalId}.desktopAdaptation`;
+  const wc = layoutDesktopAdaptation.windowChrome;
+  const mb = layoutDesktopAdaptation.menuBar;
+  const hud = layoutDesktopAdaptation.cameraHud;
+
+  const normalizedCornerProfile = String(cornerProfile || "").toUpperCase();
+  if (normalizedCornerProfile === "SHARP") {
+    if (wc.cornerStyle !== "SHARP" && wc.cornerStyle !== "QUIET") {
+      errors.push(
+        `${prefix}.windowChrome.cornerStyle: expected "SHARP" or "QUIET" for SHARP cornerProfile, got "${wc.cornerStyle}"`
+      );
+    }
+    if (wc.panelRadiusDp > 6) {
+      errors.push(
+        `${prefix}.windowChrome.panelRadiusDp: expected <= 6 for SHARP cornerProfile, got ${wc.panelRadiusDp}`
+      );
+    }
+    if (wc.controlRadiusDp > 4) {
+      errors.push(
+        `${prefix}.windowChrome.controlRadiusDp: expected <= 4 for SHARP cornerProfile, got ${wc.controlRadiusDp}`
+      );
+    }
+    if (cornerMediumDp === 0 && wc.panelRadiusDp !== 0) {
+      errors.push(
+        `${prefix}.windowChrome.panelRadiusDp: expected 0 to match canonical 0dp corners, got ${wc.panelRadiusDp}`
+      );
+    }
+  } else if (normalizedCornerProfile === "PILLED") {
+    if (wc.cornerStyle !== "PILL") {
+      errors.push(
+        `${prefix}.windowChrome.cornerStyle: expected "PILL" for PILLED cornerProfile, got "${wc.cornerStyle}"`
+      );
+    }
+  } else if (normalizedCornerProfile === "ROUNDED") {
+    if (wc.cornerStyle !== "ROUNDED" && wc.cornerStyle !== "PILL") {
+      errors.push(
+        `${prefix}.windowChrome.cornerStyle: expected "ROUNDED" or "PILL" for ROUNDED cornerProfile, got "${wc.cornerStyle}"`
+      );
+    }
+  }
+
+  const expectedShadowsEnabled = shadowPolicy === "ELEVATED";
+  const shadowChecks = [
+    ["windowChrome.shadow", wc.shadow],
+    ["menuBar.dropdownShadow", mb.dropdownShadow],
+    ["cameraHud.shadow", hud.shadow],
+  ];
+  for (const [shadowPath, shadowSpec] of shadowChecks) {
+    if (shadowSpec.enabled !== expectedShadowsEnabled) {
+      errors.push(
+        `${prefix}.${shadowPath}.enabled: expected ${expectedShadowsEnabled} for shadowPolicy "${shadowPolicy}", got ${shadowSpec.enabled}`
+      );
+    }
+  }
+
+  if (wc.borderWidthDp !== borderWidthDp) {
+    errors.push(
+      `${prefix}.windowChrome.borderWidthDp: expected ${borderWidthDp} to match canonical borderWidthDp, got ${wc.borderWidthDp}`
+    );
+  }
+
+  if (
+    String(headLook || "").toUpperCase() === "SWEEP" &&
+    wc.headerStyle === "STANDARD"
+  ) {
+    errors.push(
+      `${prefix}.windowChrome.headerStyle: SWEEP layout must not use "STANDARD" headerStyle`
+    );
+  }
+
+  return errors;
 }
 
 function buildPaletteJsonMap(docsDir, paletteAliases) {
@@ -1111,6 +1253,7 @@ export async function readCanonicalTokenSources({
   }
 
   // Export 21 canonical layouts in deterministic PRIMARY_LAYOUT_KEYS order
+  const customDesktopAdaptationLayoutIds = new Set();
   const layouts = PRIMARY_LAYOUT_KEYS.map((canonicalId) => {
     const layoutDef = LAYOUTS[canonicalId];
     if (!layoutDef) {
@@ -1171,12 +1314,22 @@ export async function readCanonicalTokenSources({
       );
     }
 
+    if (profileDef.desktopAdaptation) {
+      customDesktopAdaptationLayoutIds.add(canonicalId);
+    }
     const layoutDesktopAdaptation = profileDef.desktopAdaptation
       ? convertDesktopAdaptation(
           profileDef.desktopAdaptation,
           `layouts.${canonicalId}.desktopAdaptation`
         )
       : structuredClone(desktopAdaptation);
+
+    const stargateTelemetry = profileDef.stargateTelemetry
+      ? convertStargateTelemetry(
+          profileDef.stargateTelemetry,
+          `layouts.${canonicalId}.stargateTelemetry`
+        )
+      : null;
 
     const sliderTrackStyle =
       profileDef.sliderTrackStyle || layoutDef.look?.sliderTrackStyle;
@@ -1218,9 +1371,9 @@ export async function readCanonicalTokenSources({
       sliderTrackStyle,
       loginHeaderStyle,
       previewCardChrome,
-      cornerSmallDp: parsePxToDp(layoutDef.s.rs, `${canonicalId}.s.rs`),
-      cornerMediumDp: parsePxToDp(layoutDef.s.rp, `${canonicalId}.s.rp`),
-      cornerLargeDp: parsePxToDp(layoutDef.s.rl, `${canonicalId}.s.rl`),
+      cornerSmallDp,
+      cornerMediumDp,
+      cornerLargeDp,
       navIndicatorRadiusDp: parseCornerRadiiDp(
         layoutDef.s.navr,
         `${canonicalId}.s.navr`
@@ -1238,11 +1391,9 @@ export async function readCanonicalTokenSources({
       cornerProfile: profileDef.cornerProfile,
       densityProfile: profileDef.densityProfile,
       motionProfile: profileDef.motionProfile,
-      shadowPolicy: normalizeShadowPolicy(
-        profileDef.shadowPolicy,
-        `${canonicalId}.shadowPolicy`
-      ),
+      shadowPolicy: normalizedShadowPolicy,
       desktopAdaptation: layoutDesktopAdaptation,
+      ...(stargateTelemetry ? { stargateTelemetry } : {}),
     };
   });
 
@@ -1324,6 +1475,7 @@ export async function readCanonicalTokenSources({
     paletteAliases,
     layouts,
     palettes,
+    customDesktopAdaptationLayoutIds,
   };
 }
 
@@ -1375,15 +1527,15 @@ export async function exportCanonicalTokens({
 }
 
 /**
- * Validate an exported platform-neutral schema v6 token bundle against
- * schemas/canonical-tokens.schema.v6.json.
+ * Validate an exported platform-neutral schema v7 token bundle against
+ * schemas/canonical-tokens.schema.v7.json.
  */
 export function validateCanonicalTokenBundle(
   bundle,
   schemaPath = path.join(
     DEFAULT_REPO_ROOT,
     "schemas",
-    "canonical-tokens.schema.v6.json"
+    "canonical-tokens.schema.v7.json"
   ),
   layoutVariationsPath = path.join(
     DEFAULT_REPO_ROOT,
@@ -1453,7 +1605,7 @@ async function main() {
         "",
         "Options:",
         "  --out <path>             Write canonical-tokens.json to <path> instead of stdout",
-        "  --validate               Validate exported bundle against canonical-tokens.schema.v6.json",
+        "  --validate               Validate exported bundle against canonical-tokens.schema.v7.json",
         "  --check-deterministic    Export twice and verify byte-for-byte determinism",
         "  --source-commit <sha>    Override git commit SHA in provenance metadata",
         "  -h, --help               Show this help message",
@@ -1471,7 +1623,7 @@ async function main() {
     const result = validateCanonicalTokenBundle(bundle);
     if (!result.valid) {
       console.error(
-        `[export-canonical-tokens] Schema v6 validation failed (${result.errors.length} error(s)):`
+        `[export-canonical-tokens] Schema v${bundle.schemaVersion} validation failed (${result.errors.length} error(s)):`
       );
       for (const err of result.errors) {
         console.error(`  - ${err}`);

@@ -238,16 +238,25 @@ describe("sync-android-contracts", () => {
           name: "Sensors",
           autoMirrored: false,
         },
+        androidDrawable: null,
         appleSfSymbol: {
-          name: "antenna.radiowaves.left.and.right",
+          name: "dot.radiowaves.left.and.right",
           renderingMode: "monochrome",
           minIosVersion: "16.0",
           mirrorsInRtl: false,
           requiresExplicitRtlFlip: false,
         },
-        androidDrawable: null,
       });
       writeJson(aIconsPath, aIcons);
+
+      // 1b. Update skin-contracts.v2.json description on Android to verify 6th contract sync
+      const aSkinsV2Path = path.join(
+        androidRoot,
+        ANDROID_CONTRACT_REL_PATHS.skinContractsV2
+      );
+      const aSkinsV2 = JSON.parse(fs.readFileSync(aSkinsV2Path, "utf8"));
+      aSkinsV2.metadata.description = `${aSkinsV2.metadata.description} (synthetic sync check)`;
+      writeJson(aSkinsV2Path, aSkinsV2);
 
       // 2. Add a synthetic Android-only unmodeled screen
       const aCatalogPath = path.join(
@@ -289,7 +298,8 @@ describe("sync-android-contracts", () => {
         designRoot
       );
       assert.equal(diff.changed, true);
-      assert.equal(diff.changedCount, 3);
+      assert.equal(diff.changedCount, 4);
+      assert.equal(diff.contracts.skinContractsV2.changed, true);
       assert.deepEqual(diff.contracts.iconRegistry.addedIcons, [
         "world.synthetic_beacon",
       ]);
@@ -299,6 +309,7 @@ describe("sync-android-contracts", () => {
         1
       );
       assert.ok(updatedFiles.includes("docs/icon-registry.v1.json"));
+      assert.ok(updatedFiles.includes("docs/skin-contracts.v2.json"));
       assert.ok(updatedFiles.includes("docs/screen-catalog.json"));
       assert.ok(updatedFiles.includes("docs/navigation-taxonomy.v1.json"));
       assert.ok(updatedFiles.includes("docs/shared/navigationTaxonomy.js"));
