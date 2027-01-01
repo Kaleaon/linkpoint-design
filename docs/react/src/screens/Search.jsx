@@ -396,14 +396,10 @@ export default function Search() {
   );
 
   const isLoading = state?.cond === "loading";
-  const isSearchLoading =
-    isLoading || state.asyncQueryState?.search?.status === "loading";
   const isSearchError =
-    !isSearchLoading &&
+    !isLoading &&
     (state.asyncQueryState?.search?.status === "timeout" ||
       state.asyncQueryState?.search?.status === "error");
-  const isSearchEmpty =
-    !isSearchLoading && !isSearchError && items.length === 0;
   const isDirectoryTab = directoryTab !== "PEOPLE";
 
   const renderBadge = (text, color) => (
@@ -433,6 +429,7 @@ export default function Search() {
       if (item.sub === "FRIENDS") {
         return (
           <SurfacePanel
+            as="li"
             key={item.id}
             pad="10px 12px"
             accent={isSelected ? V.pri : undefined}
@@ -442,59 +439,38 @@ export default function Search() {
               gap,
             }}
           >
-            <div
-              role="option"
-              aria-selected={isSelected}
-              tabIndex={0}
-              onClick={() => setSelectedItem(item)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setSelectedItem(item);
-                }
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap,
-                flex: 1,
-                minWidth: 0,
-                cursor: "pointer",
-              }}
-            >
-              <Icon
-                name={item.online ? "circle-dot" : "circle"}
-                size={20}
-                style={{ color: item.online ? V.ok : V.ink2, flex: "none" }}
-              />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-body, 13px)",
-                      lineHeight: "1.3",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  {item.name}
-                </div>
-                <div
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "400",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1.3",
-                      family: t.font,
-                    }),
-                    color: V.ink2,
-                    marginTop: "1px",
-                  }}
-                >
-                  {item.meta}
-                </div>
+            <Icon
+              name={item.online ? "circle-dot" : "circle"}
+              size={20}
+              style={{ color: item.online ? V.ok : V.ink2, flex: "none" }}
+            />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-body, 13px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                  color: V.ink,
+                }}
+              >
+                {item.name}
+              </div>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                  color: V.ink2,
+                  marginTop: "1px",
+                }}
+              >
+                {item.meta}
               </div>
             </div>
             <ActionButton
@@ -518,6 +494,7 @@ export default function Search() {
       if (item.sub === "NEARBY") {
         return (
           <SurfacePanel
+            as="li"
             key={item.id}
             pad="10px 12px"
             accent={isSelected ? V.pri : undefined}
@@ -527,80 +504,59 @@ export default function Search() {
               gap,
             }}
           >
-            <div
-              role="option"
-              aria-selected={isSelected}
-              tabIndex={0}
-              onClick={() => setSelectedItem(item)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setSelectedItem(item);
-                }
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap,
-                flex: 1,
-                minWidth: 0,
-                cursor: "pointer",
-              }}
-            >
-              <Icon
-                name="circle-user-round"
-                size={20}
-                style={{ color: V.sec2, flex: "none" }}
-              />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "600",
-                      size: "var(--ktheme-font-size-body, 13px)",
-                      lineHeight: "1.3",
-                      family: t.font,
-                    }),
-                    color: V.ink,
-                  }}
-                >
-                  {item.name}
-                </div>
-                <div
-                  style={{
-                    ...createTypographyStyle({
-                      weight: "400",
-                      size: "var(--ktheme-font-size-micro, 10px)",
-                      lineHeight: "1.3",
-                      family: t.font,
-                    }),
-                    color: V.ink2,
-                    marginTop: "1px",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {item.meta}
-                </div>
+            <Icon
+              name="circle-user-round"
+              size={20}
+              style={{ color: V.sec2, flex: "none" }}
+            />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  ...createTypographyStyle({
+                    weight: "600",
+                    size: "var(--ktheme-font-size-body, 13px)",
+                    lineHeight: "1.3",
+                    family: t.font,
+                  }),
+                  color: V.ink,
+                }}
+              >
+                {item.name}
               </div>
               <div
                 style={{
-                  padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
-                  border: "1px solid " + V.outv,
-                  borderRadius: V.rs,
                   ...createTypographyStyle({
                     weight: "400",
                     size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
+                    lineHeight: "1.3",
                     family: t.font,
                   }),
                   color: V.ink2,
-                  flex: "none",
+                  marginTop: "1px",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
                 }}
               >
-                {item.distance}m
+                {item.meta}
               </div>
+            </div>
+            <div
+              style={{
+                padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+                border: "1px solid " + V.outv,
+                borderRadius: V.rs,
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1",
+                  family: t.font,
+                }),
+                color: V.ink2,
+                flex: "none",
+              }}
+            >
+              {item.distance}m
             </div>
             <ActionButton
               compact
@@ -632,68 +588,50 @@ export default function Search() {
       const canAdd = !item.isFriend && !st;
       return (
         <SurfacePanel
+          as="li"
           key={item.id}
           pad="10px 12px"
           accent={isSelected ? V.pri : undefined}
+          onClick={() => setSelectedItem(item)}
           style={{
             display: "flex",
             alignItems: "center",
             gap,
+            cursor: "pointer",
           }}
         >
-          <div
-            role="option"
-            aria-selected={isSelected}
-            tabIndex={0}
-            onClick={() => setSelectedItem(item)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setSelectedItem(item);
-              }
-            }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap,
-              flex: 1,
-              minWidth: 0,
-              cursor: "pointer",
-            }}
-          >
-            <Icon
-              name="circle-user-round"
-              size={22}
-              style={{ color: V.sec2, flex: "none" }}
-            />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-body, 13px)",
-                    lineHeight: "1.3",
-                    family: t.font,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                {item.name}
-              </div>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "400",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1.3",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  marginTop: "1px",
-                }}
-              >
-                resident · {item.shortId}
-              </div>
+          <Icon
+            name="circle-user-round"
+            size={22}
+            style={{ color: V.sec2, flex: "none" }}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "600",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink,
+              }}
+            >
+              {item.name}
+            </div>
+            <div
+              style={{
+                ...createTypographyStyle({
+                  weight: "400",
+                  size: "var(--ktheme-font-size-micro, 10px)",
+                  lineHeight: "1.3",
+                  family: t.font,
+                }),
+                color: V.ink2,
+                marginTop: "1px",
+              }}
+            >
+              resident · {item.shortId}
             </div>
           </div>
           <ActionButton
@@ -750,6 +688,7 @@ export default function Search() {
 
     return (
       <SurfacePanel
+        as="li"
         key={item.id}
         pad="10px 12px"
         accent={isSelected ? V.pri : undefined}
@@ -759,74 +698,66 @@ export default function Search() {
           gap,
         }}
       >
-        <div
-          role="option"
-          aria-selected={isSelected}
-          tabIndex={0}
+        <Icon
+          name={iconName}
+          size={18}
+          style={{ color: V.pri, flex: "none" }}
+        />
+        <KButton
           onClick={() => setSelectedItem(item)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setSelectedItem(item);
-            }
-          }}
+          label={`Inspect ${item.name}`}
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap,
             flex: 1,
             minWidth: 0,
+            textAlign: "left",
+            background: "transparent",
+            border: "none",
+            padding: 0,
             cursor: "pointer",
+            display: "block",
           }}
         >
-          <Icon
-            name={iconName}
-            size={18}
-            style={{ color: V.pri, flex: "none" }}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: tightGap,
-                flexWrap: "wrap",
-              }}
-            >
-              <span
-                style={{
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-body, 13px)",
-                    lineHeight: "1.3",
-                    family: t.font,
-                  }),
-                  color: V.ink,
-                }}
-              >
-                {item.name}
-              </span>
-              {renderBadge(
-                item.maturity.toUpperCase(),
-                maturityTone(item.maturity, V)
-              )}
-            </div>
-            <div
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: tightGap,
+              flexWrap: "wrap",
+            }}
+          >
+            <span
               style={{
                 ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.35",
+                  weight: "600",
+                  size: "var(--ktheme-font-size-body, 13px)",
+                  lineHeight: "1.3",
                   family: t.font,
                 }),
-                color: V.ink2,
-                marginTop: "2px",
+                color: V.ink,
               }}
             >
-              {subtitle}
-            </div>
+              {item.name}
+            </span>
+            {renderBadge(
+              item.maturity.toUpperCase(),
+              maturityTone(item.maturity, V)
+            )}
           </div>
-        </div>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "400",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1.35",
+                family: t.font,
+              }),
+              color: V.ink2,
+              marginTop: "2px",
+            }}
+          >
+            {subtitle}
+          </div>
+        </KButton>
         {item.kind === "group" ? (
           <ActionButton
             compact
@@ -882,9 +813,9 @@ export default function Search() {
       <SurfacePanel
         accent={V.pri}
         pad="12px 14px"
+        tone="elevated"
         style={{
           margin: "0 16px 12px",
-          background: V.surf2 || V.surf,
           display: "flex",
           flexDirection: "column",
           gap,
@@ -1288,8 +1219,6 @@ export default function Search() {
         >
           <Icon name="search" size={16} style={{ color: V.ink2 }} />
           <SearchCombobox
-            controlsId="search-results-list"
-            popupRole="listbox"
             resultCount={items.length}
             itemLabel={
               directoryTab === "PEOPLE"
@@ -1304,6 +1233,10 @@ export default function Search() {
             value={state.searchQuery}
             onChange={(e) => {
               actions.setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              actions.setSearchQuery("");
               setPage(1);
             }}
             placeholder={
@@ -1476,119 +1409,137 @@ export default function Search() {
         >
           <ScreenContainer
             id="search-results-list"
-            role="listbox"
-            aria-label={
-              directoryTab === "PEOPLE"
-                ? "Resident search results"
-                : `${directoryTab.toLowerCase()} search results`
-            }
-            padding={isSearchError || isSearchEmpty ? 0 : "0 16px 16px"}
+            role="region"
+            aria-label="Search results"
+            padding="0 16px 16px"
             gap={LK?.gap ?? "8px"}
-            style={
-              isSearchError || isSearchEmpty
-                ? { minHeight: 0, flex: "none" }
-                : { minHeight: "300px" }
-            }
+            style={{ minHeight: "300px" }}
           >
-            {isSearchLoading ? (
+            <StatusBanner
+              id="search-error-banner"
+              variant="panel"
+              severity="error"
+              active={isSearchError}
+              icon="wifi-off"
+              title="SEARCH QUERY TIMEOUT"
+              message="High grid server load prevented search query from completing. Centralized recovery injected."
+              actions={
+                <ActionButton
+                  variant="primary"
+                  label="Retry Search"
+                  onClick={() => {
+                    actions.runAsyncQuery(
+                      "search",
+                      () => new Promise((resolve) => setTimeout(resolve, 300))
+                    );
+                  }}
+                  style={{
+                    padding: `0 calc(${pad} * 1.35)`,
+                    gap,
+                    letterSpacing: ".14em",
+                  }}
+                >
+                  <Icon name="refresh-cw" size={14} />
+                  RETRY SEARCH
+                </ActionButton>
+              }
+            />
+            {isLoading ||
+            state.asyncQueryState?.search?.status === "loading" ? (
               <SkeletonCardList style={{ minHeight: "300px" }} />
-            ) : isSearchError || isSearchEmpty ? null : (
-              pageItems.map(renderRow)
+            ) : isSearchError ? null : (
+              <>
+                {pageItems.length > 0 ? (
+                  <ul
+                    aria-label={
+                      directoryTab === "PEOPLE"
+                        ? "Residents"
+                        : `${directoryTab.toLowerCase()} results`
+                    }
+                    style={{
+                      listStyle: "none",
+                      margin: 0,
+                      padding: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: LK?.gap ?? "8px",
+                    }}
+                  >
+                    {pageItems.map(renderRow)}
+                  </ul>
+                ) : null}
+                {items.length === 0 ? (
+                  <div
+                    style={{
+                      padding: `calc(${pad} * 2) 0`,
+                      textAlign: "center",
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.5",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    {emptyText}
+                  </div>
+                ) : null}
+                {totalPages > 1 ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap,
+                      paddingTop: `calc(${pad} * 0.5)`,
+                    }}
+                  >
+                    <ActionButton
+                      compact
+                      label="Previous page"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      style={{
+                        height: "30px",
+                        padding: `0 calc(${pad} * 0.85)`,
+                      }}
+                    >
+                      PREV
+                    </ActionButton>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.font,
+                        }),
+                        color: V.ink2,
+                        letterSpacing: ".1em",
+                      }}
+                    >
+                      PAGE {safePage} OF {totalPages} · {items.length} RESULTS
+                    </div>
+                    <ActionButton
+                      compact
+                      label="Next page"
+                      disabled={safePage >= totalPages}
+                      onClick={() =>
+                        setPage((p) => Math.min(totalPages, p + 1))
+                      }
+                      style={{
+                        height: "30px",
+                        padding: `0 calc(${pad} * 0.85)`,
+                      }}
+                    >
+                      NEXT
+                    </ActionButton>
+                  </div>
+                ) : null}
+              </>
             )}
           </ScreenContainer>
-
-          <StatusBanner
-            id="search-error-banner"
-            variant="panel"
-            severity="error"
-            active={isSearchError}
-            icon="wifi-off"
-            title="SEARCH QUERY TIMEOUT"
-            message="High grid server load prevented search query from completing. Centralized recovery injected."
-            style={{ minHeight: "300px", padding: "0 16px 16px" }}
-            actions={
-              <ActionButton
-                variant="primary"
-                label="Retry Search"
-                onClick={() => {
-                  actions.runAsyncQuery(
-                    "search",
-                    () => new Promise((resolve) => setTimeout(resolve, 300))
-                  );
-                }}
-                style={{
-                  padding: `0 calc(${pad} * 1.35)`,
-                  gap,
-                  letterSpacing: ".14em",
-                }}
-              >
-                <Icon name="refresh-cw" size={14} />
-                RETRY SEARCH
-              </ActionButton>
-            }
-          />
-
-          {isSearchEmpty ? (
-            <div
-              style={{
-                padding: `calc(${pad} * 2) 16px`,
-                textAlign: "center",
-                ...createTypographyStyle({
-                  weight: "400",
-                  size: "var(--ktheme-font-size-small, 12px)",
-                  lineHeight: "1.5",
-                  family: t.font,
-                }),
-                color: V.ink2,
-              }}
-            >
-              {emptyText}
-            </div>
-          ) : !isSearchError && !isSearchLoading && totalPages > 1 ? (
-            <div
-              style={{
-                flex: "none",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap,
-                padding: `calc(${pad} * 0.5) 16px 16px`,
-              }}
-            >
-              <ActionButton
-                compact
-                label="Previous page"
-                disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                style={{ height: "30px", padding: `0 calc(${pad} * 0.85)` }}
-              >
-                PREV
-              </ActionButton>
-              <div
-                style={{
-                  ...createTypographyStyle({
-                    weight: "600",
-                    size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1",
-                    family: t.font,
-                  }),
-                  color: V.ink2,
-                  letterSpacing: ".1em",
-                }}
-              >
-                PAGE {safePage} OF {totalPages} · {items.length} RESULTS
-              </div>
-              <ActionButton
-                compact
-                label="Next page"
-                disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                style={{ height: "30px", padding: `0 calc(${pad} * 0.85)` }}
-              >
-                NEXT
-              </ActionButton>
-            </div>
-          ) : null}
         </TabPanel>
       </TabGroup>
     </div>

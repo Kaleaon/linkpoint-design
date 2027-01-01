@@ -141,7 +141,7 @@ describe("Inventory - Trash Purging", () => {
     expect(screen.queryByLabelText("Empty Trash")).not.toBeInTheDocument();
 
     // Click the Trash folder row to select/view Trash
-    const trashRow = screen.getByRole("treeitem", { name: "Trash" });
+    const trashRow = screen.getByRole("button", { name: "Trash" });
     fireEvent.click(trashRow);
 
     const emptyTrashBtn = screen.getByLabelText("Empty Trash");
@@ -155,8 +155,8 @@ describe("Inventory - Trash Purging", () => {
 
     // Enable selection mode and select two items
     fireEvent.click(screen.getByLabelText("Toggle selection mode"));
-    fireEvent.click(screen.getByRole("treeitem", { name: "Urban Jacket" }));
-    fireEvent.click(screen.getByRole("treeitem", { name: "Dark Jeans" }));
+    fireEvent.click(screen.getByRole("button", { name: "Urban Jacket" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dark Jeans" }));
 
     // Delete selected items (moves them to Trash)
     fireEvent.click(screen.getByLabelText("Delete selected items"));
@@ -196,7 +196,7 @@ describe("Inventory - Trash Purging", () => {
     // All system folders remain intact after purge
     for (const sysFolder of INVENTORY_FOLDERS) {
       expect(
-        screen.getByRole("treeitem", { name: sysFolder })
+        screen.getByRole("button", { name: sysFolder })
       ).toBeInTheDocument();
     }
   });
@@ -247,7 +247,7 @@ describe("Inventory - Custom Folder Creation", () => {
     // Dialog closes and custom folder appears in tree
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("treeitem", { name: "Skyboxes" })
+      screen.getByRole("button", { name: "Skyboxes" })
     ).toBeInTheDocument();
   });
 
@@ -280,7 +280,7 @@ describe("Inventory - Custom Folder Creation", () => {
     renderInventory();
 
     // Click Objects folder to make it the active folder
-    fireEvent.click(screen.getByRole("treeitem", { name: "Objects" }));
+    fireEvent.click(screen.getByRole("button", { name: "Objects" }));
 
     fireEvent.click(screen.getByLabelText("New folder"));
     const dialog = screen.getByRole("dialog");
@@ -293,12 +293,12 @@ describe("Inventory - Custom Folder Creation", () => {
 
     // Vehicles folder is created and visible
     expect(
-      screen.getByRole("treeitem", { name: "Vehicles" })
+      screen.getByRole("button", { name: "Vehicles" })
     ).toBeInTheDocument();
 
     // Select an item and open Move to Folder modal — Vehicles should be a target
     fireEvent.click(screen.getByLabelText("Toggle selection mode"));
-    fireEvent.click(screen.getByRole("treeitem", { name: "Urban Jacket" }));
+    fireEvent.click(screen.getByRole("button", { name: "Urban Jacket" }));
     fireEvent.click(screen.getByLabelText("Move selected items to folder"));
 
     expect(screen.getByLabelText("Move to Vehicles")).toBeInTheDocument();
@@ -351,31 +351,31 @@ describe("Inventory - Batch Wear", () => {
     // Initially Sunset Lamp v3 is not in the WORN subview
     fireEvent.click(screen.getByText("SUB_WORN"));
     expect(
-      screen.queryByRole("treeitem", { name: "Sunset Lamp v3" })
+      screen.queryByRole("button", { name: "Sunset Lamp v3" })
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("treeitem", { name: "Urban Jacket" })
+      screen.getByRole("button", { name: "Urban Jacket" })
     ).toBeInTheDocument();
 
     // Return to ALL, select Sunset Lamp v3, and click WEAR
     fireEvent.click(screen.getByText("SUB_ALL"));
     fireEvent.click(screen.getByLabelText("Toggle selection mode"));
-    fireEvent.click(screen.getByRole("treeitem", { name: "Sunset Lamp v3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sunset Lamp v3" }));
     fireEvent.click(screen.getByLabelText("Wear selected items"));
 
     // Switch to WORN and verify Sunset Lamp v3 now appears alongside existing worn items
     fireEvent.click(screen.getByText("SUB_WORN"));
     expect(
-      screen.getByRole("treeitem", { name: "Sunset Lamp v3" })
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("treeitem", { name: "Urban Jacket" })
+      screen.getByRole("button", { name: "Urban Jacket" })
     ).toBeInTheDocument();
 
     // Verify existing "recent" tag was preserved
     fireEvent.click(screen.getByText("SUB_RECENT"));
     expect(
-      screen.getByRole("treeitem", { name: "Sunset Lamp v3" })
+      screen.getByRole("button", { name: "Sunset Lamp v3" })
     ).toBeInTheDocument();
   });
 });
