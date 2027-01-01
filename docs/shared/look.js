@@ -1693,8 +1693,7 @@ export function menuDropdownChromeStyle(V, LK, options = {}) {
         : "0 14px 34px rgba(0,0,0,.55)",
     ...(isStargate
       ? {
-          clipPath:
-            "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+          clipPath: STARGATE_CHAMFER_CLIPS.hud,
         }
       : null),
   };
