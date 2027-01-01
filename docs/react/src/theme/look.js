@@ -23,6 +23,8 @@ export {
   sideBorder,
   fullBorder,
   noBorder,
+  CHAMFER_MODES,
+  chamferClipPath,
   HIGH_CONTRAST_STROKE_FLOOR_PX,
   resolveHighContrastHairlineWidth,
   shouldSuppressTonalSurfaceBorder,
