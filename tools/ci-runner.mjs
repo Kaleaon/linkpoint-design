@@ -1457,9 +1457,230 @@ async function taskPaletteCheck() {
 
   const LEGACY_JSON_OUTLINE_BG_ALLOWLIST = new Set(["cassette-futurism"]);
 
+  // Ratcheted allowlists for pre-existing legacy palettes whose semantic status
+  // tokens (`err`, `ok`, `info`) have not yet been retuned for raw or
+  // 0.14-alpha gloss-composited surface text.
+  // Do NOT add new palettes or flagship Aero/Aurora palettes (`aero`,
+  // `aero_aurora`, `aurora` / `frutiger-aero`, `aero-aurora`,
+  // `aurora-glass-night`) here; prune entries as legacy palettes are retuned.
+  const FLAGSHIP_GLOSS_PALETTE_KEYS = ["aero", "aero_aurora", "aurora"];
+  const FLAGSHIP_GLOSS_JSON_IDS = [
+    "frutiger-aero",
+    "aero-aurora",
+    "aurora-glass-night",
+  ];
+
+  const LEGACY_STATUS_RAW_ALLOWLISTS = {
+    err: new Set(["emerald", "metro_cyan", "slateg"]),
+    ok: new Set([
+      "emerald",
+      "forest",
+      "liquid_glass",
+      "nouveau",
+      "royalb",
+      "slatec",
+      "slateg",
+      "win95_classic",
+    ]),
+    info: new Set([
+      "cobalt",
+      "emerald",
+      "liquid_glass",
+      "royalb",
+      "stargate_sg1",
+    ]),
+  };
+
+  const LEGACY_STATUS_GLOSS_ALLOWLISTS = {
+    err: new Set([
+      "amber",
+      "celestial",
+      "charcoal",
+      "cobalt",
+      "crimson",
+      "cyber_ice",
+      "cyberv",
+      "deep",
+      "emerald",
+      "forest",
+      "gold",
+      "ink",
+      "lcars",
+      "lcars_blue",
+      "lcars_picard",
+      "lcars_tng",
+      "liquid_glass_dark",
+      "material_design_dark",
+      "metro",
+      "metro_cyan",
+      "metro_magenta",
+      "metro_zune",
+      "navy",
+      "noir",
+      "obsidian_copper",
+      "phosphor",
+      "pipboy",
+      "pipboy_amber",
+      "pipboy_blue",
+      "rose",
+      "royalb",
+      "royals",
+      "slatec",
+      "slateg",
+      "stargate_atlantis",
+      "stargate_destiny",
+      "stargate_sg1",
+      "synthwave",
+      "vaporwave",
+      "vaulttec",
+      "winamp_classic",
+      "xmb_wave",
+    ]),
+    ok: new Set([
+      "amber",
+      "cobalt",
+      "deep",
+      "emerald",
+      "forest",
+      "liquid_glass",
+      "liquid_glass_dark",
+      "material_design_dark",
+      "metro",
+      "navy",
+      "nouveau",
+      "rose",
+      "royalb",
+      "royals",
+      "slatec",
+      "slateg",
+      "stargate_atlantis",
+      "stargate_sg1",
+      "vaulttec",
+    ]),
+    info: new Set([
+      "amber",
+      "cobalt",
+      "emerald",
+      "forest",
+      "gold",
+      "lcars_tng",
+      "liquid_glass",
+      "material_design_dark",
+      "metro",
+      "metro_magenta",
+      "navy",
+      "rose",
+      "royalb",
+      "royals",
+      "slateg",
+      "stargate_sg1",
+    ]),
+  };
+
+  const LEGACY_JSON_STATUS_RAW_ALLOWLISTS = {
+    error: new Set(["emerald-silver", "metro-cyan", "slate-gunmetal"]),
+    ok: new Set(),
+    info: new Set(),
+  };
+
+  const LEGACY_JSON_STATUS_GLOSS_ALLOWLISTS = {
+    error: new Set([
+      "celestial-sapphire",
+      "charcoal-champagne",
+      "cyber-ice",
+      "cyber-violet",
+      "deep-purple-platinum",
+      "emerald-silver",
+      "forest-copper",
+      "ink-terminal-modern",
+      "lcars",
+      "lcars-blue",
+      "lcars-picard",
+      "lcars-tng",
+      "linkpoint-cobalt",
+      "linkpoint-gold",
+      "liquid-glass-dark",
+      "material-design-dark",
+      "metro-cyan",
+      "metro-magenta",
+      "metro-zune",
+      "midnight-amber",
+      "navy-gold",
+      "neo-noir-neon",
+      "obsidian-copper",
+      "obsidian-crimson",
+      "phosphor-matrix",
+      "pipboy",
+      "pipboy-amber",
+      "pipboy-blue",
+      "rose-gold",
+      "royal-bronze",
+      "royal-silver",
+      "slate-cyan",
+      "slate-gunmetal",
+      "stargate-atlantis",
+      "stargate-destiny",
+      "stargate-sg1",
+      "synthwave",
+      "vaporwave",
+      "vault-tec",
+      "winamp-classic",
+      "windows-phone-metro",
+      "xmb-wave",
+    ]),
+    ok: new Set(),
+    info: new Set(),
+  };
+
   let totalAudited = 0;
   let totalErrors = 0;
   let loadedRuntimePalettes = null;
+
+  // Guardrail: flagship Aero/Aurora palettes must never be allowlisted.
+  for (const [label, set] of [
+    ["LEGACY_SEC_RAW_ALLOWLIST", LEGACY_SEC_RAW_ALLOWLIST],
+    ["LEGACY_SEC_GLOSS_ALLOWLIST", LEGACY_SEC_GLOSS_ALLOWLIST],
+    ...Object.entries(LEGACY_STATUS_RAW_ALLOWLISTS).map(([tok, s]) => [
+      `LEGACY_STATUS_RAW_ALLOWLISTS.${tok}`,
+      s,
+    ]),
+    ...Object.entries(LEGACY_STATUS_GLOSS_ALLOWLISTS).map(([tok, s]) => [
+      `LEGACY_STATUS_GLOSS_ALLOWLISTS.${tok}`,
+      s,
+    ]),
+  ]) {
+    for (const flagshipKey of FLAGSHIP_GLOSS_PALETTE_KEYS) {
+      if (set.has(flagshipKey)) {
+        totalErrors++;
+        log(
+          `Flagship palette "${flagshipKey}" must not appear in ${label}.`,
+          "error"
+        );
+      }
+    }
+  }
+  for (const [label, set] of [
+    ["LEGACY_JSON_SEC_RAW_ALLOWLIST", LEGACY_JSON_SEC_RAW_ALLOWLIST],
+    ["LEGACY_JSON_SEC_GLOSS_ALLOWLIST", LEGACY_JSON_SEC_GLOSS_ALLOWLIST],
+    ...Object.entries(LEGACY_JSON_STATUS_RAW_ALLOWLISTS).map(([tok, s]) => [
+      `LEGACY_JSON_STATUS_RAW_ALLOWLISTS.${tok}`,
+      s,
+    ]),
+    ...Object.entries(LEGACY_JSON_STATUS_GLOSS_ALLOWLISTS).map(([tok, s]) => [
+      `LEGACY_JSON_STATUS_GLOSS_ALLOWLISTS.${tok}`,
+      s,
+    ]),
+  ]) {
+    for (const flagshipId of FLAGSHIP_GLOSS_JSON_IDS) {
+      if (set.has(flagshipId)) {
+        totalErrors++;
+        log(
+          `Flagship canonical theme "${flagshipId}" must not appear in ${label}.`,
+          "error"
+        );
+      }
+    }
+  }
 
   // 1. Check linkpoint-design palettes.js if present
   const palettesPath = path.join(cwd, "docs/react/src/theme/palettes.js");
@@ -1543,6 +1764,70 @@ async function taskPaletteCheck() {
           if (!glossSecFailed && LEGACY_SEC_GLOSS_ALLOWLIST.has(key)) {
             log(
               `Palette "${key}" now passes gloss-composited "sec" contrast; remove it from LEGACY_SEC_GLOSS_ALLOWLIST to ratchet the gate.`,
+              "warn"
+            );
+          }
+        }
+
+        const statusTokens = [
+          ["err", c.err],
+          ["ok", c.ok],
+          ["info", c.info],
+        ];
+        for (const [statusName, statusVal] of statusTokens) {
+          if (!statusVal) continue;
+          const rawAllowlist = LEGACY_STATUS_RAW_ALLOWLISTS[statusName];
+          const glossAllowlist = LEGACY_STATUS_GLOSS_ALLOWLISTS[statusName];
+          let rawStatusFailed = false;
+          let glossStatusFailed = false;
+          for (const bgVal of bgSurfaces) {
+            totalAudited++;
+            const rawR = getContrastRatio(statusVal, bgVal);
+            if (rawR !== null && rawR < 4.5) {
+              rawStatusFailed = true;
+              if (!rawAllowlist.has(key)) {
+                totalErrors++;
+                log(
+                  `Palette "${key}" (${
+                    p.name
+                  }): status token "${statusName}" (${statusVal}) vs raw surface (${bgVal}) contrast is ${rawR.toFixed(
+                    2
+                  )}:1 (required >= 4.5:1)`,
+                  "error"
+                );
+              }
+            }
+
+            const glossBg = compositeAeroGlossSurface(bgVal);
+            if (glossBg) {
+              totalAudited++;
+              const glossR = getContrastRatio(statusVal, glossBg);
+              if (glossR !== null && glossR < 4.5) {
+                glossStatusFailed = true;
+                if (!glossAllowlist.has(key)) {
+                  totalErrors++;
+                  log(
+                    `Palette "${key}" (${
+                      p.name
+                    }): status token "${statusName}" (${statusVal}) vs gloss-composited surface (${bgVal} -> ${glossBg}) contrast is ${glossR.toFixed(
+                      2
+                    )}:1 (required >= 4.5:1)`,
+                    "error"
+                  );
+                }
+              }
+            }
+          }
+
+          if (!rawStatusFailed && rawAllowlist.has(key)) {
+            log(
+              `Palette "${key}" now passes raw "${statusName}" contrast; remove it from LEGACY_STATUS_RAW_ALLOWLISTS.${statusName} to ratchet the gate.`,
+              "warn"
+            );
+          }
+          if (!glossStatusFailed && glossAllowlist.has(key)) {
+            log(
+              `Palette "${key}" now passes gloss-composited "${statusName}" contrast; remove it from LEGACY_STATUS_GLOSS_ALLOWLISTS.${statusName} to ratchet the gate.`,
               "warn"
             );
           }
@@ -1700,6 +1985,66 @@ async function taskPaletteCheck() {
       ) {
         log(
           `Canonical theme "${label}" now passes gloss-composited "secondary" contrast; remove "${themeId}" from LEGACY_JSON_SEC_GLOSS_ALLOWLIST.`,
+          "warn"
+        );
+      }
+    }
+
+    const jsonStatusTokens = [
+      ["error", c.error],
+      ["ok", c.ok],
+      ["info", c.info],
+    ];
+    for (const [statusName, statusVal] of jsonStatusTokens) {
+      if (!statusVal) continue;
+      const rawAllowlist = LEGACY_JSON_STATUS_RAW_ALLOWLISTS[statusName];
+      const glossAllowlist = LEGACY_JSON_STATUS_GLOSS_ALLOWLISTS[statusName];
+      let rawStatusFailed = false;
+      let glossStatusFailed = false;
+      for (const bg of bgSurfaces) {
+        totalAudited++;
+        const rawR = getContrastRatio(statusVal, bg);
+        if (rawR !== null && rawR < 4.5) {
+          rawStatusFailed = true;
+          if (!isCanonicalDoc || !rawAllowlist.has(themeId)) {
+            totalErrors++;
+            log(
+              `Theme preset "${label}": status token "${statusName}" (${statusVal}) vs raw surface (${bg}) contrast is ${rawR.toFixed(
+                2
+              )}:1 (required >= 4.5:1)`,
+              "error"
+            );
+          }
+        }
+
+        const glossBg = compositeAeroGlossSurface(bg);
+        if (glossBg) {
+          totalAudited++;
+          const glossR = getContrastRatio(statusVal, glossBg);
+          if (glossR !== null && glossR < 4.5) {
+            glossStatusFailed = true;
+            if (!isCanonicalDoc || !glossAllowlist.has(themeId)) {
+              totalErrors++;
+              log(
+                `Theme preset "${label}": status token "${statusName}" (${statusVal}) vs gloss-composited surface (${bg} -> ${glossBg}) contrast is ${glossR.toFixed(
+                  2
+                )}:1 (required >= 4.5:1)`,
+                "error"
+              );
+            }
+          }
+        }
+      }
+
+      if (isCanonicalDoc && !rawStatusFailed && rawAllowlist.has(themeId)) {
+        log(
+          `Canonical theme "${label}" now passes raw "${statusName}" contrast; remove "${themeId}" from LEGACY_JSON_STATUS_RAW_ALLOWLISTS.${statusName}.`,
+          "warn"
+        );
+      }
+      if (isCanonicalDoc && !glossStatusFailed && glossAllowlist.has(themeId)) {
+        log(
+          `Canonical theme "${label}" now passes gloss-composited "${statusName}" contrast; remove "${themeId}" from LEGACY_JSON_STATUS_GLOSS_ALLOWLISTS.${statusName}.`,
           "warn"
         );
       }
