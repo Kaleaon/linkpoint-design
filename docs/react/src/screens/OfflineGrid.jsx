@@ -220,14 +220,20 @@ export default function OfflineGrid() {
         title="AUTOMATED RECOVERY & AUTO-RECONNECTION"
         badge={
           state.recoveryState === "reconnecting"
-            ? `RECONNECTING · ATTEMPT #${state.reconnectAttempts || 1}`
+            ? `RECONNECTING · ATTEMPT ${state.reconnectAttempts || 1} OF 5`
             : state.recoveryState === "detecting"
               ? "DETECTING DISCONNECT..."
               : state.recoveryState === "recovered"
                 ? "RECONNECTED"
                 : state.recoveryState === "failed"
                   ? "RECOVERY FAILED"
-                  : "IDLE"
+                  : state.recoveryState === "stopped"
+                    ? "STOPPED"
+                    : state.recoveryState === "cancelled"
+                      ? "CANCELLED"
+                      : !isRunning
+                        ? "STOPPED"
+                        : "IDLE"
         }
         badgeStyle={{
           padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
@@ -243,24 +249,39 @@ export default function OfflineGrid() {
               ? V.priC
               : state.recoveryState === "failed"
                 ? V.err || "#FF6C6C"
-                : V.warn || "#FFC107",
+                : state.recoveryState === "stopped" ||
+                    state.recoveryState === "cancelled"
+                  ? V.surf
+                  : V.warn || "#FFC107",
           color:
             state.recoveryState === "recovered"
               ? V.onpriC
               : state.recoveryState === "failed"
                 ? V.onerr || "var(--ktheme-onerr, #fff)"
-                : V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
+                : state.recoveryState === "stopped" ||
+                    state.recoveryState === "cancelled"
+                  ? V.ink2
+                  : V.onwarn || "var(--ktheme-onwarn, #1F1F1F)",
         }}
         message={
           state.recoveryState === "reconnecting"
-            ? `Background backoff retry active. Pinging 127.0.0.1:9000 (Next retry in ${Math.round(
+            ? `Attempt ${
+                state.reconnectAttempts || 1
+              } of 5 to reach 127.0.0.1:9000. Next retry in ${Math.round(
                 (state.nextRetryDelay || 1000) / 1000
-              )}s)...`
+              )}s...`
             : state.recoveryState === "detecting"
-              ? "Local server dropped. Initiating background exponential backoff recovery pipeline..."
-              : state.recoveryState === "failed"
-                ? "Exponential backoff limit reached. Server unreachable. Manual reconnection required."
-                : "Grid listener active. Auto-recovery system standing by."
+              ? "Local server dropped unexpectedly. Starting background reconnection..."
+              : state.recoveryState === "recovered"
+                ? "Reconnected to the local OpenSim server at 127.0.0.1:9000."
+                : state.recoveryState === "failed"
+                  ? "Unable to reconnect after 5 attempts. The local server is unreachable. Try reconnecting manually."
+                  : state.recoveryState === "stopped" ||
+                      (!isRunning && state.recoveryState === "idle")
+                    ? "Local server stopped. Background health checks and auto-reconnection are paused."
+                    : state.recoveryState === "cancelled"
+                      ? "Auto-reconnection cancelled. Background health checks are paused until you start the server or retry manually."
+                      : "Grid listener active. Auto-recovery system standing by."
         }
         actions={
           <div
@@ -274,10 +295,7 @@ export default function OfflineGrid() {
               variant="primary"
               flex={1}
               label="Retry Reconnection"
-              onClick={() => {
-                if (!isRunning) actions.toggleOfflineGrid();
-                actions.attemptReconnection(1);
-              }}
+              onClick={actions.retryReconnection}
               style={{
                 gap: LK?.gap || "var(--ktheme-gap, 8px)",
                 letterSpacing: ".12em",
@@ -286,7 +304,8 @@ export default function OfflineGrid() {
               <Icon name="refresh-cw" size={14} />
               RETRY RECONNECTION NOW
             </ActionButton>
-            {state.recoveryState !== "idle" && (
+            {(state.recoveryState === "detecting" ||
+              state.recoveryState === "reconnecting") && (
               <ActionButton
                 label="Cancel Recovery"
                 onClick={actions.cancelRecovery}
@@ -315,7 +334,11 @@ export default function OfflineGrid() {
                     ? "100%"
                     : state.recoveryState === "failed"
                       ? "100%"
-                      : "20%",
+                      : state.recoveryState === "stopped" ||
+                          state.recoveryState === "cancelled" ||
+                          (!isRunning && state.recoveryState === "idle")
+                        ? "0%"
+                        : "20%",
               height: "100%",
               background:
                 state.recoveryState === "failed" ? V.err || "#FF6C6C" : V.pri,
