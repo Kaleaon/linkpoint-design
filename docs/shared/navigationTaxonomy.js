@@ -221,7 +221,7 @@ export const NAVIGATION_TAXONOMY = {
       id: "EXPERIENCES",
       label: "Experiences",
       category: "Social and Grid",
-      platforms: ["android"],
+      platforms: ["android", "apple"],
       requiresDeveloperMode: false,
     },
     {
