@@ -96,8 +96,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
     assert.equal(result.skinsV2.counts.chamferModes, 3);
-    assert.equal(result.declutter.counts.contracts, 13);
+    assert.equal(result.declutter.counts.contracts, 14);
     assert.equal(result.declutter.counts.moreHubCategories, 3);
+    assert.equal(result.declutter.counts.eepEditorGroups, 6);
     assert.equal(result.wearablePalettes.counts.palettes, 64);
     assert.equal(result.wearablePalettes.counts.lightPalettes, 17);
     assert.ok(result.declutter.counts.parcelEstateAdminSections >= 16);
@@ -246,6 +247,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       declutter.splitPane.defaultVisible = true;
       declutter.moreHub.defaultExpandedCategories.push("System and Account");
       declutter.voiceBar.hiddenSessionStates.push("connected");
+      declutter.eepEditor.defaultExpandedGroups.push("sunlight_horizon");
       declutter.areaSearchFilters.defaultExpandedSections.push("objectFlags");
       fs.writeFileSync(declutterPath, JSON.stringify(declutter, null, 2));
 
@@ -266,6 +268,12 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes('voiceBar state "connected"')),
         `Expected voiceBar overlap error, got: ${result.errors.join("; ")}`
+      );
+      assert.ok(
+        result.errors.some((e) =>
+          e.includes('eepEditor group "sunlight_horizon"')
+        ),
+        `Expected eepEditor overlap error, got: ${result.errors.join("; ")}`
       );
       assert.ok(
         result.errors.some((e) =>

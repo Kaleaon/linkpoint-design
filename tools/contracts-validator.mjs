@@ -1419,6 +1419,39 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // EEP Editor expanded + collapsed groups must partition all 6 canonical groups
+  const expandedEep = new Set(data.eepEditor?.defaultExpandedGroups || []);
+  const collapsedEep = new Set(data.eepEditor?.defaultCollapsedGroups || []);
+  for (const groupId of collapsedEep) {
+    if (expandedEep.has(groupId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eepEditor group "${groupId}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allEep = new Set([...expandedEep, ...collapsedEep]);
+  for (const canonical of [
+    "sun_moon_geometry",
+    "sunlight_horizon",
+    "atmosphere_clouds_ibl",
+    "water_absorption_fog",
+    "surface_reflections",
+    "day_cycle_scrubber",
+  ]) {
+    if (!allEep.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eepEditor missing canonical group "${canonical}"`
+      );
+    }
+  }
+  for (const groupId of data.eepEditor?.nonCollapsibleGroups || []) {
+    if (!expandedEep.has(groupId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eepEditor non-collapsible group "${groupId}" must be in defaultExpandedGroups`
+      );
+    }
+  }
+
   // Wearable HUD active and ambient AOD modes must have disjoint visible/hidden sets
   const wearHud = data.wearableHud;
   if (wearHud) {
@@ -1557,7 +1590,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 13,
+      contracts: 14,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -1566,6 +1599,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
       ).length,
+      eepEditorGroups: allEep.size,
       wearableHudActiveElements: (wearHud?.activeMode?.visibleElements || [])
         .length,
       wearableHudAmbientElements: (
