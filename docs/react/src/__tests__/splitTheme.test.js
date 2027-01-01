@@ -78,9 +78,13 @@ describe("Split Theme Context Architecture", () => {
     expect(tokens.LK).toBeDefined();
     expect(typeof tokens.ink).toBe("function");
     expect(tokens.motion).toBeDefined();
-    expect(tokens.motion.duration).toBe("300ms");
-    expect(tokens.motion.durationFast).toBe("150ms");
-    expect(tokens.motion.easing).toBe("cubic-bezier(0.25, 0.1, 0.25, 1.0)");
+    expect(tokens.motion.profile).toBe("STANDARD");
+    expect(tokens.motion.duration).toBe("280ms");
+    expect(tokens.motion.durationFast).toBe("120ms");
+    expect(tokens.motion.durationReflow).toBe("200ms");
+    expect(tokens.motion.durationToggleSlide).toBe("180ms");
+    expect(tokens.motion.durationOverlay).toBe("200ms");
+    expect(tokens.motion.easing).toBe("cubic-bezier(0.1, 0.9, 0.2, 1)");
 
     // Elevation & Z-Index Tokens
     expect(tokens.V.z).toBeDefined();
