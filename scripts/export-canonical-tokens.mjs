@@ -196,6 +196,7 @@ const HEX6_RE = /^#[0-9A-Fa-f]{6}$/;
 
 export const FAMILY_NAME_TO_ENUM = Object.freeze({
   "TERMINAL & NEON": "TERMINAL_NEON",
+  "MODERN DARK": "MODERN_DARK",
   "CONSOLE & AMBER": "CONSOLE_AMBER",
   "METAL & JEWEL": "METAL_JEWEL",
   DAYLIGHT: "DAYLIGHT",
