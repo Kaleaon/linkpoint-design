@@ -164,12 +164,21 @@ function validateNavigationTaxonomy(doc, label) {
     throw new Error(`${label} must be a JSON object`);
   }
   if (doc.schemaVersion !== 1) {
-    errors.push(`schemaVersion must be 1 (found ${JSON.stringify(doc.schemaVersion)})`);
+    errors.push(
+      `schemaVersion must be 1 (found ${JSON.stringify(doc.schemaVersion)})`
+    );
   }
   if (doc.id !== "linkpoint-navigation-taxonomy-v1") {
-    errors.push(`id must be "linkpoint-navigation-taxonomy-v1" (found ${JSON.stringify(doc.id)})`);
+    errors.push(
+      `id must be "linkpoint-navigation-taxonomy-v1" (found ${JSON.stringify(
+        doc.id
+      )})`
+    );
   }
-  if (typeof doc.description !== "string" || doc.description.trim().length === 0) {
+  if (
+    typeof doc.description !== "string" ||
+    doc.description.trim().length === 0
+  ) {
     errors.push("description must be a non-empty string");
   }
   for (const arrayKey of [
@@ -185,7 +194,9 @@ function validateNavigationTaxonomy(doc, label) {
   }
   if (errors.length > 0) {
     throw new Error(
-      `Validation failed for ${label} (${errors.length} error(s)):\n  - ${errors.join("\n  - ")}`
+      `Validation failed for ${label} (${
+        errors.length
+      } error(s)):\n  - ${errors.join("\n  - ")}`
     );
   }
 }
@@ -951,9 +962,7 @@ async function main() {
       process.exit(1);
     }
     console.log("[sync-android] OK: Design and Android artifacts are in sync.");
-    console.log(
-      `  canonical-tokens:    ${res.hashes.canonicalTokens.design}`
-    );
+    console.log(`  canonical-tokens:    ${res.hashes.canonicalTokens.design}`);
     console.log(`  skin-contracts:      ${res.hashes.skinContracts.design}`);
     console.log(`  icon-registry:       ${res.hashes.iconRegistry.design}`);
     console.log(`  screen-catalog:      ${res.hashes.screenCatalog.design}`);

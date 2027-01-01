@@ -20,6 +20,7 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "wearable-component-states.v1.json",
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
 ]);
@@ -2207,23 +2208,21 @@ async function taskA11yAudit() {
             name: "World HUD Drawer",
           });
           await worldHudBtn.click();
-          await page.waitForSelector('[data-testid="hud-drawer-Phototools"]', {
+          await page.waitForSelector('[data-drawer-shell="true"]', {
             state: "visible",
             timeout: 5000,
           });
 
           const drawerAudit = await checkOverlayHitTargets(
-            '[data-testid="hud-drawer-Phototools"]',
-            "PhototoolsDrawer"
+            '[data-drawer-shell="true"]',
+            "WorldHudDrawer"
           );
           auditResults.auditedNodes += drawerAudit.checkedCount;
           auditResults.issues.push(...drawerAudit.issues);
 
-          // Verify real pointer clicks reach controls and CLOSE
+          // Verify real pointer clicks reach preset buttons, DoF toggle, and CLOSE
           if (drawerAudit.issues.length === 0) {
-            const drawerScope = page.locator(
-              '[data-testid="hud-drawer-Phototools"]'
-            );
+            const drawerScope = page.locator('[data-drawer-shell="true"]');
             const dofToggle = drawerScope.getByRole("button", {
               name: "Toggle Depth of Field",
             });
@@ -2234,26 +2233,26 @@ async function taskA11yAudit() {
               auditResults.issues.push({
                 type: "hit-target-click-failed",
                 element: "button[aria-label='Toggle Depth of Field']",
-                snippet: "PhototoolsDrawer DoF toggle",
+                snippet: "WorldHudDrawer DoF toggle",
                 message:
-                  "[PhototoolsDrawer] Clicking DoF toggle did not update its state",
+                  "[WorldHudDrawer] Clicking DoF toggle did not update state",
               });
             }
 
             await drawerScope
+              .getByRole("button", { name: "Sky preset Midday" })
+              .click({ timeout: 5000 });
+            await drawerScope
               .getByRole("button", { name: "Close PHOTOTOOLS" })
               .click({ timeout: 5000 });
-            await page.waitForSelector(
-              '[data-testid="hud-drawer-Phototools"]',
-              {
-                state: "detached",
-                timeout: 5000,
-              }
-            );
+            await page.waitForSelector('[data-drawer-shell="true"]', {
+              state: "detached",
+              timeout: 5000,
+            });
           } else {
             await page.keyboard.press("Escape");
             await page
-              .waitForSelector('[data-testid="hud-drawer-Phototools"]', {
+              .waitForSelector('[data-drawer-shell="true"]', {
                 state: "detached",
                 timeout: 5000,
               })
