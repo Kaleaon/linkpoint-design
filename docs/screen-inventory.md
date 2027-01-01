@@ -122,7 +122,7 @@ routes) while maintaining a single cross-platform source of truth across
   `>= 48dp` Android).
 - **5 reusable overlay archetypes** documented in `docs/DESIGN_LANGUAGE.md`
   with interactive reference components under `docs/react/src/components/`:
-  - **World HUD Drawer** (`WorldHudDrawer.jsx`) — 5 drawers (`PhototoolsDrawer.kt`, `PlacesDrawer.kt`, `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`)
+  - **World HUD Drawer** (`WorldHudDrawerShell.jsx`) — 5 drawers (`PhototoolsDrawer.kt`, `PlacesDrawer.kt`, `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`)
   - **Creative Studio Sheet** (`CreativeStudioSheet.jsx`) — 6 studios (`BuildStudioSheet.kt`, `BodyShapeStudio.kt`, `BomLayerManagerTab.kt`, `LslScriptEditorDialog.kt`, `EepEditorDialog.kt`, `CustomThemeStudioSection.kt`)
   - **Commerce Confirmation Modal** (`CommerceConfirmationModal.jsx`) — 4 modals (`BuyLandModal.kt`, `SellLandModal.kt`, `LindenPaymentModal.kt`, `ObjectBuySheet.kt`)
   - **Content Reader Sheet** (`ContentReaderSheet.jsx`) — 7 content sheets (`NotecardViewerSheet.kt`, `TexturePreviewSheet.kt`, `LandmarkDetailSheet.kt`, `ScriptOutputSheet.kt`, `ObjectInspectSheet.kt`, `GroupNoticeReaderSheet.kt`, `ParcelInfoSheet.kt`)

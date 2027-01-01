@@ -216,6 +216,11 @@ describe("Map and Radar Action Handlers", () => {
         vi.advanceTimersByTime(500);
       });
 
+      // Avatar moderation accordion starts collapsed by default
+      const avatarModToggle = getByTestId("radar-overflow-toggle-moderation");
+      expect(avatarModToggle.getAttribute("aria-expanded")).toBe("false");
+      fireEvent.click(avatarModToggle);
+
       // Avatar moderation chips
       const muteChip = getByLabelText("MUTE");
       fireEvent.click(muteChip);
@@ -223,6 +228,8 @@ describe("Map and Radar Action Handlers", () => {
         "Muted avatar: Nyx Vaher"
       );
 
+      // Re-open moderation accordion since clicking a moderation action resets overflow state
+      fireEvent.click(getByTestId("radar-overflow-toggle-moderation"));
       const ejectChip = getByLabelText("EJECT");
       fireEvent.click(ejectChip);
       expect(getByTestId("toast").textContent).toContain(
@@ -241,6 +248,10 @@ describe("Map and Radar Action Handlers", () => {
       act(() => {
         vi.advanceTimersByTime(500);
       });
+
+      const objModToggle = getByTestId("radar-overflow-toggle-moderation");
+      expect(objModToggle.getAttribute("aria-expanded")).toBe("false");
+      fireEvent.click(objModToggle);
 
       const returnChip = getByLabelText("RETURN");
       fireEvent.click(returnChip);

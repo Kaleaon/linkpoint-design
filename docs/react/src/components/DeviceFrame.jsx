@@ -10,20 +10,23 @@ import SystemDialog from "./SystemDialog.jsx";
 import Toast from "./Toast.jsx";
 import BottomTabs from "./BottomTabs.jsx";
 import TileNav from "./TileNav.jsx";
+import XmbNav from "./XmbNav.jsx";
 import ThemeStudio from "./ThemeStudio.jsx";
+import { resolveChromeProfile } from "../theme/look.js";
 import { useCallback, useMemo, useState } from "react";
 import { ShellContext } from "../context/ShellContext.jsx";
 
 // The React deliverable is the application itself, not the GitHub Pages
 // presentation canvas. Device bezels, fake OS chrome and design pickers remain
 // in docs/index.html; this root deliberately fills its host viewport.
-export default function DeviceFrame() {
+export default function DeviceFrame({ showSkipLink = true } = {}) {
   const { state } = useApp();
   const { V, t, LK, isFloat, isConsole, isStargateConsole } = useTheme();
   const [themeStudioOpen, setThemeStudioOpen] = useState(false);
   const openThemeStudio = useCallback(() => setThemeStudioOpen(true), []);
   const shellValue = useMemo(() => ({ openThemeStudio }), [openThemeStudio]);
 
+  const chromeProfile = resolveChromeProfile(state.layout, LK, V);
   const isCrt = LK?.card === "crt";
   const frameStyle = {
     position: "relative",
@@ -62,8 +65,9 @@ export default function DeviceFrame() {
         data-layout={state.layout}
         data-card-look={LK?.card}
         data-head-look={LK?.head}
+        data-chrome-profile={chromeProfile}
       >
-        <SkipLink />
+        {showSkipLink ? <SkipLink /> : null}
         <div style={frameStyle}>
           <MenuBar />
           <div style={cfWrap} data-cf-wrap="true">
@@ -81,6 +85,7 @@ export default function DeviceFrame() {
           </div>
           <BottomTabs />
           <TileNav />
+          <XmbNav />
           <ThemeStudio
             open={themeStudioOpen}
             onClose={() => setThemeStudioOpen(false)}
