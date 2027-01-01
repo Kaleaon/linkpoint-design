@@ -402,7 +402,7 @@ export async function promoteFromAndroid(
   );
   if (!androidBundleValidation.valid) {
     throw new Error(
-      `Android canonical-tokens.json failed schema v6 validation:\n  - ${androidBundleValidation.errors.join(
+      `Android canonical-tokens.json failed schema v7 validation:\n  - ${androidBundleValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -455,7 +455,7 @@ export async function promoteFromAndroid(
   );
   if (!roundTripValidation.valid) {
     throw new Error(
-      `Exported bundle with promoted overrides failed schema v6 validation:\n  - ${roundTripValidation.errors.join(
+      `Exported bundle with promoted overrides failed schema v7 validation:\n  - ${roundTripValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -568,7 +568,7 @@ export async function pullToAndroid(
   );
   if (!tokenValidation.valid) {
     throw new Error(
-      `Exported canonical-tokens.json failed schema v6 validation:\n  - ${tokenValidation.errors.join(
+      `Exported canonical-tokens.json failed schema v7 validation:\n  - ${tokenValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -715,7 +715,7 @@ export async function checkAgainstAndroid(
   );
   if (!expectedTokenValidation.valid) {
     throw new Error(
-      `Design exported canonical-tokens.json failed schema v6 validation:\n  - ${expectedTokenValidation.errors.join(
+      `Design exported canonical-tokens.json failed schema v7 validation:\n  - ${expectedTokenValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -726,7 +726,7 @@ export async function checkAgainstAndroid(
   );
   if (!androidTokenValidation.valid) {
     throw new Error(
-      `Android canonical-tokens.json failed schema v6 validation:\n  - ${androidTokenValidation.errors.join(
+      `Android canonical-tokens.json failed schema v7 validation:\n  - ${androidTokenValidation.errors.join(
         "\n  - "
       )}`
     );
