@@ -373,3 +373,80 @@ export function getOutfitsInspectorActions() {
     overflow: [...(cfg.outfitsInspectorOverflowActions || [])],
   };
 }
+
+/**
+ * Primary vs overflow action lists for Profile QuickActionsBar.
+ */
+export function getProfileQuickActionsContract() {
+  const cfg = DECLUTTER_CONTRACTS.profileQuickActions;
+  return {
+    maxPrimaryResidentActions: cfg?.maxPrimaryResidentActions ?? 2,
+    primary: [...(cfg?.visiblePrimaryActions || [])],
+    chrome: [...(cfg?.visibleChromeActions || [])],
+    overflow: [...(cfg?.overflowActions || [])],
+    moderationOverflow: [...(cfg?.overflowModerationActions || [])],
+    moderationInOverflowMenu: Boolean(cfg?.moderationInOverflowMenu),
+  };
+}
+
+/**
+ * Default expanded state for a FriendDetailSheet accordion section.
+ */
+export function isFriendDetailSectionDefaultExpanded(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.friendDetailSheet;
+  if (!cfg) return false;
+  if (
+    (cfg.dangerSections || []).includes(sectionId) &&
+    cfg.dangerSectionsDefaultCollapsed
+  ) {
+    return false;
+  }
+  if ((cfg.defaultCollapsedSections || []).includes(sectionId)) return false;
+  if ((cfg.defaultExpandedSections || []).includes(sectionId)) return true;
+  return false;
+}
+
+/**
+ * Whether a FriendDetailSheet section is classified as a danger zone.
+ */
+export function isFriendDetailDangerSection(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.friendDetailSheet;
+  return Boolean((cfg?.dangerSections || []).includes(sectionId));
+}
+
+/**
+ * Default expanded state for a GroupNotificationRulesSheet section.
+ */
+export function isGroupNotificationRuleSectionDefaultExpanded(sectionId) {
+  const cfg = DECLUTTER_CONTRACTS.groupNotificationRules;
+  if (!cfg) return false;
+  if ((cfg.defaultCollapsedSections || []).includes(sectionId)) return false;
+  if ((cfg.defaultExpandedSections || []).includes(sectionId)) return true;
+  return false;
+}
+
+/**
+ * Primary vs overflow footer action lists for GridSearchEventDetailDialog.
+ */
+export function getEventDetailDialogFooterActions() {
+  const cfg = DECLUTTER_CONTRACTS.eventDetailDialog;
+  return {
+    singlePrimaryFooterRow: Boolean(cfg?.singlePrimaryFooterRow),
+    maxPrimaryFooterActions: cfg?.maxPrimaryFooterActions ?? 2,
+    primary: [...(cfg?.primaryFooterActions || [])],
+    overflow: [...(cfg?.overflowMenuActions || [])],
+  };
+}
+
+/**
+ * Overflow row action contract for ImMerchantReplyTemplates cards.
+ */
+export function getMerchantReplyTemplateRowActions() {
+  const cfg = DECLUTTER_CONTRACTS.merchantReplyTemplates;
+  return {
+    maxInlineRowActionButtons: cfg?.maxInlineRowActionButtons ?? 1,
+    rowActionTrigger: cfg?.rowActionTrigger || "overflowMenu",
+    overflow: [...(cfg?.overflowMenuActions || [])],
+    minTouchTargetDp: cfg?.minTouchTargetDp ?? 48,
+  };
+}

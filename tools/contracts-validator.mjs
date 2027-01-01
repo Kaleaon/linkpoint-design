@@ -1720,11 +1720,126 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Profile quick actions: primary and overflow/moderation actions must be disjoint
+  const profileQaCfg = data.profileQuickActions || {};
+  const primaryProfileQa = new Set(profileQaCfg.visiblePrimaryActions || []);
+  if (primaryProfileQa.size > (profileQaCfg.maxPrimaryResidentActions ?? 2)) {
+    errors.push(
+      `docs/declutter-contracts.v1.json: profileQuickActions visiblePrimaryActions exceeds maxPrimaryResidentActions`
+    );
+  }
+  for (const act of [
+    ...(profileQaCfg.overflowActions || []),
+    ...(profileQaCfg.overflowModerationActions || []),
+  ]) {
+    if (primaryProfileQa.has(act)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: profileQuickActions action "${act}" cannot be both primary and overflow`
+      );
+    }
+  }
+
+  // Friend detail sheet: expanded + collapsed sections must partition all 6 canonical sections, danger sections collapsed
+  const friendDetailCfg = data.friendDetailSheet || {};
+  const expandedFriendDetail = new Set(
+    friendDetailCfg.defaultExpandedSections || []
+  );
+  const collapsedFriendDetail = new Set(
+    friendDetailCfg.defaultCollapsedSections || []
+  );
+  for (const sec of collapsedFriendDetail) {
+    if (expandedFriendDetail.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: friendDetailSheet section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allFriendDetail = new Set([
+    ...expandedFriendDetail,
+    ...collapsedFriendDetail,
+  ]);
+  for (const canonical of [
+    "social",
+    "utilities",
+    "moderation",
+    "permissions",
+    "aliasAndSets",
+    "identityLinksAndNotes",
+  ]) {
+    if (!allFriendDetail.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: friendDetailSheet missing canonical section "${canonical}"`
+      );
+    }
+  }
+  for (const dangerId of friendDetailCfg.dangerSections || []) {
+    if (expandedFriendDetail.has(dangerId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: friendDetailSheet danger section "${dangerId}" cannot be in defaultExpandedSections`
+      );
+    }
+    if (!collapsedFriendDetail.has(dangerId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: friendDetailSheet danger section "${dangerId}" must be in defaultCollapsedSections`
+      );
+    }
+  }
+
+  // Group notification rules: expanded + collapsed sections must partition all 4 canonical sections
+  const groupNotifCfg = data.groupNotificationRules || {};
+  const expandedGroupNotif = new Set(
+    groupNotifCfg.defaultExpandedSections || []
+  );
+  const collapsedGroupNotif = new Set(
+    groupNotifCfg.defaultCollapsedSections || []
+  );
+  for (const sec of collapsedGroupNotif) {
+    if (expandedGroupNotif.has(sec)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: groupNotificationRules section "${sec}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  const allGroupNotif = new Set([
+    ...expandedGroupNotif,
+    ...collapsedGroupNotif,
+  ]);
+  for (const canonical of [
+    "deliveryMode",
+    "quietHours",
+    "mutedSpamKeywords",
+    "watchedKeywords",
+  ]) {
+    if (!allGroupNotif.has(canonical)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: groupNotificationRules missing canonical section "${canonical}"`
+      );
+    }
+  }
+
+  // Event detail dialog: primary and overflow footer actions must be disjoint
+  const eventDialogCfg = data.eventDetailDialog || {};
+  const primaryEventFooter = new Set(eventDialogCfg.primaryFooterActions || []);
+  if (primaryEventFooter.size > (eventDialogCfg.maxPrimaryFooterActions ?? 2)) {
+    errors.push(
+      `docs/declutter-contracts.v1.json: eventDetailDialog primaryFooterActions exceeds maxPrimaryFooterActions`
+    );
+  }
+  for (const act of eventDialogCfg.overflowMenuActions || []) {
+    if (primaryEventFooter.has(act)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: eventDetailDialog action "${act}" cannot be both primary and overflow`
+      );
+    }
+  }
+
+  const merchantTemplatesCfg = data.merchantReplyTemplates || {};
+
   return {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 14,
+      contracts: 19,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -1745,6 +1860,16 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       areaSearchSections: allArea.size,
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
+      ).length,
+      profileQuickActionsOverflow:
+        (profileQaCfg.overflowActions || []).length +
+        (profileQaCfg.overflowModerationActions || []).length,
+      friendDetailSections: allFriendDetail.size,
+      groupNotificationRuleSections: allGroupNotif.size,
+      eventDetailOverflowActions: (eventDialogCfg.overflowMenuActions || [])
+        .length,
+      merchantReplyTemplateOverflowActions: (
+        merchantTemplatesCfg.overflowMenuActions || []
       ).length,
     },
   };

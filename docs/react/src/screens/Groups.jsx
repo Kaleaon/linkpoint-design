@@ -8,6 +8,41 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import { AccordionSection } from "../components/AccordionSection.jsx";
+import FormSwitch from "../components/FormSwitch.jsx";
+import { isGroupNotificationRuleSectionDefaultExpanded } from "../theme/declutterContracts.js";
+
+const DEFAULT_GROUP_NOTIFICATION_RULE = {
+  deliveryMode: "ALL",
+  quietHoursEnabled: true,
+  quietHoursRange: "22:00 - 08:00",
+  allowMentionsDuringQuiet: true,
+  mutedSpamKeywords: ["giveaway", "freebie"],
+  watchedKeywords: ["deploy"],
+};
+
+const DELIVERY_MODES = [
+  {
+    id: "ALL",
+    label: "All messages",
+    summary: "Notify for every notice and group chat message.",
+  },
+  {
+    id: "MENTIONS_AND_KEYWORDS",
+    label: "Mentions & keywords",
+    summary: "Only alert on direct mentions or watched keywords.",
+  },
+  {
+    id: "BATCHED_DIGEST",
+    label: "Batched digest",
+    summary: "Group messages into periodic digest summaries.",
+  },
+  {
+    id: "MUTED",
+    label: "Muted",
+    summary: "Silence group alerts until unmuted.",
+  },
+];
 
 export default function Groups() {
   const { state } = useAppStateContext();
@@ -17,9 +52,54 @@ export default function Groups() {
 
   const [groups, setGroups] = useState(GROUPS_DATA);
   const [selectedGroupId, setSelectedGroupId] = useState(GROUPS_DATA[0].id);
+  const [rulesGroupId, setRulesGroupId] = useState(null);
+  const [rulesByGroup, setRulesByGroup] = useState(() =>
+    Object.fromEntries(
+      GROUPS_DATA.map((g) => [g.id, { ...DEFAULT_GROUP_NOTIFICATION_RULE }])
+    )
+  );
+  const [rulesSectionsExpanded, setRulesSectionsExpanded] = useState(() => ({
+    quietHours: isGroupNotificationRuleSectionDefaultExpanded("quietHours"),
+    mutedSpamKeywords:
+      isGroupNotificationRuleSectionDefaultExpanded("mutedSpamKeywords"),
+    watchedKeywords:
+      isGroupNotificationRuleSectionDefaultExpanded("watchedKeywords"),
+  }));
 
   const selectedGroup =
     groups.find((g) => g.id === selectedGroupId) || groups[0];
+  const rulesGroup = groups.find((g) => g.id === rulesGroupId) || null;
+  const activeGroupRule = rulesGroup
+    ? rulesByGroup[rulesGroup.id] || DEFAULT_GROUP_NOTIFICATION_RULE
+    : null;
+
+  const openNotificationRules = (groupId) => {
+    setRulesGroupId(groupId);
+    setRulesSectionsExpanded({
+      quietHours: isGroupNotificationRuleSectionDefaultExpanded("quietHours"),
+      mutedSpamKeywords:
+        isGroupNotificationRuleSectionDefaultExpanded("mutedSpamKeywords"),
+      watchedKeywords:
+        isGroupNotificationRuleSectionDefaultExpanded("watchedKeywords"),
+    });
+  };
+
+  const updateGroupRule = (groupId, patch) => {
+    setRulesByGroup((prev) => ({
+      ...prev,
+      [groupId]: {
+        ...(prev[groupId] || DEFAULT_GROUP_NOTIFICATION_RULE),
+        ...patch,
+      },
+    }));
+  };
+
+  const toggleRulesSection = (sectionId) => {
+    setRulesSectionsExpanded((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }));
+  };
 
   const setActiveTag = (groupId) => {
     setGroups((prev) =>
@@ -335,10 +415,300 @@ export default function Groups() {
                       {group.noticesEnabled ? "NOTICES ON" : "NOTICES MUTED"}
                     </span>
                   </ActionButton>
+
+                  <ActionButton
+                    onClick={() => openNotificationRules(group.id)}
+                    aria-label={`Configure notification rules for ${group.name}`}
+                    data-testid={`group-rules-btn-${group.id}`}
+                  >
+                    <Icon name="sliders-horizontal" size={13} />
+                    <span>RULES</span>
+                  </ActionButton>
                 </div>
               </SurfacePanel>
             );
           })}
+
+          {rulesGroup && activeGroupRule && (
+            <SurfacePanel
+              accent={V.pri}
+              data-testid="group-notification-rules-sheet"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: LK?.gap || "var(--ktheme-gap, 8px)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  flexWrap: "wrap",
+                }}
+              >
+                <div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-medium, 14px)",
+                        lineHeight: "1.2",
+                        family: t.dfont,
+                      }),
+                      color: V.ink,
+                    }}
+                  >
+                    Notification Rules
+                  </div>
+                  <div
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "400",
+                        size: "var(--ktheme-font-size-small, 12px)",
+                        lineHeight: "1.3",
+                        family: t.font,
+                      }),
+                      color: V.ink2,
+                    }}
+                  >
+                    {rulesGroup.name}
+                  </div>
+                </div>
+                <ActionButton
+                  onClick={() => setRulesGroupId(null)}
+                  aria-label="Close notification rules"
+                  data-testid="group-rules-close-btn"
+                >
+                  <Icon name="x" size={13} />
+                  <span>CLOSE</span>
+                </ActionButton>
+              </div>
+
+              {/* Delivery Mode: expanded by default per declutter-contracts.v1.json */}
+              <div
+                data-testid="group-rules-section-deliveryMode"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                }}
+              >
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1",
+                      family: t.dfont,
+                    }),
+                    color: V.ink2,
+                    letterSpacing: ".08em",
+                  }}
+                >
+                  DELIVERY MODE
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  {DELIVERY_MODES.map((mode) => {
+                    const selected = activeGroupRule.deliveryMode === mode.id;
+                    return (
+                      <ActionButton
+                        key={mode.id}
+                        primary={selected}
+                        aria-pressed={selected}
+                        data-testid={`group-rules-mode-${mode.id}`}
+                        onClick={() =>
+                          updateGroupRule(rulesGroup.id, {
+                            deliveryMode: mode.id,
+                          })
+                        }
+                      >
+                        {selected && <Icon name="check" size={13} />}
+                        <span>{mode.label}</span>
+                      </ActionButton>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Quiet Hours: collapsed by default with schedule summary badge */}
+              <AccordionSection
+                id="quietHours"
+                title="QUIET HOURS"
+                icon="clock"
+                expanded={Boolean(rulesSectionsExpanded.quietHours)}
+                onToggle={() => toggleRulesSection("quietHours")}
+                hasActiveOverride={Boolean(activeGroupRule.quietHoursEnabled)}
+                activeBadgeText={activeGroupRule.quietHoursRange}
+                testIdPrefix="group-rules"
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-small, 12px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
+                        color: V.ink,
+                      }}
+                    >
+                      Schedule: {activeGroupRule.quietHoursRange}
+                    </div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
+                        color: V.ink2,
+                      }}
+                    >
+                      Local time ·{" "}
+                      {activeGroupRule.allowMentionsDuringQuiet
+                        ? "Mentions break through"
+                        : "Mentions silenced"}
+                    </div>
+                  </div>
+                  <FormSwitch
+                    checked={Boolean(activeGroupRule.quietHoursEnabled)}
+                    aria-label="Enable quiet hours"
+                    data-testid="group-rules-quiet-hours-switch"
+                    onChange={(enabled) =>
+                      updateGroupRule(rulesGroup.id, {
+                        quietHoursEnabled: enabled,
+                      })
+                    }
+                  />
+                </div>
+              </AccordionSection>
+
+              {/* Muted Spam Keywords: collapsed by default with keyword count badge */}
+              <AccordionSection
+                id="mutedSpamKeywords"
+                title="MUTED SPAM KEYWORDS"
+                icon="volume-x"
+                expanded={Boolean(rulesSectionsExpanded.mutedSpamKeywords)}
+                onToggle={() => toggleRulesSection("mutedSpamKeywords")}
+                count={activeGroupRule.mutedSpamKeywords.length}
+                hasActiveOverride={activeGroupRule.mutedSpamKeywords.length > 0}
+                activeBadgeText={`${activeGroupRule.mutedSpamKeywords.length} active`}
+                testIdPrefix="group-rules"
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  {activeGroupRule.mutedSpamKeywords.map((kw) => (
+                    <span
+                      key={kw}
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.mfont,
+                        }),
+                        padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+                        borderRadius: V.rs,
+                        background: V.surf2,
+                        color: V.ink,
+                        border: "1px solid " + V.outv,
+                      }}
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              </AccordionSection>
+
+              {/* Watched Keywords: collapsed by default with keyword count badge */}
+              <AccordionSection
+                id="watchedKeywords"
+                title="WATCHED KEYWORDS"
+                icon="eye"
+                expanded={Boolean(rulesSectionsExpanded.watchedKeywords)}
+                onToggle={() => toggleRulesSection("watchedKeywords")}
+                count={activeGroupRule.watchedKeywords.length}
+                hasActiveOverride={activeGroupRule.watchedKeywords.length > 0}
+                activeBadgeText={`${activeGroupRule.watchedKeywords.length} active`}
+                testIdPrefix="group-rules"
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  }}
+                >
+                  {activeGroupRule.watchedKeywords.map((kw) => (
+                    <span
+                      key={kw}
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1",
+                          family: t.mfont,
+                        }),
+                        padding: `calc(${pad} * 0.35) calc(${pad} * 0.65)`,
+                        borderRadius: V.rs,
+                        background: V.surf2,
+                        color: V.pri,
+                        border: "1px solid " + V.outv,
+                      }}
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              </AccordionSection>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  borderTop: "1px solid " + V.outv,
+                  paddingTop: "8px",
+                }}
+              >
+                <ActionButton
+                  primary
+                  data-testid="group-rules-save-btn"
+                  onClick={() => {
+                    actions.notify(
+                      `Saved notification rules for ${rulesGroup.name}`
+                    );
+                    setRulesGroupId(null);
+                  }}
+                >
+                  <Icon name="check" size={13} />
+                  <span>SAVE RULES</span>
+                </ActionButton>
+              </div>
+            </SurfacePanel>
+          )}
         </div>
       )}
 

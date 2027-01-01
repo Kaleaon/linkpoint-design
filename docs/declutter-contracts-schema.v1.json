@@ -25,7 +25,12 @@
     "appearanceEditors",
     "eepEditor",
     "parcelEstateAdmin",
-    "wearableHud"
+    "wearableHud",
+    "profileQuickActions",
+    "friendDetailSheet",
+    "groupNotificationRules",
+    "eventDetailDialog",
+    "merchantReplyTemplates"
   ],
   "properties": {
     "$schema": {
@@ -976,6 +981,254 @@
               "const": 0
             }
           }
+        }
+      }
+    },
+    "profileQuickActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxPrimaryResidentActions",
+        "visiblePrimaryActions",
+        "visibleChromeActions",
+        "overflowActions",
+        "overflowModerationActions",
+        "moderationInOverflowMenu"
+      ],
+      "properties": {
+        "maxPrimaryResidentActions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "visiblePrimaryActions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "visibleChromeActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overflowActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overflowModerationActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "moderationInOverflowMenu": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "friendDetailSheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "dangerSections",
+        "dangerSectionsDefaultCollapsed",
+        "showCountBadges",
+        "showActiveBadges"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "social",
+              "utilities",
+              "moderation",
+              "permissions",
+              "aliasAndSets",
+              "identityLinksAndNotes"
+            ]
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "social",
+              "utilities",
+              "moderation",
+              "permissions",
+              "aliasAndSets",
+              "identityLinksAndNotes"
+            ]
+          }
+        },
+        "dangerSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["moderation"]
+          }
+        },
+        "dangerSectionsDefaultCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "showCountBadges": {
+          "type": "boolean",
+          "const": true
+        },
+        "showActiveBadges": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "groupNotificationRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultExpandedSections",
+        "defaultCollapsedSections",
+        "showScheduleSummaryWhenCollapsed",
+        "showKeywordCountBadgesWhenCollapsed"
+      ],
+      "properties": {
+        "defaultExpandedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "deliveryMode",
+              "quietHours",
+              "mutedSpamKeywords",
+              "watchedKeywords"
+            ]
+          }
+        },
+        "defaultCollapsedSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "deliveryMode",
+              "quietHours",
+              "mutedSpamKeywords",
+              "watchedKeywords"
+            ]
+          }
+        },
+        "showScheduleSummaryWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        },
+        "showKeywordCountBadgesWhenCollapsed": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "eventDetailDialog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "singlePrimaryFooterRow",
+        "maxPrimaryFooterActions",
+        "primaryFooterActions",
+        "overflowMenuActions"
+      ],
+      "properties": {
+        "singlePrimaryFooterRow": {
+          "type": "boolean",
+          "const": true
+        },
+        "maxPrimaryFooterActions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "primaryFooterActions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overflowMenuActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "merchantReplyTemplates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxInlineRowActionButtons",
+        "rowActionTrigger",
+        "overflowMenuActions",
+        "minTouchTargetDp"
+      ],
+      "properties": {
+        "maxInlineRowActionButtons": {
+          "type": "integer",
+          "const": 1
+        },
+        "rowActionTrigger": {
+          "type": "string",
+          "const": "overflowMenu"
+        },
+        "overflowMenuActions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "minTouchTargetDp": {
+          "type": "integer",
+          "minimum": 48
         }
       }
     }
