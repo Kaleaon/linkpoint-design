@@ -7,6 +7,7 @@ import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Icon from "../components/Icon.jsx";
+import { TabGroup, TabList, Tab, TabPanel } from "../components/TabGroup.jsx";
 
 const CONTACT_SUB_VIEWS = [
   { id: "FRIENDS", label: "FRIENDS · 01" },
@@ -97,6 +98,11 @@ export default function ContactsScreen() {
   const [localContacts, setLocalContacts] = useState(INITIAL_LOCAL_CONTACTS);
   const [blocked, setBlocked] = useState(INITIAL_BLOCKED);
 
+  const activeIndex = Math.max(
+    0,
+    CONTACT_SUB_VIEWS.findIndex((tab) => tab.id === subTab)
+  );
+
   const q = query.trim().toLowerCase();
   const matchesQuery = (text) => !q || text.toLowerCase().includes(q);
   const matchesSet = (set) => selectedSet === "All Sets" || set === selectedSet;
@@ -147,376 +153,405 @@ export default function ContactsScreen() {
 
   return (
     <ScreenContainer>
-      {/* Header Summary */}
-      <SurfacePanel
-        accent={V.pri}
-        style={{ display: "flex", flexDirection: "column", gap }}
+      <TabGroup
+        as={null}
+        activeIndex={activeIndex}
+        onSelect={(idx) => {
+          const tab = CONTACT_SUB_VIEWS[idx];
+          if (tab) setSubTab(tab.id);
+        }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap,
-            flexWrap: "wrap",
-          }}
+        {/* Header Summary */}
+        <SurfacePanel
+          accent={V.pri}
+          style={{ display: "flex", flexDirection: "column", gap }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap }}>
-            <div
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: V.rs,
-                background: V.surf2,
-                border: "1px solid " + V.outv,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: V.pri,
-              }}
-            >
-              <Icon name="users" size={18} />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap,
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap }}>
+              <div
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: V.rs,
+                  background: V.surf2,
+                  border: "1px solid " + V.outv,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: V.pri,
+                }}
+              >
+                <Icon name="users" size={18} />
+              </div>
+              <div>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "700",
+                      size: "var(--ktheme-font-size-base, 15px)",
+                      lineHeight: "1.2",
+                      family: t.dfont,
+                    }),
+                    color: V.ink,
+                  }}
+                >
+                  Unified Contacts Directory
+                </div>
+                <div
+                  style={{
+                    ...createTypographyStyle({
+                      weight: "400",
+                      size: "var(--ktheme-font-size-micro, 10px)",
+                      lineHeight: "1.3",
+                      family: t.font,
+                    }),
+                    color: V.ink2,
+                  }}
+                >
+                  {INITIAL_GRID_FRIENDS.length} Grid Friends ·{" "}
+                  {localContacts.length} On-Device · {INITIAL_GROUPS.length}{" "}
+                  Groups
+                </div>
+              </div>
             </div>
-            <div>
+
+            <ActionButton
+              primary
+              onClick={openAddContactModal}
+              aria-label="Add on-device contact"
+            >
+              <Icon name="user-plus" size={14} />
+              <span>ADD CONTACT</span>
+            </ActionButton>
+          </div>
+
+          {/* Canonical Segmented Sub-Views */}
+          <TabList
+            aria-label="Contacts sub-views"
+            style={{ display: "flex", gap, flexWrap: "wrap" }}
+          >
+            {CONTACT_SUB_VIEWS.map((tab, idx) => {
+              const active = subTab === tab.id;
+              return (
+                <Tab
+                  key={tab.id}
+                  as={ActionButton}
+                  index={idx}
+                  primary={active}
+                >
+                  {tab.label}
+                </Tab>
+              );
+            })}
+          </TabList>
+        </SurfacePanel>
+
+        {/* Search & Contact Sets Filter */}
+        <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
+          <div style={{ display: "flex", alignItems: "center", gap }}>
+            <Icon name="search" size={16} style={{ color: V.ink2 }} />
+            <FormInput
+              type="text"
+              placeholder="Search friends, on-device contacts, groups, or notes..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search contacts directory"
+              style={{
+                flex: 1,
+                background: "transparent",
+                border: "none",
+                color: V.ink,
+              }}
+            />
+          </div>
+          {subTab === "FRIENDS" && (
+            <div style={{ display: "flex", gap, flexWrap: "wrap" }}>
+              {CONTACT_SETS.map((setName) => (
+                <ActionButton
+                  key={setName}
+                  compact
+                  primary={selectedSet === setName}
+                  onClick={() => setSelectedSet(setName)}
+                >
+                  {setName}
+                </ActionButton>
+              ))}
+            </div>
+          )}
+        </SurfacePanel>
+
+        {/* FRIENDS SUB-VIEW: Two-Section Grid Friends + On-Device Contacts */}
+        {subTab === "FRIENDS" && (
+          <TabPanel
+            index={0}
+            style={{ display: "flex", flexDirection: "column", gap }}
+          >
+            <SurfacePanel
+              style={{ display: "flex", flexDirection: "column", gap }}
+            >
               <div
                 style={{
                   ...createTypographyStyle({
                     weight: "700",
-                    size: "var(--ktheme-font-size-base, 15px)",
+                    size: "var(--ktheme-font-size-micro, 10px)",
                     lineHeight: "1.2",
                     family: t.dfont,
                   }),
-                  color: V.ink,
+                  letterSpacing: ".12em",
+                  color: V.pri,
                 }}
               >
-                Unified Contacts Directory
+                GRID FRIENDS ({filteredFriends.length})
               </div>
+              {filteredFriends.map((friend) => (
+                <div
+                  key={friend.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap,
+                    paddingTop: "6px",
+                    borderTop: "1px solid " + V.outv,
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.dfont,
+                        }),
+                        color: V.ink,
+                      }}
+                    >
+                      {friend.name}
+                    </div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.font,
+                        }),
+                        color: V.ink2,
+                      }}
+                    >
+                      {friend.status} · {friend.region} · {friend.set} —{" "}
+                      {friend.note}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap }}>
+                    <ActionButton
+                      compact
+                      onClick={() =>
+                        actions.notify(`Opened IM with ${friend.name}`)
+                      }
+                    >
+                      IM
+                    </ActionButton>
+                    <ActionButton
+                      compact
+                      onClick={() => actions.setScreen("Profile")}
+                    >
+                      PROFILE
+                    </ActionButton>
+                  </div>
+                </div>
+              ))}
+            </SurfacePanel>
+
+            <SurfacePanel
+              style={{ display: "flex", flexDirection: "column", gap }}
+            >
               <div
                 style={{
                   ...createTypographyStyle({
-                    weight: "400",
+                    weight: "700",
                     size: "var(--ktheme-font-size-micro, 10px)",
-                    lineHeight: "1.3",
-                    family: t.font,
+                    lineHeight: "1.2",
+                    family: t.dfont,
                   }),
-                  color: V.ink2,
+                  letterSpacing: ".12em",
+                  color: V.pri,
                 }}
               >
-                {INITIAL_GRID_FRIENDS.length} Grid Friends ·{" "}
-                {localContacts.length} On-Device · {INITIAL_GROUPS.length}{" "}
-                Groups
+                ON-DEVICE CONTACTS ({filteredLocal.length})
               </div>
-            </div>
-          </div>
-
-          <ActionButton
-            primary
-            onClick={openAddContactModal}
-            aria-label="Add on-device contact"
-          >
-            <Icon name="user-plus" size={14} />
-            <span>ADD CONTACT</span>
-          </ActionButton>
-        </div>
-
-        {/* Canonical Segmented Sub-Views */}
-        <div
-          role="tablist"
-          aria-label="Contacts sub-views"
-          style={{ display: "flex", gap, flexWrap: "wrap" }}
-        >
-          {CONTACT_SUB_VIEWS.map((tab) => {
-            const active = subTab === tab.id;
-            return (
-              <ActionButton
-                key={tab.id}
-                role="tab"
-                aria-selected={active}
-                primary={active}
-                onClick={() => setSubTab(tab.id)}
-              >
-                {tab.label}
-              </ActionButton>
-            );
-          })}
-        </div>
-      </SurfacePanel>
-
-      {/* Search & Contact Sets Filter */}
-      <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
-        <div style={{ display: "flex", alignItems: "center", gap }}>
-          <Icon name="search" size={16} style={{ color: V.ink2 }} />
-          <FormInput
-            type="text"
-            placeholder="Search friends, on-device contacts, groups, or notes..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search contacts directory"
-            style={{
-              flex: 1,
-              background: "transparent",
-              border: "none",
-              color: V.ink,
-            }}
-          />
-        </div>
-        {subTab === "FRIENDS" && (
-          <div style={{ display: "flex", gap, flexWrap: "wrap" }}>
-            {CONTACT_SETS.map((setName) => (
-              <ActionButton
-                key={setName}
-                compact
-                primary={selectedSet === setName}
-                onClick={() => setSelectedSet(setName)}
-              >
-                {setName}
-              </ActionButton>
-            ))}
-          </div>
-        )}
-      </SurfacePanel>
-
-      {/* FRIENDS SUB-VIEW: Two-Section Grid Friends + On-Device Contacts */}
-      {subTab === "FRIENDS" && (
-        <>
-          <SurfacePanel
-            style={{ display: "flex", flexDirection: "column", gap }}
-          >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.2",
-                  family: t.dfont,
-                }),
-                letterSpacing: ".12em",
-                color: V.pri,
-              }}
-            >
-              GRID FRIENDS ({filteredFriends.length})
-            </div>
-            {filteredFriends.map((friend) => (
-              <div
-                key={friend.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap,
-                  paddingTop: "6px",
-                  borderTop: "1px solid " + V.outv,
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-body, 13px)",
-                        lineHeight: "1.2",
-                        family: t.dfont,
-                      }),
-                      color: V.ink,
-                    }}
-                  >
-                    {friend.name}
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "400",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.3",
-                        family: t.font,
-                      }),
-                      color: V.ink2,
-                    }}
-                  >
-                    {friend.status} · {friend.region} · {friend.set} —{" "}
-                    {friend.note}
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap }}>
-                  <ActionButton
-                    compact
-                    onClick={() =>
-                      actions.notify(`Opened IM with ${friend.name}`)
-                    }
-                  >
-                    IM
-                  </ActionButton>
-                  <ActionButton
-                    compact
-                    onClick={() => actions.setScreen("Profile")}
-                  >
-                    PROFILE
-                  </ActionButton>
-                </div>
-              </div>
-            ))}
-          </SurfacePanel>
-
-          <SurfacePanel
-            style={{ display: "flex", flexDirection: "column", gap }}
-          >
-            <div
-              style={{
-                ...createTypographyStyle({
-                  weight: "700",
-                  size: "var(--ktheme-font-size-micro, 10px)",
-                  lineHeight: "1.2",
-                  family: t.dfont,
-                }),
-                letterSpacing: ".12em",
-                color: V.pri,
-              }}
-            >
-              ON-DEVICE CONTACTS ({filteredLocal.length})
-            </div>
-            {filteredLocal.map((contact) => (
-              <div
-                key={contact.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap,
-                  paddingTop: "6px",
-                  borderTop: "1px solid " + V.outv,
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "600",
-                        size: "var(--ktheme-font-size-body, 13px)",
-                        lineHeight: "1.2",
-                        family: t.dfont,
-                      }),
-                      color: V.ink,
-                    }}
-                  >
-                    {contact.name}
-                  </div>
-                  <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "400",
-                        size: "var(--ktheme-font-size-micro, 10px)",
-                        lineHeight: "1.3",
-                        family: t.mfont,
-                      }),
-                      color: V.ink2,
-                    }}
-                  >
-                    {contact.slurl} · {contact.note}
-                  </div>
-                </div>
-                <ActionButton
-                  compact
-                  onClick={() => {
-                    setLocalContacts((prev) =>
-                      prev.filter((c) => c.id !== contact.id)
-                    );
-                    actions.notify(`Removed local contact: ${contact.name}`);
+              {filteredLocal.map((contact) => (
+                <div
+                  key={contact.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap,
+                    paddingTop: "6px",
+                    borderTop: "1px solid " + V.outv,
                   }}
                 >
-                  REMOVE
-                </ActionButton>
-              </div>
-            ))}
-          </SurfacePanel>
-        </>
-      )}
-
-      {/* GROUPS SUB-VIEW */}
-      {subTab === "GROUPS" && (
-        <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
-          {filteredGroups.map((group) => (
-            <div
-              key={group.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap,
-                paddingBottom: "6px",
-                borderBottom: "1px solid " + V.outv,
-              }}
-            >
-              <div>
-                <div style={{ fontWeight: 600, color: V.ink }}>
-                  {group.name} {group.active ? "· ACTIVE" : ""}
+                  <div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "600",
+                          size: "var(--ktheme-font-size-body, 13px)",
+                          lineHeight: "1.2",
+                          family: t.dfont,
+                        }),
+                        color: V.ink,
+                      }}
+                    >
+                      {contact.name}
+                    </div>
+                    <div
+                      style={{
+                        ...createTypographyStyle({
+                          weight: "400",
+                          size: "var(--ktheme-font-size-micro, 10px)",
+                          lineHeight: "1.3",
+                          family: t.mfont,
+                        }),
+                        color: V.ink2,
+                      }}
+                    >
+                      {contact.slurl} · {contact.note}
+                    </div>
+                  </div>
+                  <ActionButton
+                    compact
+                    onClick={() => {
+                      setLocalContacts((prev) =>
+                        prev.filter((c) => c.id !== contact.id)
+                      );
+                      actions.notify(`Removed local contact: ${contact.name}`);
+                    }}
+                  >
+                    REMOVE
+                  </ActionButton>
                 </div>
+              ))}
+            </SurfacePanel>
+          </TabPanel>
+        )}
+
+        {/* GROUPS SUB-VIEW */}
+        {subTab === "GROUPS" && (
+          <TabPanel
+            index={1}
+            style={{ display: "flex", flexDirection: "column", gap }}
+          >
+            <SurfacePanel
+              style={{ display: "flex", flexDirection: "column", gap }}
+            >
+              {filteredGroups.map((group) => (
+                <div
+                  key={group.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap,
+                    paddingBottom: "6px",
+                    borderBottom: "1px solid " + V.outv,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600, color: V.ink }}>
+                      {group.name} {group.active ? "· ACTIVE" : ""}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "var(--ktheme-font-size-micro, 11px)",
+                        color: V.ink2,
+                      }}
+                    >
+                      {group.members} members · Role: {group.role}
+                    </div>
+                  </div>
+                  <ActionButton
+                    compact
+                    onClick={() => actions.setScreen("Groups")}
+                  >
+                    OPEN GROUP
+                  </ActionButton>
+                </div>
+              ))}
+            </SurfacePanel>
+          </TabPanel>
+        )}
+
+        {/* BLOCKED SUB-VIEW */}
+        {subTab === "BLOCKED" && (
+          <TabPanel
+            index={2}
+            style={{ display: "flex", flexDirection: "column", gap }}
+          >
+            <SurfacePanel
+              style={{ display: "flex", flexDirection: "column", gap }}
+            >
+              {filteredBlocked.length === 0 ? (
                 <div
                   style={{
-                    fontSize: "var(--ktheme-font-size-micro, 11px)",
                     color: V.ink2,
+                    fontSize: "var(--ktheme-font-size-small, 12px)",
                   }}
                 >
-                  {group.members} members · Role: {group.role}
+                  No blocked contacts.
                 </div>
-              </div>
-              <ActionButton compact onClick={() => actions.setScreen("Groups")}>
-                OPEN GROUP
-              </ActionButton>
-            </div>
-          ))}
-        </SurfacePanel>
-      )}
-
-      {/* BLOCKED SUB-VIEW */}
-      {subTab === "BLOCKED" && (
-        <SurfacePanel style={{ display: "flex", flexDirection: "column", gap }}>
-          {filteredBlocked.length === 0 ? (
-            <div
-              style={{
-                color: V.ink2,
-                fontSize: "var(--ktheme-font-size-small, 12px)",
-              }}
-            >
-              No blocked contacts.
-            </div>
-          ) : (
-            filteredBlocked.map((entry) => (
-              <div
-                key={entry.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap,
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 600, color: V.ink }}>
-                    {entry.name}
-                  </div>
+              ) : (
+                filteredBlocked.map((entry) => (
                   <div
+                    key={entry.id}
                     style={{
-                      fontSize: "var(--ktheme-font-size-micro, 11px)",
-                      color: V.ink2,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap,
                     }}
                   >
-                    {entry.reason} · {entry.date}
+                    <div>
+                      <div style={{ fontWeight: 600, color: V.ink }}>
+                        {entry.name}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "var(--ktheme-font-size-micro, 11px)",
+                          color: V.ink2,
+                        }}
+                      >
+                        {entry.reason} · {entry.date}
+                      </div>
+                    </div>
+                    <ActionButton
+                      compact
+                      onClick={() => {
+                        setBlocked((prev) =>
+                          prev.filter((b) => b.id !== entry.id)
+                        );
+                        actions.notify(`Unblocked ${entry.name}`);
+                      }}
+                    >
+                      UNBLOCK
+                    </ActionButton>
                   </div>
-                </div>
-                <ActionButton
-                  compact
-                  onClick={() => {
-                    setBlocked((prev) => prev.filter((b) => b.id !== entry.id));
-                    actions.notify(`Unblocked ${entry.name}`);
-                  }}
-                >
-                  UNBLOCK
-                </ActionButton>
-              </div>
-            ))
-          )}
-        </SurfacePanel>
-      )}
+                ))
+              )}
+            </SurfacePanel>
+          </TabPanel>
+        )}
+      </TabGroup>
     </ScreenContainer>
   );
 }
