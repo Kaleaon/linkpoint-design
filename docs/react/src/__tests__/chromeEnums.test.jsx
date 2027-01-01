@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import "@testing-library/jest-dom";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { useEffect } from "react";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { AppProvider, useApp } from "../context/AppContext.jsx";
@@ -48,13 +51,66 @@ describe("Chrome enums end-to-end bindings in React", () => {
       "pipboy",
       "cyberpunk",
       "terminal",
+      "brutalist",
     ]) {
       const expected = LAYOUTS[layoutId].look.loginHeaderStyle;
       const { getByTestId, unmount } = renderWithLayout(layoutId, <Login />);
       const header = getByTestId("login-header-chrome");
       expect(header).toHaveAttribute("data-login-header-style", expected);
+      if (layoutId === "brutalist") {
+        expect(header.style.border).toMatch(/^1px solid /);
+        expect(header.style.borderBottom).not.toMatch(/^2px /);
+        expect(header.style.boxSizing).toBe("border-box");
+      }
       unmount();
     }
+  });
+
+  it("enforces 1px Brutalist borders in chrome builders and skin-contracts.v2.json", () => {
+    const tokens = {
+      pri: "#6cff9a",
+      ink: "#d7f5e6",
+      outv: "#365047",
+      surf: "#101a1c",
+      surf2: "#1b2a2d",
+      priC: "#1b2a2d",
+      onpriC: "#d7ffe4",
+    };
+
+    const headerStyle = LOGIN_HEADER_STYLE_BUILDERS.BRUTALIST_BLOCK(tokens);
+    expect(headerStyle.containerStyle.border).toBe(`1px solid ${tokens.outv}`);
+    expect(headerStyle.containerStyle.borderBottom).toBeUndefined();
+    expect(headerStyle.containerStyle.boxSizing).toBe("border-box");
+    expect(headerStyle.containerStyle.borderRadius).toBe("0px");
+
+    const activeCard = PREVIEW_CARD_CHROME_BUILDERS.BRUTALIST_FRAME(
+      tokens,
+      true
+    );
+    const inactiveCard = PREVIEW_CARD_CHROME_BUILDERS.BRUTALIST_FRAME(
+      tokens,
+      false
+    );
+    expect(activeCard.border).toBe(`1px solid ${tokens.pri}`);
+    expect(inactiveCard.border).toBe(`1px solid ${tokens.ink}`);
+    expect(activeCard.borderRadius).toBe("0px");
+    expect(inactiveCard.borderRadius).toBe("0px");
+    expect(activeCard.boxShadow).toBe("none");
+    expect(inactiveCard.boxShadow).toBe("none");
+
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    const skinContractsV2 = JSON.parse(
+      fs.readFileSync(
+        path.resolve(testDir, "../../../skin-contracts.v2.json"),
+        "utf8"
+      )
+    );
+    const switchBrutalist = skinContractsV2.chromeEnums.SwitchControlStyle.find(
+      (entry) => entry.name === "BRUTALIST_BLOCK"
+    );
+    expect(switchBrutalist).toBeDefined();
+    expect(switchBrutalist.description).toContain("1dp-bordered");
+    expect(switchBrutalist.description).not.toContain("bold-bordered");
   });
 
   it("applies active layout SliderTrackStyle to range sliders in Controls and Sound", () => {

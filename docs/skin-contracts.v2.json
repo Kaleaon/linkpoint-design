@@ -612,7 +612,7 @@
       },
       {
         "name": "BRUTALIST_BLOCK",
-        "description": "Zero-radius bold-bordered brutalist block switch."
+        "description": "Zero-radius 1dp-bordered brutalist block switch."
       },
       {
         "name": "SKEUOMORPH_GROOVE",
