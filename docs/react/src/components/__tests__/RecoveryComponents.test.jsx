@@ -34,7 +34,7 @@ describe("Recovery Components & Global Error Boundary", () => {
     expect(onResetMock).toHaveBeenCalled();
   });
 
-  it("OfflineGrid renders real-time reconnection progress and retry controls when offline or recovering", () => {
+  it("OfflineGrid renders stopped state when shut down and reconnects on attempt 1 via manual retry", () => {
     render(
       <AppProvider>
         <ThemeProvider>
@@ -43,7 +43,7 @@ describe("Recovery Components & Global Error Boundary", () => {
       </AppProvider>
     );
 
-    // Stop grid to trigger offline status
+    // Stop grid to trigger intentional shutdown status
     const stopGridBtn = screen.getByRole("button", {
       name: "Toggle grid status",
     });
@@ -52,9 +52,21 @@ describe("Recovery Components & Global Error Boundary", () => {
     expect(
       screen.getByText("AUTOMATED RECOVERY & AUTO-RECONNECTION")
     ).toBeDefined();
+    expect(screen.getByText("STOPPED")).toBeDefined();
     expect(
-      screen.getByRole("button", { name: "Retry Reconnection" })
+      screen.getByText(
+        /Background health checks and auto-reconnection are paused/i
+      )
     ).toBeDefined();
+
+    const retryBtn = screen.getByRole("button", {
+      name: "Retry Reconnection",
+    });
+    expect(retryBtn).toBeDefined();
+
+    fireEvent.click(retryBtn);
+    expect(screen.getByText("RECONNECTED")).toBeDefined();
+    expect(screen.getByText("ONLINE · 127.0.0.1:9000")).toBeDefined();
   });
 
   it("Search renders skeleton loading and recovery timeout UI when query state is loading or timed out", () => {
