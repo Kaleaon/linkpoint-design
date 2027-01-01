@@ -7,27 +7,33 @@ import {
   TYPOGRAPHY_SCALES,
   buildTypographyCssVars,
 } from "../../../shared/typography.js";
+import { createThemeMotionTokens } from "../../../shared/motionContracts.js";
 
 export { TYPOGRAPHY_SCALES };
 
+const EXPRESSIVE_LAYOUT_IDS = new Set([
+  "modern_glass",
+  "liquid_glass",
+  "material3",
+  "m3_expressive",
+  "cyberpunk",
+  "orbital",
+  "stargate",
+  "psp_xmb",
+]);
+
 export const MOTION_PROFILES = {
   STANDARD: {
-    profile: "STANDARD",
-    duration: "300ms",
-    durationFast: "150ms",
+    ...createThemeMotionTokens("STANDARD"),
     durationSlow: "500ms",
-    durationReduced: "0ms",
-    easing: "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
-    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
   },
   EXPRESSIVE: {
-    profile: "EXPRESSIVE",
-    duration: "380ms",
-    durationFast: "200ms",
+    ...createThemeMotionTokens("EXPRESSIVE"),
     durationSlow: "620ms",
-    durationReduced: "0ms",
-    easing: "cubic-bezier(0.22, 1.0, 0.36, 1.0)",
-    easingReduced: "cubic-bezier(0.0, 0.0, 1.0, 1.0)",
+  },
+  REDUCED: {
+    ...createThemeMotionTokens("REDUCED", { reducedMotion: true }),
+    durationSlow: "0ms",
   },
 };
 
@@ -39,8 +45,16 @@ export const DEFAULT_ICON_STYLE = {
 };
 
 export function resolveMotionTokens(motionProfile) {
-  const key = motionProfile === "EXPRESSIVE" ? "EXPRESSIVE" : "STANDARD";
-  return { ...MOTION_PROFILES[key] };
+  const key =
+    motionProfile === "EXPRESSIVE"
+      ? "EXPRESSIVE"
+      : motionProfile === "REDUCED"
+        ? "REDUCED"
+        : "STANDARD";
+  return {
+    ...MOTION_PROFILES[key],
+    spring: { ...MOTION_PROFILES[key].spring },
+  };
 }
 
 export function resolveIconTokens(rawIcons) {
@@ -331,7 +345,10 @@ export function computeThemeTokens(state) {
   const pad = state.dense ? "8px" : V.pad;
   const LK = L.look;
   const ink = (bg, candidates) => pickInk(bg, candidates);
-  const motion = resolveMotionTokens(L.motionProfile);
+  const motionProfile =
+    L.motionProfile ||
+    (EXPRESSIVE_LAYOUT_IDS.has(state.layout) ? "EXPRESSIVE" : "STANDARD");
+  const motion = resolveMotionTokens(motionProfile);
   const icons = resolveIconTokens(P.icons);
 
   // Requirement 3 & 5: Audit critical theme pairs (primary vs background, surface vs text, outline vs surface)

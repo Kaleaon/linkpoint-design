@@ -152,11 +152,11 @@ describe("Motion profiles wiring", () => {
     const stdVars = buildRootCssVariables(stdTokens);
 
     expect(stdTokens.motion).toEqual(MOTION_PROFILES.STANDARD);
-    expect(stdVars["--ktheme-motion-duration"]).toBe("300ms");
-    expect(stdVars["--ktheme-motion-duration-fast"]).toBe("150ms");
+    expect(stdVars["--ktheme-motion-duration"]).toBe("280ms");
+    expect(stdVars["--ktheme-motion-duration-fast"]).toBe("120ms");
     expect(stdVars["--ktheme-motion-duration-slow"]).toBe("500ms");
     expect(stdVars["--ktheme-motion-easing"]).toBe(
-      "cubic-bezier(0.25, 0.1, 0.25, 1.0)"
+      "cubic-bezier(0.1, 0.9, 0.2, 1)"
     );
 
     for (const layoutId of EXPRESSIVE_LAYOUT_IDS) {
@@ -181,12 +181,16 @@ describe("Motion profiles wiring", () => {
         MOTION_PROFILES.EXPRESSIVE.easing
       );
 
+      expect(expVars["--ktheme-motion-duration"]).not.toBe(
+        stdVars["--ktheme-motion-duration"]
+      );
       expect(expVars["--ktheme-motion-duration-fast"]).not.toBe(
         stdVars["--ktheme-motion-duration-fast"]
       );
-      expect(expVars["--ktheme-motion-easing"]).not.toBe(
-        stdVars["--ktheme-motion-easing"]
+      expect(expVars["--ktheme-motion-duration-slow"]).not.toBe(
+        stdVars["--ktheme-motion-duration-slow"]
       );
+      expect(expTokens.motion.spring.enabled).toBe(true);
     }
   });
 

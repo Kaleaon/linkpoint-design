@@ -316,6 +316,9 @@ textarea:focus-visible {
   scroll-margin-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
+/* Contracted by docs/motion-contracts.v1.json#reducedMotionPolicy:
+   - imperative / spatial / infinite motion collapses to 0ms / none
+   - overlays ([data-motion-role="overlay"]) use non-spatial 150ms opacity crossfade */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --ktheme-motion-duration: 0ms;
@@ -328,6 +331,10 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+
+  [data-motion-role="overlay"] {
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
   }
 }
 
