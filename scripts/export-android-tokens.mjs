@@ -285,16 +285,9 @@ export async function exportAndroidTokens({
     palettes: neutralPalettes,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey, plus custom per-layout desktopAdaptation / stargateTelemetry when present)
-  const defaultDesktopAdaptationCanonical =
-    canonicalizeJsonForContentHash(desktopAdaptation);
+  // Adapt neutral layout entries to Android schema shape (androidKey + per-layout desktopAdaptation + optional stargateTelemetry)
   const layouts = neutralLayouts.map((entry) => {
-    const {
-      key,
-      desktopAdaptation: layoutDesktopAdaptation,
-      stargateTelemetry,
-      ...rest
-    } = entry;
+    const { key, stargateTelemetry, ...rest } = entry;
     const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
@@ -324,14 +317,8 @@ export async function exportAndroidTokens({
       densityProfile: rest.densityProfile,
       motionProfile: rest.motionProfile,
       shadowPolicy: rest.shadowPolicy,
+      desktopAdaptation: rest.desktopAdaptation,
     };
-    if (
-      layoutDesktopAdaptation &&
-      canonicalizeJsonForContentHash(layoutDesktopAdaptation) !==
-        defaultDesktopAdaptationCanonical
-    ) {
-      adapted.desktopAdaptation = layoutDesktopAdaptation;
-    }
     if (stargateTelemetry) {
       adapted.stargateTelemetry = stargateTelemetry;
     }
@@ -488,7 +475,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : options ?? {};
+      : (options ?? {});
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;

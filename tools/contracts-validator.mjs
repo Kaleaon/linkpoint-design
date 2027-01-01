@@ -2735,6 +2735,27 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Verify cross-version sliderTrackStyle agreement between v1 and v2 skin contracts
+  const v1Path = path.join(docsDir, "skin-contracts.v1.json");
+  if (fs.existsSync(v1Path)) {
+    const v1Data = JSON.parse(fs.readFileSync(v1Path, "utf8"));
+    const v1NavByName = new Map(
+      (v1Data.navChrome || []).map((entry) => [entry.name, entry])
+    );
+    for (const [navName, v2Entry] of navEntriesByName.entries()) {
+      if (LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS.has(navName)) continue;
+      const v1Entry = v1NavByName.get(navName);
+      if (!v1Entry) continue;
+      const v1Style = v1Entry.sliderTrackStyle;
+      const v2Style = v2Entry.controlProfile?.sliderTrackStyle;
+      if (v1Style !== v2Style) {
+        errors.push(
+          `docs/skin-contracts.v2.json: NavChrome "${navName}" controlProfile.sliderTrackStyle "${v2Style}" does not match docs/skin-contracts.v1.json sliderTrackStyle "${v1Style}"`
+        );
+      }
+    }
+  }
+
   // Verify 5 semantic banner tones & live-region priority
   const tones = data.inlineStatusBanner?.tones || {};
   for (const tone of REQUIRED_BANNER_TONES) {
@@ -2836,6 +2857,17 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     },
   };
 }
+
+// Legacy v1 vs v2 sliderTrackStyle divergences tracked for follow-up alignment.
+// All other NavChrome entries (including COMPACT_DOCK) must agree between
+// docs/skin-contracts.v1.json and docs/skin-contracts.v2.json.
+export const LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS = new Set([
+  "MAC_AQUA",
+  "ORBITAL_HUD",
+  "PSP_XMB",
+  "WIN95_CLASSIC",
+  "WINAMP_CLASSIC",
+]);
 
 export const REQUIRED_BANNER_TONES = [
   "ERROR",

@@ -502,7 +502,7 @@ export const LAYOUTS = {
       gap: "8px",
       measure: null,
       shadowPolicy: "elevated",
-      sliderTrackStyle: "SHARP",
+      sliderTrackStyle: "ROUNDED",
       loginHeaderStyle: "COMPACT_STRIP",
       previewCardChrome: "STANDARD",
     },

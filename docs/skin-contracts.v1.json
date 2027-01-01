@@ -233,7 +233,7 @@
       "name": "COMPACT_DOCK",
       "surfaceTreatment": "STANDARD",
       "webCardLook": "box",
-      "sliderTrackStyle": "SHARP",
+      "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "COMPACT_STRIP",
       "previewCardChrome": "STANDARD",
       "requiresExplicitControlBranch": true,
