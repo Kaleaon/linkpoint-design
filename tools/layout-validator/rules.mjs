@@ -102,6 +102,9 @@ function normalizeFontStack(font) {
 }
 
 const PROSE_METADATA_KEYS = new Set(["description", "note"]);
+const SHADOW_KEYS = new Set(["shadow", "dropdownShadow"]);
+const NEUTRAL_BLACK_SHADOW_RE =
+  /^-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+\d+(?:\.\d+)?(?:px)?(?:\s+\d+(?:\.\d+)?(?:px)?)?\s+rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\s*\)$/i;
 
 export function hasHardcodedColor(obj, pathPrefix = "") {
   const findings = [];
@@ -121,7 +124,22 @@ export function hasHardcodedColor(obj, pathPrefix = "") {
   if (typeof obj === "object") {
     for (const [k, v] of Object.entries(obj)) {
       if (PROSE_METADATA_KEYS.has(k)) continue;
+      if (
+        SHADOW_KEYS.has(k) &&
+        typeof v === "string" &&
+        NEUTRAL_BLACK_SHADOW_RE.test(v.trim())
+      ) {
+        continue;
+      }
       const next = pathPrefix ? `${pathPrefix}.${k}` : k;
+      if (
+        DESKTOP_SHADOW_KEYS.has(k) &&
+        next.includes(".desktopAdaptation.") &&
+        typeof v === "string" &&
+        ACHROMATIC_SHADOW_RE.test(v.trim())
+      ) {
+        continue;
+      }
       findings.push(...hasHardcodedColor(v, next));
     }
   }
@@ -1572,6 +1590,50 @@ export function validateLayoutTupleUniqueness(
   ];
 }
 
+const RETRO_OS_NAVY_PRIMARIES = new Set(["#000080", "#0B2C8A"]);
+
+function splitCssShadowLayers(shadowStr) {
+  const layers = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of shadowStr) {
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      layers.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) layers.push(current.trim());
+  return layers;
+}
+
+function hasZeroBlurCssShadow(shadowValue) {
+  if (typeof shadowValue !== "string") return false;
+  const trimmed = shadowValue.trim();
+  if (!trimmed) return false;
+  if (trimmed.toLowerCase() === "none") return true;
+
+  const layers = splitCssShadowLayers(trimmed);
+  if (layers.length === 0) return false;
+
+  for (const layer of layers) {
+    const cleaned = layer
+      .replace(/(?:rgba?|hsla?)\([^)]*\)/gi, " ")
+      .replace(/#[0-9a-f]{3,8}\b/gi, " ")
+      .replace(/\binset\b/gi, " ");
+    const lengths = cleaned.match(/-?\d+(?:\.\d+)?(?:px|rem|em|dp)?/gi) || [];
+    if (lengths.length < 2) return false;
+    if (lengths.length >= 3) {
+      const blur = parseFloat(lengths[2]);
+      if (!Number.isFinite(blur) || blur !== 0) return false;
+    }
+  }
+  return true;
+}
+
 export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
   const checks = [];
   const css = impl?.indexCss || "";
@@ -1580,11 +1642,14 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
   for (const theme of pairedThemes) {
     const src = theme.source;
     const cs = theme.data?.colorScheme || {};
+    const effects = theme.data?.effects || {};
+    const typography = theme.data?.typography;
     const desktop = theme.data?.adaptation?.desktopAdaptation || {};
     const overrides = theme.data?.adaptation?.componentOverrides || [];
 
-    // Classic navy title bars (#000080 + #FFFFFF onPrimary)
-    const isNavyPrimary = normalizeHex(cs.primary) === "#000080";
+    // Classic navy title bars (#000080 or #0B2C8A + #FFFFFF onPrimary)
+    const normalizedPrimary = normalizeHex(cs.primary);
+    const isNavyPrimary = RETRO_OS_NAVY_PRIMARIES.has(normalizedPrimary);
     const isWhiteOnPrimary = normalizeHex(cs.onPrimary) === "#FFFFFF";
     const titleBarHeaderOk =
       desktop.windowChrome?.headerStyle !== "terminal-bar" &&
@@ -1596,12 +1661,106 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
         pass: isNavyPrimary && isWhiteOnPrimary && titleBarHeaderOk,
         message:
           isNavyPrimary && isWhiteOnPrimary && titleBarHeaderOk
-            ? `Retro OS uses classic navy title bar (#000080 / #FFFFFF, headerStyle=${desktop.windowChrome?.headerStyle})`
+            ? `Retro OS uses classic navy title bar (${normalizedPrimary} / #FFFFFF, headerStyle=${desktop.windowChrome?.headerStyle})`
             : `Retro OS title bar invariant violation (primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle})`,
         source: src,
         expected:
-          "primary=#000080, onPrimary=#FFFFFF, classic non-terminal headerStyle",
+          "primary in {#000080, #0B2C8A}, onPrimary=#FFFFFF, classic non-terminal headerStyle",
         actual: `primary=${cs.primary}, onPrimary=${cs.onPrimary}, headerStyle=${desktop.windowChrome?.headerStyle}`,
+      })
+    );
+
+    // Zero-blur effects.shadows.blur === 0
+    const shadowBlur = effects.shadows?.blur;
+    const zeroEffectBlur = typeof shadowBlur === "number" && shadowBlur === 0;
+    checks.push(
+      makeCheck({
+        id: "retro-os.zero-blur-effects-shadow",
+        category: "layout-invariant",
+        pass: zeroEffectBlur,
+        message: zeroEffectBlur
+          ? `${theme.id} enforces zero-blur effects.shadows (blur=0)`
+          : `${theme.id} violates Retro OS hard-shadow rule (effects.shadows.blur=${shadowBlur}, expected 0)`,
+        source: src,
+        expected: "effects.shadows.blur === 0",
+        actual: `effects.shadows.blur=${shadowBlur}`,
+      })
+    );
+
+    // Zero-blur desktopAdaptation shadow strings
+    const desktopShadowEntries = [
+      ["windowChrome.shadow", desktop.windowChrome?.shadow],
+      ["menuBar.dropdownShadow", desktop.menuBar?.dropdownShadow],
+      ["cameraHud.shadow", desktop.cameraHud?.shadow],
+    ];
+    const invalidDesktopShadows = desktopShadowEntries
+      .filter(([, value]) => !hasZeroBlurCssShadow(value))
+      .map(([label, value]) => `${label}=${JSON.stringify(value)}`);
+    const desktopShadowsZeroBlur = invalidDesktopShadows.length === 0;
+    checks.push(
+      makeCheck({
+        id: "retro-os.zero-blur-desktop-shadows",
+        category: "layout-invariant",
+        pass: desktopShadowsZeroBlur,
+        message: desktopShadowsZeroBlur
+          ? `${theme.id} enforces zero-blur desktopAdaptation shadow strings`
+          : `${
+              theme.id
+            } has missing or blurred desktopAdaptation shadow strings (${invalidDesktopShadows.join(
+              ", "
+            )})`,
+        source: src,
+        expected:
+          "zero-blur CSS shadows for windowChrome.shadow, menuBar.dropdownShadow, and cameraHud.shadow",
+        actual: desktopShadowsZeroBlur
+          ? "all zero-blur"
+          : invalidDesktopShadows.join(", "),
+      })
+    );
+
+    // Required typography tokens
+    const missingTypography = [];
+    if (
+      typeof typography?.fontFamily !== "string" ||
+      typography.fontFamily.trim().length === 0
+    ) {
+      missingTypography.push("typography.fontFamily");
+    }
+    for (const sizeKey of ["small", "medium", "large", "xlarge"]) {
+      if (typeof typography?.fontSize?.[sizeKey] !== "number") {
+        missingTypography.push(`typography.fontSize.${sizeKey}`);
+      }
+    }
+    for (const weightKey of ["light", "regular", "medium", "bold"]) {
+      if (typeof typography?.fontWeight?.[weightKey] !== "number") {
+        missingTypography.push(`typography.fontWeight.${weightKey}`);
+      }
+    }
+    if (typeof typography?.lineHeight !== "number") {
+      missingTypography.push("typography.lineHeight");
+    }
+    if (typeof typography?.letterSpacing !== "number") {
+      missingTypography.push("typography.letterSpacing");
+    }
+    const typographyComplete = missingTypography.length === 0;
+    checks.push(
+      makeCheck({
+        id: "retro-os.typography-tokens",
+        category: "layout-invariant",
+        pass: typographyComplete,
+        message: typographyComplete
+          ? `${theme.id} defines complete Retro OS typography tokens`
+          : `${
+              theme.id
+            } is missing required typography tokens: ${missingTypography.join(
+              ", "
+            )}`,
+        source: src,
+        expected:
+          "typography with fontFamily, fontSize.{small,medium,large,xlarge}, fontWeight.{light,regular,medium,bold}, lineHeight, letterSpacing",
+        actual: typographyComplete
+          ? "complete"
+          : `missing: ${missingTypography.join(", ")}`,
       })
     );
 
@@ -2030,11 +2189,6 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
  * variants paired with a sharp or pilled layout).
  */
 export const DESKTOP_ADAPTATION_COHERENCE_ALLOWLIST = Object.freeze({
-  "stargate-atlantis": Object.freeze({
-    allowedCornerStyles: Object.freeze(["rounded"]),
-    allowedHeaderStyles: Object.freeze(["glass"]),
-    reason: "Atlantean glass chrome exception on stargate layout",
-  }),
   "aero-aurora": Object.freeze({
     allowedCornerStyles: Object.freeze(["rounded"]),
     allowedHeaderStyles: Object.freeze(["glass"]),

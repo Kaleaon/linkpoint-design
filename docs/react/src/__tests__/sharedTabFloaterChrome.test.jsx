@@ -546,7 +546,9 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     expect(darkActive.borderRadius).toBe("12px");
     expect(darkActive.backgroundImage).toContain("rgba(255,255,255,0.08)");
     expect(darkActive.backgroundImage).toContain("rgba(0,0,0,0.12)");
-    expect(darkActive.boxShadow).toContain("inset 0 1px 0 rgba(255,255,255,0.22)");
+    expect(darkActive.boxShadow).toContain(
+      "inset 0 1px 0 rgba(255,255,255,0.22)"
+    );
     expect(darkActive.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.34)");
     expect(darkActive.boxShadow).toContain("0 14px 36px");
 
@@ -562,7 +564,9 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     expect(lightActive.borderRadius).toBe("12px");
     expect(lightActive.backgroundImage).toContain("rgba(255,255,255,0.14)");
     expect(lightActive.backgroundImage).toContain("rgba(0,0,0,0.08)");
-    expect(lightActive.boxShadow).toContain("inset 0 1px 0 rgba(255,255,255,0.42)");
+    expect(lightActive.boxShadow).toContain(
+      "inset 0 1px 0 rgba(255,255,255,0.42)"
+    );
     expect(lightActive.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.24)");
 
     const shaded = floaterWindowChromeStyle(darkTokens.V, darkTokens.LK, {
@@ -583,7 +587,9 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     });
     expect(disabled.backgroundImage).toContain("rgba(255,255,255,0.0304)");
     expect(disabled.backgroundImage).toContain("rgba(0,0,0,0.0456)");
-    expect(disabled.boxShadow).toContain("inset 0 1px 0 rgba(255,255,255,0.0836)");
+    expect(disabled.boxShadow).toContain(
+      "inset 0 1px 0 rgba(255,255,255,0.0836)"
+    );
     expect(disabled.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.1292)");
 
     // High contrast honors highContrastAlphaScale (0) and highContrastRimWidthFloor (2)

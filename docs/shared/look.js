@@ -35,6 +35,22 @@ export function noBorder() {
   return out;
 }
 
+export const CHAMFER_MODES = Object.freeze({
+  SYMMETRIC_FOUR_CORNER: "SYMMETRIC_FOUR_CORNER",
+  ASYMMETRIC_TWO_CORNER: "ASYMMETRIC_TWO_CORNER",
+});
+
+export function chamferClipPath(
+  cut = "8px",
+  mode = CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+) {
+  const size = typeof cut === "number" ? `${cut}px` : String(cut || "8px");
+  if (mode === CHAMFER_MODES.ASYMMETRIC_TWO_CORNER) {
+    return `polygon(0 0, calc(100% - ${size}) 0, 100% ${size}, 100% 100%, ${size} 100%, 0 calc(100% - ${size}))`;
+  }
+  return `polygon(${size} 0, calc(100% - ${size}) 0, 100% ${size}, 100% calc(100% - ${size}), calc(100% - ${size}) 100%, ${size} 100%, 0 calc(100% - ${size}), 0 ${size})`;
+}
+
 // High Contrast 2px (2dp) stroke floor across Cyberpunk overlays and themed chrome.
 export const HIGH_CONTRAST_STROKE_FLOOR_PX = 2;
 
@@ -226,19 +242,14 @@ export function resolveChromeProfile(layoutId, LK, V) {
 }
 
 export const STARGATE_CHAMFER_CLIPS = Object.freeze({
-  panel:
-    "polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px)",
+  panel: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
   sheet:
     "polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px)",
-  frame:
-    "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))",
-  hud: "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
-  control:
-    "polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)",
-  compact:
-    "polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px)",
-  chevron:
-    "polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))",
+  frame: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  hud: chamferClipPath("8px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  control: chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  compact: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  chevron: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
 });
 
 export function isStargateChrome(layoutId, LK, V) {
@@ -525,8 +536,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         borderRadius: "0px",
         backgroundColor: surfC,
         padding: pad,
-        clipPath:
-          "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+        clipPath: chamferClipPath("8px", CHAMFER_MODES.ASYMMETRIC_TWO_CORNER),
       };
 
   return {
@@ -913,8 +923,10 @@ export function actionButtonStyle(
             }
           : isCyberpunk
             ? {
-                clipPath:
-                  "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))",
+                clipPath: chamferClipPath(
+                  "6px",
+                  CHAMFER_MODES.ASYMMETRIC_TWO_CORNER
+                ),
               }
             : isBevel
               ? {
@@ -1524,7 +1536,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     return {
       border: "2px solid " + (isActive ? V.pri : V.outv),
       borderRadius: "0px",
-      clipPath: `polygon(${cut} 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% calc(100% - ${cut}), calc(100% - ${cut}) 100%, ${cut} 100%, 0 calc(100% - ${cut}), 0 ${cut})`,
+      clipPath: chamferClipPath(cut, CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
       boxShadow: isActive
         ? "0 12px 32px rgba(0,0,0,.55), inset 0 2px 0 " + V.pri
         : "0 4px 14px rgba(0,0,0,.35)",
@@ -1536,7 +1548,7 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     return {
       border: `${borderWidth}px solid ${isActive ? V.pri : V.outv}`,
       borderRadius: "0px",
-      clipPath: `polygon(0 0, calc(100% - ${cut}) 0, 100% ${cut}, 100% 100%, ${cut} 100%, 0 calc(100% - ${cut}))`,
+      clipPath: chamferClipPath(cut, CHAMFER_MODES.ASYMMETRIC_TWO_CORNER),
       boxShadow: isActive ? "inset 0 1px 0 " + (V.pri || V.outv) : "none",
     };
   }
@@ -1640,6 +1652,51 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
         ? V.rs
         : V.rp,
     boxShadow,
+  };
+}
+
+export function menuDropdownChromeStyle(V, LK, options = {}) {
+  const { isSweepDesk = false, isStargateDesk = false, layoutId } = options;
+  const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
+  const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
+  const isStargate =
+    !isSweepDesk && (isStargateDesk || profile === "STARGATE_COMMAND");
+  const isLcarsSweep =
+    !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
+
+  const shadowPolicy =
+    LK?.shadowPolicy ||
+    (LK?.head === "titlebar"
+      ? "bevel"
+      : isLcarsSweep ||
+          resolvedLayoutId === "brutalist" ||
+          resolvedLayoutId === "metro" ||
+          resolvedLayoutId === "lcars"
+        ? "none"
+        : "elevated");
+
+  if (shadowPolicy === "bevel") {
+    return {
+      ...retroBevelRaised(),
+      borderRadius: "0px",
+      boxShadow:
+        "2px 2px 0 rgba(0, 0, 0, 0.45), inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(0, 0, 0, 0.28)",
+    };
+  }
+
+  return {
+    border: "1px solid " + V.pri,
+    borderRadius: isStargate ? "0px" : V.rp,
+    boxShadow:
+      isLcarsSweep || shadowPolicy === "none"
+        ? "none"
+        : "0 14px 34px rgba(0,0,0,.55)",
+    ...(isStargate
+      ? {
+          clipPath:
+            "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+        }
+      : null),
   };
 }
 
@@ -2476,6 +2533,8 @@ if (typeof globalThis !== "undefined") {
     sideBorder,
     fullBorder,
     noBorder,
+    CHAMFER_MODES,
+    chamferClipPath,
     HIGH_CONTRAST_STROKE_FLOOR_PX,
     resolveHighContrastHairlineWidth,
     shouldSuppressTonalSurfaceBorder,
@@ -2494,6 +2553,7 @@ if (typeof globalThis !== "undefined") {
     bottomTabBarStyle,
     bottomTabItemStyle,
     floaterWindowChromeStyle,
+    menuDropdownChromeStyle,
     navActive,
     SLIDER_TRACK_STYLE_BUILDERS,
     sliderTrackStyle,
