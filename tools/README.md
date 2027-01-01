@@ -91,11 +91,10 @@ different commits sharing a subject, and those are both real work.
 ## On a schedule
 
 [`.github/workflows/sync-react-linkpoint-todos.yml`](../.github/workflows/sync-react-linkpoint-todos.yml)
-runs it daily at 06:00 UTC — after upstream's own 00:00 sync in the opposite
-direction, so a day's round trip settles first — and opens or updates a rolling
-pull request (`chore/sync-react-linkpoint-todos`) via
-`peter-evans/create-pull-request` when the backlog moves. It also takes
-`workflow_dispatch` (with an optional `since` input) and a
+runs daily at 06:00 UTC — after upstream's own 00:00 sync in the opposite
+direction, so a day's round trip settles first — with a 15-minute job timeout
+and a non-cancelling concurrency group (`sync-react-linkpoint-todos`). It also
+takes `workflow_dispatch` (with an optional validated `since` ref input) and a
 `repository_dispatch` of type `react-linkpoint-updated`, so upstream can poke
 this repo on push instead of waiting for the next tick:
 
@@ -106,8 +105,45 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
      -d '{"event_type":"react-linkpoint-updated"}'
 ```
 
-The script writes `new_items`, `open_items` and `changed` to `$GITHUB_OUTPUT`,
-which gates the pull request step so quiet runs create no PR churn.
+The script writes `new_items`, `open_items`, and `changed` to `$GITHUB_OUTPUT`.
+When `steps.sync.outputs.changed == 'true'`, the workflow does **not** push
+directly to `main`:
+
+1. It mints a short-lived, repository-scoped installation token via
+   SHA-pinned `actions/create-github-app-token` (keeping `GITHUB_TOKEN` at
+   `contents: read`).
+2. It opens or updates a pull request targeting `main` from the rolling branch
+   `chore/sync-react-linkpoint-todos` via SHA-pinned
+   `peter-evans/create-pull-request` (staging `docs/react-linkpoint-todo.md`
+   and `tools/sync-state.json`). Because the PR is opened with a GitHub App
+   token rather than `GITHUB_TOKEN`, `ci.yml`, `pr-validation.yml`, and
+   `validation.yml` (including all `pre-commit` hooks) trigger automatically.
+3. It attempts to enable GitHub native auto-merge (`gh pr merge --auto --squash`)
+   so verified todo updates can merge automatically once required checks pass
+   (logging a notice without failing if repository auto-merge is disabled).
+
+### Required GitHub App secrets & permissions
+
+Create a dedicated GitHub App installed **only** on `Kaleaon/linkpoint-design`
+with the following repository permissions:
+
+- **Contents:** Read and write (`contents: write`)
+- **Pull requests:** Read and write (`pull-requests: write`)
+
+Store its credentials as repository secrets:
+
+- `TODO_SYNC_APP_CLIENT_ID` — the GitHub App Client ID
+- `TODO_SYNC_APP_PRIVATE_KEY` — the PEM private key generated for the GitHub App
+
+### Local verification
+
+When testing todo sync changes locally, run both the sync script and the
+repository's `pre-commit` hooks on the generated files:
+
+```bash
+python3 tools/sync_todos.py
+pre-commit run --files docs/react-linkpoint-todo.md tools/sync-state.json
+```
 
 ## Layout Design Invariant & Accessibility Validator
 

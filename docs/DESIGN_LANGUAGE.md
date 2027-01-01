@@ -253,14 +253,24 @@ the drafted type/motion tables here.
 
 ## 3. Palette Families (45 Ktheme Presets)
 
-The 45 colour packs are the Ktheme JSON files in `docs/*.json` — one
-file per preset (`layout-variations.json`, `layout-schema.v2.json`, and
-`palette-schema.v2.json` in the same directory are layout/schema files, not
-palettes). They are organised into four aesthetic families, listed
+The 64 colour packs are the Ktheme JSON files in `docs/*.json` — one
+file per preset (`layout-variations.json`, `layout-schema.v2.json`,
+`layout-schema.v3.json`, `layout-schema.v4.json`, `palette-schema.v2.json`,
+and `palette-schema.v3.json` in the same directory are layout/schema files, not
+palettes). Every palette conforms to `palette-schema.v3.json` (`schemaVersion: 3`)
+and declares `adaptation.wearableAdaptation` (pure-black `#000000` OLED canvas,
+bounded surface elevation luminance, explicit `darkCounterpartId` or hue-faithful
+`derivedDarkTokens` for all 17 light palettes with zero fallback to `cobalt`, and
+low-bit Always-On Display (AOD) luminance/contrast guardrails). Companion layout
+bounds for Wear OS round/rectangular displays and Apple widgets/Live Activities
+are defined in `docs/layout-variations.json` (`layout-schema.v4.json`,
+`schemaVersion: 4`), AGSL wearable shader-disable policies and AOD burn-in caps
+are defined in `docs/skin-contracts.v1.json`, and active/ambient AOD HUD declutter
+rules are defined in `docs/declutter-contracts.v1.json`. They are organised into
+four aesthetic families, listed
 identically in `DESIGN_SYSTEM_GUIDELINES.md` §1; that file is the
 file-grounded authority and this section mirrors it. Any colour pack can be
-applied over any layout variation (14 × 45 = 630 combinations across the
-live palette set, §3.1).
+applied over any layout variation.
 
 Each file maps 1-to-1 to one mockup palette key (`PALETTES` in
 `docs/react/src/theme/palettes.js` and vanilla `docs/index.html`) by
@@ -614,11 +624,11 @@ Every layout variation in `layout-variations.json` (`docs/react/src/theme/layout
   - `art_deco`: `RAIL`, `0px` radii, `11px` pad / `0px` gap, top-hairline `rule` cards, double-ruled centered `rule` head (`44×44px` sharp icon buttons), `text` seg, `Jost` at `.35em` title tracking.
   - `terminal`: `TABS`, `4/4/8/4px` radii, `12px` pad / `9px` gap, `1px` `box` cards, `stack` head, `fill` seg, `JetBrains Mono` at `.26em` tracking.
   - `modern_glass`: `TABS`, `14/18/22/14px` radii, `14px` pad / `12px` gap, `soft` cards, `stack` head, `fill` seg, `EXPRESSIVE` motion, `SF Pro` at `.04em` tracking.
-  - `material3`: `TABS`, `12/16/24/999px` radii (`navr: 999px`), `14px` pad / `10px` gap, borderless `tonal` cards (`surf2` elevation), `stack` head, `fill` seg, `Roboto` at `0em` tracking.
-  - `cyberpunk`: `RAIL`, `0px` radii, `10px` pad / `4px` gap, `45°` 8px `chamfer` cards with `1px` primary wireframe borders, `sweep` telemetry head (`44×44px` icon buttons), `fill` seg, segmented meters, `EXPRESSIVE` motion, `JetBrains Mono` at `.2em` tracking.
+  - `material3`: `TABS`, `12/16/24/999px` radii (`navr: 999px`), `14px` pad / `10px` gap, borderless `tonal` cards (`surf2` elevation) with centralized tonal border suppression in normal contrast (`shouldSuppressTonalSurfaceBorder` / `Modifier.themedBorder(..., allowOnTonal = false)`; borders remain visible when `highContrast` is enabled or `allowOnTonal` is explicitly set), `stack` head, `fill` seg, `Roboto` at `0em` tracking. Baseline M3 palettes harmonize `ok` to distinct green hues (`material-design`: `#196B37` / `onok: #FFFFFF`; `material-design-dark`: `#6CE094` / `onok: #1F1F1F`).
+  - `cyberpunk`: `RAIL`, `0px` radii, `10px` pad / `4px` gap, `45°` 8px `chamfer` cards with `1px` primary wireframe borders (`2px`/`2dp` minimum stroke floor in High Contrast via `resolveHighContrastHairlineWidth` across chrome frames, minimap radar crosshairs, and 2D HUD snap-grid deflection overlays), dual-zone tactical frame color resolution (`resolveCyberpunkTacticalFrameColors` contrasting top corner ticks and top-edge wireframe ticks against `topSurfaceColor` and bottom ticks against `containerColor`), `sweep` telemetry head (`44×44px` icon buttons), `fill` seg, segmented meters, `EXPRESSIVE` motion, `JetBrains Mono` at `.2em` tracking.
   - `press`: `TABS`, `2/3/6/2px` radii, `14px` pad / `0px` gap, bottom-ruled `quiet` cards, `2px` ink-ruled `editorial` head (`44×44px` icon buttons), `text` seg, `Source Serif 4` / `Jost`, `58ch` measure.
   - `swiss`: `RAIL`, `0px` radii, `16px` pad / `16px` gap, hairline `rule` cards, `stack` head, `text` seg, `chips: false`, `Helvetica Neue` at `.02em` tracking.
-  - `brutalist`: `TABS`, `0px` radii, `8px` pad / `4px` gap, hard `1px` `box` cards and bordered action buttons with zero shadows, `stack` head, `text` seg, `chips: false`, `Arial` / `Courier New`.
+  - `brutalist`: `TABS`, `0px` radii, `8px` pad / `4px` gap, hard `1px` `box` cards and bordered action buttons with zero shadows, explicit borderless opt-out (`useDefaultBorder: false` requires `allowBorderlessInBrutalist: true` or a verified explicit border via `resolveBrutalistBorderPolicy`), opaque-fill guard on tinted surface/badge helpers (`resolveTintedSurfaceColors(..., { brutalist: true })` forcing opaque `effectiveBackground` fills and canonical `SurfacePanel`/`ThemedSurface` rendering for `BlockedTypeBadge`), `stack` head, `text` seg, `chips: false`, `Arial` / `Courier New`.
   - `skeuomorph`: `TABS`, `10/12/18/8px` radii, `12px` pad / `8px` gap, elevated `soft` physical cards with specular top highlight, `stack` head, `fill` seg, `Helvetica Neue` at `.01em` tracking.
 - **Cross-Cutting Standards**:
   - **28-Role `colorScheme`**: Complete 28-role coverage in `layout-variations.json` and every preset JSON.
@@ -1414,6 +1424,15 @@ region` caption beneath. The overlap is preserved exactly
   the row's context menu; on macOS they are trailing buttons
   on hover plus a right-click menu (A.5). No group action is
   swipe-only or long-press-only.
+- **Timed per-group chat snooze suppresses alerts without
+  dropping history.** Each group chat exposes a Snooze menu
+  defaulting to **15 minutes** alongside **30 minutes**,
+  **1 hour**, **8 hours**, and **Until turned off** presets
+  (or **Turn snooze off** while active). While snoozed,
+  incoming group messages remain visible in the group's chat
+  log, but unread counters, badges, and notification alerts
+  are suppressed until the snooze timer expires or is
+  cleared manually.
 - **CREATE GROUP (L$ 100) is a native dialog with the fee
   shown.** The port's button only notifies ("Opened Create
   Group dialog") — the dialog itself is not in the port. On
@@ -1524,6 +1543,18 @@ region` caption beneath. The overlap is preserved exactly
   native centred empty view with that copy and the settings
   button, which opens the notification preferences (the
   autoresponse itself is a session setting, not a local toggle).
+- **Presence & multi-mode IM autoresponse (`BUSY_AUTO_RESPONSE`,
+  dialog 20).** Online, Away, and Busy states synchronize with
+  the simulator via `AgentControl.AWAY` (set for Away and Busy,
+  cleared for Online) alongside posture animations. Automatic
+  inactivity and optional background auto-away restore Online
+  when the user returns, while manually selected Away or Busy
+  states are never auto-cleared. Incoming 1:1 IMs evaluate
+  multi-mode autoresponse in precedence order (**Muted > Busy >
+  Away > Online > Non-Friend**) and reply using protocol
+  `ImDialog.BUSY_AUTO_RESPONSE` (dialog 20) with a 10-minute
+  per-sender cooldown, never replying to dialog-20 autoresponses,
+  offline IMs, group IMs, object IMs, or self messages.
 - **Gap found in the port, recorded not filled:** there is no
   DECLINE action for teleport or inventory offers — DISMISS is
   the only negative path, and dismissing an inventory offer in
@@ -2663,7 +2694,7 @@ compact viewports (`>= 48dp` on Android).
 
 ### 1. World HUD Drawer (`world-hud-drawer`)
 
-- **Reference component:** `docs/react/src/components/WorldHudDrawer.jsx`
+- **Reference component:** `docs/react/src/components/WorldHudDrawerShell.jsx`
 - **Mapped Android overlays (5):** `PhototoolsDrawer.kt`, `PlacesDrawer.kt`,
   `PoserDrawer.kt`, `QuickPrefsDrawer.kt`, `WorldAoDrawer.kt`.
 - **Slots:** `header-title`, `live-viewport-peek`, `control-strip`,

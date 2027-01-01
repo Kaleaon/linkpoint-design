@@ -15,8 +15,8 @@ history. This file covers one of them; the other, the Expo app
 is tracked by hand in [`github.md`](github.md).
 
 - **Upstream:** [`Kaleaon/React-Linkpoint`](https://github.com/Kaleaon/react-linkpoint) (`main`)
-- **Last change:** 2026-12-31T18:18:29Z — upstream read through [`ba1f753`](https://github.com/Kaleaon/react-linkpoint/commit/ba1f75365fd6c35861685331498e09207c0ec366)
-- **Open:** 307 · **Completed:** 8
+- **Last change:** 2027-01-01T02:06:32Z — upstream read through [`ba1f753`](https://github.com/Kaleaon/react-linkpoint/commit/ba1f75365fd6c35861685331498e09207c0ec366)
+- **Open:** 306 · **Completed:** 9
 
 ## Open
 
@@ -170,9 +170,6 @@ Mirror into: `docs/react/src/screens/` · `docs/screen-catalog.json`
 - [ ] **`4ae7f73`** feat(diagnostics): integrate inline CrystalLoader in network diagnostics probe button
   - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/4ae7f73383dc12b7f05497167688b35bdbb70c39) · also touches: Viewer & protocol features
   - 2 files: `src/linkpoint/__tests__/diagnostics-panel.test.tsx`, `src/screens/DiagnosticsPanel.jsx`
-- [ ] **`2c8f28c`** feat: integrate Crystal Loader in login and MFA authentication states
-  - 2026-10-30 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/2c8f28c60610e2285d1026f35dcfcdd4a476277a) · also touches: Viewer & protocol features
-  - 2 files: `src/linkpoint/__tests__/login-mfa-ui.test.tsx`, `src/screens/Login.jsx`
 - [ ] **`f4abe5d`** fix(a11y): standardize reduced motion CSS overrides and add motion hook guard
   - 2026-10-13 · google-labs-jules[bot] · [commit](https://github.com/Kaleaon/react-linkpoint/commit/f4abe5d116a41913eabced4f5a3c8c985516ed49) · also touches: Components, Theme & tokens, State & data
   - 7 files: `src/components/ConsoleFrame.jsx`, `src/components/__tests__/ConsoleFrameMotion.test.tsx`, `src/hooks/__tests__/usePrefersReducedMotion.test.tsx`, `src/hooks/usePrefersReducedMotion.js`, `src/index.css`, `src/screens/Radar.jsx` _(+1 more)_
@@ -983,13 +980,14 @@ Mirror into: triage by hand, then add a matching rule to `tools/sync-config.json
 
 ## Completed
 
-<details><summary>8 done</summary>
+<details><summary>9 done</summary>
 
 - [x] **`9b8430b`** fix(a11y): remediate WCAG 2.2 label, color, and target size defects in AOFloater — 2026-12-26 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/9b8430b86b7906b073a7b0a73c82bd301a98d80f)
 - [x] **`86e6dca`** feat(radar): expose accessible moderator disclosure and 24px TouchTarget controls — 2026-12-26 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/86e6dca7921d0f2b77d5db76f65ae1dcc34a28f9)
 - [x] **`1fd7319`** feat(a11y): add semantic contrast tokens, unify focus-visible ring, and fix reduced-motion transforms — 2026-12-26 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/1fd73194e68632cf588c8fe4b8cfff34d7426a64)
 - [x] **`e591105`** feat(design-system): author AccessibleInput and AccessibleSelect primitives and migrate form controls — 2026-11-03 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e5911058937b7d2fde259aedacf6564323dcad63)
 - [x] **`a3c9aaf`** feat(design-system): promote CrystalProgressBar to design system package — 2026-11-03 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/a3c9aaf7786fe330ac735a0e5ed5baf1d4dfa1e5)
+- [x] **`2c8f28c`** feat: integrate Crystal Loader in login and MFA authentication states — 2026-10-30 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/2c8f28c60610e2285d1026f35dcfcdd4a476277a)
 - [x] **`15cf3f8`** refactor(theme): remove unused LEGACY_PALETTES export from theme module — 2026-10-30 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/15cf3f843201e2d6bfca2d8c6f1e1feaf2e08055)
 - [x] **`ea5a078`** feat(offline): Add grid console/error log and hash local account passwords — 2026-09-21 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/ea5a0780b7c3b87b33471831fd3cb80220d6349c)
 - [x] **`e10133f`** feat(offline): Add offline OpenSim grid engine, OAR parser, and design spec — 2026-09-21 · [commit](https://github.com/Kaleaon/react-linkpoint/commit/e10133f928ebcb2a52f0e53920a84ec1a0aa7943)

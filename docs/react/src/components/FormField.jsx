@@ -1,6 +1,7 @@
 import React, { createContext, useId, useState } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { warnInvalidAutoComplete } from "./autocompleteValidation.js";
 
 export const FormFieldContext = createContext(null);
 
@@ -13,12 +14,15 @@ export function FormField({
   helperText,
   error,
   required = false,
+  autoComplete,
   children,
   style,
   className = "",
   labelStyle,
   ...props
 }) {
+  warnInvalidAutoComplete("FormField", autoComplete);
+
   let V = {};
   let t = {};
   try {
@@ -43,13 +47,25 @@ export function FormField({
 
   const labelId = `${inputId}-label`;
   const descId = descText ? `${inputId}-desc` : null;
-  const errorId = error ? `${inputId}-error` : null;
+  const liveErrorId = `${inputId}-error`;
+  const errorId = error ? liveErrorId : null;
 
-  const describedByParts = [];
-  if (descId) describedByParts.push(descId);
-  if (errorId) describedByParts.push(errorId);
-  const ariaDescribedBy =
-    describedByParts.length > 0 ? describedByParts.join(" ") : undefined;
+  const mergeIds = (...values) => {
+    const parts = values
+      .filter(Boolean)
+      .flatMap((v) => String(v).trim().split(/\s+/))
+      .filter(Boolean);
+    const unique = [...new Set(parts)];
+    return unique.length > 0 ? unique.join(" ") : undefined;
+  };
+
+  const ariaDescribedBy = mergeIds(descId, errorId);
+
+  const formattedError = error
+    ? /^error:/i.test(String(error).trim())
+      ? String(error).trim()
+      : `Error: ${error}`
+    : null;
 
   const contextValue = {
     id: inputId,
@@ -59,6 +75,7 @@ export function FormField({
     ariaDescribedBy,
     ariaInvalid: Boolean(error),
     ariaErrorMessage: errorId || undefined,
+    autoComplete,
   };
 
   // Only a labellable child takes the field id: a wrapper <div> would
@@ -70,11 +87,15 @@ export function FormField({
   const LABELLABLE_TAGS = ["input", "select", "textarea"];
   const renderedChildren = React.Children.map(children, (child) => {
     if (!React.isValidElement(child)) return child;
-    const isLabellable =
-      typeof child.type !== "string" || LABELLABLE_TAGS.includes(child.type);
-    return React.cloneElement(child, {
+    const isNativeLabellable =
+      typeof child.type === "string" && LABELLABLE_TAGS.includes(child.type);
+    const isLabellable = typeof child.type !== "string" || isNativeLabellable;
+    const clonedProps = {
       id: isLabellable ? child.props.id || inputId : child.props.id,
-      "aria-describedby": child.props["aria-describedby"] || ariaDescribedBy,
+      "aria-describedby": mergeIds(
+        ariaDescribedBy,
+        child.props["aria-describedby"]
+      ),
       "aria-invalid":
         child.props["aria-invalid"] !== undefined
           ? child.props["aria-invalid"]
@@ -83,7 +104,14 @@ export function FormField({
             : undefined,
       "aria-errormessage":
         child.props["aria-errormessage"] || (error ? errorId : undefined),
-    });
+    };
+    if (isNativeLabellable && autoComplete !== undefined) {
+      clonedProps.autoComplete =
+        child.props.autoComplete !== undefined
+          ? child.props.autoComplete
+          : autoComplete;
+    }
+    return React.cloneElement(child, clonedProps);
   });
 
   return (
@@ -149,23 +177,29 @@ export function FormField({
           </div>
         )}
 
-        {error && (
-          <div
-            id={errorId}
-            style={{
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-micro, 10px)",
-                lineHeight: "1.3",
-                family: t.font || "sans-serif",
-              }),
-              color: V.err || "#CF6679",
-              marginTop: "2px",
-            }}
-          >
-            &gt; {error}
-          </div>
-        )}
+        <div
+          id={liveErrorId}
+          role={formattedError ? "alert" : undefined}
+          aria-live="assertive"
+          aria-atomic="true"
+          data-form-field-error="true"
+          style={
+            formattedError
+              ? {
+                  ...createTypographyStyle({
+                    weight: "400",
+                    size: "var(--ktheme-font-size-micro, 10px)",
+                    lineHeight: "1.3",
+                    family: t.font || "sans-serif",
+                  }),
+                  color: V.err || "#CF6679",
+                  marginTop: "2px",
+                }
+              : { minHeight: 0 }
+          }
+        >
+          {formattedError}
+        </div>
       </div>
     </FormFieldContext.Provider>
   );

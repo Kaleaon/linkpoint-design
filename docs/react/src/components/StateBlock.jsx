@@ -32,6 +32,8 @@ export class GlobalErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
+          role="alert"
+          aria-atomic="true"
           style={{
             flex: 1,
             minHeight: 0,
@@ -45,11 +47,12 @@ export class GlobalErrorBoundary extends Component {
           }}
         >
           <div
+            aria-hidden="true"
             style={{
               width: "62px",
               height: "62px",
               flex: "none",
-              borderRadius: "12px",
+              borderRadius: "var(--ktheme-rp, 12px)",
               border: "1px solid var(--ktheme-err, #FF6C6C)",
               background:
                 "color-mix(in srgb, var(--ktheme-err, #FF6C6C) 10%, transparent)",
@@ -60,6 +63,20 @@ export class GlobalErrorBoundary extends Component {
             }}
           >
             <Icon name="alert-triangle" size={28} />
+          </div>
+          <div
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: "sans-serif",
+              }),
+              letterSpacing: ".18em",
+              color: "var(--ktheme-err, #FF6C6C)",
+            }}
+          >
+            Error:
           </div>
           <div
             style={{
@@ -108,7 +125,7 @@ export class GlobalErrorBoundary extends Component {
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: "8px",
+              borderRadius: "var(--ktheme-r-control, 8px)",
               background: "var(--ktheme-err, #FF6C6C)",
               color: "var(--ktheme-onerr, #FFFFFF)",
               ...createTypographyStyle({
@@ -156,6 +173,8 @@ export default function StateBlock() {
   return (
     <div
       data-testid="state-block"
+      role={isError ? "alert" : "status"}
+      aria-atomic="true"
       style={{
         flex: 1,
         minHeight: "320px",
@@ -176,6 +195,7 @@ export default function StateBlock() {
         <CrystalLoader />
       ) : (
         <div
+          aria-hidden="true"
           style={{
             width: "62px",
             height: "62px",
@@ -192,6 +212,22 @@ export default function StateBlock() {
           <Icon name={condPack.icon} size={26} />
         </div>
       )}
+      {isError ? (
+        <div
+          style={{
+            ...createTypographyStyle({
+              weight: "700",
+              size: "var(--ktheme-font-size-micro, 10px)",
+              lineHeight: "1",
+              family: t.font,
+            }),
+            letterSpacing: ".18em",
+            color: V.err,
+          }}
+        >
+          Error:
+        </div>
+      ) : null}
       <div
         style={{
           ...createTypographyStyle({
@@ -225,7 +261,7 @@ export default function StateBlock() {
           style={{
             width: "216px",
             height: "4px",
-            borderRadius: "2px",
+            borderRadius: V.rIndicator ?? "var(--ktheme-r-indicator, 2px)",
             background: V.surf2,
             overflow: "hidden",
           }}
