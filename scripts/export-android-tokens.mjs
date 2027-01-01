@@ -27,6 +27,9 @@ import {
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -62,6 +65,9 @@ export {
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
   SOURCE_URL,
+  STARGATE_DESKTOP_ADAPTATION,
+  STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -283,12 +289,19 @@ export async function exportAndroidTokens({
     paletteAliases,
     layouts: neutralLayouts,
     palettes: neutralPalettes,
+    customDesktopAdaptationLayoutIds,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey + per-layout desktopAdaptation)
+  // Adapt neutral layout entries to Android schema shape (androidKey, preserving
+  // per-layout desktopAdaptation when explicitly defined and stargateTelemetry when present)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, ...rest } = entry;
-    return {
+    const {
+      key,
+      desktopAdaptation: layoutDesktopAdaptation,
+      stargateTelemetry,
+      ...rest
+    } = entry;
+    const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
       constName: rest.constName,
@@ -319,6 +332,16 @@ export async function exportAndroidTokens({
       shadowPolicy: rest.shadowPolicy,
       desktopAdaptation: rest.desktopAdaptation,
     };
+    if (
+      layoutDesktopAdaptation &&
+      customDesktopAdaptationLayoutIds?.has(rest.canonicalId)
+    ) {
+      adapted.desktopAdaptation = layoutDesktopAdaptation;
+    }
+    if (stargateTelemetry) {
+      adapted.stargateTelemetry = stargateTelemetry;
+    }
+    return adapted;
   });
 
   // Adapt neutral palette entries to Android schema shape (androidKey)
@@ -472,7 +495,7 @@ export function validateAndroidTokenBundle(
   const normalizedOptions =
     typeof options === "string"
       ? { layoutVariationsPath: options }
-      : options ?? {};
+      : (options ?? {});
   const resolvedSchemaPath = schemaPath ?? DEFAULT_SCHEMA_PATH;
   const resolvedLayoutVariationsPath =
     normalizedOptions.layoutVariationsPath ?? DEFAULT_LAYOUT_VARIATIONS_PATH;

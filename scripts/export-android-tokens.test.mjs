@@ -872,18 +872,50 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(noir.desktopAdaptation.windowChrome.panelRadiusDp, 0);
     assert.equal(noir.desktopAdaptation.windowChrome.controlRadiusDp, 0);
 
-    // Stargate variants (stargate-destiny, stargate-sg1)
-    for (const key of ["stargate_destiny", "stargate_sg1"]) {
+    // Stargate variants (stargate-destiny, stargate-atlantis, stargate-sg1)
+    for (const key of [
+      "stargate_destiny",
+      "stargate_atlantis",
+      "stargate_sg1",
+    ]) {
       const sg = byId.get(key);
       assert.ok(sg, `Missing palette ${key}`);
       assert.equal(sg.desktopAdaptation.windowChrome.cornerStyle, "SHARP");
-      assert.equal(
-        sg.desktopAdaptation.windowChrome.headerStyle,
-        "GEOMETRIC_STEPPED"
-      );
+      assert.equal(sg.desktopAdaptation.windowChrome.headerStyle, "STANDARD");
       assert.equal(sg.desktopAdaptation.windowChrome.panelRadiusDp, 6);
       assert.equal(sg.desktopAdaptation.windowChrome.controlRadiusDp, 4);
     }
+
+    // Stargate layout exports per-layout STARGATE_TACTICAL desktopAdaptation and 38 stargateTelemetry tokens
+    const stargateLayout = bundle.layouts.find(
+      (l) => l.canonicalId === "stargate"
+    );
+    assert.ok(stargateLayout, "Missing stargate layout");
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.cornerStyle,
+      "SHARP"
+    );
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.panelRadiusDp,
+      6
+    );
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.controlRadiusDp,
+      4
+    );
+    assert.ok(stargateLayout.stargateTelemetry, "Missing stargateTelemetry");
+    assert.equal(Object.keys(stargateLayout.stargateTelemetry).length, 38);
+    assert.equal(stargateLayout.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargateLayout.stargateTelemetry.notchCount, 3);
+    assert.equal(stargateLayout.stargateTelemetry.notchSideAlpha, 0.72);
+    assert.equal(
+      stargateLayout.stargateTelemetry.desktopMenuReadoutMaxWidthDp,
+      224
+    );
 
     // Orbital HUD (cyber-ice -> cyber_ice)
     const cyberIce = byId.get("cyber_ice");
@@ -1312,5 +1344,65 @@ describe("Android schema v6 token exporter", () => {
     const nonBlackCanvas = structuredClone(bundle);
     nonBlackCanvas.palettes[0].wearableAdaptation.oledCanvas = "#111111";
     assert.equal(validateAndroidTokenBundle(nonBlackCanvas).valid, false);
+  });
+
+  it("exports schema v7 stargate.desktopAdaptation (5 keys) and stargate.stargateTelemetry (38 keys) and rejects schema drift", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.ok(stargate, "Missing stargate layout in exported bundle");
+
+    assert.ok(
+      stargate.desktopAdaptation,
+      "Expected stargate.desktopAdaptation to be exported"
+    );
+    assert.deepEqual(Object.keys(stargate.desktopAdaptation), [
+      "windowChrome",
+      "menuBar",
+      "taskbar",
+      "cameraHud",
+      "sweep",
+    ]);
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.titleBarHeightDp, 26);
+    assert.equal(stargate.desktopAdaptation.menuBar.letterSpacingEm, 0.08);
+    assert.equal(stargate.desktopAdaptation.sweep.titleCapRadiusDp, 4);
+
+    assert.ok(
+      stargate.stargateTelemetry,
+      "Expected stargate.stargateTelemetry to be exported"
+    );
+    assert.equal(Object.keys(stargate.stargateTelemetry).length, 38);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
+    assert.equal(stargate.stargateTelemetry.desktopMenuReadoutMaxWidthDp, 224);
+
+    for (const layout of bundle.layouts) {
+      if (layout.canonicalId !== "stargate") {
+        assert.equal(
+          "stargateTelemetry" in layout,
+          false,
+          `Unexpected stargateTelemetry on layout "${layout.canonicalId}"`
+        );
+      }
+    }
+
+    const tampered = structuredClone(bundle);
+    const tamperedStargate = tampered.layouts.find(
+      (l) => l.canonicalId === "stargate"
+    );
+    delete tamperedStargate.stargateTelemetry.desktopMenuReadoutMaxWidthDp;
+    const tamperedResult = validateAndroidTokenBundle(tampered);
+    assert.equal(tamperedResult.valid, false);
+    assert.ok(
+      tamperedResult.errors.some((e) =>
+        e.includes("desktopMenuReadoutMaxWidthDp")
+      ),
+      `Expected missing stargateTelemetry key error, got: ${tamperedResult.errors.join(
+        "; "
+      )}`
+    );
   });
 });

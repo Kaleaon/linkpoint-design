@@ -104,7 +104,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.icons.counts.androidDrawables, 16);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
-    assert.equal(result.skins.counts.chromeEnumValues, 44);
+    assert.equal(result.skins.counts.chromeEnumValues, 151);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 96);
@@ -252,6 +252,39 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes("LIQUID_GLASS")),
         `Expected missing LIQUID_GLASS error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when any of the 12 Android chrome enum values is removed", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.chromeEnums.RadarRingStyle = skin.chromeEnums.RadarRingStyle.filter(
+        (c) => c.name !== "STARGATE_TACTICAL"
+      );
+      skin.chromeEnums.WorldChatBarChromeStyle =
+        skin.chromeEnums.WorldChatBarChromeStyle.filter(
+          (c) => c.name !== "STARGATE_FRAME"
+        );
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some((e) => e.includes("STARGATE_TACTICAL")),
+        `Expected missing STARGATE_TACTICAL error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+      assert.ok(
+        result.errors.some((e) => e.includes("STARGATE_FRAME")),
+        `Expected missing STARGATE_FRAME error, got: ${result.errors.join(
+          "; "
+        )}`
       );
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
