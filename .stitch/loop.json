@@ -1,0 +1,911 @@
+{
+  "schemaVersion": "1.0",
+  "loopUrl": "https://stitch.google.com/loop/",
+  "project": {
+    "name": "Linkpoint Design System & Interactive Reference App",
+    "repository": "Kaleaon/linkpoint-design",
+    "consumerRepositories": [
+      "Kaleaon/Linkpoint-Android",
+      "Kaleaon/Linkpoint-Apple"
+    ],
+    "platform": "web-react-vite-ktheme",
+    "version": "1.0.0",
+    "nodeVersion": "22",
+    "pythonVersion": "3.12"
+  },
+  "designSystem": {
+    "authority": "Ktheme + LayoutPacks canonical design authority (Geometry orthogonal to Colour)",
+    "palettesPath": "docs/shared/palettes.js",
+    "reactPalettesPath": "docs/react/src/theme/palettes.js",
+    "layoutPacksPath": "docs/layout-variations.json",
+    "layoutImplementationsPath": "docs/shared/layouts.js",
+    "reactLayoutsPath": "docs/react/src/theme/layouts.js",
+    "themeRegistryPath": "docs/shared/themeRegistry.js",
+    "screenCatalogPath": "docs/screen-catalog.json",
+    "contractsPath": "tools/contracts-validator.mjs",
+    "schemasPath": "schemas",
+    "contrastGuardPath": "tools/layout-validator/rules.mjs",
+    "a11yRunnerPath": "tools/ci-runner.mjs",
+    "paletteCount": 64,
+    "layoutPackCount": 21,
+    "matrixCombinations": 1344,
+    "wcagStandard": "WCAG 2.2 AA",
+    "wcagTextMinRatio": 4.5,
+    "wcagChromeMinRatio": 3.0,
+    "minTouchTargetDp": 48,
+    "minTouchTargetPx": 44,
+    "minDesktopTargetPx": 24
+  },
+  "verificationGates": [
+    "npm run lint",
+    "cd docs/react && npm test",
+    "npm run build",
+    "npm run test:parity",
+    "npm run check:catalog",
+    "npm run test:catalog",
+    "npm run validate:canonical-tokens",
+    "npm run test:canonical-tokens",
+    "npm run validate:android-tokens",
+    "npm run test:android-tokens",
+    "npm run validate:wear-tokens",
+    "npm run test:wear-tokens",
+    "npm run validate:contracts",
+    "npm run test:contracts",
+    "npm run test:schema-validator",
+    "npm run test:layouts",
+    "npm run validate:layouts",
+    "npm run test:a11y",
+    "npm run test:dialog",
+    "npm run test:release-bundle"
+  ],
+  "loops": [
+    {
+      "id": "accessibility_wcag",
+      "category": "core_design_system",
+      "title": "Accessibility, WCAG 2.2 AA & Keyboard Navigation Loop",
+      "targetMetric": "All 1,344 Ktheme palette x layout pack combinations (64 palettes x 21 layout packs) pass >= 4.5:1 text and >= 3.0:1 chrome contrast, 44px web / 48dp Android / 24px desktop touch targets, full keyboard navigation & dialog focus management, and automated npm run test:a11y + npm run test:dialog (axe-core/Playwright) gates",
+      "sources": [
+        "tools/layout-validator/rules.mjs",
+        "tools/layout-validator/color-math.mjs",
+        "tools/validate-layouts.mjs",
+        "tools/validate-layouts.test.mjs",
+        "tools/ci-runner.mjs",
+        "docs/react/src/theme/color.js",
+        "docs/react/src/theme/themeValidator.js",
+        "docs/DESIGN_SYSTEM_GUIDELINES.md",
+        "docs/guardrail-contracts.v1.json",
+        "docs/react/src/components/A11yControl.jsx",
+        "docs/react/src/components/AccessibleDialogPortal.jsx",
+        "docs/react/src/components/SkipLink.jsx",
+        "docs/react/src/components/LiveRegionAnnouncer.jsx",
+        "docs/react/src/components/FocusableScrollRegion.jsx",
+        "docs/react/src/hooks/useRovingNav.js",
+        "docs/react/src/hooks/useMenuNavigation.js",
+        "docs/react/src/components/__tests__/A11yComponents.test.jsx",
+        "docs/react/src/components/__tests__/NavigationA11y.test.jsx"
+      ]
+    },
+    {
+      "id": "design_system_sync",
+      "category": "core_design_system",
+      "title": "Ktheme & Layout Pack Sync Loop",
+      "targetMetric": "Orthogonal Ktheme token, 64-palette, 21-layout-pack, screen catalog, contract, and schema v7 bundle parity across Kaleaon/linkpoint-design, Kaleaon/Linkpoint-Android, Kaleaon/Linkpoint-Apple, and Stitch UI exports",
+      "sources": [
+        "docs/shared/palettes.js",
+        "docs/shared/layouts.js",
+        "docs/shared/themeRegistry.js",
+        "docs/layout-variations.json",
+        "docs/react/src/theme/palettes.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/screen-catalog.json",
+        "docs/skin-contracts.v2.json",
+        "docs/wear-companion-tokens.v1.json",
+        "schemas/canonical-tokens.schema.v7.json",
+        "schemas/android-canonical-tokens.schema.v7.json",
+        "scripts/export-canonical-tokens.mjs",
+        "scripts/export-android-tokens.mjs",
+        "scripts/sync-community-themes.mjs",
+        "scripts/validate-screen-catalog.mjs",
+        "scripts/build-release-bundle.mjs",
+        "tools/contracts-validator.mjs",
+        "tools/v2-schema-validator.mjs",
+        "tools/wear-companion-validator.mjs"
+      ]
+    },
+    {
+      "id": "design_contracts_and_schemas",
+      "category": "core_design_system",
+      "title": "Design Contracts & JSON Schemas Loop",
+      "targetMetric": "All canonical design contracts (skin v2, declutter, guardrail, motion, navigation taxonomy, icon registry) and JSON schemas pass npm run validate:contracts, npm run test:contracts, and npm run test:schema-validator with zero schema drift",
+      "sources": [
+        "schemas",
+        "docs/skin-contracts.v2.json",
+        "docs/skin-contracts-schema.v2.json",
+        "docs/declutter-contracts.v1.json",
+        "docs/declutter-contracts-schema.v1.json",
+        "docs/guardrail-contracts.v1.json",
+        "docs/guardrail-contracts-schema.v1.json",
+        "docs/motion-contracts.v1.json",
+        "docs/motion-contracts-schema.v1.json",
+        "docs/navigation-taxonomy.v1.json",
+        "docs/icon-registry.v1.json",
+        "docs/icon-registry-schema.v1.json",
+        "docs/layout-schema.v4.json",
+        "docs/palette-schema.v3.json",
+        "tools/contracts-validator.mjs",
+        "tools/contracts-validator.test.mjs",
+        "tools/v2-schema-validator.mjs",
+        "tools/v2-schema-validator.test.mjs"
+      ]
+    },
+    {
+      "id": "deterministic_token_exports",
+      "category": "core_design_system",
+      "title": "Deterministic Canonical & Android Token Exports Loop",
+      "targetMetric": "Canonical v7 and Android token exports remain byte-for-byte deterministic and pass validate:canonical-tokens, test:canonical-tokens, validate:android-tokens, and test:android-tokens",
+      "sources": [
+        "scripts/export-canonical-tokens.mjs",
+        "scripts/export-canonical-tokens.test.mjs",
+        "scripts/export-android-tokens.mjs",
+        "scripts/export-android-tokens.test.mjs",
+        "scripts/sync-android.mjs",
+        "scripts/android-overrides.mjs",
+        "scripts/android-overrides.test.mjs",
+        "docs/shared/android-overrides.json",
+        "docs/wear-companion-tokens.v1.json",
+        "schemas/canonical-tokens.schema.v7.json",
+        "schemas/android-canonical-tokens.schema.v7.json"
+      ]
+    },
+    {
+      "id": "theme_layout_pack_parity",
+      "category": "core_design_system",
+      "title": "Theme & Layout Pack Parity Audit Loop",
+      "targetMetric": "100% parity across all 64 palettes, 21 layout packs, community theme JSONs, and React/shared registries verified via npm run check:parity, npm run test:parity, and npm run audit:layouts",
+      "sources": [
+        "docs/layout-variations.json",
+        "docs/shared/palettes.js",
+        "docs/shared/layouts.js",
+        "docs/shared/themeRegistry.js",
+        "docs/react/src/theme/palettes.js",
+        "docs/react/src/theme/layouts.js",
+        "scripts/sync-community-themes.mjs",
+        "scripts/theme-sync-config.json",
+        "scripts/generate-theme-catalog.mjs",
+        "ktheme-pr/themes/community",
+        "tools/validate-layouts.mjs",
+        "tools/ci-runner.mjs"
+      ]
+    },
+    {
+      "id": "react_reference_app_catalog",
+      "category": "core_design_system",
+      "title": "Canonical React Reference App & Screen Catalog Loop",
+      "targetMetric": "All canonical React screens, routes, dialogs, and overlay archetypes stay synchronized with docs/screen-catalog.json, docs/screen-inventory.md, and docs/mockup-to-react.yaml and pass check:catalog, test:catalog, and React unit tests",
+      "sources": [
+        "docs/react/src",
+        "docs/screen-catalog.json",
+        "docs/screen-catalog.schema.json",
+        "docs/screen-inventory.md",
+        "docs/mockup-to-react.yaml",
+        "scripts/validate-screen-catalog.mjs",
+        "scripts/validate-screen-catalog.test.mjs",
+        "docs/react/src/components/SystemDialog.jsx",
+        "docs/react/src/components/AccessibleDialogPortal.jsx",
+        "docs/react/src/components/__tests__/OverlayArchetypes.test.jsx"
+      ]
+    },
+    {
+      "id": "visual_responsive_layout_regressions",
+      "category": "core_design_system",
+      "title": "Visual & Responsive Layout Regressions Loop",
+      "targetMetric": "Zero unintended visual or responsive layout regressions across all 6 form factors via npm run test:visual, npm run validate:layouts, and npm run test:layouts",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/form-factor-tokens-schema.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "tools/validate-layouts.mjs",
+        "tools/validate-layouts.test.mjs",
+        "tools/layout-validator/rules.mjs",
+        "tools/ci-runner.mjs",
+        "docs/screenshots/baseline"
+      ]
+    },
+    {
+      "id": "wear_os_companion_design",
+      "category": "core_design_system",
+      "title": "Wear OS Companion Design System Loop",
+      "targetMetric": "Wear OS companion tokens, component states, ergonomics contracts, and React wearable preview kit pass validate:wear-tokens, test:wear-tokens, and WearableKit.test.jsx",
+      "sources": [
+        "docs/WEAR_COMPANION_DESIGN.md",
+        "docs/wear-companion-tokens.v1.json",
+        "docs/wear-companion-tokens-schema.v1.json",
+        "docs/wearable-component-states.v1.json",
+        "docs/wearable-component-states-schema.v1.json",
+        "docs/wearable-ergonomics.v1.json",
+        "docs/wearable-ergonomics-schema.v1.json",
+        "tools/wear-companion-validator.mjs",
+        "tools/wear-companion-validator.test.mjs",
+        "docs/react/src/components/wearable",
+        "docs/react/src/preview/WearableStatePreview.jsx"
+      ]
+    },
+    {
+      "id": "ci_precommit_release_bundles",
+      "category": "core_design_system",
+      "title": "CI, Pre-commit & Release Bundles Loop",
+      "targetMetric": "GitHub Actions workflows, pre-commit hooks, tools/ci-runner.mjs, and release bundle generation (npm run test:release-bundle) execute deterministically and green on every PR",
+      "sources": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/pr-validation.yml",
+        ".github/workflows/reusable-validation.yml",
+        ".github/workflows/validation.yml",
+        ".github/workflows/release-design-bundles.yml",
+        ".pre-commit-config.yaml",
+        "tools/ci-runner.mjs",
+        "scripts/build-release-bundle.mjs",
+        "scripts/build-release-bundle.test.mjs"
+      ]
+    },
+    {
+      "id": "upstream_sync_todo_pipelines",
+      "category": "core_design_system",
+      "title": "Upstream Sync & Todo Pipelines Loop",
+      "targetMetric": "Automated upstream design proposal, Android contract, and React Linkpoint TODO sync pipelines stay accurate and pass tools/test_sync_todos.py and scripts/sync-android-contracts.test.mjs",
+      "sources": [
+        "tools/sync_todos.py",
+        "tools/test_sync_todos.py",
+        "tools/sync-config.json",
+        "tools/sync-state.json",
+        "docs/react-linkpoint-todo.md",
+        "scripts/sync-android-contracts.mjs",
+        "scripts/sync-android-contracts.test.mjs",
+        ".github/workflows/sync-react-linkpoint-todos.yml",
+        ".github/workflows/sync-upstream-design-proposals.yml",
+        ".github/workflows/sync-android-contracts.yml"
+      ]
+    },
+    {
+      "id": "react_tooling_health_bundle_perf",
+      "category": "core_design_system",
+      "title": "React & Tooling Code Health & Bundle Performance Loop",
+      "targetMetric": "Clean ESLint/Prettier hygiene across docs/react/src, scripts, and tools with lean hosted Vite build output in docs/app/assets",
+      "sources": [
+        "docs/react/src",
+        "docs/react/vite.config.js",
+        "docs/react/package.json",
+        "scripts",
+        "tools",
+        "docs/app/assets",
+        "scripts/build-hosted-app.mjs",
+        "eslint.config.mjs"
+      ]
+    },
+    {
+      "id": "theme_pack_material3_expressive",
+      "category": "theme_packs",
+      "title": "Material 3 Expressive Theme Pack Loop",
+      "targetMetric": "Material 3 Expressive (material3) layout pack, light/dark tokens, elevation/tonal surfaces, and skin v2 contract pass WCAG 2.2 AA contrast and layout validation",
+      "sources": [
+        "docs/material-design.json",
+        "docs/material-design-dark.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_liquid_glass",
+      "category": "theme_packs",
+      "title": "Liquid Glass Theme Pack Loop",
+      "targetMetric": "Liquid Glass (modern_glass) translucent chrome, backdrop blur tokens, light/dark glass variants, and skin v2 contracts maintain >= 4.5:1 text legibility and layout parity",
+      "sources": [
+        "docs/liquid-glass.json",
+        "docs/liquid-glass-dark.json",
+        "docs/liquid-sky.json",
+        "docs/aurora-glass-night.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_polished_glass",
+      "category": "theme_packs",
+      "title": "Polished Glass Theme Pack Loop",
+      "targetMetric": "Polished Glass (polished) specular borders, frosted elevation hierarchy, and skin v2 contracts pass layout validation and contrast checks across all palettes",
+      "sources": [
+        "docs/aero-aurora.json",
+        "docs/nordic-frost.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_orbital_hud",
+      "category": "theme_packs",
+      "title": "Orbital HUD Theme Pack Loop",
+      "targetMetric": "Orbital HUD (orbital) telemetry rings, radar/radial overlays, and HUD chrome tokens pass layout, contrast, and 3D viewport declutter contracts",
+      "sources": [
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/react/src/components/RadarScope.jsx",
+        "docs/react/src/components/RadialPieMenu.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_compact_dock",
+      "category": "theme_packs",
+      "title": "Compact Dock Theme Pack Loop",
+      "targetMetric": "Compact Dock (compact) high-density rail/dock geometry preserves 44px web / 48dp Android touch targets and passes layout validation across all form factors",
+      "sources": [
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/react/src/components/RailNav.jsx",
+        "docs/react/src/components/BottomTabs.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_lcars",
+      "category": "theme_packs",
+      "title": "LCARS Theme Pack Loop",
+      "targetMetric": "LCARS (lcars) elbow frame geometry, pill rail navigation, TNG/Picard/Blue palette presets, and MetroLcarsAudit tests pass parity and WCAG 2.2 AA contrast",
+      "sources": [
+        "docs/lcars.json",
+        "docs/lcars-blue.json",
+        "docs/lcars-picard.json",
+        "docs/lcars-tng.json",
+        "ktheme-pr/themes/community/lcars-tng.json",
+        "docs/layout-variations.json",
+        "docs/react/src/components/__tests__/MetroLcarsAudit.test.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_metro_ui",
+      "category": "theme_packs",
+      "title": "Metro UI Theme Pack Loop",
+      "targetMetric": "Metro UI (metro) pivot headers, live tile navigation, Cyan/Magenta/Zune/Windows Phone presets, and MetroLcarsAudit tests pass parity and contrast gates",
+      "sources": [
+        "docs/metro-cyan.json",
+        "docs/metro-magenta.json",
+        "docs/metro-zune.json",
+        "docs/windows-phone-metro.json",
+        "ktheme-pr/themes/community/metro-cyan.json",
+        "docs/layout-variations.json",
+        "docs/react/src/components/PivotHeader.jsx",
+        "docs/react/src/components/TileNav.jsx",
+        "docs/react/src/components/__tests__/MetroLcarsAudit.test.jsx"
+      ]
+    },
+    {
+      "id": "theme_pack_cyberpunk",
+      "category": "theme_packs",
+      "title": "Cyberpunk Theme Pack Loop",
+      "targetMetric": "Cyberpunk (cyberpunk) angled tactical overlays, neon accent contrast ratios, and Cyber/Synthwave/Vaporwave presets pass layout validation and a11y gates",
+      "sources": [
+        "docs/cyber-ice.json",
+        "docs/cyber-violet.json",
+        "docs/neo-noir-neon.json",
+        "docs/synthwave.json",
+        "docs/vaporwave.json",
+        "docs/layout-variations.json",
+        "docs/react/src/components/CyberpunkTacticalFrameOverlay.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_stargate_command",
+      "category": "theme_packs",
+      "title": "Stargate Command Theme Pack Loop",
+      "targetMetric": "Stargate Command (stargate) chevron strip, command frame chrome, and SG-1/Atlantis/Destiny community & canonical presets pass schema v7 contract sync and layout validation",
+      "sources": [
+        "docs/stargate-sg1.json",
+        "docs/stargate-atlantis.json",
+        "docs/stargate-destiny.json",
+        "ktheme-pr/themes/community/stargate-sg1.json",
+        "ktheme-pr/themes/community/stargate-atlantis.json",
+        "ktheme-pr/themes/community/stargate-destiny.json",
+        "docs/layout-variations.json",
+        "docs/react/src/components/StargateChevronStrip.jsx",
+        "docs/react/src/components/StargateCommandFrame.jsx"
+      ]
+    },
+    {
+      "id": "theme_pack_terminal",
+      "category": "theme_packs",
+      "title": "Terminal Theme Pack Loop",
+      "targetMetric": "Terminal (terminal) monospace hierarchy, phosphor/ink presets, zero-radius framing, and focus indicators pass WCAG 2.2 AA contrast and layout validation",
+      "sources": [
+        "docs/ink-terminal-modern.json",
+        "docs/phosphor-matrix.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_pipboy",
+      "category": "theme_packs",
+      "title": "Pip-Boy Theme Pack Loop",
+      "targetMetric": "Pip-Boy (pipboy) CRT scanline/monochrome presets (Green, Amber, Blue, White, Manual, Vault-Tec) and segmented meter framing pass contrast and layout checks",
+      "sources": [
+        "docs/pipboy.json",
+        "docs/pipboy-amber.json",
+        "docs/pipboy-blue.json",
+        "docs/pipboy-manual.json",
+        "docs/pipboy-white.json",
+        "docs/vault-tec.json",
+        "docs/layout-variations.json",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_winamp_classic",
+      "category": "theme_packs",
+      "title": "Winamp Classic Theme Pack Loop",
+      "targetMetric": "Winamp Classic (winamp) beveled media deck chrome, equalizer/sound mixer reference components, and compact titlebars maintain legibility and pass layout validation",
+      "sources": [
+        "docs/winamp-classic.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/react/src/components/SoundMixerReference.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_win95_retro_os",
+      "category": "theme_packs",
+      "title": "Windows 95 Retro OS Theme Pack Loop",
+      "targetMetric": "Windows 95 Retro OS (retro_os) 3D beveled borders, classic menu bar, and floater window chrome pass desktop/mobile layout validation and contrast gates",
+      "sources": [
+        "docs/win95-classic.json",
+        "docs/retro-os.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/components/MenuBar.jsx",
+        "docs/react/src/components/FloaterWindow.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_mac_os_aqua",
+      "category": "theme_packs",
+      "title": "Mac OS Aqua Theme Pack Loop",
+      "targetMetric": "Mac OS Aqua (mac_aqua) pinstripe surfaces, glossy pill buttons, top menu bar, and skin v2 contracts pass WCAG 2.2 AA contrast and layout validation",
+      "sources": [
+        "docs/aqua-pinstripe.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/react/src/components/MenuBar.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_frutiger_aero",
+      "category": "theme_packs",
+      "title": "Frutiger Aero Theme Pack Loop",
+      "targetMetric": "Frutiger Aero (frutiger_aero) glossy aurora surfaces, rounded glass panels, and high-luminance text contrast pass layout and WCAG 2.2 AA validation",
+      "sources": [
+        "docs/frutiger-aero.json",
+        "docs/aero-aurora.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_skeuomorph",
+      "category": "theme_packs",
+      "title": "Skeuomorph Theme Pack Loop",
+      "targetMetric": "Skeuomorph (skeuomorph) tactile surface depth, realistic shadows, and material presets pass layout validation and contrast thresholds without visual clutter",
+      "sources": [
+        "docs/cassette-futurism.json",
+        "docs/parchment-warm.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_brutalist",
+      "category": "theme_packs",
+      "title": "Brutalist Theme Pack Loop",
+      "targetMetric": "Brutalist (brutalist) hard offset shadows, thick borders, stark geometric hierarchy, and skin v2 contracts pass layout and WCAG 2.2 AA contrast gates",
+      "sources": [
+        "docs/bauhaus.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_art_deco",
+      "category": "theme_packs",
+      "title": "Art Deco Theme Pack Loop",
+      "targetMetric": "Art Deco (art_deco) symmetrical ornamental framing, geometric gold/navy accents, and display typography bindings pass layout validation and contrast gates",
+      "sources": [
+        "docs/art-deco.json",
+        "docs/art-nouveau.json",
+        "docs/navy-gold.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_press_editorial",
+      "category": "theme_packs",
+      "title": "Press Editorial Theme Pack Loop",
+      "targetMetric": "Press Editorial (press) print-inspired hairline rules, serif/editorial typographic rhythm, and paper/parchment presets pass contrast and layout validation",
+      "sources": [
+        "docs/paper-ink.json",
+        "docs/parchment-warm.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_swiss_grid",
+      "category": "theme_packs",
+      "title": "Swiss Grid Theme Pack Loop",
+      "targetMetric": "Swiss Grid (swiss) strict modular grid alignment, typographic discipline, and minimalist chrome tokens pass layout validation and WCAG 2.2 AA contrast",
+      "sources": [
+        "docs/bauhaus.json",
+        "docs/calm-clinical.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/layouts.js",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "theme_pack_psp_xmb",
+      "category": "theme_packs",
+      "title": "PSP XMB Theme Pack Loop",
+      "targetMetric": "PSP XMB (psp_xmb) cross-media bar header, horizontal/vertical XmbNav keyboard navigation, and wave backdrop presets pass layout, a11y, and contrast checks",
+      "sources": [
+        "docs/xmb-wave.json",
+        "docs/layout-variations.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/components/XmbHeader.jsx",
+        "docs/react/src/components/XmbNav.jsx",
+        "docs/skin-contracts.v2.json"
+      ]
+    },
+    {
+      "id": "form_factor_phone",
+      "category": "device_form_factors",
+      "title": "Phone Form Factor (<600 dp) Loop",
+      "targetMetric": "Compact phone viewports (<600 dp) render single-column flows, bottom navigation, and >= 44px web / 48dp Android touch targets with zero horizontal overflow",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "docs/react/src/components/DeviceFrame.jsx",
+        "docs/react/src/components/BottomTabs.jsx",
+        "docs/react/src/components/Shell.jsx",
+        "tools/validate-layouts.mjs"
+      ]
+    },
+    {
+      "id": "form_factor_flip_phone_keypad",
+      "category": "device_form_factors",
+      "title": "Flip Phone Keypad Form Factor (320x533 dp) Loop",
+      "targetMetric": "Narrow flip phone viewports (320x533 dp) support full D-pad and keypad navigation without clipping, verified by ScrollableNavAndFlip.test.jsx and layout validation",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "docs/react/src/components/BlockKeypad.jsx",
+        "docs/react/src/components/DirectionalPad.jsx",
+        "docs/react/src/components/__tests__/ScrollableNavAndFlip.test.jsx",
+        "docs/react/src/components/DeviceFrame.jsx"
+      ]
+    },
+    {
+      "id": "form_factor_foldable",
+      "category": "device_form_factors",
+      "title": "Foldable Form Factor (600-839 dp) Loop",
+      "targetMetric": "Medium foldable viewports (600-839 dp) transition cleanly to navigation rail and adaptive split-detail layouts with zero overlap or clipped controls",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "docs/react/src/components/RailNav.jsx",
+        "docs/react/src/components/SplitDetail.jsx",
+        "docs/react/src/components/Shell.jsx",
+        "docs/react/src/components/DeviceFrame.jsx"
+      ]
+    },
+    {
+      "id": "form_factor_tablet",
+      "category": "device_form_factors",
+      "title": "Tablet Form Factor (>=840 dp) Loop",
+      "targetMetric": "Expanded tablet viewports (>=840 dp) sustain master-detail split panes, persistent navigation rails/lists, and balanced density across all 21 layout packs",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "docs/react/src/components/SplitDetail.jsx",
+        "docs/react/src/components/RailNav.jsx",
+        "docs/react/src/components/NavList.jsx",
+        "docs/react/src/components/DeviceFrame.jsx"
+      ]
+    },
+    {
+      "id": "form_factor_desktop_floaters",
+      "category": "device_form_factors",
+      "title": "Desktop Floaters Form Factor (1440x900+) Loop",
+      "targetMetric": "Desktop floater workspaces (1440x900+) maintain z-index focus stacking, menu bar controls, >= 24px desktop targets, and pass FloatersDesktop and FloatersDesktopPortal tests",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "docs/react/src/components/FloatersDesktop.jsx",
+        "docs/react/src/components/FloaterWindow.jsx",
+        "docs/react/src/components/MenuBar.jsx",
+        "docs/react/src/components/__tests__/FloatersDesktop.test.jsx",
+        "docs/react/src/components/__tests__/FloatersDesktopPortal.test.jsx"
+      ]
+    },
+    {
+      "id": "standardize_responsive_ui_layouts",
+      "category": "device_form_factors",
+      "title": "Standardize Responsive UI Layouts Loop",
+      "targetMetric": "Unified responsive breakpoints, spacing tokens, and Shell/ScreenContainer rules across all 6 form factors pass docs/form-factor-tokens-schema.v1.json and validate:layouts",
+      "sources": [
+        "docs/form-factor-tokens.v1.json",
+        "docs/form-factor-tokens-schema.v1.json",
+        "docs/LAYOUT_VALIDATION.md",
+        "docs/DESIGN_SYSTEM_GUIDELINES.md",
+        "docs/react/src/components/Shell.jsx",
+        "docs/react/src/components/ScreenContainer.jsx",
+        "tools/layout-validator/rules.mjs",
+        "tools/validate-layouts.mjs"
+      ]
+    },
+    {
+      "id": "refine_viewer_ui_designs",
+      "category": "core_ui_ux",
+      "title": "Refine Viewer UI Designs Loop",
+      "targetMetric": "All canonical Linkpoint viewer screens adhere to docs/DESIGN_LANGUAGE.md, docs/DESIGN_SYSTEM_GUIDELINES.md, and docs/screen-catalog.json with consistent visual hierarchy",
+      "sources": [
+        "docs/DESIGN_LANGUAGE.md",
+        "docs/DESIGN_SYSTEM_GUIDELINES.md",
+        "docs/screen-catalog.json",
+        "docs/screen-inventory.md",
+        "docs/react/src/screens",
+        "docs/react/src/components/Shell.jsx"
+      ]
+    },
+    {
+      "id": "refine_themed_ui_layouts",
+      "category": "core_ui_ux",
+      "title": "Refine Themed UI Layouts Loop",
+      "targetMetric": "Orthogonal geometry x colour theme computation, declutter contracts, and ThemeStudio live previews render cleanly across all 1,344 combinations",
+      "sources": [
+        "docs/layout-variations.json",
+        "docs/skin-contracts.v2.json",
+        "docs/declutter-contracts.v1.json",
+        "docs/shared/layouts.js",
+        "docs/react/src/theme/computeTheme.js",
+        "docs/react/src/components/ThemeStudio.jsx"
+      ]
+    },
+    {
+      "id": "expand_theme_pack_layouts",
+      "category": "core_ui_ux",
+      "title": "Expand Theme Pack Layouts Loop",
+      "targetMetric": "New and expanded layout packs conform to layout-schema.v4.json, register cleanly in shared/React theme registries, and stay synchronized with generated theme catalogs",
+      "sources": [
+        "docs/layout-variations.json",
+        "docs/layout-schema.v4.json",
+        "docs/shared/layouts.js",
+        "docs/shared/themeRegistry.js",
+        "docs/react/src/theme/layouts.js",
+        "scripts/generate-theme-catalog.mjs",
+        "scripts/theme-catalog-overlay.json"
+      ]
+    },
+    {
+      "id": "customizable_navigation_layouts",
+      "category": "core_ui_ux",
+      "title": "Customizable Navigation Layouts Loop",
+      "targetMetric": "All navigation archetypes (BottomTabs, RailNav, NavList, TileNav, XmbNav, MenuBar) conform to docs/navigation-taxonomy.v1.json with consistent focus and routing behavior",
+      "sources": [
+        "docs/navigation-taxonomy.v1.json",
+        "docs/shared/navigationTaxonomy.js",
+        "docs/react/src/components/BottomTabs.jsx",
+        "docs/react/src/components/RailNav.jsx",
+        "docs/react/src/components/NavList.jsx",
+        "docs/react/src/components/TileNav.jsx",
+        "docs/react/src/components/XmbNav.jsx",
+        "docs/react/src/components/MenuBar.jsx"
+      ]
+    },
+    {
+      "id": "optimize_3d_viewport_hud",
+      "category": "core_ui_ux",
+      "title": "Optimize 3D Viewport HUD Loop",
+      "targetMetric": "World3D viewport HUD drawers, radar scope, radial pie menu, worn HUD panel, and top overlay stack maximize unobstructed canvas space and pass World3D and WorldHudDrawers tests",
+      "sources": [
+        "docs/react/src/screens/World3D.jsx",
+        "docs/react/src/screens/World3D.test.jsx",
+        "docs/react/src/components/WorldHudDrawerShell.jsx",
+        "docs/react/src/components/WorldHudDrawers.test.jsx",
+        "docs/react/src/components/WornHudPanel.jsx",
+        "docs/react/src/components/WorldActionSheet.jsx",
+        "docs/react/src/components/WorldToolsMenu.jsx",
+        "docs/react/src/components/TopOverlayStack.jsx",
+        "docs/react/src/components/RadarScope.jsx"
+      ]
+    },
+    {
+      "id": "interactive_input_ime_reliability",
+      "category": "core_ui_ux",
+      "title": "Interactive Input & IME Reliability Loop",
+      "targetMetric": "Form inputs, combobox autocomplete, chat composer, and keyboard/IME focus navigation maintain zero dropped keystrokes or focus traps across all interactive tests",
+      "sources": [
+        "docs/react/src/components/FormInput.jsx",
+        "docs/react/src/components/FormField.jsx",
+        "docs/react/src/components/FormSelect.jsx",
+        "docs/react/src/components/SearchCombobox.jsx",
+        "docs/react/src/components/autocompleteValidation.js",
+        "docs/react/src/components/__tests__/SearchCombobox.test.jsx",
+        "docs/react/src/screens/__tests__/ChatComposer.test.jsx",
+        "docs/react/src/hooks/useRovingNav.js",
+        "docs/react/src/hooks/useMenuNavigation.js"
+      ]
+    },
+    {
+      "id": "maintain_product_excellence",
+      "category": "core_ui_ux",
+      "title": "Maintain Product Excellence Loop",
+      "targetMetric": "Focused utility, simple design, and crafted execution across loading skeletons, empty/error states, toasts, declutter rules, and reduced-motion contracts",
+      "sources": [
+        "docs/DESIGN_LANGUAGE.md",
+        "docs/DESIGN_SYSTEM_GUIDELINES.md",
+        "docs/ROADMAP.md",
+        "docs/declutter-contracts.v1.json",
+        "docs/motion-contracts.v1.json",
+        "docs/guardrail-contracts.v1.json",
+        "docs/react/src/components/StateBlock.jsx",
+        "docs/react/src/components/Skeletons.jsx",
+        "docs/react/src/components/Toast.jsx"
+      ]
+    },
+    {
+      "id": "maintain_repository_guardrails",
+      "category": "cicd_and_code_quality",
+      "title": "Maintain Repository Guardrails Loop",
+      "targetMetric": "Pre-commit hooks, ESLint, Prettier, ktheme-style-lint.py, AGENTS.md instructions, and guardrail-contracts.v1.json consistently enforce design-system invariants",
+      "sources": [
+        "AGENTS.md",
+        ".pre-commit-config.yaml",
+        "eslint.config.mjs",
+        ".prettierrc",
+        "scripts/ktheme-style-lint.py",
+        "scripts/setup-hooks.sh",
+        "docs/guardrail-contracts.v1.json"
+      ]
+    },
+    {
+      "id": "strengthen_cicd_best_practices",
+      "category": "cicd_and_code_quality",
+      "title": "Strengthen CI/CD Best Practices Loop",
+      "targetMetric": "GitHub Actions workflows use least-privilege permissions, reusable validation templates, deterministic caching, and clear failure diagnostics",
+      "sources": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/pr-validation.yml",
+        ".github/workflows/reusable-validation.yml",
+        ".github/workflows/validation.yml",
+        ".github/workflows/release-design-bundles.yml",
+        "tools/ci-runner.mjs"
+      ]
+    },
+    {
+      "id": "improve_code_health",
+      "category": "cicd_and_code_quality",
+      "title": "Improve Code Health Loop",
+      "targetMetric": "Zero ESLint errors, minimal duplicated logic between docs/shared and docs/react/src, and well-tested scripts/tools modules",
+      "sources": [
+        "eslint.config.mjs",
+        "package.json",
+        "docs/react/package.json",
+        "docs/shared",
+        "docs/react/src",
+        "scripts",
+        "tools"
+      ]
+    },
+    {
+      "id": "harden_ci_pipeline_reliability",
+      "category": "cicd_and_code_quality",
+      "title": "Harden CI Pipeline Reliability Loop",
+      "targetMetric": "Zero flaky Playwright/Vitest/Node test runs in tools/ci-runner.mjs and tools/validate-app.mjs with reliable hosted app builds",
+      "sources": [
+        "tools/ci-runner.mjs",
+        "tools/validate-app.mjs",
+        ".github/workflows/ci.yml",
+        ".github/workflows/pr-validation.yml",
+        ".github/workflows/reusable-validation.yml",
+        "scripts/build-hosted-app.mjs"
+      ]
+    },
+    {
+      "id": "achieve_competitor_parity",
+      "category": "parity_performance_security",
+      "title": "Achieve Competitor Parity Loop",
+      "targetMetric": "Complete screen catalog and workflow coverage against desktop/mobile Second Life viewers tracked in docs/screen-catalog.json, docs/screen-inventory.md, and docs/react-linkpoint-todo.md",
+      "sources": [
+        "docs/screen-catalog.json",
+        "docs/screen-inventory.md",
+        "docs/mockup-to-react.yaml",
+        "docs/react-linkpoint-todo.md",
+        "docs/ROADMAP.md",
+        "docs/DESIGN_LANGUAGE.md"
+      ]
+    },
+    {
+      "id": "exceed_second_life_mobile_innovation",
+      "category": "parity_performance_security",
+      "title": "Exceed Second Life Mobile-First Innovation Loop",
+      "targetMetric": "Differentiating mobile-first workflows (radial pie menu, world action sheets, decluttered HUD, Wear OS companion, and toy-bridge plugin design) exceed desktop-ported viewer UX",
+      "sources": [
+        "docs/ROADMAP.md",
+        "docs/DESIGN_LANGUAGE.md",
+        "docs/WEAR_COMPANION_DESIGN.md",
+        "docs/TOY-BRIDGE-PLUGIN-DESIGN.md",
+        "docs/declutter-contracts.v1.json",
+        "docs/react/src/components/RadialPieMenu.jsx",
+        "docs/react/src/components/WorldActionSheet.jsx",
+        "docs/react/src/screens/World3D.jsx"
+      ]
+    },
+    {
+      "id": "optimize_system_performance",
+      "category": "parity_performance_security",
+      "title": "Optimize System Performance Loop",
+      "targetMetric": "Fast theme computation, low-overhead telemetry ticks, code-split Vite chunks in docs/app/assets, and fast CI validation turnaround",
+      "sources": [
+        "docs/react/vite.config.js",
+        "docs/react/src/theme/computeTheme.js",
+        "docs/react/src/hooks/useTelemetryTick.js",
+        "docs/app/assets",
+        "scripts/build-hosted-app.mjs",
+        "tools/ci-runner.mjs"
+      ]
+    },
+    {
+      "id": "harden_application_security",
+      "category": "parity_performance_security",
+      "title": "Harden Application Security Loop",
+      "targetMetric": "Supply-chain and GitHub Actions workflow hygiene, locked dependency integrity, safe URL/backup/auth handling without XSS in docs/react, and strict JSON schema validation",
+      "sources": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/pr-validation.yml",
+        ".github/workflows/release-design-bundles.yml",
+        "package.json",
+        "package-lock.json",
+        "docs/react/package.json",
+        "docs/react/package-lock.json",
+        "docs/react/src/utils/gridDiscovery.js",
+        "docs/react/src/utils/settingsBackupV2.js",
+        "docs/react/src/screens/loginAuthHelpers.js",
+        "schemas",
+        "tools/v2-schema-validator.mjs"
+      ]
+    }
+  ]
+}

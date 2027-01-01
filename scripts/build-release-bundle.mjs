@@ -6,8 +6,10 @@
  *   - canonical-tokens.json       (schema v7, with promoted Android overrides)
  *   - icon-registry.v1.json       (schema v1, stamped with provenance)
  *   - skin-contracts.v1.json      (schema v1, stamped with provenance)
+ *   - skin-contracts.v2.json      (schema v2, stamped with provenance)
  *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
  *   - screen-catalog.json         (schema v1, stamped with provenance)
+ *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
  *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
  *
  * Usage:
@@ -104,7 +106,7 @@ function writeDeterministicBundle(outDir, filename, serializedText, parsedDoc) {
 }
 
 /**
- * Build all 5 deterministic release bundles and manifest.json in `outDir`.
+ * Build all 7 deterministic release bundles and manifest.json in `outDir`.
  */
 export async function buildReleaseBundle({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -183,7 +185,8 @@ export async function buildReleaseBundle({
     version: 2,
   });
 
-  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json, screen-catalog.json, declutter-contracts.v1.json.
+  // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json,
+  //    screen-catalog.json, and declutter-contracts.v1.json.
   const iconRegistryRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "icon-registry.v1.json"),

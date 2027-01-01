@@ -25,6 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  TOP_LEVEL_OVERRIDE_KEYS,
   applyOverrides,
   difference,
   validateOverrides,
@@ -295,11 +296,7 @@ export function computeOverridesFromBundles(baseBundle, androidBundle) {
       "Reviewed Android-side design token overrides layered on top of canonical Linkpoint Design exports.",
   };
 
-  for (const topKey of [
-    "desktopAdaptation",
-    "layoutAliases",
-    "paletteAliases",
-  ]) {
+  for (const topKey of TOP_LEVEL_OVERRIDE_KEYS) {
     const diff = difference(baseBundle[topKey], androidBundle[topKey]);
     if (diff !== undefined) {
       overrides[topKey] = diff;
@@ -503,7 +500,7 @@ export async function promoteFromAndroid(
     "exported canonical-tokens.json"
   );
 
-  // 2. Skin contracts -> docs/skin-contracts.v1.json
+  // 2. Skin contracts -> docs/skin-contracts.v1.json & docs/skin-contracts.v2.json
   const androidSkins = stripProvenance(
     JSON.parse(fs.readFileSync(paths.android.skinContracts, "utf8"))
   );
