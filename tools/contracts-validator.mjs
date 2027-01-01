@@ -282,6 +282,39 @@ export const REQUIRED_SHADER_UNIFORMS = {
   FRUTIGER_AERO_GLOSS_AGSL: ["uResolution", "uBase", "uAccent", "uHighlight"],
 };
 
+export const REQUIRED_WEARABLE_SCREENS = [
+  "Overview",
+  "IM Reply",
+  "IM Thread",
+  "Radar",
+  "Offers",
+  "Outfits",
+  "Routines",
+  "Camera",
+];
+
+export const REQUIRED_WEARABLE_ACTION_ROLES = [
+  { role: "positive", onRoleName: "onPositive" },
+  { role: "confirm", onRoleName: "onConfirm" },
+  { role: "active", onRoleName: "onActive" },
+];
+
+export const FORBIDDEN_WEARABLE_NON_VOICE_TOKENS = ["voiceLive", "onVoiceLive"];
+
+export const REQUIRED_WEARABLE_FRESHNESS_SURFACES = ["Overview", "Tile"];
+
+export const REQUIRED_WEARABLE_FRESHNESS_TIERS = ["fresh", "aging", "stale"];
+
+export const REQUIRED_WEARABLE_BIDI_SLOTS = [
+  "peerName",
+  "avatar.displayName",
+  "activeRoutineName",
+  "routine.name",
+  "regionName",
+  "senderName",
+  "outfitName",
+];
+
 export function pascalCase(name) {
   return String(name || "").replace(/(^|-)([a-z0-9])/g, (_, __, c) =>
     c.toUpperCase()
@@ -845,6 +878,38 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
+  // Parcel/Estate admin expanded and collapsed sections must be disjoint, and danger sections must default collapsed
+  const expandedParcelEstate = new Set(
+    data.parcelEstateAdmin?.defaultExpandedSections || []
+  );
+  const collapsedParcelEstate = new Set(
+    data.parcelEstateAdmin?.defaultCollapsedSections || []
+  );
+  const dangerParcelEstate = new Set(
+    data.parcelEstateAdmin?.dangerSections || []
+  );
+  for (const sectionId of collapsedParcelEstate) {
+    if (expandedParcelEstate.has(sectionId)) {
+      errors.push(
+        `docs/declutter-contracts.v1.json: parcelEstateAdmin section "${sectionId}" cannot be both expanded and collapsed`
+      );
+    }
+  }
+  if (data.parcelEstateAdmin?.dangerSectionsDefaultCollapsed) {
+    for (const dangerId of dangerParcelEstate) {
+      if (expandedParcelEstate.has(dangerId)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: parcelEstateAdmin danger section "${dangerId}" cannot be in defaultExpandedSections`
+        );
+      }
+      if (!collapsedParcelEstate.has(dangerId)) {
+        errors.push(
+          `docs/declutter-contracts.v1.json: parcelEstateAdmin danger section "${dangerId}" must be in defaultCollapsedSections`
+        );
+      }
+    }
+  }
+
   // Area Search expanded + collapsed sections must partition all 9 canonical sections
   const expandedArea = new Set(
     data.areaSearchFilters?.defaultExpandedSections || []
@@ -915,7 +980,7 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
     valid: errors.length === 0,
     errors,
     counts: {
-      contracts: 11,
+      contracts: 12,
       parcelAudioTriggers: (data.parcelAudioBar?.showWhen || []).length,
       voiceVisibleStates: visibleVoice.size,
       moreHubCategories: allMore.size,
@@ -924,6 +989,9 @@ export function validateDeclutterContracts(repoRoot = DEFAULT_REPO_ROOT) {
       worldHudCompactEssentials: (
         data.worldHud?.defaultTopEssentialsCompact || []
       ).length,
+      parcelEstateAdminSections:
+        expandedParcelEstate.size + collapsedParcelEstate.size,
+      parcelEstateDangerSections: dangerParcelEstate.size,
       areaSearchSections: allArea.size,
       appearanceEditorOverflowActions: (
         appearanceCfg.bodyShapeOverflowActions || []
@@ -1112,6 +1180,260 @@ export function validateWearableErgonomics(repoRoot = DEFAULT_REPO_ROOT) {
       overviewActions: overviewActionCount,
       complicationStates: seenComplicationStates.size,
       tileQuickActions: (data.tilePreview?.quickActionIconKeys || []).length,
+    },
+  };
+}
+
+/**
+ * Validates docs/wearable-component-states.v1.json against
+ * docs/wearable-component-states-schema.v1.json and verifies semantic invariants
+ * for offline mutation gating, non-voice token separation, ordered staleness
+ * thresholds, and mandatory BiDi isolation slots.
+ */
+export function validateWearableComponentStates(repoRoot = DEFAULT_REPO_ROOT) {
+  const docsDir = path.join(repoRoot, "docs");
+  const errors = [];
+
+  const schemaPath = path.join(
+    docsDir,
+    "wearable-component-states-schema.v1.json"
+  );
+  const dataPath = path.join(docsDir, "wearable-component-states.v1.json");
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
+  const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+
+  if (data.$schema !== schema.$id) {
+    errors.push(
+      `docs/wearable-component-states.v1.json: $schema (${data.$schema}) does not match wearable-component-states-schema.v1.json $id (${schema.$id})`
+    );
+  }
+
+  for (const err of validateJsonAgainstSchema(data, schema)) {
+    errors.push(`docs/wearable-component-states.v1.json: ${err}`);
+  }
+
+  // 1. Semantic action tokens: positive/confirm/active map to ok/onok, contrast >= 4.5,
+  //    and non-voice actions are forbidden from mapping to voiceLive / onVoiceLive.
+  const actionTokens = data.semanticActionTokens || {};
+  if (
+    typeof actionTokens.minTextContrastRatio !== "number" ||
+    actionTokens.minTextContrastRatio < 4.5
+  ) {
+    errors.push(
+      `docs/wearable-component-states.v1.json: semanticActionTokens.minTextContrastRatio must be >= 4.5`
+    );
+  }
+
+  const forbiddenSet = new Set(actionTokens.forbiddenNonVoiceTokens || []);
+  for (const tok of FORBIDDEN_WEARABLE_NON_VOICE_TOKENS) {
+    if (!forbiddenSet.has(tok)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: semanticActionTokens.forbiddenNonVoiceTokens must include "${tok}"`
+      );
+    }
+  }
+
+  const roles = actionTokens.roles || {};
+  for (const { role, onRoleName } of REQUIRED_WEARABLE_ACTION_ROLES) {
+    const def = roles[role];
+    if (!def) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: missing required semantic action role "${role}"`
+      );
+      continue;
+    }
+    if (def.containerToken !== "ok" || def.contentToken !== "onok") {
+      errors.push(
+        `docs/wearable-component-states.v1.json: semantic action role "${role}" must map to containerToken "ok" and contentToken "onok" (got "${def.containerToken}" / "${def.contentToken}")`
+      );
+    }
+    if (def.onRoleName !== onRoleName) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: semantic action role "${role}" must declare onRoleName "${onRoleName}"`
+      );
+    }
+    if (def.voiceOnly !== false) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: semantic action role "${role}" must set voiceOnly to false`
+      );
+    }
+  }
+
+  if (roles.voiceLive && roles.voiceLive.voiceOnly !== true) {
+    errors.push(
+      `docs/wearable-component-states.v1.json: semantic action role "voiceLive" must set voiceOnly to true`
+    );
+  }
+
+  for (const binding of actionTokens.actionBindings || []) {
+    if (
+      binding.isVoiceAction === false &&
+      FORBIDDEN_WEARABLE_NON_VOICE_TOKENS.includes(binding.tokenRole)
+    ) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: non-voice action "${binding.actionId}" on "${binding.surface}" cannot bind to forbidden voice token "${binding.tokenRole}"`
+      );
+    }
+    if (!Object.prototype.hasOwnProperty.call(roles, binding.tokenRole)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: action "${binding.actionId}" on "${binding.surface}" references unknown tokenRole "${binding.tokenRole}"`
+      );
+    } else if (
+      roles[binding.tokenRole]?.voiceOnly === true &&
+      binding.isVoiceAction !== true
+    ) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: non-voice action "${binding.actionId}" on "${binding.surface}" cannot use voice-only role "${binding.tokenRole}"`
+      );
+    }
+  }
+
+  // 2. Connection states: all 8 companion screens covered; mutating screens gate offline.
+  const seenScreens = new Set();
+  for (const entry of data.connectionStates?.screens || []) {
+    if (seenScreens.has(entry.screen)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: duplicate connectionStates screen "${entry.screen}"`
+      );
+    }
+    seenScreens.add(entry.screen);
+    if (entry.supportsMutations) {
+      if (entry.receivesIsConnected !== true) {
+        errors.push(
+          `docs/wearable-component-states.v1.json: mutating screen "${entry.screen}" must set receivesIsConnected to true`
+        );
+      }
+      if (entry.showDisconnectedHintWhenOffline !== true) {
+        errors.push(
+          `docs/wearable-component-states.v1.json: mutating screen "${entry.screen}" must set showDisconnectedHintWhenOffline to true`
+        );
+      }
+      if (entry.disableMutationsWhenOffline !== true) {
+        errors.push(
+          `docs/wearable-component-states.v1.json: mutating screen "${entry.screen}" must set disableMutationsWhenOffline to true`
+        );
+      }
+      if (
+        !Array.isArray(entry.mutatingControls) ||
+        entry.mutatingControls.length === 0
+      ) {
+        errors.push(
+          `docs/wearable-component-states.v1.json: mutating screen "${entry.screen}" must list at least one mutatingControl`
+        );
+      }
+    }
+  }
+  for (const reqScreen of REQUIRED_WEARABLE_SCREENS) {
+    if (!seenScreens.has(reqScreen)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: missing required companion screen "${reqScreen}" in connectionStates.screens`
+      );
+    }
+  }
+
+  // 3. Snapshot freshness & empty states: Overview + Tile, strictly ordered fresh < aging < stale.
+  const freshness = data.snapshotFreshness || {};
+  const freshnessSurfaces = new Set(freshness.surfaces || []);
+  for (const surf of REQUIRED_WEARABLE_FRESHNESS_SURFACES) {
+    if (!freshnessSurfaces.has(surf)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness.surfaces missing required surface "${surf}"`
+      );
+    }
+    if (!freshness.emptyStates?.[surf]) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness.emptyStates missing required surface "${surf}"`
+      );
+    }
+  }
+
+  const tiers = freshness.tiers || [];
+  const tierOrder = tiers.map((t) => t.tier);
+  if (
+    tierOrder.length !== REQUIRED_WEARABLE_FRESHNESS_TIERS.length ||
+    REQUIRED_WEARABLE_FRESHNESS_TIERS.some(
+      (name, idx) => tierOrder[idx] !== name
+    )
+  ) {
+    errors.push(
+      `docs/wearable-component-states.v1.json: snapshotFreshness.tiers must be ordered [${REQUIRED_WEARABLE_FRESHNESS_TIERS.join(
+        ", "
+      )}] (got [${tierOrder.join(", ")}])`
+    );
+  } else {
+    const [freshTier, agingTier, staleTier] = tiers;
+    if (freshTier.minAgeMs !== 0) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness fresh tier minAgeMs must be 0 (got ${freshTier.minAgeMs})`
+      );
+    }
+    if (
+      typeof freshTier.maxAgeMs !== "number" ||
+      freshTier.maxAgeMs <= freshTier.minAgeMs
+    ) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness fresh tier must have numeric maxAgeMs > minAgeMs`
+      );
+    }
+    if (
+      typeof agingTier.minAgeMs !== "number" ||
+      typeof agingTier.maxAgeMs !== "number" ||
+      agingTier.minAgeMs < freshTier.maxAgeMs ||
+      agingTier.maxAgeMs <= agingTier.minAgeMs
+    ) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness aging tier thresholds (${agingTier.minAgeMs}..${agingTier.maxAgeMs}) must strictly follow fresh tier maxAgeMs (${freshTier.maxAgeMs})`
+      );
+    }
+    if (
+      typeof staleTier.minAgeMs !== "number" ||
+      staleTier.minAgeMs < agingTier.maxAgeMs
+    ) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness stale tier minAgeMs (${staleTier.minAgeMs}) must be >= aging tier maxAgeMs (${agingTier.maxAgeMs})`
+      );
+    }
+    if (
+      staleTier.maxAgeMs !== null &&
+      staleTier.maxAgeMs <= staleTier.minAgeMs
+    ) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: snapshotFreshness stale tier maxAgeMs (${staleTier.maxAgeMs}) must be null or > minAgeMs (${staleTier.minAgeMs})`
+      );
+    }
+  }
+
+  // 4. BiDi isolation registry: all 7 required dynamic-name slots present & enforced.
+  const seenBidiSlots = new Set();
+  for (const entry of data.bidiIsolation?.slots || []) {
+    if (seenBidiSlots.has(entry.slot)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: duplicate bidiIsolation slot "${entry.slot}"`
+      );
+    }
+    seenBidiSlots.add(entry.slot);
+    if (entry.requireIsolation !== true) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: bidiIsolation slot "${entry.slot}" must set requireIsolation to true`
+      );
+    }
+  }
+  for (const reqSlot of REQUIRED_WEARABLE_BIDI_SLOTS) {
+    if (!seenBidiSlots.has(reqSlot)) {
+      errors.push(
+        `docs/wearable-component-states.v1.json: bidiIsolation.slots missing required dynamic-name slot "${reqSlot}"`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      screens: seenScreens.size,
+      semanticRoles: Object.keys(roles).length,
+      freshnessTiers: tiers.length,
+      bidiSlots: seenBidiSlots.size,
     },
   };
 }
@@ -1431,6 +1753,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
   const skinsV2 = validateSkinContractsV2(repoRoot);
   const declutter = validateDeclutterContracts(repoRoot);
   const wearable = validateWearableErgonomics(repoRoot);
+  const wearableStates = validateWearableComponentStates(repoRoot);
   const wear = validateWearCompanionTokens(repoRoot);
   return {
     valid:
@@ -1439,6 +1762,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       skinsV2.valid &&
       declutter.valid &&
       wearable.valid &&
+      wearableStates.valid &&
       wear.valid,
     errors: [
       ...icons.errors,
@@ -1446,6 +1770,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
       ...skinsV2.errors,
       ...declutter.errors,
       ...wearable.errors,
+      ...wearableStates.errors,
       ...wear.errors,
     ],
     icons,
@@ -1453,6 +1778,7 @@ export function validateBrandSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
     skinsV2,
     declutter,
     wearable,
+    wearableStates,
     wear,
   };
 }
@@ -1469,6 +1795,6 @@ if (
     process.exit(1);
   }
   console.log(
-    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
+    `[PASS] Contracts verified: ${result.icons.counts.totalIcons} icons (${result.icons.counts.directReactIcons} direct React, ${result.icons.counts.wearableIcons} wearable), ${result.icons.counts.androidDrawables} Android drawables, ${result.skins.counts.shaders} AGSL shaders, ${result.skins.counts.navChrome} NavChrome values, ${result.skins.counts.surfaceTreatments} surface treatments, ${result.skins.counts.chromeEnumValues} v1 chrome enum values, ${result.skinsV2.counts.controlVariants} v2 control variants (${result.skinsV2.counts.chamferModes} ChamferMode values), ${result.declutter.counts.contracts} declutter contracts, ${result.wearable.counts.overviewSections} wearable overview groups (${result.wearable.counts.overviewActions} actions, ${result.wearable.counts.complicationStates} complication states), ${result.wearableStates.counts.screens} wearable state screens (${result.wearableStates.counts.bidiSlots} BiDi slots, ${result.wearableStates.counts.freshnessTiers} freshness tiers), ${result.wear.counts.colorRoles} Wear color roles (${result.wear.counts.spacingTokens} spacing tokens, ${result.wear.counts.auditedPalettes} palettes audited).`
   );
 }

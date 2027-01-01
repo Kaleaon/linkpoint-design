@@ -5,7 +5,10 @@ import { useState } from "react";
 import Outfits from "../Outfits.jsx";
 import SystemDialog from "../../components/SystemDialog.jsx";
 import { AppContext } from "../../context/AppContext.jsx";
-import { ThemeContext, ThemeTokensContext } from "../../context/ThemeContext.jsx";
+import {
+  ThemeContext,
+  ThemeTokensContext,
+} from "../../context/ThemeContext.jsx";
 
 const mockThemeContext = {
   V: {
@@ -141,7 +144,9 @@ describe("Outfits Screen — Rebake, Search, and Delete Confirmation", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Delete Cyberpunk Tactical" })
     );
-    expect(screen.getByText('Delete "Cyberpunk Tactical"?')).toBeInTheDocument();
+    expect(
+      screen.getByText('Delete "Cyberpunk Tactical"?')
+    ).toBeInTheDocument();
     expect(screen.getByText("Cyberpunk Tactical")).toBeInTheDocument();
 
     // Cancelling leaves the outfit intact

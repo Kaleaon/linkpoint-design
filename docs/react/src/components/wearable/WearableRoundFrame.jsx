@@ -123,7 +123,7 @@ export default function WearableRoundFrame({
             left: 0,
             right: 0,
             textAlign: "center",
-            fontSize: "var(--ktheme-font-size-2xs, 10px)",
+            fontSize: "var(--ktheme-font-size-micro, 10px)",
             fontWeight: 700,
             lineHeight: 1.2,
             color: V.ink2,

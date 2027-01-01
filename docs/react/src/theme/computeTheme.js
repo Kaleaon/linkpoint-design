@@ -411,14 +411,38 @@ export function computeThemeTokens(state) {
  * Creates an inline style object utilizing CSS custom properties for typography
  * with fallback values for non-browser environments.
  */
-export function createTypographyStyle({
-  family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
-  size,
-  weight,
-  lineHeight = "1",
-  letterSpacing,
-  fallbackFamily = '"JetBrains Mono", monospace',
-} = {}) {
+export function createTypographyStyle(options = {}) {
+  const isInvalidArgs =
+    arguments.length > 1 ||
+    options === null ||
+    typeof options !== "object" ||
+    Array.isArray(options);
+
+  if (isInvalidArgs) {
+    const isDevOrTest =
+      (typeof process !== "undefined" &&
+        process.env &&
+        (process.env.NODE_ENV === "test" ||
+          process.env.NODE_ENV === "development" ||
+          Boolean(process.env.VITEST))) ||
+      (typeof import.meta !== "undefined" &&
+        import.meta.env &&
+        (Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test"));
+    if (isDevOrTest) {
+      throw new TypeError(
+        "createTypographyStyle() expects a single options object ({ family, size, weight, lineHeight, letterSpacing, fallbackFamily }), not positional or non-object arguments."
+      );
+    }
+  }
+
+  const {
+    family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
+    size,
+    weight,
+    lineHeight = "1",
+    letterSpacing,
+    fallbackFamily = '"JetBrains Mono", monospace',
+  } = isInvalidArgs ? {} : options;
   const resolvedFamily =
     family || `var(--ktheme-font-family, ${fallbackFamily})`;
   const style = {};
