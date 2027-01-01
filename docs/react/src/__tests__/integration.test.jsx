@@ -733,7 +733,9 @@ describe("Event Bus Integration Tests across React Runtime", () => {
     );
 
     // Expand collapsed Ownership & Access accordion first
-    fireEvent.click(getByTestId("parcel-section-toggle-parcel_ownership_access"));
+    fireEvent.click(
+      getByTestId("parcel-section-toggle-parcel_ownership_access")
+    );
 
     // Default For Sale state exposes Buy Land
     expect(getByText("For sale · L$ 2,500")).toBeTruthy();

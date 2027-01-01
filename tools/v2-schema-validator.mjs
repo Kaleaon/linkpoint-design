@@ -545,6 +545,8 @@ export async function validateV2Contracts(repoRoot) {
     "screen-catalog.schema.json",
     "navigation-taxonomy.v1.json",
     "declutter-contracts.v1.json",
+    "wearable-component-states.v1.json",
+    "wearable-component-states-schema.v1.json",
     "wearable-ergonomics.v1.json",
     "wearable-ergonomics-schema.v1.json",
     "wear-companion-tokens.v1.json",

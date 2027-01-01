@@ -7,7 +7,7 @@
     "author": "Ktheme",
     "version": "1.0.0",
     "family": "DAYLIGHT",
-    "tags": ["daylight", "light", "pipboy", "manual", "retro"],
+    "tags": ["terminal", "daylight", "light", "pipboy", "manual", "retro"],
     "createdAt": "2026-12-16T00:00:00.000Z",
     "updatedAt": "2026-12-16T00:00:00.000Z"
   },
@@ -53,36 +53,36 @@
   "adaptation": {
     "desktopAdaptation": {
       "windowChrome": {
-        "titleBarHeight": 28,
-        "headerStyle": "standard",
-        "cornerStyle": "rounded",
-        "panelRadius": 10,
-        "controlRadius": 8,
-        "borderWidth": 1,
-        "shadow": "0 12px 32px rgba(0, 0, 0, 0.35)"
+        "titleBarHeight": 26,
+        "headerStyle": "terminal-bar",
+        "cornerStyle": "sharp",
+        "panelRadius": 2,
+        "controlRadius": 2,
+        "borderWidth": 2,
+        "shadow": "0 12px 32px rgba(0, 0, 0, 0.6)"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.06em",
+        "letterSpacing": "0.1em",
         "textTransform": "uppercase",
-        "dropdownRadius": 10,
-        "dropdownShadow": "0 10px 24px rgba(0, 0, 0, 0.3)"
+        "dropdownRadius": 2,
+        "dropdownShadow": "0 12px 30px rgba(0, 0, 0, 0.6)"
       },
       "taskbar": {
         "height": 40,
-        "buttonRadius": 8,
+        "buttonRadius": 2,
         "dockAlignment": "left",
-        "quickChatBorderRadius": 8
+        "quickChatBorderRadius": 2
       },
       "cameraHud": {
-        "panelRadius": 10,
-        "buttonRadius": 8,
-        "shadow": "0 8px 20px rgba(0, 0, 0, 0.25)"
+        "panelRadius": 2,
+        "buttonRadius": 2,
+        "shadow": "0 8px 20px rgba(0, 0, 0, 0.5)"
       },
       "sweep": {
-        "elbowWidth": 30,
-        "titleCapRadius": "10px",
+        "elbowWidth": 28,
+        "titleCapRadius": "2px",
         "accentBand": "primary",
         "showElbowBar": false
       }

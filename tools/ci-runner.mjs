@@ -20,6 +20,7 @@ const NON_PALETTE_CONTRACT_JSONS = new Set([
   "screen-catalog.schema.json",
   "navigation-taxonomy.v1.json",
   "declutter-contracts.v1.json",
+  "wearable-component-states.v1.json",
   "wearable-ergonomics.v1.json",
   "wear-companion-tokens.v1.json",
 ]);
@@ -258,12 +259,9 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2)
-    bpp = 3; // RGB
-  else if (colorType === 6)
-    bpp = 4; // RGBA
-  else if (colorType === 0)
-    bpp = 1; // Grayscale
+  if (colorType === 2) bpp = 3; // RGB
+  else if (colorType === 6) bpp = 4; // RGBA
+  else if (colorType === 0) bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -2137,55 +2135,51 @@ async function taskA11yAudit() {
             name: "World HUD Drawer",
           });
           await worldHudBtn.click();
-          await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+          await page.waitForSelector('[data-drawer-shell="true"]', {
             state: "visible",
             timeout: 5000,
           });
 
           const drawerAudit = await checkOverlayHitTargets(
-            '[data-archetype="world-hud-drawer"]',
+            '[data-drawer-shell="true"]',
             "WorldHudDrawer"
           );
           auditResults.auditedNodes += drawerAudit.checkedCount;
           auditResults.issues.push(...drawerAudit.issues);
 
-          // Verify real pointer clicks reach tabs, switches, RESET PRESET, and CLOSE
+          // Verify real pointer clicks reach preset buttons, DoF toggle, and CLOSE
           if (drawerAudit.issues.length === 0) {
-            const drawerScope = page.locator(
-              '[data-archetype="world-hud-drawer"]'
-            );
-            const firstSwitch = drawerScope.locator('[role="switch"]').first();
-            const beforeChecked =
-              await firstSwitch.getAttribute("aria-checked");
-            await firstSwitch.click({ timeout: 5000 });
-            const afterChecked = await firstSwitch.getAttribute("aria-checked");
-            if (beforeChecked === afterChecked) {
+            const drawerScope = page.locator('[data-drawer-shell="true"]');
+            const dofToggle = drawerScope.getByRole("button", {
+              name: "Toggle Depth of Field",
+            });
+            const beforeText = await dofToggle.textContent();
+            await dofToggle.click({ timeout: 5000 });
+            const afterText = await dofToggle.textContent();
+            if (beforeText === afterText) {
               auditResults.issues.push({
                 type: "hit-target-click-failed",
-                element: "span[role='switch']",
-                snippet: "WorldHudDrawer switch",
+                element: "button[aria-label='Toggle Depth of Field']",
+                snippet: "WorldHudDrawer DoF toggle",
                 message:
-                  "[WorldHudDrawer] Clicking switch did not toggle aria-checked state",
+                  "[WorldHudDrawer] Clicking DoF toggle did not update state",
               });
             }
 
             await drawerScope
-              .getByRole("tab", { name: "Poser" })
+              .getByRole("button", { name: "Sky preset Midday" })
               .click({ timeout: 5000 });
             await drawerScope
-              .getByRole("button", { name: "RESET PRESET" })
+              .getByRole("button", { name: "Close PHOTOTOOLS" })
               .click({ timeout: 5000 });
-            await drawerScope
-              .getByRole("button", { name: "Close World HUD Drawer" })
-              .click({ timeout: 5000 });
-            await page.waitForSelector('[data-archetype="world-hud-drawer"]', {
+            await page.waitForSelector('[data-drawer-shell="true"]', {
               state: "detached",
               timeout: 5000,
             });
           } else {
             await page.keyboard.press("Escape");
             await page
-              .waitForSelector('[data-archetype="world-hud-drawer"]', {
+              .waitForSelector('[data-drawer-shell="true"]', {
                 state: "detached",
                 timeout: 5000,
               })
