@@ -692,7 +692,7 @@ export const LAYOUT_METADATA = Object.freeze({
     subtitle:
       "Cross-Media icon bar floating over serene wave ribbons with pivot headers",
     navChrome: "PSP_XMB",
-    borderWidthDp: 0,
+    borderWidthDp: 1,
     useVoidBackground: false,
     uppercaseHeaders: false,
     displayFontFamily: "SansSerif",

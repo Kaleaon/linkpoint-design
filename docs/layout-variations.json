@@ -1095,7 +1095,7 @@
           "cornerStyle": "rounded",
           "panelRadius": 12,
           "controlRadius": 999,
-          "borderWidth": 0,
+          "borderWidth": 1,
           "shadow": "0 14px 36px rgba(0,0,0,0.5)"
         },
         "menuBar": {

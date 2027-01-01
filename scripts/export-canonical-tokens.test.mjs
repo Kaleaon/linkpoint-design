@@ -315,6 +315,10 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
     assert.equal(stargate.desktopAdaptation.windowChrome.panelRadiusDp, 6);
     assert.equal(stargate.desktopAdaptation.windowChrome.controlRadiusDp, 4);
     assert.equal(stargate.desktopAdaptation.windowChrome.borderWidthDp, 1);
+
+    const pspXmb = byId.get("psp_xmb");
+    assert.equal(pspXmb.borderWidthDp, 1);
+    assert.equal(pspXmb.desktopAdaptation.windowChrome.borderWidthDp, 1);
   });
 
   it("rejects layouts missing desktopAdaptation or contradicting canonical corner, shadow, border, or sweep rules", async () => {
