@@ -166,6 +166,62 @@ export function normalizeLoginStart(startLocation, customStart = "") {
 
 const SYSTEM_INVENTORY_FOLDER_SET = new Set(INVENTORY_FOLDERS);
 
+export const FLOATER_MIN_W = 216;
+export const FLOATER_MIN_H = 96;
+export const FLOATER_TASKBAR_H = 40;
+export const FLOATER_MENUBAR_H = 32;
+
+export function getFloaterWorkspaceBoundsFromElement(container) {
+  if (container && container.clientWidth > 0 && container.clientHeight > 0) {
+    return {
+      w: Math.max(FLOATER_MIN_W, container.clientWidth),
+      h: Math.max(FLOATER_MIN_H, container.clientHeight - FLOATER_TASKBAR_H),
+    };
+  }
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+  return {
+    w: Math.max(FLOATER_MIN_W, vw),
+    h: Math.max(FLOATER_MIN_H, vh - FLOATER_MENUBAR_H - FLOATER_TASKBAR_H),
+  };
+}
+
+export function getFloaterWorkspaceBounds(targetEl) {
+  const container =
+    targetEl?.closest?.(
+      '[data-cf-wrap="true"], [data-floater-workspace="true"]'
+    ) ||
+    (typeof document !== "undefined"
+      ? document.querySelector(
+          '[data-cf-wrap="true"], [data-floater-workspace="true"]'
+        )
+      : null);
+  return getFloaterWorkspaceBoundsFromElement(container);
+}
+
+export function clampFloaterRectWithBounds(rect, bounds) {
+  const { w: wsW, h: wsH } = bounds;
+  const w = Math.max(FLOATER_MIN_W, Math.min(rect.w, wsW));
+  const h = Math.max(FLOATER_MIN_H, Math.min(rect.h, wsH));
+  const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - w)));
+  const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - h)));
+  return { x, y, w, h };
+}
+
+export function clampFloaterResizeWithBounds(rect, nextW, nextH, bounds) {
+  const { w: wsW, h: wsH } = bounds;
+  const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - FLOATER_MIN_W)));
+  const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - FLOATER_MIN_H)));
+  const maxW = Math.max(FLOATER_MIN_W, wsW - x);
+  const maxH = Math.max(FLOATER_MIN_H, wsH - y);
+  return {
+    x,
+    y,
+    w: Math.max(FLOATER_MIN_W, Math.min(nextW, maxW)),
+    h: Math.max(FLOATER_MIN_H, Math.min(nextH, maxH)),
+  };
+}
+
 export function isSystemInventoryFolder(name) {
   return SYSTEM_INVENTORY_FOLDER_SET.has(name);
 }
@@ -600,6 +656,8 @@ export function useAppState() {
   const [cond, setCond] = useState("normal");
   const [hudOn, setHudOn] = useState({ ...HUD_DEFAULT });
   const [hudPos, setHudPos] = useState({});
+  const hudPosRef = useRef(hudPos);
+  hudPosRef.current = hudPos;
   const [hudPicker, setHudPicker] = useState(false);
   const [target, setTarget] = useState(null);
   const [targetPicker, setTargetPicker] = useState(false);
@@ -611,6 +669,8 @@ export function useAppState() {
   const [cHdg, setCHdg] = useState(214);
   const [cPitch, setCPitch] = useState(0);
   const [cDrag, setCDrag] = useState(false);
+  const cDragRef = useRef(cDrag);
+  cDragRef.current = cDrag;
   const [cEdit, setCEdit] = useState(false);
   const [cFlash, setCFlash] = useState("");
   const [cReason, setCReason] = useState("");
@@ -643,6 +703,8 @@ export function useAppState() {
   const [flMin, setFlMin] = useState({});
   const [flShade, setFlShade] = useState({});
   const [flRect, setFlRect] = useState({});
+  const flRectRef = useRef(flRect);
+  flRectRef.current = flRect;
   const [flZ, setFlZ] = useState([
     "Map",
     "Inventory",
@@ -2084,70 +2146,16 @@ export function useAppState() {
   }, []);
 
   // ---- desktop floater window model (flR/flDrag/flFocus/flToggle/flClose) --
-  const FLOATER_MIN_W = 216;
-  const FLOATER_MIN_H = 96;
-  const FLOATER_TASKBAR_H = 40;
-  const FLOATER_MENUBAR_H = 32;
-
-  const getFloaterWorkspaceBounds = (targetEl) => {
-    const container =
-      targetEl?.closest?.(
-        '[data-cf-wrap="true"], [data-floater-workspace="true"]'
-      ) ||
-      (typeof document !== "undefined"
-        ? document.querySelector(
-            '[data-cf-wrap="true"], [data-floater-workspace="true"]'
-          )
-        : null);
-    if (container && container.clientWidth > 0 && container.clientHeight > 0) {
-      return {
-        w: Math.max(FLOATER_MIN_W, container.clientWidth),
-        h: Math.max(FLOATER_MIN_H, container.clientHeight - FLOATER_TASKBAR_H),
-      };
-    }
-    const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
-    const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-    return {
-      w: Math.max(FLOATER_MIN_W, vw),
-      h: Math.max(FLOATER_MIN_H, vh - FLOATER_MENUBAR_H - FLOATER_TASKBAR_H),
+  const flR = useCallback((id, boundsOverride) => {
+    const f = FLOATERS.find((x) => x.id === id) || {
+      x: 24,
+      y: 24,
+      w: 320,
+      h: 240,
     };
-  };
-
-  const clampFloaterRect = (rect, targetEl) => {
-    const { w: wsW, h: wsH } = getFloaterWorkspaceBounds(targetEl);
-    const w = Math.max(FLOATER_MIN_W, Math.min(rect.w, wsW));
-    const h = Math.max(FLOATER_MIN_H, Math.min(rect.h, wsH));
-    const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - w)));
-    const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - h)));
-    return { x, y, w, h };
-  };
-
-  const clampFloaterResize = (rect, nextW, nextH, targetEl) => {
-    const { w: wsW, h: wsH } = getFloaterWorkspaceBounds(targetEl);
-    const x = Math.max(0, Math.min(rect.x, Math.max(0, wsW - FLOATER_MIN_W)));
-    const y = Math.max(0, Math.min(rect.y, Math.max(0, wsH - FLOATER_MIN_H)));
-    const maxW = Math.max(FLOATER_MIN_W, wsW - x);
-    const maxH = Math.max(FLOATER_MIN_H, wsH - y);
-    return {
-      x,
-      y,
-      w: Math.max(FLOATER_MIN_W, Math.min(nextW, maxW)),
-      h: Math.max(FLOATER_MIN_H, Math.min(nextH, maxH)),
-    };
-  };
-
-  const flR = useCallback(
-    (id) => {
-      const f = FLOATERS.find((x) => x.id === id) || {
-        x: 24,
-        y: 24,
-        w: 320,
-        h: 240,
-      };
-      return clampFloaterRect(flRect[id] || f);
-    },
-    [flRect]
-  );
+    const bounds = boundsOverride || getFloaterWorkspaceBounds();
+    return clampFloaterRectWithBounds(flRectRef.current[id] || f, bounds);
+  }, []);
 
   // Focusing a window has to open it as well: only five floaters start open, so
   // navigating to Preferences/Groups/Notices/Teleport/Profile/Statistics on Desktop
@@ -2156,13 +2164,15 @@ export function useAppState() {
   const flFocus = useCallback((id) => {
     if (id !== "Inventory") {
       setInvSelectMode(false);
-      setInvSelected([]);
+      setInvSelected((prev) => (prev.length === 0 ? prev : []));
       setInvMoveModal(false);
     }
     setFlOpen((o) => (o[id] ? o : { ...o, [id]: true }));
-    setFlZ((z) => z.filter((x) => x !== id).concat(id));
+    setFlZ((z) =>
+      z[z.length - 1] === id ? z : z.filter((x) => x !== id).concat(id)
+    );
     setScreen(id);
-    setFlMin((m) => ({ ...m, [id]: false }));
+    setFlMin((m) => (m[id] === false ? m : { ...m, [id]: false }));
     setMenu(null);
   }, []);
 
@@ -2171,7 +2181,8 @@ export function useAppState() {
       e.preventDefault();
       e.stopPropagation();
       const targetEl = e.currentTarget;
-      const r = flR(id),
+      const bounds = getFloaterWorkspaceBounds(targetEl);
+      const r = flR(id, bounds),
         sx = e.clientX,
         sy = e.clientY;
       const move = (ev) => {
@@ -2179,15 +2190,15 @@ export function useAppState() {
           dy = ev.clientY - sy;
         const n =
           mode === "size"
-            ? clampFloaterResize(r, r.w + dx, r.h + dy, targetEl)
-            : clampFloaterRect(
+            ? clampFloaterResizeWithBounds(r, r.w + dx, r.h + dy, bounds)
+            : clampFloaterRectWithBounds(
                 {
                   x: r.x + dx,
                   y: r.y + dy,
                   w: r.w,
                   h: r.h,
                 },
-                targetEl
+                bounds
               );
         setFlRect((st) => ({ ...st, [id]: n }));
       };
@@ -2213,18 +2224,19 @@ export function useAppState() {
         w: 320,
         h: 240,
       };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
       setFlRect((st) => {
-        const cur = clampFloaterRect(st[id] || def, targetEl);
+        const cur = clampFloaterRectWithBounds(st[id] || def, bounds);
         return {
           ...st,
-          [id]: clampFloaterRect(
+          [id]: clampFloaterRectWithBounds(
             {
               x: cur.x + dx,
               y: cur.y + dy,
               w: cur.w,
               h: cur.h,
             },
-            targetEl
+            bounds
           ),
         };
       });
@@ -2251,11 +2263,17 @@ export function useAppState() {
         w: 320,
         h: 240,
       };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
       setFlRect((st) => {
-        const cur = clampFloaterRect(st[id] || def, targetEl);
+        const cur = clampFloaterRectWithBounds(st[id] || def, bounds);
         return {
           ...st,
-          [id]: clampFloaterResize(cur, cur.w + dw, cur.h + dh, targetEl),
+          [id]: clampFloaterResizeWithBounds(
+            cur,
+            cur.w + dw,
+            cur.h + dh,
+            bounds
+          ),
         };
       });
       flFocus(id);
@@ -2272,11 +2290,12 @@ export function useAppState() {
         w: 320,
         h: 240,
       };
+      const bounds = getFloaterWorkspaceBounds(targetEl);
       setFlRect((st) => ({
         ...st,
-        [id]: clampFloaterRect(
+        [id]: clampFloaterRectWithBounds(
           { x: def.x, y: def.y, w: def.w, h: def.h },
-          targetEl
+          bounds
         ),
       }));
       flFocus(id);
@@ -2360,36 +2379,34 @@ export function useAppState() {
       : { x, y };
   // Drag a visible HUD to reposition it, the way Lumiya 3.0.2 allows.
   // D216: clamped so the whole panel stays inside the scene.
-  const hudDrag = useCallback(
-    (id, e) => {
-      const start = hudPos[id] || {
-        x: (HUDS.find((h) => h.id === id) || {}).x || 12,
-        y: (HUDS.find((h) => h.id === id) || {}).y || 90,
-      };
-      const sx = e.clientX,
-        sy = e.clientY;
-      const b = hudClampBounds(e.currentTarget);
-      const move = (ev) =>
-        setHudPos((s) => ({
-          ...s,
-          [id]: hudClampPos(
-            start.x + (ev.clientX - sx),
-            start.y + (ev.clientY - sy),
-            b
-          ),
-        }));
-      const up = () => {
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", up);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", up);
-      e.preventDefault();
-    },
-    [hudPos]
-  );
+  const hudDrag = useCallback((id, e) => {
+    const start = hudPosRef.current[id] || {
+      x: (HUDS.find((h) => h.id === id) || {}).x || 12,
+      y: (HUDS.find((h) => h.id === id) || {}).y || 90,
+    };
+    const sx = e.clientX,
+      sy = e.clientY;
+    const b = hudClampBounds(e.currentTarget);
+    const move = (ev) =>
+      setHudPos((s) => ({
+        ...s,
+        [id]: hudClampPos(
+          start.x + (ev.clientX - sx),
+          start.y + (ev.clientY - sy),
+          b
+        ),
+      }));
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    e.preventDefault();
+  }, []);
+
   // Shared single-pointer & keyboard HUD step actions (WCAG 2.5.7 / G219).
   const hudMoveBy = useCallback(
     (id, dx, dy, targetEl) => {
@@ -2427,7 +2444,6 @@ export function useAppState() {
     },
     [announce]
   );
-
   // Keyboard move for a worn HUD panel (D88): drag has no keyboard path
   // otherwise (WCAG 2.1.1), so arrows nudge 10px, Shift+arrows 1px.
   // D216: clamped the same as a pointer drag, so a keyboard nudge can
@@ -2545,21 +2561,22 @@ export function useAppState() {
   const sceneDown = useCallback((e) => {
     lxRef.current = e.clientX;
     lyRef.current = e.clientY;
+    cDragRef.current = true;
     setCDrag(true);
   }, []);
-  const sceneMove = useCallback(
-    (e) => {
-      if (!cDrag) return;
-      const dx = e.clientX - lxRef.current,
-        dy = e.clientY - lyRef.current;
-      lxRef.current = e.clientX;
-      lyRef.current = e.clientY;
-      setCHdg((h) => h + dx * 0.35);
-      setCPitch((p) => Math.max(-70, Math.min(70, p + dy * 0.5)));
-    },
-    [cDrag]
-  );
-  const sceneUp = useCallback(() => setCDrag((d) => (d ? false : d)), []);
+  const sceneMove = useCallback((e) => {
+    if (!cDragRef.current) return;
+    const dx = e.clientX - lxRef.current,
+      dy = e.clientY - lyRef.current;
+    lxRef.current = e.clientX;
+    lyRef.current = e.clientY;
+    setCHdg((h) => h + dx * 0.35);
+    setCPitch((p) => Math.max(-70, Math.min(70, p + dy * 0.5)));
+  }, []);
+  const sceneUp = useCallback(() => {
+    cDragRef.current = false;
+    setCDrag((d) => (d ? false : d));
+  }, []);
   const orbitCamera = useCallback((deltaHdg = 0, deltaPitch = 0) => {
     if (deltaHdg) {
       setCHdg((h) => h + deltaHdg);
@@ -3824,8 +3841,27 @@ export function useAppState() {
     ]
   );
 
-  return {
-    state: {
+  const interactionState = useMemo(
+    () => ({
+      flRect,
+      hudPos,
+      cHdg,
+      cPitch,
+      cDrag,
+      joystickVector,
+    }),
+    [flRect, hudPos, cHdg, cPitch, cDrag, joystickVector]
+  );
+
+  const syncState = useMemo(
+    () => ({
+      lastSyncedAt,
+    }),
+    [lastSyncedAt]
+  );
+
+  const appState = useMemo(
+    () => ({
       layout,
       palette,
       customTheme,
@@ -3858,7 +3894,6 @@ export function useAppState() {
       telemetryPaused: Boolean(toggles.telemetryPaused),
       cond,
       hudOn,
-      hudPos,
       hudPicker,
       target,
       targetPicker,
@@ -3867,14 +3902,10 @@ export function useAppState() {
       cHeld,
       cRun,
       cCam,
-      cHdg,
-      cPitch,
-      cDrag,
       cEdit,
       cFlash,
       cReason,
       cTog,
-      joystickVector,
       rMode,
       paneMode,
       sidePaneVisible,
@@ -3884,7 +3915,6 @@ export function useAppState() {
       flOpen,
       flMin,
       flShade,
-      flRect,
       flZ,
       menu,
       storedAccounts,
@@ -3947,7 +3977,6 @@ export function useAppState() {
       camPreset,
       lindenBalance,
       exchangeRate,
-      lastSyncedAt,
       recoveryState,
       reconnectAttempts,
       nextRetryDelay,
@@ -3957,7 +3986,146 @@ export function useAppState() {
       teleportError,
       title,
       screenTitle,
-    },
+    }),
+    [
+      layout,
+      palette,
+      customTheme,
+      device,
+      deviceOverride,
+      screen,
+      lastPrimaryTab,
+      dialog,
+      dense,
+      tabs,
+      chip,
+      tileOk,
+      invOpen,
+      invActiveFolder,
+      invSelectMode,
+      invSelected,
+      invMoveModal,
+      invPurgeModal,
+      invNewFolderModal,
+      invItems,
+      dismissed,
+      pinned,
+      landmarks,
+      lureState,
+      chatSent,
+      chatTyping,
+      chatTypingWho,
+      toggles,
+      cond,
+      hudOn,
+      hudPicker,
+      target,
+      targetPicker,
+      navPeek,
+      cPad,
+      cHeld,
+      cRun,
+      cCam,
+      cEdit,
+      cFlash,
+      cReason,
+      cTog,
+      rMode,
+      paneMode,
+      sidePaneVisible,
+      rOpen,
+      rMenu,
+      cDock,
+      flOpen,
+      flMin,
+      flShade,
+      flZ,
+      menu,
+      storedAccounts,
+      selectedAccountId,
+      loginAvatarName,
+      loginPassword,
+      loginMode,
+      loginGrid,
+      loginStartLocation,
+      loginCustomStart,
+      loginBusy,
+      loginError,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginMfaHash,
+      loginMfaError,
+      loginStatusMessage,
+      customGrids,
+      addGrid,
+      addGridName,
+      addGridHost,
+      addGridLookupStatus,
+      addGridLookupMessage,
+      addGridInfo,
+      searchFrom,
+      searchTab,
+      searchQuery,
+      searchState,
+      reconnecting,
+      toast,
+      announcement,
+      invFilterQuery,
+      offlineRunning,
+      offlineUser,
+      offlineAccountModal,
+      offlineAccountFirstName,
+      offlineAccountLastName,
+      offlineAccountPassword,
+      oarFile,
+      oarRegionName,
+      oarCoords,
+      oarPrims,
+      assetName,
+      assetType,
+      localAssets,
+      offlineCacheSize,
+      consoleLevel,
+      consoleQuery,
+      consoleAutoscroll,
+      consoleLogs,
+      prefs,
+      parcelAudio,
+      splitPaneVisible,
+      masterVolume,
+      voice,
+      soundSheetOpen,
+      cacheCleared,
+      camPreset,
+      lindenBalance,
+      exchangeRate,
+      recoveryState,
+      reconnectAttempts,
+      nextRetryDelay,
+      asyncQueryState,
+      currentRegion,
+      homeRegion,
+      teleportError,
+      title,
+      screenTitle,
+    ]
+  );
+
+  const state = useMemo(
+    () => ({
+      ...appState,
+      ...interactionState,
+      ...syncState,
+    }),
+    [appState, interactionState, syncState]
+  );
+
+  return {
+    state,
+    appState,
+    interactionState,
+    syncState,
     actions,
     T,
     D,
