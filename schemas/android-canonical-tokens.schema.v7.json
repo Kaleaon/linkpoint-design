@@ -257,6 +257,7 @@
                 "LCARS_ELBOW",
                 "RULE",
                 "STANDARD",
+                "STARGATE_TACTICAL",
                 "TERMINAL_BAR"
               ]
             },
@@ -465,7 +466,8 @@
         "cornerProfile",
         "densityProfile",
         "motionProfile",
-        "shadowPolicy"
+        "shadowPolicy",
+        "desktopAdaptation"
       ],
       "additionalProperties": false,
       "properties": {
@@ -670,6 +672,9 @@
         "shadowPolicy": {
           "type": "string",
           "enum": ["BEVEL", "ELEVATED", "NONE"]
+        },
+        "desktopAdaptation": {
+          "$ref": "#/$defs/desktopAdaptation"
         }
       }
     },
@@ -761,17 +766,21 @@
     },
     "paletteColorScheme": {
       "type": "object",
-      "description": "Optional canonical Material 3 colorScheme container, surfaceVariant, and outline role overrides.",
+      "description": "Optional canonical Material 3 colorScheme container, onTertiary, surfaceVariant, outline, and inverse role overrides.",
       "additionalProperties": false,
       "properties": {
         "secondaryContainer": { "$ref": "#/$defs/hexColor" },
         "onSecondaryContainer": { "$ref": "#/$defs/hexColor" },
+        "onTertiary": { "$ref": "#/$defs/hexColor" },
         "tertiaryContainer": { "$ref": "#/$defs/hexColor" },
         "onTertiaryContainer": { "$ref": "#/$defs/hexColor" },
         "errorContainer": { "$ref": "#/$defs/hexColor" },
         "onErrorContainer": { "$ref": "#/$defs/hexColor" },
         "surfaceVariant": { "$ref": "#/$defs/hexColor" },
-        "outline": { "$ref": "#/$defs/hexColor" }
+        "outline": { "$ref": "#/$defs/hexColor" },
+        "inverseSurface": { "$ref": "#/$defs/hexColor" },
+        "inverseOnSurface": { "$ref": "#/$defs/hexColor" },
+        "inversePrimary": { "$ref": "#/$defs/hexColor" }
       }
     },
     "paletteEntry": {
