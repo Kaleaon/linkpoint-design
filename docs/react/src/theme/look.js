@@ -13,6 +13,13 @@ import {
 export {
   CHROME_PROFILES,
   resolveChromeProfile,
+  STARGATE_CHAMFER_CLIPS,
+  isStargateChrome,
+  stargateChamferStyle,
+  stargateSwitchStyle,
+  stargateDialogStyle,
+  stargateToastStyle,
+  stargateTaskbarControlStyle,
   sideBorder,
   fullBorder,
   noBorder,

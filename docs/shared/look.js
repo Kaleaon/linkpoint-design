@@ -241,6 +241,134 @@ export function resolveChromeProfile(layoutId, LK, V) {
   return "BOTTOM_TERMINAL";
 }
 
+export const STARGATE_CHAMFER_CLIPS = Object.freeze({
+  panel: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  sheet:
+    "polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px)",
+  frame: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  hud: chamferClipPath("8px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  control: chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  compact: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  chevron: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+});
+
+export function isStargateChrome(layoutId, LK, V) {
+  return resolveChromeProfile(layoutId, LK, V) === "STARGATE_COMMAND";
+}
+
+export function stargateChamferStyle(V = {}, options = {}) {
+  const {
+    layoutId,
+    LK,
+    variant = "control",
+    accentColor,
+    borderWidth = "1px",
+    borderStyle = "solid",
+    withTopRule = false,
+  } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.control;
+  const ruleColor = accentColor || V.pri || V.outv;
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(accentColor
+      ? { border: `${borderWidth} ${borderStyle} ${accentColor}` }
+      : null),
+    ...(withTopRule && ruleColor
+      ? { boxShadow: `inset 0 2px 0 ${ruleColor}` }
+      : null),
+  };
+}
+
+export function stargateSwitchStyle(V = {}, options = {}) {
+  const { layoutId, LK, isOn = false } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return { active: false, track: {}, thumb: {} };
+  }
+  const borderColor = isOn ? V.pri || V.outv : V.outv || V.pri;
+  return {
+    active: true,
+    track: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(borderColor ? { border: `1px solid ${borderColor}` } : null),
+      boxSizing: "border-box",
+    },
+    thumb: {
+      top: "2px",
+      left: "2px",
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+  };
+}
+
+export function stargateDialogStyle(V = {}, options = {}) {
+  const { layoutId, LK } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return { active: false, sheet: {}, meta: {}, input: {}, button: {} };
+  }
+  const pri = V.pri || V.outv;
+  return {
+    active: true,
+    sheet: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.sheet,
+      ...(pri
+        ? {
+            borderTop: `2px solid ${pri}`,
+            boxShadow: `inset 0 2px 0 ${pri}`,
+          }
+        : null),
+    },
+    meta: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(pri ? { border: `1px dashed ${pri}` } : null),
+    },
+    input: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+    },
+    button: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      textTransform: "uppercase",
+    },
+  };
+}
+
+export function stargateToastStyle(V = {}, options = {}) {
+  const { layoutId, LK } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const pri = V.pri || V.outv;
+  return {
+    borderRadius: "0px",
+    clipPath: STARGATE_CHAMFER_CLIPS.control,
+    ...(pri
+      ? {
+          border: `1px solid ${pri}`,
+          boxShadow: `inset 0 2px 0 ${pri}, 0 8px 20px rgba(0,0,0,.35)`,
+        }
+      : null),
+    letterSpacing: ".08em",
+  };
+}
+
+export function stargateTaskbarControlStyle(V = {}, options = {}) {
+  const { layoutId, LK, variant = "compact", active = false } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.compact;
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(active && (V.pri || V.outv) ? { borderColor: V.pri || V.outv } : null),
+  };
+}
+
 function compactPadValue(pad) {
   if (typeof pad === "number")
     return Math.max(0, Math.round(pad * 0.75)) + "px";
@@ -400,7 +528,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
         backgroundImage:
           "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.10) 100%)",
         padding: pad,
-        clipPath: chamferClipPath("10px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+        clipPath: STARGATE_CHAMFER_CLIPS.panel,
         boxShadow: "inset 0 2px 0 " + (V.pri || V.outv),
       }
     : {
@@ -791,10 +919,7 @@ export function actionButtonStyle(
           }
         : isStargate
           ? {
-              clipPath: chamferClipPath(
-                "6px",
-                CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
-              ),
+              clipPath: STARGATE_CHAMFER_CLIPS.control,
             }
           : isCyberpunk
             ? {
@@ -2276,6 +2401,13 @@ if (typeof globalThis !== "undefined") {
   const api = {
     CHROME_PROFILES,
     resolveChromeProfile,
+    STARGATE_CHAMFER_CLIPS,
+    isStargateChrome,
+    stargateChamferStyle,
+    stargateSwitchStyle,
+    stargateDialogStyle,
+    stargateToastStyle,
+    stargateTaskbarControlStyle,
     sideBorder,
     fullBorder,
     noBorder,

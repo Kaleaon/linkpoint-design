@@ -21,10 +21,13 @@ import RadialPieMenu, { RADIAL_PIE_GEOMETRY } from "./RadialPieMenu.jsx";
 import KInteractive, { KButton } from "./KInteractive.jsx";
 import DirectionalPad from "./DirectionalPad.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
-import { CHAMFER_MODES, chamferClipPath } from "../theme/look.js";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
+import {
+  stargateChamferStyle,
+  stargateTaskbarControlStyle,
+} from "../theme/look.js";
 
 const SR_ONLY_STYLE = {
   position: "absolute",
@@ -389,18 +392,13 @@ export default function FloatersDesktop() {
                 border:
                   (isSweepDesk ? "2px solid " : "1px solid ") +
                   (isSweepDesk || isStargateDesk ? V.pri : V.outv),
-                borderRadius: isSweepDesk
-                  ? "18px"
-                  : isStargateDesk
-                    ? "0px"
-                    : V.rp,
+                borderRadius: isSweepDesk ? "18px" : V.rp,
                 ...(isStargateDesk
-                  ? {
-                      clipPath: chamferClipPath(
-                        "8px",
-                        CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
-                      ),
-                    }
+                  ? stargateChamferStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "hud",
+                    })
                   : null),
                 boxShadow:
                   isSweepDesk || state.layout === "metro"
@@ -498,6 +496,13 @@ export default function FloatersDesktop() {
                   border: "1px solid " + V.pri,
                   color: ink(V.pri, [V.bg, V.onpri, V.ink]),
                   borderRadius: isSweepDesk ? "999px" : V.rs,
+                  ...(isStargateDesk
+                    ? stargateTaskbarControlStyle(V, {
+                        layoutId: state.layout,
+                        LK,
+                        variant: "compact",
+                      })
+                    : null),
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -580,18 +585,13 @@ export default function FloatersDesktop() {
                 background: V.bg,
                 color: V.ink,
                 border: "1px solid " + V.pri,
-                borderRadius: isSweepDesk
-                  ? "16px"
-                  : isStargateDesk
-                    ? "0px"
-                    : V.rp,
+                borderRadius: isSweepDesk ? "16px" : V.rp,
                 ...(isStargateDesk
-                  ? {
-                      clipPath: chamferClipPath(
-                        "10px",
-                        CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
-                      ),
-                    }
+                  ? stargateChamferStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "frame",
+                    })
                   : null),
                 boxShadow: "0 18px 48px rgba(0, 0, 0, 0.55)",
               }}
@@ -638,6 +638,13 @@ export default function FloatersDesktop() {
                     color: V.ink,
                     border: "1px solid " + V.outv,
                     borderRadius: isSweepDesk ? "999px" : V.rs,
+                    ...(isStargateDesk
+                      ? stargateTaskbarControlStyle(V, {
+                          layoutId: state.layout,
+                          LK,
+                          variant: "compact",
+                        })
+                      : null),
                     ...createTypographyStyle({
                       weight: "600",
                       size: "var(--ktheme-font-size-micro, 10px)",
@@ -712,6 +719,13 @@ export default function FloatersDesktop() {
                 color: V.ink,
                 border: "1px solid " + V.outv,
                 borderRadius: isSweepDesk ? "999px" : V.rs,
+                ...(isStargateDesk
+                  ? stargateTaskbarControlStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "compact",
+                    })
+                  : null),
                 ...createTypographyStyle({
                   weight: "400",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -730,6 +744,13 @@ export default function FloatersDesktop() {
               color: ink(V.pri, [V.bg, V.onpri, V.ink]),
               border: "none",
               borderRadius: isSweepDesk ? "999px" : V.rs,
+              ...(isStargateDesk
+                ? stargateTaskbarControlStyle(V, {
+                    layoutId: state.layout,
+                    LK,
+                    variant: "compact",
+                  })
+                : null),
               ...createTypographyStyle({
                 weight: "700",
                 size: "var(--ktheme-font-size-micro, 10px)",
@@ -785,6 +806,14 @@ export default function FloatersDesktop() {
                 color: act ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                 border: "1px solid " + (min ? V.outv : "transparent"),
                 borderRadius: isSweepDesk ? "999px" : V.rs,
+                ...(isStargateDesk
+                  ? stargateTaskbarControlStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "compact",
+                      active: act,
+                    })
+                  : null),
                 ...createTypographyStyle({
                   weight: isSweepDesk || isStargateDesk ? "700" : "500",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -818,6 +847,14 @@ export default function FloatersDesktop() {
             color: showCamHud ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
             border: "1px solid " + (showCamHud ? V.pri : V.outv),
             borderRadius: isSweepDesk ? "999px" : V.rs,
+            ...(isStargateDesk
+              ? stargateTaskbarControlStyle(V, {
+                  layoutId: state.layout,
+                  LK,
+                  variant: "compact",
+                  active: showCamHud,
+                })
+              : null),
             cursor: "pointer",
             ...createTypographyStyle({
               weight: "600",
@@ -858,6 +895,14 @@ export default function FloatersDesktop() {
                 color: dis ? V.ink2 : ink(bg, [V.bg, V.onpri, V.ink]),
                 border: "1px solid " + (dis ? V.outv : "transparent"),
                 borderRadius: V.rs,
+                ...(isStargateDesk
+                  ? stargateTaskbarControlStyle(V, {
+                      layoutId: state.layout,
+                      LK,
+                      variant: "compact",
+                      active: lit,
+                    })
+                  : null),
                 cursor: dis ? "not-allowed" : "pointer",
                 ...createTypographyStyle({
                   weight: "600",
