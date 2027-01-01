@@ -189,10 +189,11 @@ describe("Android schema v6 token exporter", () => {
       assert.notEqual(exported.effects, null);
       assert.equal(typeof exported.colorScheme, "object");
       assert.notEqual(exported.colorScheme, null);
+      assert.equal(COLOR_SCHEME_OVERRIDE_KEYS.length, 12);
       assert.deepEqual(
         Object.keys(exported.colorScheme),
         COLOR_SCHEME_OVERRIDE_KEYS,
-        `Palette "${paletteKey}" must export all 8 canonical colorScheme override keys`
+        `Palette "${paletteKey}" must export all 12 canonical colorScheme override keys`
       );
       for (const roleKey of COLOR_SCHEME_OVERRIDE_KEYS) {
         assert.match(
@@ -215,12 +216,16 @@ describe("Android schema v6 token exporter", () => {
     assert.deepEqual(materialLight.colorScheme, {
       secondaryContainer: "#CAC7D2",
       onSecondaryContainer: "#21005D",
+      onTertiary: "#FFFFFF",
       tertiaryContainer: "#DBC8CE",
       onTertiaryContainer: "#21005D",
       errorContainer: "#FFDAD6",
       onErrorContainer: "#410002",
       surfaceVariant: "#E7E0EC",
       outline: "#877A93",
+      inverseSurface: "#1D1B20",
+      inverseOnSurface: "#FEF7FF",
+      inversePrimary: "#EADDFF",
     });
 
     const materialDark = exportedByKey.get("material_design_dark");
@@ -234,12 +239,16 @@ describe("Android schema v6 token exporter", () => {
     assert.deepEqual(materialDark.colorScheme, {
       secondaryContainer: "#4C3B68",
       onSecondaryContainer: "#FFFFFF",
+      onTertiary: "#1F1F1F",
       tertiaryContainer: "#B8305B",
       onTertiaryContainer: "#FFFFFF",
       errorContainer: "#93000A",
       onErrorContainer: "#FFDAD6",
       surfaceVariant: "#49454F",
       outline: "#A7A3AE",
+      inverseSurface: "#E6E0E9",
+      inverseOnSurface: "#141218",
+      inversePrimary: "#4F378B",
     });
   });
 
@@ -863,10 +872,10 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(noir.desktopAdaptation.windowChrome.panelRadiusDp, 0);
     assert.equal(noir.desktopAdaptation.windowChrome.controlRadiusDp, 0);
 
-    // Stargate variants (stargate-atlantis, stargate-destiny, stargate-sg1)
+    // Stargate variants (stargate-destiny, stargate-atlantis, stargate-sg1)
     for (const key of [
-      "stargate_atlantis",
       "stargate_destiny",
+      "stargate_atlantis",
       "stargate_sg1",
     ]) {
       const sg = byId.get(key);
@@ -877,7 +886,7 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(sg.desktopAdaptation.windowChrome.controlRadiusDp, 4);
     }
 
-    // Stargate layout emits STARGATE_TACTICAL desktopAdaptation and 38 stargateTelemetry tokens
+    // Stargate layout exports per-layout STARGATE_TACTICAL desktopAdaptation and 38 stargateTelemetry tokens
     const stargateLayout = bundle.layouts.find(
       (l) => l.canonicalId === "stargate"
     );
@@ -886,15 +895,27 @@ describe("Android schema v6 token exporter", () => {
       stargateLayout.desktopAdaptation?.windowChrome?.headerStyle,
       "STARGATE_TACTICAL"
     );
-    assert.equal(Object.keys(stargateLayout.stargateTelemetry || {}).length, 38);
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.cornerStyle,
+      "SHARP"
+    );
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.panelRadiusDp,
+      6
+    );
+    assert.equal(
+      stargateLayout.desktopAdaptation?.windowChrome?.controlRadiusDp,
+      4
+    );
+    assert.ok(stargateLayout.stargateTelemetry, "Missing stargateTelemetry");
+    assert.equal(Object.keys(stargateLayout.stargateTelemetry).length, 38);
     assert.equal(stargateLayout.stargateTelemetry.chevronCount, 7);
     assert.equal(stargateLayout.stargateTelemetry.notchCount, 3);
-    for (const layout of bundle.layouts) {
-      if (layout.canonicalId !== "stargate") {
-        assert.equal(layout.desktopAdaptation, undefined);
-        assert.equal(layout.stargateTelemetry, undefined);
-      }
-    }
+    assert.equal(stargateLayout.stargateTelemetry.notchSideAlpha, 0.72);
+    assert.equal(
+      stargateLayout.stargateTelemetry.desktopMenuReadoutMaxWidthDp,
+      224
+    );
 
     // Orbital HUD (cyber-ice -> cyber_ice)
     const cyberIce = byId.get("cyber_ice");
@@ -1096,6 +1117,31 @@ describe("Android schema v6 token exporter", () => {
     }
   });
 
+  it("exports per-layout desktopAdaptation on all 21 Android layouts and rejects bundles omitting it", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.layouts.length, 21);
+    for (const layout of bundle.layouts) {
+      assert.ok(
+        layout.desktopAdaptation?.windowChrome,
+        `Android layout "${layout.canonicalId}" must include desktopAdaptation`
+      );
+    }
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+
+    const broken = structuredClone(bundle);
+    delete broken.layouts[0].desktopAdaptation;
+    const validation = validateAndroidTokenBundle(broken);
+    assert.equal(
+      validation.valid,
+      false,
+      "Android schema v7 validation must reject layout entry missing desktopAdaptation"
+    );
+  });
+
   it("rejects layout parity drift between docs/layout-variations.json and docs/react/src/theme/layouts.js", async () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "linkpoint-layout-parity-")
@@ -1161,6 +1207,226 @@ describe("Android schema v6 token exporter", () => {
       }
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("exports wearableAdaptation for all 64 palettes with Art Deco OLED bounds, outline contrast, and Ambient AOD guardrails", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.equal(bundle.palettes.length, 64);
+
+    for (const palette of bundle.palettes) {
+      const wa = palette.wearableAdaptation;
+      assert.ok(
+        wa,
+        `Palette "${palette.canonicalId}" missing wearableAdaptation`
+      );
+      assert.equal(wa.oledCanvas, "#000000");
+      assert.ok(
+        wa.surfaceElevationBounds.minLuminance <=
+          wa.surfaceElevationBounds.maxLuminance,
+        `Palette "${palette.canonicalId}" has inverted surfaceElevationBounds`
+      );
+      assert.ok(
+        wa.ambientAod.maxOnPixelRatio <= 0.15,
+        `Palette "${palette.canonicalId}" exceeds 0.15 AOD maxOnPixelRatio`
+      );
+      assert.ok(
+        wa.ambientAod.minTextContrastRatio >= 4.5,
+        `Palette "${palette.canonicalId}" has AOD minTextContrastRatio < 4.5`
+      );
+    }
+
+    // Verify Art Deco ("deco") exact wearableAdaptation tokens against docs/art-deco.json
+    const deco = bundle.palettes.find((p) => p.canonicalId === "deco");
+    assert.ok(deco, 'Missing "deco" palette in Android token bundle');
+    assert.equal(deco.wearableAdaptation.oledCanvas, "#000000");
+    assert.deepEqual(deco.wearableAdaptation.surfaceElevationBounds, {
+      minLuminance: 0,
+      maxLuminance: 0.06,
+      maxSurfaceHex: "#1B150D",
+      maxElevationDp: 4,
+    });
+    assert.equal(deco.wearableAdaptation.darkCounterpartId, null);
+    assert.deepEqual(deco.wearableAdaptation.derivedDarkTokens, {
+      background: "#000000",
+      surface: "#1B150D",
+      onSurface: "#FBF0D9",
+      primary: "#E8BD38",
+      onPrimary: "#171204",
+      secondary: "#F7E4B5",
+      onSecondary: "#1E1608",
+      outline: "#A89572",
+    });
+    assert.deepEqual(deco.wearableAdaptation.ambientAod, {
+      lowBitColorBudget: 4,
+      maxOnPixelRatio: 0.15,
+      maxLuminance: 0.45,
+      textHex: "#B1A999",
+      accentHex: "#CBA531",
+      minTextContrastRatio: 4.5,
+    });
+
+    // Verify Art Deco wearable outline and Ambient AOD WCAG 2.2 AA contrast
+    const hexToRelLum = (hex) => {
+      const rgb = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const contrastRatio = (a, b) => {
+      const l1 = hexToRelLum(a);
+      const l2 = hexToRelLum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+
+    const decoSurfaceLum = hexToRelLum(
+      deco.wearableAdaptation.derivedDarkTokens.surface
+    );
+    assert.ok(
+      decoSurfaceLum <=
+        deco.wearableAdaptation.surfaceElevationBounds.maxLuminance,
+      `Art Deco wearable surface luminance ${decoSurfaceLum.toFixed(
+        4
+      )} exceeds 0.06`
+    );
+    const decoOutlineContrast = contrastRatio(
+      deco.wearableAdaptation.derivedDarkTokens.outline,
+      deco.wearableAdaptation.derivedDarkTokens.surface
+    );
+    assert.ok(
+      decoOutlineContrast >= 3.0,
+      `Art Deco wearable outline contrast ${decoOutlineContrast.toFixed(
+        2
+      )}:1 < 3.0:1`
+    );
+    const decoAodTextContrast = contrastRatio(
+      deco.wearableAdaptation.ambientAod.textHex,
+      "#000000"
+    );
+    assert.ok(
+      decoAodTextContrast >= 4.5,
+      `Art Deco AOD textHex contrast ${decoAodTextContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
+    );
+    const decoAodAccentContrast = contrastRatio(
+      deco.wearableAdaptation.ambientAod.accentHex,
+      "#000000"
+    );
+    assert.ok(
+      decoAodAccentContrast >= 4.5,
+      `Art Deco AOD accentHex contrast ${decoAodAccentContrast.toFixed(
+        2
+      )}:1 < 4.5:1`
+    );
+
+    // Verify paired light palette preserves darkCounterpartId and null derivedDarkTokens
+    const liquidGlass = bundle.palettes.find(
+      (p) => p.canonicalId === "liquid_glass"
+    );
+    assert.ok(liquidGlass, 'Missing "liquid_glass" palette');
+    assert.equal(
+      liquidGlass.wearableAdaptation.darkCounterpartId,
+      "liquid-glass-dark"
+    );
+    assert.equal(liquidGlass.wearableAdaptation.derivedDarkTokens, null);
+
+    // Schema v7 validation rejects missing wearableAdaptation or burn-in guardrail violations
+    const missingWearable = structuredClone(bundle);
+    delete missingWearable.palettes[0].wearableAdaptation;
+    assert.equal(validateAndroidTokenBundle(missingWearable).valid, false);
+
+    const badAodRatio = structuredClone(bundle);
+    badAodRatio.palettes[0].wearableAdaptation.ambientAod.maxOnPixelRatio = 0.25;
+    assert.equal(validateAndroidTokenBundle(badAodRatio).valid, false);
+
+    const nonBlackCanvas = structuredClone(bundle);
+    nonBlackCanvas.palettes[0].wearableAdaptation.oledCanvas = "#111111";
+    assert.equal(validateAndroidTokenBundle(nonBlackCanvas).valid, false);
+  });
+
+  it("exports schema v7 stargate.desktopAdaptation (5 keys) and stargate.stargateTelemetry (38 keys) and rejects schema drift", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const stargate = bundle.layouts.find((l) => l.canonicalId === "stargate");
+    assert.ok(stargate, "Missing stargate layout in exported bundle");
+
+    assert.ok(
+      stargate.desktopAdaptation,
+      "Expected stargate.desktopAdaptation to be exported"
+    );
+    assert.deepEqual(Object.keys(stargate.desktopAdaptation), [
+      "windowChrome",
+      "menuBar",
+      "taskbar",
+      "cameraHud",
+      "sweep",
+    ]);
+    assert.equal(
+      stargate.desktopAdaptation.windowChrome.headerStyle,
+      "STARGATE_TACTICAL"
+    );
+    assert.equal(stargate.desktopAdaptation.windowChrome.titleBarHeightDp, 26);
+    assert.equal(stargate.desktopAdaptation.menuBar.letterSpacingEm, 0.08);
+    assert.equal(stargate.desktopAdaptation.sweep.titleCapRadiusDp, 4);
+
+    assert.ok(
+      stargate.stargateTelemetry,
+      "Expected stargate.stargateTelemetry to be exported"
+    );
+    assert.equal(Object.keys(stargate.stargateTelemetry).length, 38);
+    assert.equal(stargate.stargateTelemetry.chevronCount, 7);
+    assert.equal(stargate.stargateTelemetry.notchCount, 3);
+    assert.equal(stargate.stargateTelemetry.desktopMenuReadoutMaxWidthDp, 224);
+
+    for (const layout of bundle.layouts) {
+      if (layout.canonicalId !== "stargate") {
+        assert.equal(
+          "stargateTelemetry" in layout,
+          false,
+          `Unexpected stargateTelemetry on layout "${layout.canonicalId}"`
+        );
+      }
+    }
+
+    const tampered = structuredClone(bundle);
+    const tamperedStargate = tampered.layouts.find(
+      (l) => l.canonicalId === "stargate"
+    );
+    delete tamperedStargate.stargateTelemetry.desktopMenuReadoutMaxWidthDp;
+    const tamperedResult = validateAndroidTokenBundle(tampered);
+    assert.equal(tamperedResult.valid, false);
+    assert.ok(
+      tamperedResult.errors.some((e) =>
+        e.includes("desktopMenuReadoutMaxWidthDp")
+      ),
+      `Expected missing stargateTelemetry key error, got: ${tamperedResult.errors.join(
+        "; "
+      )}`
+    );
+  });
+
+  it("never assigns an own desktopAdaptation property with value undefined on exported layout entries", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    assert.ok(bundle.layouts.length > 0, "Expected exported layouts");
+    for (const layout of bundle.layouts) {
+      if (Object.prototype.hasOwnProperty.call(layout, "desktopAdaptation")) {
+        assert.notEqual(
+          layout.desktopAdaptation,
+          undefined,
+          `Layout "${layout.canonicalId}" must not have an own desktopAdaptation property set to undefined`
+        );
+        assert.equal(
+          typeof layout.desktopAdaptation,
+          "object",
+          `Layout "${layout.canonicalId}" desktopAdaptation must be an object when present`
+        );
+        assert.notEqual(
+          layout.desktopAdaptation,
+          null,
+          `Layout "${layout.canonicalId}" desktopAdaptation must not be null`
+        );
+      }
     }
   });
 });

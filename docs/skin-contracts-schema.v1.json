@@ -2,7 +2,7 @@
   "$id": "https://kaleaon.github.io/linkpoint-design/skin-contracts-schema.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Linkpoint canonical skin-control and AGSL shader contracts schema (v1)",
-  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
+  "description": "Schema for docs/skin-contracts.v1.json: defines canonical parameter ranges for Android AGSL RuntimeShaders (LiquidGlassShaders.kt), all 21 NavChrome values, canonical chrome enum sets (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums from LookResolver.kt), SurfaceTreatment mappings to docs/shared/look.js, and accessibility guardrails.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -225,17 +225,17 @@
     "sourceCommit": {
       "type": "string",
       "pattern": "^([0-9a-f]{40}|unknown)$",
-      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA that stamped this snapshot."
+      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA stamped on exported/synced bundles."
     },
     "contentHash": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "Optional deterministic SHA-256 digest of the canonical skin contracts payload (excluding provenance fields)."
+      "description": "Optional deterministic SHA-256 digest of the canonical contract payload (excluding provenance fields)."
     },
     "sourceContentHash": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "Optional deterministic SHA-256 digest matching the source contract payload."
+      "description": "Optional upstream SHA-256 content hash stamped on exported/synced bundles."
     },
     "metadata": {
       "type": "object",

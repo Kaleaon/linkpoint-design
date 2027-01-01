@@ -434,17 +434,17 @@
     "sourceCommit": {
       "type": "string",
       "pattern": "^([0-9a-f]{40}|unknown)$",
-      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA that stamped this snapshot."
+      "description": "Optional upstream Kaleaon/linkpoint-design git commit SHA stamped on exported/synced bundles."
     },
     "contentHash": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "Optional deterministic SHA-256 digest of the canonical skin contracts v2 payload (excluding provenance fields)."
+      "description": "Optional deterministic SHA-256 digest of the canonical contract payload (excluding provenance fields)."
     },
     "sourceContentHash": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "Optional deterministic SHA-256 digest matching the source contract payload."
+      "description": "Optional upstream SHA-256 content hash stamped on exported/synced bundles."
     },
     "metadata": {
       "type": "object",

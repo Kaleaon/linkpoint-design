@@ -51,8 +51,8 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     ],
   },
   "retro-os": {
-    themeIds: ["retro-os"],
-    paletteKeys: ["retro_os"],
+    themeIds: ["retro-os", "win95-classic"],
+    paletteKeys: ["retro_os", "win95_classic"],
   },
   frutiger_aero: {
     themeIds: ["frutiger-aero"],

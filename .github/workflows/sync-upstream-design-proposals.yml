@@ -35,14 +35,12 @@ jobs:
     name: Capture Upstream Mobile Design Proposals
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - name: Check out linkpoint-design
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -72,19 +70,84 @@ jobs:
           fi
           echo "targets=$TARGETS" >> "$GITHUB_OUTPUT"
 
-      - name: Capture filtered upstream design proposals and open rolling PRs
+      - name: Scan upstream targets for design proposals
+        id: scan
         env:
-          GH_TOKEN: ${{ github.token }}
           TARGETS: ${{ steps.targets.outputs.targets }}
           SINCE: ${{ inputs.since }}
         run: |
           set -euo pipefail
+          git checkout main
+          CHANGED_TARGETS=()
+
+          for TARGET in $TARGETS; do
+            echo "=== Scanning upstream target: ${TARGET} ==="
+            if [ "$TARGET" = "linkpoint-android" ]; then
+              OUTPUT_FILE="docs/upstream-android-design-todo.md"
+              STATE_FILE="tools/sync-state-android.json"
+            else
+              OUTPUT_FILE="docs/upstream-apple-design-todo.md"
+              STATE_FILE="tools/sync-state-apple.json"
+            fi
+
+            ARGS=(--target "$TARGET")
+            if [ -n "${SINCE:-}" ]; then
+              ARGS+=(--since "$SINCE")
+            fi
+
+            GITHUB_OUTPUT="" python3 tools/sync_todos.py "${ARGS[@]}"
+
+            if git diff --quiet -- "$OUTPUT_FILE" "$STATE_FILE" && [ -z "$(git ls-files --others --exclude-standard -- "$OUTPUT_FILE" "$STATE_FILE")" ]; then
+              echo "No new upstream design proposals for ${TARGET}."
+              continue
+            fi
+
+            CHANGED_TARGETS+=("$TARGET")
+          done
+
+          if [ "${#CHANGED_TARGETS[@]}" -gt 0 ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "targets=${CHANGED_TARGETS[*]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "targets=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify GitHub App credentials
+        if: steps.scan.outputs.changed == 'true'
+        env:
+          APP_CLIENT_ID: ${{ secrets.TODO_SYNC_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.TODO_SYNC_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "${APP_CLIENT_ID}" ] || [ -z "${APP_PRIVATE_KEY}" ]; then
+            echo "::error::Missing required GitHub App secrets (TODO_SYNC_APP_CLIENT_ID and TODO_SYNC_APP_PRIVATE_KEY) to open automated upstream design proposal pull requests. Install a GitHub App on ${GITHUB_REPOSITORY} with contents:write and pull-requests:write permissions and configure both repository secrets (see tools/README.md)."
+            exit 1
+          fi
+
+      - name: Mint GitHub App token
+        id: app-token
+        if: steps.scan.outputs.changed == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.TODO_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TODO_SYNC_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Publish upstream design proposal branches and open rolling PRs
+        if: steps.scan.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TARGETS: ${{ steps.scan.outputs.targets }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           for TARGET in $TARGETS; do
-            echo "=== Syncing upstream target: ${TARGET} ==="
-            git checkout main
+            echo "=== Publishing upstream target: ${TARGET} ==="
             BRANCH="sync/upstream-${TARGET}"
             if [ "$TARGET" = "linkpoint-android" ]; then
               OUTPUT_FILE="docs/upstream-android-design-todo.md"
@@ -96,19 +159,7 @@ jobs:
               LABEL="Linkpoint-Apple"
             fi
 
-            ARGS=(--target "$TARGET")
-            if [ -n "${SINCE:-}" ]; then
-              ARGS+=(--since "$SINCE")
-            fi
-
-            python3 tools/sync_todos.py "${ARGS[@]}"
-
-            if git diff --quiet -- "$OUTPUT_FILE" "$STATE_FILE" && [ -z "$(git ls-files --others --exclude-standard -- "$OUTPUT_FILE" "$STATE_FILE")" ]; then
-              echo "No new upstream design proposals for ${TARGET}."
-              continue
-            fi
-
-            git checkout -B "$BRANCH"
+            git checkout -B "$BRANCH" main
             git add "$OUTPUT_FILE" "$STATE_FILE"
             git commit -m "chore(design): capture upstream design proposals from ${LABEL}" \
               -m "Design-Sync-Origin: linkpoint-design" \

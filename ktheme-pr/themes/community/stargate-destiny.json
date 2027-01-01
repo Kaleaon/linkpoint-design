@@ -64,26 +64,58 @@
       "bold": 700
     },
     "lineHeight": 1.5,
-    "letterSpacing": 0
+    "letterSpacing": 0.04
   },
   "adaptation": {
+    "layout": {
+      "density": "compact",
+      "cornerStyle": "sharp",
+      "spacingScale": 0.92,
+      "panelStyle": "chamfer",
+      "navigationStyle": "sweep",
+      "accessibility": {
+        "landmarks": {
+          "main": "main",
+          "nav": "navigation",
+          "header": "header",
+          "footer": "footer"
+        },
+        "naming": {
+          "strategy": "native",
+          "main": "Main Content",
+          "nav": "Primary Navigation",
+          "header": "Application Header",
+          "footer": "Footer"
+        },
+        "keyboard": {
+          "order": "document",
+          "focusPolicy": "native",
+          "trapFocusWithinModals": true
+        },
+        "liveRegion": {
+          "mode": "polite",
+          "atomic": true,
+          "relevant": "additions"
+        }
+      }
+    },
     "desktopAdaptation": {
       "windowChrome": {
-        "titleBarHeight": 28,
+        "titleBarHeight": 26,
         "headerStyle": "standard",
         "cornerStyle": "sharp",
         "panelRadius": 6,
         "controlRadius": 4,
         "borderWidth": 1,
-        "shadow": "0 12px 32px rgba(0,0,0,0.35)"
+        "shadow": "0 14px 36px rgba(0,0,0,0.5)"
       },
       "menuBar": {
         "height": 28,
         "fontSize": 11,
-        "letterSpacing": "0.06em",
+        "letterSpacing": "0.1em",
         "textTransform": "uppercase",
         "dropdownRadius": 6,
-        "dropdownShadow": "0 10px 24px rgba(0,0,0,0.3)"
+        "dropdownShadow": "0 12px 28px rgba(0,0,0,0.4)"
       },
       "taskbar": {
         "height": 40,
@@ -94,7 +126,7 @@
       "cameraHud": {
         "panelRadius": 6,
         "buttonRadius": 4,
-        "shadow": "0 8px 20px rgba(0,0,0,0.25)"
+        "shadow": "0 8px 20px rgba(0,0,0,0.3)"
       },
       "sweep": {
         "elbowWidth": 30,
@@ -129,38 +161,6 @@
         "textHex": "#A8A9B0",
         "accentHex": "#CDA362",
         "minTextContrastRatio": 4.5
-      }
-    },
-    "layout": {
-      "density": "compact",
-      "cornerStyle": "sharp",
-      "spacingScale": 0.92,
-      "panelStyle": "chamfer",
-      "navigationStyle": "sweep",
-      "accessibility": {
-        "landmarks": {
-          "main": "main",
-          "nav": "navigation",
-          "header": "header",
-          "footer": "footer"
-        },
-        "naming": {
-          "strategy": "native",
-          "main": "Main Content",
-          "nav": "Primary Navigation",
-          "header": "Application Header",
-          "footer": "Footer"
-        },
-        "keyboard": {
-          "order": "document",
-          "focusPolicy": "native",
-          "trapFocusWithinModals": true
-        },
-        "liveRegion": {
-          "mode": "polite",
-          "atomic": true,
-          "relevant": "additions"
-        }
       }
     }
   },

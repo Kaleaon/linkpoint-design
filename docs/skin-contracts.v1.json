@@ -4,7 +4,7 @@
   "metadata": {
     "id": "linkpoint-skin-contracts",
     "name": "Linkpoint Canonical Skin-Control & AGSL Shader Contracts",
-    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders (with explicit wearable shader-disable policies), all 21 NavChrome values, and all 44 chrome enum values across SliderTrackStyle, LoginHeaderStyle, and PreviewCardChrome, paired with docs/layout-schema.v4.json and docs/shared/look.js.",
+    "description": "Canonical parameter ranges for Android 13+ AGSL RuntimeShaders (with explicit wearable shader-disable policies), all 21 NavChrome values, and all 146 chrome enum values across 15 chrome enums (SliderTrackStyle, LoginHeaderStyle, PreviewCardChrome, and 12 Android skin chrome enums), paired with docs/layout-schema.v4.json and docs/shared/look.js.",
     "version": "1.1.0",
     "references": {
       "layoutSchema": "docs/layout-schema.v4.json",
@@ -38,14 +38,8 @@
           "name": "uResolution",
           "glslType": "float2",
           "unit": "px",
-          "min": [
-            1,
-            1
-          ],
-          "default": [
-            360,
-            120
-          ],
+          "min": [1, 1],
+          "default": [360, 120],
           "description": "Surface width and height in pixels, clamped to >= (1.0, 1.0)."
         },
         {
@@ -70,24 +64,9 @@
           "name": "uCornerRadii",
           "glslType": "float4",
           "unit": "px",
-          "min": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "max": [
-            128,
-            128,
-            128,
-            128
-          ],
-          "default": [
-            22,
-            22,
-            22,
-            22
-          ],
+          "min": [0, 0, 0, 0],
+          "max": [128, 128, 128, 128],
+          "default": [22, 22, 22, 22],
           "description": "Per-corner physical rounded-rectangle SDF radii in pixels ordered as (topLeft, topRight, bottomRight, bottomLeft), each clamped to min(halfSize.x, halfSize.y) and 128px."
         },
         {
@@ -168,14 +147,8 @@
           "name": "uResolution",
           "glslType": "float2",
           "unit": "px",
-          "min": [
-            1,
-            1
-          ],
-          "default": [
-            360,
-            120
-          ],
+          "min": [1, 1],
+          "default": [360, 120],
           "description": "Surface width and height in pixels, clamped to >= (1.0, 1.0)."
         },
         {
@@ -260,7 +233,7 @@
       "name": "COMPACT_DOCK",
       "surfaceTreatment": "STANDARD",
       "webCardLook": "box",
-      "sliderTrackStyle": "SHARP",
+      "sliderTrackStyle": "ROUNDED",
       "loginHeaderStyle": "COMPACT_STRIP",
       "previewCardChrome": "STANDARD",
       "requiresExplicitControlBranch": true,
@@ -1045,23 +1018,23 @@
     "ScreenHeaderDividerStyle": [
       {
         "name": "NONE",
-        "description": "No bottom divider beneath the screen header."
+        "description": "No divider rule beneath the screen header (LCARS sweep, desktop titlebars, flat/tonal cards)."
       },
       {
         "name": "SINGLE",
-        "description": "Standard single-rule divider beneath the screen header."
+        "description": "Standard single hairline divider rule beneath the screen header."
       },
       {
         "name": "DOUBLE_EDITORIAL",
-        "description": "Double-rule editorial divider for Press/editorial screen headers."
+        "description": "Double-rule editorial divider for Press / BOTTOM_EDITORIAL headers."
       },
       {
         "name": "ART_DECO_RULE",
-        "description": "Stepped Art Deco brass rule divider beneath the screen header."
+        "description": "Architectural stepped rule divider for Art Deco RULE headers."
       },
       {
         "name": "STARGATE_TACTICAL_RULE",
-        "description": "Tactical Stargate Command screen header divider with chevron-accented telemetry hairline."
+        "description": "Tactical chevron-flanked rule divider for Stargate Command headers."
       }
     ]
   },
@@ -1083,34 +1056,25 @@
     },
     {
       "name": "BEVEL",
-      "webCardLooks": [
-        "bevel"
-      ],
+      "webCardLooks": ["bevel"],
       "shaderId": null,
       "description": "Directional raised/inset 3D bevel surface matching retroBevelRaised/bevel in docs/shared/look.js."
     },
     {
       "name": "GLOSS",
-      "webCardLooks": [
-        "gloss"
-      ],
+      "webCardLooks": ["gloss"],
       "shaderId": "FRUTIGER_AERO_GLOSS_AGSL",
       "description": "Curved wet-glass specular horizon surface matching gloss in docs/shared/look.js."
     },
     {
       "name": "FROSTED",
-      "webCardLooks": [
-        "frosted",
-        "soft"
-      ],
+      "webCardLooks": ["frosted", "soft"],
       "shaderId": "REFRACTIVE_GLASS_AGSL",
       "description": "Translucent frosted refractive glass surface matching frosted/soft in docs/shared/look.js."
     },
     {
       "name": "AQUA_PORCELAIN",
-      "webCardLooks": [
-        "soft"
-      ],
+      "webCardLooks": ["soft"],
       "shaderId": null,
       "description": "Opaque Mac OS Aqua brushed porcelain sheen with preserved elevated shadows matching soft in docs/shared/look.js."
     }

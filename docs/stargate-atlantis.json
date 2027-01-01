@@ -7,13 +7,7 @@
     "author": "Ktheme",
     "version": "1.0.0",
     "family": "CONSOLE & AMBER",
-    "tags": [
-      "sci-fi",
-      "dark",
-      "blue",
-      "glass",
-      "bronze"
-    ],
+    "tags": ["sci-fi", "dark", "blue", "glass", "bronze"],
     "createdAt": "2026-12-05T04:46:48.000Z",
     "updatedAt": "2026-12-05T04:46:48.000Z"
   },
@@ -67,6 +61,38 @@
     }
   },
   "adaptation": {
+    "layout": {
+      "density": "compact",
+      "cornerStyle": "sharp",
+      "spacingScale": 0.92,
+      "panelStyle": "chamfer",
+      "navigationStyle": "sweep",
+      "accessibility": {
+        "landmarks": {
+          "main": "main",
+          "nav": "navigation",
+          "header": "header",
+          "footer": "footer"
+        },
+        "naming": {
+          "strategy": "native",
+          "main": "Main Content",
+          "nav": "Primary Navigation",
+          "header": "Application Header",
+          "footer": "Footer"
+        },
+        "keyboard": {
+          "order": "document",
+          "focusPolicy": "native",
+          "trapFocusWithinModals": true
+        },
+        "liveRegion": {
+          "mode": "polite",
+          "atomic": true,
+          "relevant": "additions"
+        }
+      }
+    },
     "desktopAdaptation": {
       "windowChrome": {
         "titleBarHeight": 26,
@@ -75,7 +101,6 @@
         "panelRadius": 6,
         "controlRadius": 4,
         "borderWidth": 1,
-        "backdropBlur": 16,
         "shadow": "0 14px 36px rgba(0,0,0,0.5)"
       },
       "menuBar": {

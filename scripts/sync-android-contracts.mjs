@@ -36,7 +36,10 @@ import {
   mergeIconRegistry,
   stripProvenance,
 } from "./sync-android.mjs";
-import { validateBrandSkinContracts } from "../tools/contracts-validator.mjs";
+import {
+  validateBrandSkinContracts,
+  validateSkinContractsV2,
+} from "../tools/contracts-validator.mjs";
 import { validateScreenCatalog } from "./validate-screen-catalog.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -217,7 +220,7 @@ function normalizeAndroidUnmodeledEntry(entry) {
 }
 
 /**
- * Diff all six Android contract files against linkpoint-design.
+ * Diff all five Android contract files against linkpoint-design.
  */
 export async function diffAndroidContracts(
   androidRoot,
@@ -303,22 +306,36 @@ export async function diffAndroidContracts(
     androidDoc: androidSkins,
   };
 
-  // 4. skin-contracts.v2.json
-  const androidSkinsV2 = stripProvenance(
-    readJson(path.join(androidRoot, ANDROID_CONTRACT_REL_PATHS.skinContractsV2))
+  // 3b. skin-contracts.v2.json
+  const androidSkinsV2Path = path.join(
+    androidRoot,
+    ANDROID_CONTRACT_REL_PATHS.skinContractsV2
   );
-  const designSkinsV2 = stripProvenance(
-    readJson(path.join(designRoot, DESIGN_CONTRACT_REL_PATHS.skinContractsV2))
+  const designSkinsV2Path = path.join(
+    designRoot,
+    DESIGN_CONTRACT_REL_PATHS.skinContractsV2
   );
-  const designSkinsV2Hash = computeSkinContractsHash(designSkinsV2);
-  const androidSkinsV2Hash = computeSkinContractsHash(androidSkinsV2);
-  contracts.skinContractsV2 = {
-    name: "skin-contracts.v2.json",
-    changed: designSkinsV2Hash !== androidSkinsV2Hash,
-    designHash: designSkinsV2Hash,
-    androidHash: androidSkinsV2Hash,
-    androidDoc: androidSkinsV2,
-  };
+  if (fs.existsSync(androidSkinsV2Path) && fs.existsSync(designSkinsV2Path)) {
+    const androidSkinsV2 = stripProvenance(readJson(androidSkinsV2Path));
+    const designSkinsV2 = stripProvenance(readJson(designSkinsV2Path));
+    const designSkinsV2Hash = computeSkinContractsHash(designSkinsV2);
+    const androidSkinsV2Hash = computeSkinContractsHash(androidSkinsV2);
+    contracts.skinContractsV2 = {
+      name: "skin-contracts.v2.json",
+      changed: designSkinsV2Hash !== androidSkinsV2Hash,
+      designHash: designSkinsV2Hash,
+      androidHash: androidSkinsV2Hash,
+      androidDoc: androidSkinsV2,
+    };
+  } else {
+    contracts.skinContractsV2 = {
+      name: "skin-contracts.v2.json",
+      changed: false,
+      designHash: null,
+      androidHash: null,
+      androidDoc: null,
+    };
+  }
 
   // 4. screen-catalog.json
   const androidCatalog = stripProvenance(
@@ -441,8 +458,11 @@ export async function applyAndroidContractSync(
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.skinContracts);
   }
 
-  // 4. skin-contracts.v2.json
-  if (diff.contracts.skinContractsV2.changed) {
+  // 3b. skin-contracts.v2.json
+  if (
+    diff.contracts.skinContractsV2?.changed &&
+    diff.contracts.skinContractsV2.androidDoc
+  ) {
     const skinsV2Path = path.join(
       designRoot,
       DESIGN_CONTRACT_REL_PATHS.skinContractsV2
@@ -507,6 +527,7 @@ export async function applyAndroidContractSync(
  */
 export async function runDesignValidators(designRoot = DEFAULT_DESIGN_ROOT) {
   const contractsResult = validateBrandSkinContracts(designRoot);
+  const contractsV2Result = validateSkinContractsV2(designRoot);
   const catalogResult = await validateScreenCatalog({ rootDir: designRoot });
   const tokensBundle = await exportAndroidTokens({
     repoRoot: designRoot,
@@ -518,10 +539,14 @@ export async function runDesignValidators(designRoot = DEFAULT_DESIGN_ROOT) {
   );
 
   return {
-    allPassed: contractsResult.valid && catalogResult.ok && tokensResult.valid,
+    allPassed:
+      contractsResult.valid &&
+      contractsV2Result.valid &&
+      catalogResult.ok &&
+      tokensResult.valid,
     contracts: {
-      ok: contractsResult.valid,
-      errors: contractsResult.errors,
+      ok: contractsResult.valid && contractsV2Result.valid,
+      errors: [...contractsResult.errors, ...contractsV2Result.errors],
       counts: {
         icons: contractsResult.icons.counts.totalIcons,
         shaders: contractsResult.skins.counts.shaders,
@@ -585,8 +610,12 @@ export function formatSyncPrBody({
       c.skinContracts.changed ? "Updated" : "In sync"
     } | hash \`${c.skinContracts.androidHash.slice(0, 19)}...\` |`,
     `| \`skin-contracts.v2.json\` | ${
-      c.skinContractsV2.changed ? "Updated" : "In sync"
-    } | hash \`${c.skinContractsV2.androidHash.slice(0, 19)}...\` |`,
+      c.skinContractsV2?.changed ? "Updated" : "In sync"
+    } | ${
+      c.skinContractsV2?.androidHash
+        ? `hash \`${c.skinContractsV2.androidHash.slice(0, 19)}...\``
+        : "n/a"
+    } |`,
     `| \`screen-catalog.json\` | ${
       c.screenCatalog.changed ? "Updated" : "In sync"
     } | +${c.screenCatalog.addedScreens.length} unmodeled screen(s) |`,
