@@ -430,6 +430,8 @@ export const REQUIRED_WEARABLE_SCREENS = [
   "Outfits",
   "Routines",
   "Camera",
+  "Local Chat",
+  "Emotes",
 ];
 
 export const REQUIRED_WEARABLE_ACTION_ROLES = [
@@ -2575,7 +2577,7 @@ export function validateWearableComponentStates(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
 
-  // 2. Connection states: all 8 companion screens covered; mutating screens gate offline.
+  // 2. Connection states: all 10 companion screens covered; mutating screens gate offline.
   const seenScreens = new Set();
   for (const entry of data.connectionStates?.screens || []) {
     if (seenScreens.has(entry.screen)) {

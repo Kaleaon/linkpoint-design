@@ -95,6 +95,8 @@
                   "Outfits",
                   "Routines",
                   "Camera",
+                  "Local Chat",
+                  "Emotes",
                   "Tile"
                 ]
               },
@@ -138,7 +140,7 @@
         },
         "screens": {
           "type": "array",
-          "minItems": 8,
+          "minItems": 10,
           "uniqueItems": true,
           "items": {
             "type": "object",
@@ -164,7 +166,9 @@
                   "Offers",
                   "Outfits",
                   "Routines",
-                  "Camera"
+                  "Camera",
+                  "Local Chat",
+                  "Emotes"
                 ]
               },
               "receivesIsConnected": {
@@ -327,6 +331,8 @@
                     "Outfits",
                     "Routines",
                     "Camera",
+                    "Local Chat",
+                    "Emotes",
                     "Tile"
                   ]
                 }

@@ -83,6 +83,16 @@
             "actionId": "nav_camera",
             "label": "Camera",
             "iconKey": "media.camera"
+          },
+          {
+            "actionId": "nav_local_chat",
+            "label": "Local Chat",
+            "iconKey": "comms.chat"
+          },
+          {
+            "actionId": "nav_emotes",
+            "label": "Emotes",
+            "iconKey": "system.effects_sparkle"
           }
         ]
       },
@@ -127,7 +137,9 @@
       "ROUTINES",
       "CAMERA",
       "OFFERS",
-      "OUTFITS"
+      "OUTFITS",
+      "LOCAL_CHAT",
+      "EMOTES"
     ]
   },
   "complications": {
