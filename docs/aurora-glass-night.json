@@ -21,7 +21,7 @@
     "onPrimary": "#03212A",
     "primaryContainer": "#2A6F85",
     "onPrimaryContainer": "#EEFCFF",
-    "secondary": "#8376FF",
+    "secondary": "#FF96AE",
     "onSecondary": "#1A133C",
     "secondaryContainer": "#4B4299",
     "onSecondaryContainer": "#E3DDFF",
@@ -123,7 +123,7 @@
         "onSurface": "#DDE4F7",
         "primary": "#6DE8FF",
         "onPrimary": "#03212A",
-        "secondary": "#8376FF",
+        "secondary": "#FF96AE",
         "onSecondary": "#1A133C",
         "outline": "#8F9EBF"
       },
