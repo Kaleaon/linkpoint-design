@@ -63,6 +63,10 @@ jobs:
           INPUT_PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || '' }}
         run: |
           set -euo pipefail
+          if [ ! -f tools/audit_open_prs.py ]; then
+            echo "tools/audit_open_prs.py is not yet present on the checked-out base branch; skipping audit until merged."
+            exit 0
+          fi
           ARGS=(
             --repo "${GITHUB_REPOSITORY}"
             --base-branch main

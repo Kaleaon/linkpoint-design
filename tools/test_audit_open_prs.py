@@ -452,6 +452,7 @@ class TestPrAuditWorkflowFile(unittest.TestCase):
             "--exclude-branch-pattern sync-android-contracts",
             "--exclude-branch-pattern sync-react-linkpoint-todos",
             "--exclude-branch-pattern sync-upstream-design-proposals",
+            "if [ ! -f tools/audit_open_prs.py ]; then",
             'python3 tools/audit_open_prs.py "${ARGS[@]}"',
         ):
             self.assertIn(required_snippet, content)
