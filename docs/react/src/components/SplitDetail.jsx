@@ -594,53 +594,6 @@ export default function SplitDetail({
           </div>
         )}
       </div>
-      {!isChatScreen && (
-        <div
-          style={{
-            flex: "none",
-            display: "flex",
-            gap: "8px",
-            padding: "12px",
-            borderTop: "1px solid " + V.outv,
-          }}
-        >
-          <div
-            style={{
-              flex: 1,
-              minHeight: "42px",
-              display: "flex",
-              alignItems: "center",
-              padding: "0 12px",
-              border: "1px solid " + V.outv,
-              borderRadius: V.rs,
-              background: V.bg,
-              ...createTypographyStyle({
-                weight: "400",
-                size: "var(--ktheme-font-size-small, 12px)",
-                lineHeight: "1",
-                family: t.font,
-              }),
-              color: V.ink2,
-            }}
-          >
-            reply · ↩ sends
-          </div>
-          <div
-            style={{
-              width: "44px",
-              height: "42px",
-              borderRadius: V.rs,
-              background: V.pri,
-              color: V.onpri,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Icon name="send" size={18} />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

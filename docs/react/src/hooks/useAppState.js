@@ -1816,129 +1816,6 @@ export function useAppState() {
     },
     [notify]
   );
-  const connectLogin = useCallback(
-    (options) => {
-      if (loginBusy) return;
-      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
-      const inMfaPhase =
-        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
-        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED;
-      const explicitOutcome =
-        options && typeof options === "object" && !("nativeEvent" in options)
-          ? options.simulateOutcome
-          : undefined;
-
-      if (loginMode === "grid" && inMfaPhase) {
-        if (!isMfaCodePresent(loginMfaCode)) {
-          setLoginMfaError("Enter your authenticator code to continue.");
-          return;
-        }
-        setLoginMfaError(null);
-        setLoginError(null);
-        setLoginBusy(true);
-        clearTimeout(loginTimerRef.current);
-        loginTimerRef.current = setTimeout(() => {
-          setLoginBusy(false);
-          const normalized = normalizeMfaCode(loginMfaCode);
-          const shouldFail =
-            explicitOutcome === LOGIN_AUTH_PHASES.MFA_FAILED ||
-            normalized.length < 6 ||
-            normalized === "000000";
-          if (shouldFail) {
-            setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_FAILED);
-            setLoginMfaError(
-              "Authenticator code was rejected. Check the code and try again."
-            );
-            setLoginStatusMessage(
-              `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
-            );
-            return;
-          }
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
-          setLoginMfaCodeState("");
-          setLoginMfaError(null);
-          setLoginError(null);
-          if (loginMfaTrustDevice) {
-            setLoginMfaHash(`mfa_hash_${grid.key}_trusted`);
-          }
-          const msg = loginMfaTrustDevice
-            ? `Verified MFA for ${grid.label} (device trusted).`
-            : `Verified MFA for ${grid.label}.`;
-          setLoginStatusMessage(msg);
-          notify(msg);
-        }, 900);
-        return;
-      }
-
-      setLoginError(null);
-      setLoginMfaError(null);
-      setLoginStatusMessage(null);
-      setLoginBusy(true);
-      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
-      clearTimeout(loginTimerRef.current);
-      loginTimerRef.current = setTimeout(() => {
-        setLoginBusy(false);
-        if (loginMode !== "grid") {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
-          setLoginError(null);
-          return;
-        }
-
-        const lowerName = (loginAvatarName || "").trim().toLowerCase();
-        const lowerPass = (loginPassword || "").trim().toLowerCase();
-        let outcome = explicitOutcome;
-        if (!outcome) {
-          if (lowerName.includes("mfa")) {
-            outcome = LOGIN_AUTH_PHASES.MFA_REQUIRED;
-          } else if (
-            !lowerPass ||
-            lowerPass === "wrong" ||
-            lowerPass === "invalid"
-          ) {
-            outcome = LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
-          } else {
-            outcome = LOGIN_AUTH_PHASES.ERROR;
-          }
-        }
-
-        if (outcome === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_REQUIRED);
-          setLoginStatusMessage(
-            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
-          );
-          setLoginError(null);
-        } else if (outcome === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.BAD_CREDENTIALS);
-          setLoginError(
-            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
-          );
-        } else if (outcome === "success") {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
-          setLoginError(null);
-          setLoginStatusMessage(`Connected to ${grid.label}.`);
-        } else {
-          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.ERROR);
-          setLoginError(
-            "Unable to reach " +
-              grid.host +
-              " — check your connection and try again."
-          );
-        }
-      }, 900);
-    },
-    [
-      loginBusy,
-      loginMode,
-      loginGrid,
-      loginAuthPhase,
-      loginMfaCode,
-      loginMfaTrustDevice,
-      loginAvatarName,
-      loginPassword,
-      allGrids,
-      notify,
-    ]
-  );
 
   // ---- login: add a custom grid ------------------------------------------
   // A resident can point the viewer at any OpenSim grid, not just the
@@ -2941,6 +2818,135 @@ export function useAppState() {
   const returnFromOverlay = useCallback(() => {
     screenPick(lastWorkspaceScreenRef.current || "Chat");
   }, [screenPick]);
+
+  // Declared after screenPick so offline login can route through screenPick
+  // (which focuses the Chat floater on desktop and switches screens elsewhere).
+  const connectLogin = useCallback(
+    (options) => {
+      if (loginBusy) return;
+      const grid = allGrids().find((g) => g.key === loginGrid) || GRIDS[0];
+      const inMfaPhase =
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_REQUIRED ||
+        loginAuthPhase === LOGIN_AUTH_PHASES.MFA_FAILED;
+      const explicitOutcome =
+        options && typeof options === "object" && !("nativeEvent" in options)
+          ? options.simulateOutcome
+          : undefined;
+
+      if (loginMode === "grid" && inMfaPhase) {
+        if (!isMfaCodePresent(loginMfaCode)) {
+          setLoginMfaError("Enter your authenticator code to continue.");
+          return;
+        }
+        setLoginMfaError(null);
+        setLoginError(null);
+        setLoginBusy(true);
+        clearTimeout(loginTimerRef.current);
+        loginTimerRef.current = setTimeout(() => {
+          setLoginBusy(false);
+          const normalized = normalizeMfaCode(loginMfaCode);
+          const shouldFail =
+            explicitOutcome === LOGIN_AUTH_PHASES.MFA_FAILED ||
+            normalized.length < 6 ||
+            normalized === "000000";
+          if (shouldFail) {
+            setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_FAILED);
+            setLoginMfaError(
+              "Authenticator code was rejected. Check the code and try again."
+            );
+            setLoginStatusMessage(
+              `Verification failed on ${grid.label}. Enter a fresh authenticator code.`
+            );
+            return;
+          }
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginMfaCodeState("");
+          setLoginMfaError(null);
+          setLoginError(null);
+          if (loginMfaTrustDevice) {
+            setLoginMfaHash(`mfa_hash_${grid.key}_trusted`);
+          }
+          const msg = loginMfaTrustDevice
+            ? `Verified MFA for ${grid.label} (device trusted).`
+            : `Verified MFA for ${grid.label}.`;
+          setLoginStatusMessage(msg);
+          notify(msg);
+        }, 900);
+        return;
+      }
+
+      setLoginError(null);
+      setLoginMfaError(null);
+      setLoginStatusMessage(null);
+      setLoginBusy(true);
+      setLoginAuthPhaseState(LOGIN_AUTH_PHASES.CONNECTING);
+      clearTimeout(loginTimerRef.current);
+      loginTimerRef.current = setTimeout(() => {
+        setLoginBusy(false);
+        if (loginMode !== "grid") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          screenPick("Chat");
+          notify("Offline mode active — chat stays local.");
+          return;
+        }
+
+        const lowerName = (loginAvatarName || "").trim().toLowerCase();
+        const lowerPass = (loginPassword || "").trim().toLowerCase();
+        let outcome = explicitOutcome;
+        if (!outcome) {
+          if (lowerName.includes("mfa")) {
+            outcome = LOGIN_AUTH_PHASES.MFA_REQUIRED;
+          } else if (
+            !lowerPass ||
+            lowerPass === "wrong" ||
+            lowerPass === "invalid"
+          ) {
+            outcome = LOGIN_AUTH_PHASES.BAD_CREDENTIALS;
+          } else {
+            outcome = LOGIN_AUTH_PHASES.ERROR;
+          }
+        }
+
+        if (outcome === LOGIN_AUTH_PHASES.MFA_REQUIRED) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.MFA_REQUIRED);
+          setLoginStatusMessage(
+            `Two-factor authentication is required for ${grid.label}. Enter the code from your authenticator app.`
+          );
+          setLoginError(null);
+        } else if (outcome === LOGIN_AUTH_PHASES.BAD_CREDENTIALS) {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.BAD_CREDENTIALS);
+          setLoginError(
+            `Invalid avatar name or password for ${grid.label}. Check your credentials or reset your password.`
+          );
+        } else if (outcome === "success") {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.IDLE);
+          setLoginError(null);
+          setLoginStatusMessage(`Connected to ${grid.label}.`);
+        } else {
+          setLoginAuthPhaseState(LOGIN_AUTH_PHASES.ERROR);
+          setLoginError(
+            "Unable to reach " +
+              grid.host +
+              " — check your connection and try again."
+          );
+        }
+      }, 900);
+    },
+    [
+      loginBusy,
+      loginMode,
+      loginGrid,
+      loginAuthPhase,
+      loginMfaCode,
+      loginMfaTrustDevice,
+      loginAvatarName,
+      loginPassword,
+      allGrids,
+      screenPick,
+      notify,
+    ]
+  );
 
   // ---- resident search (openSearch / startIm) -----------------------------
   // Routed through screenPick so Desktop opens & focuses the Search / Chat
