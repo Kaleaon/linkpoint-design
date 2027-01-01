@@ -325,6 +325,11 @@ textarea:focus-visible {
    - imperative / spatial / infinite motion collapses to 0ms / none
    - overlays ([data-motion-role="overlay"]) use non-spatial 150ms opacity crossfade */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --ktheme-motion-duration: 0ms;
+    --ktheme-motion-duration-fast: 0ms;
+    --ktheme-motion-duration-slow: 0ms;
+  }
   *,
   *::before,
   *::after {
