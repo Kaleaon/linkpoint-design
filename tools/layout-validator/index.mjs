@@ -51,8 +51,8 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     ],
   },
   "retro-os": {
-    themeIds: ["retro-os"],
-    paletteKeys: ["retro_os"],
+    themeIds: ["retro-os", "win95-classic"],
+    paletteKeys: ["retro_os", "win95_classic"],
   },
   frutiger_aero: {
     themeIds: ["frutiger-aero"],
@@ -107,8 +107,8 @@ export const LAYOUT_PAIRED_THEMES = Object.freeze({
     paletteKeys: ["obsidian_copper", "frost"],
   },
   stargate: {
-    themeIds: ["stargate-destiny", "stargate-sg1"],
-    paletteKeys: ["stargate_destiny", "stargate_sg1"],
+    themeIds: ["stargate-destiny", "stargate-atlantis", "stargate-sg1"],
+    paletteKeys: ["stargate_destiny", "stargate_atlantis", "stargate_sg1"],
   },
   winamp: {
     themeIds: ["winamp-classic"],

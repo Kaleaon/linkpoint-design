@@ -395,7 +395,7 @@
     },
     "stargateTelemetry": {
       "type": "object",
-      "description": "Canonical Stargate Command 7-chevron strip, tactical frame notch, header, and desktop menu telemetry dimensions.",
+      "description": "All 38 numeric telemetry geometry, chevron, notch, and responsive breakpoint tokens for the Stargate Command layout.",
       "required": [
         "chevronCount",
         "chevronNarrowWidthThresholdDp",

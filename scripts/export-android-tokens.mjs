@@ -29,6 +29,7 @@ import {
   SOURCE_URL,
   STARGATE_DESKTOP_ADAPTATION,
   STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -64,6 +65,7 @@ export {
   SOURCE_URL,
   STARGATE_DESKTOP_ADAPTATION,
   STARGATE_TELEMETRY,
+  STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
   VALID_FONT_TOKENS,
   VALID_LOGIN_HEADER_STYLES,
@@ -283,11 +285,18 @@ export async function exportAndroidTokens({
     paletteAliases,
     layouts: neutralLayouts,
     palettes: neutralPalettes,
+    customDesktopAdaptationLayoutIds,
   } = await readCanonicalTokenSources({ repoRoot });
 
-  // Adapt neutral layout entries to Android schema shape (androidKey + per-layout desktopAdaptation + optional stargateTelemetry)
+  // Adapt neutral layout entries to Android schema shape (androidKey, preserving
+  // per-layout desktopAdaptation when explicitly defined and stargateTelemetry when present)
   const layouts = neutralLayouts.map((entry) => {
-    const { key, stargateTelemetry, ...rest } = entry;
+    const {
+      key,
+      desktopAdaptation: layoutDesktopAdaptation,
+      stargateTelemetry,
+      ...rest
+    } = entry;
     const adapted = {
       canonicalId: rest.canonicalId,
       androidKey: key,
@@ -319,6 +328,12 @@ export async function exportAndroidTokens({
       shadowPolicy: rest.shadowPolicy,
       desktopAdaptation: rest.desktopAdaptation,
     };
+    if (
+      layoutDesktopAdaptation &&
+      customDesktopAdaptationLayoutIds?.has(rest.canonicalId)
+    ) {
+      adapted.desktopAdaptation = layoutDesktopAdaptation;
+    }
     if (stargateTelemetry) {
       adapted.stargateTelemetry = stargateTelemetry;
     }

@@ -270,6 +270,13 @@ export const REQUIRED_CHROME_ENUMS = {
     "PIP_BOY",
     "STANDARD",
   ],
+  ScreenHeaderDividerStyle: [
+    "NONE",
+    "SINGLE",
+    "DOUBLE_EDITORIAL",
+    "ART_DECO_RULE",
+    "STARGATE_TACTICAL_RULE",
+  ],
 };
 
 export const REQUIRED_CHAMFER_MODES = [

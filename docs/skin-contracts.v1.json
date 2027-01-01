@@ -1014,6 +1014,28 @@
         "name": "STANDARD",
         "description": "Standard concentric radar rings."
       }
+    ],
+    "ScreenHeaderDividerStyle": [
+      {
+        "name": "NONE",
+        "description": "No divider rule beneath the screen header (LCARS sweep, desktop titlebars, flat/tonal cards)."
+      },
+      {
+        "name": "SINGLE",
+        "description": "Standard single hairline divider rule beneath the screen header."
+      },
+      {
+        "name": "DOUBLE_EDITORIAL",
+        "description": "Double-rule editorial divider for Press / BOTTOM_EDITORIAL headers."
+      },
+      {
+        "name": "ART_DECO_RULE",
+        "description": "Architectural stepped rule divider for Art Deco RULE headers."
+      },
+      {
+        "name": "STARGATE_TACTICAL_RULE",
+        "description": "Tactical chevron-flanked rule divider for Stargate Command headers."
+      }
     ]
   },
   "surfaceTreatments": [

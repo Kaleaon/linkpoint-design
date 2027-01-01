@@ -43,6 +43,7 @@ export {
   bottomTabBarStyle,
   bottomTabItemStyle,
   floaterWindowChromeStyle,
+  menuDropdownChromeStyle,
   SLIDER_TRACK_STYLE_BUILDERS,
   sliderTrackStyle,
   LOGIN_HEADER_STYLE_BUILDERS,
