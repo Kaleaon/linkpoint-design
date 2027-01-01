@@ -265,9 +265,12 @@ function parsePNG(buffer) {
 
   const raw = zlib.inflateSync(Buffer.concat(idatChunks));
   let bpp = 4;
-  if (colorType === 2) bpp = 3; // RGB
-  else if (colorType === 6) bpp = 4; // RGBA
-  else if (colorType === 0) bpp = 1; // Grayscale
+  if (colorType === 2)
+    bpp = 3; // RGB
+  else if (colorType === 6)
+    bpp = 4; // RGBA
+  else if (colorType === 0)
+    bpp = 1; // Grayscale
   else if (colorType === 4) bpp = 2; // Grayscale + Alpha
 
   const stride = width * bpp;
@@ -1322,6 +1325,140 @@ async function taskPaletteCheck() {
     }
   }
 
+  // Peak Frutiger Aero AGSL sRGB specular highlight alpha (white over surface)
+  const AERO_GLOSS_SPECULAR_ALPHA = 0.14;
+
+  function compositeAeroGlossSurface(hex, alpha = AERO_GLOSS_SPECULAR_ALPHA) {
+    if (!hex) return null;
+    try {
+      const { r, g, b } = hexToRgb(hex);
+      const nr = Math.round(r * (1 - alpha) + 255 * alpha);
+      const ng = Math.round(g * (1 - alpha) + 255 * alpha);
+      const nb = Math.round(b * (1 - alpha) + 255 * alpha);
+      return (
+        "#" +
+        [nr, ng, nb]
+          .map((v) =>
+            Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")
+          )
+          .join("")
+          .toUpperCase()
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  // Ratcheted allowlists for pre-existing legacy fill-only palettes whose `sec`
+  // token has not yet been retuned for raw or gloss-composited surface text.
+  // Do NOT add new palettes or `aurora` / Frutiger Aero palettes here; prune
+  // entries as legacy palettes are retuned.
+  const LEGACY_SEC_RAW_ALLOWLIST = new Set([
+    "cassette",
+    "crimson",
+    "emerald",
+    "forest",
+    "frost",
+    "ink",
+    "liquid_sky",
+    "midcentury",
+    "nouveau",
+    "pipboy",
+    "pipboy_amber",
+    "retro_os",
+    "royalb",
+    "royals",
+    "slateg",
+    "solarpunk",
+    "vaulttec",
+  ]);
+
+  const LEGACY_SEC_GLOSS_ALLOWLIST = new Set([
+    "amber",
+    "cassette",
+    "celestial",
+    "cobalt",
+    "crimson",
+    "emerald",
+    "forest",
+    "frost",
+    "gold",
+    "ink",
+    "lcars",
+    "lcars_tng",
+    "liquid_glass_dark",
+    "material_design_dark",
+    "metro_magenta",
+    "midcentury",
+    "navy",
+    "nouveau",
+    "pipboy",
+    "pipboy_amber",
+    "pipboy_blue",
+    "retro_os",
+    "rose",
+    "royalb",
+    "royals",
+    "slateg",
+    "solarpunk",
+    "stargate_atlantis",
+    "vaulttec",
+  ]);
+
+  const LEGACY_JSON_SEC_RAW_ALLOWLIST = new Set([
+    "art-nouveau",
+    "cassette-futurism",
+    "emerald-silver",
+    "forest-copper",
+    "ink-terminal-modern",
+    "liquid-sky",
+    "mid-century",
+    "nordic-frost",
+    "obsidian-crimson",
+    "pipboy",
+    "pipboy-amber",
+    "retro-os",
+    "royal-bronze",
+    "royal-silver",
+    "slate-gunmetal",
+    "solarpunk-civic",
+    "vault-tec",
+  ]);
+
+  const LEGACY_JSON_SEC_GLOSS_ALLOWLIST = new Set([
+    "art-nouveau",
+    "cassette-futurism",
+    "celestial-sapphire",
+    "emerald-silver",
+    "forest-copper",
+    "ink-terminal-modern",
+    "lcars",
+    "lcars-tng",
+    "linkpoint-cobalt",
+    "linkpoint-gold",
+    "liquid-glass-dark",
+    "material-design-dark",
+    "metro-magenta",
+    "mid-century",
+    "midnight-amber",
+    "navy-gold",
+    "nordic-frost",
+    "obsidian-crimson",
+    "pipboy",
+    "pipboy-amber",
+    "pipboy-blue",
+    "retro-os",
+    "rose-gold",
+    "royal-bronze",
+    "royal-silver",
+    "slate-gunmetal",
+    "solarpunk-civic",
+    "stargate-atlantis",
+    "vault-tec",
+  ]);
+
+  const LEGACY_JSON_OUTLINE_BG_ALLOWLIST = new Set(["cassette-futurism"]);
+
   let totalAudited = 0;
   let totalErrors = 0;
   let loadedRuntimePalettes = null;
@@ -1357,6 +1494,62 @@ async function taskPaletteCheck() {
           }
         }
 
+        if (c.sec) {
+          let rawSecFailed = false;
+          let glossSecFailed = false;
+          for (const bgVal of bgSurfaces) {
+            totalAudited++;
+            const rawR = getContrastRatio(c.sec, bgVal);
+            if (rawR !== null && rawR < 4.5) {
+              rawSecFailed = true;
+              if (!LEGACY_SEC_RAW_ALLOWLIST.has(key)) {
+                totalErrors++;
+                log(
+                  `Palette "${key}" (${
+                    p.name
+                  }): secondary token "sec" (${c.sec}) vs raw surface (${bgVal}) contrast is ${rawR.toFixed(
+                    2
+                  )}:1 (required >= 4.5:1)`,
+                  "error"
+                );
+              }
+            }
+
+            const glossBg = compositeAeroGlossSurface(bgVal);
+            if (glossBg) {
+              totalAudited++;
+              const glossR = getContrastRatio(c.sec, glossBg);
+              if (glossR !== null && glossR < 4.5) {
+                glossSecFailed = true;
+                if (!LEGACY_SEC_GLOSS_ALLOWLIST.has(key)) {
+                  totalErrors++;
+                  log(
+                    `Palette "${key}" (${
+                      p.name
+                    }): secondary token "sec" (${c.sec}) vs gloss-composited surface (${bgVal} -> ${glossBg}) contrast is ${glossR.toFixed(
+                      2
+                    )}:1 (required >= 4.5:1)`,
+                    "error"
+                  );
+                }
+              }
+            }
+          }
+
+          if (!rawSecFailed && LEGACY_SEC_RAW_ALLOWLIST.has(key)) {
+            log(
+              `Palette "${key}" now passes raw "sec" contrast; remove it from LEGACY_SEC_RAW_ALLOWLIST to ratchet the gate.`,
+              "warn"
+            );
+          }
+          if (!glossSecFailed && LEGACY_SEC_GLOSS_ALLOWLIST.has(key)) {
+            log(
+              `Palette "${key}" now passes gloss-composited "sec" contrast; remove it from LEGACY_SEC_GLOSS_ALLOWLIST to ratchet the gate.`,
+              "warn"
+            );
+          }
+        }
+
         if (c.onsec && c.sec) {
           totalAudited++;
           const r = getContrastRatio(c.onsec, c.sec);
@@ -1383,33 +1576,106 @@ async function taskPaletteCheck() {
     }
   }
 
-  // 2. Check Ktheme JSON preset files if present
-  const kthemeJsonDir = path.join(cwd, "themes/examples");
-  if (fs.existsSync(kthemeJsonDir)) {
-    try {
-      const files = fs
-        .readdirSync(kthemeJsonDir)
-        .filter((f) => f.endsWith(".json"));
-      for (const file of files) {
-        const json = JSON.parse(
-          fs.readFileSync(path.join(kthemeJsonDir, file), "utf8")
-        );
-        const c = json.colorScheme;
-        if (!c) continue;
+  // 2. Check Ktheme JSON preset files (themes/examples and canonical docs/*.json)
+  const auditKthemeJsonFile = (
+    filePath,
+    label,
+    { isCanonicalDoc = false } = {}
+  ) => {
+    const json = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const c = json.colorScheme;
+    if (!c) return;
+    const themeId = json.metadata?.id || label.replace(/\.json$/, "");
 
-        const bgSurfaces = [c.background, c.surface, c.surfaceVariant].filter(
-          Boolean
+    const bgSurfaces = [c.background, c.surface, c.surfaceVariant].filter(
+      Boolean
+    );
+    if (c.onSurfaceVariant) {
+      for (const bg of bgSurfaces) {
+        totalAudited++;
+        const r = getContrastRatio(c.onSurfaceVariant, bg);
+        if (r !== null && r < 4.5) {
+          totalErrors++;
+          log(
+            `Theme preset "${label}": token "onSurfaceVariant" (${
+              c.onSurfaceVariant
+            }) vs surface (${bg}) contrast is ${r.toFixed(
+              2
+            )}:1 (required >= 4.5:1)`,
+            "error"
+          );
+        }
+      }
+    }
+
+    if (c.onSecondaryContainer && c.secondaryContainer) {
+      totalAudited++;
+      const r = getContrastRatio(c.onSecondaryContainer, c.secondaryContainer);
+      if (r !== null && r < 4.5) {
+        totalErrors++;
+        log(
+          `Theme preset "${label}": token "onSecondaryContainer" (${
+            c.onSecondaryContainer
+          }) vs secondaryContainer (${
+            c.secondaryContainer
+          }) contrast is ${r.toFixed(2)}:1 (required >= 4.5:1)`,
+          "error"
         );
-        if (c.onSurfaceVariant) {
-          for (const bg of bgSurfaces) {
-            totalAudited++;
-            const r = getContrastRatio(c.onSurfaceVariant, bg);
-            if (r !== null && r < 4.5) {
+      }
+    }
+
+    if (c.onSecondary && c.secondary) {
+      totalAudited++;
+      const r = getContrastRatio(c.onSecondary, c.secondary);
+      if (r !== null && r < 4.5) {
+        totalErrors++;
+        log(
+          `Theme preset "${label}": token "onSecondary" (${
+            c.onSecondary
+          }) vs secondary (${c.secondary}) contrast is ${r.toFixed(
+            2
+          )}:1 (required >= 4.5:1)`,
+          "error"
+        );
+      }
+    }
+
+    if (c.secondary) {
+      let rawSecFailed = false;
+      let glossSecFailed = false;
+      for (const bg of bgSurfaces) {
+        totalAudited++;
+        const rawR = getContrastRatio(c.secondary, bg);
+        if (rawR !== null && rawR < 4.5) {
+          rawSecFailed = true;
+          if (!isCanonicalDoc || !LEGACY_JSON_SEC_RAW_ALLOWLIST.has(themeId)) {
+            totalErrors++;
+            log(
+              `Theme preset "${label}": token "secondary" (${
+                c.secondary
+              }) vs raw surface (${bg}) contrast is ${rawR.toFixed(
+                2
+              )}:1 (required >= 4.5:1)`,
+              "error"
+            );
+          }
+        }
+
+        const glossBg = compositeAeroGlossSurface(bg);
+        if (glossBg) {
+          totalAudited++;
+          const glossR = getContrastRatio(c.secondary, glossBg);
+          if (glossR !== null && glossR < 4.5) {
+            glossSecFailed = true;
+            if (
+              !isCanonicalDoc ||
+              !LEGACY_JSON_SEC_GLOSS_ALLOWLIST.has(themeId)
+            ) {
               totalErrors++;
               log(
-                `Theme preset "${file}": token "onSurfaceVariant" (${
-                  c.onSurfaceVariant
-                }) vs surface (${bg}) contrast is ${r.toFixed(
+                `Theme preset "${label}": token "secondary" (${
+                  c.secondary
+                }) vs gloss-composited surface (${bg} -> ${glossBg}) contrast is ${glossR.toFixed(
                   2
                 )}:1 (required >= 4.5:1)`,
                 "error"
@@ -1417,49 +1683,95 @@ async function taskPaletteCheck() {
             }
           }
         }
+      }
 
-        if (c.onSecondaryContainer && c.secondaryContainer) {
-          totalAudited++;
-          const r = getContrastRatio(
-            c.onSecondaryContainer,
-            c.secondaryContainer
-          );
-          if (r !== null && r < 4.5) {
-            totalErrors++;
-            log(
-              `Theme preset "${file}": token "onSecondaryContainer" (${
-                c.onSecondaryContainer
-              }) vs secondaryContainer (${
-                c.secondaryContainer
-              }) contrast is ${r.toFixed(2)}:1 (required >= 4.5:1)`,
-              "error"
-            );
-          }
-        }
-
-        const outlineSurfaces = [...bgSurfaces, c.secondaryContainer].filter(
-          Boolean
+      if (
+        isCanonicalDoc &&
+        !rawSecFailed &&
+        LEGACY_JSON_SEC_RAW_ALLOWLIST.has(themeId)
+      ) {
+        log(
+          `Canonical theme "${label}" now passes raw "secondary" contrast; remove "${themeId}" from LEGACY_JSON_SEC_RAW_ALLOWLIST.`,
+          "warn"
         );
-        if (c.outline) {
-          for (const bg of outlineSurfaces) {
-            totalAudited++;
-            const r = getContrastRatio(c.outline, bg);
-            if (r !== null && r < 3.0) {
-              totalErrors++;
-              log(
-                `Theme preset "${file}": token "outline" (${
-                  c.outline
-                }) vs surface/container (${bg}) contrast is ${r.toFixed(
-                  2
-                )}:1 (required >= 3.0:1)`,
-                "error"
-              );
-            }
+      }
+      if (
+        isCanonicalDoc &&
+        !glossSecFailed &&
+        LEGACY_JSON_SEC_GLOSS_ALLOWLIST.has(themeId)
+      ) {
+        log(
+          `Canonical theme "${label}" now passes gloss-composited "secondary" contrast; remove "${themeId}" from LEGACY_JSON_SEC_GLOSS_ALLOWLIST.`,
+          "warn"
+        );
+      }
+    }
+
+    const outlineSurfaces = isCanonicalDoc
+      ? bgSurfaces
+      : [...bgSurfaces, c.secondaryContainer].filter(Boolean);
+    if (c.outline) {
+      for (const bg of outlineSurfaces) {
+        totalAudited++;
+        const r = getContrastRatio(c.outline, bg);
+        if (r !== null && r < 3.0) {
+          if (isCanonicalDoc && LEGACY_JSON_OUTLINE_BG_ALLOWLIST.has(themeId)) {
+            continue;
           }
+          totalErrors++;
+          log(
+            `Theme preset "${label}": token "outline" (${
+              c.outline
+            }) vs surface/container (${bg}) contrast is ${r.toFixed(
+              2
+            )}:1 (required >= 3.0:1)`,
+            "error"
+          );
         }
+      }
+    }
+  };
+
+  const kthemeJsonDir = path.join(cwd, "themes/examples");
+  if (fs.existsSync(kthemeJsonDir)) {
+    try {
+      const files = fs
+        .readdirSync(kthemeJsonDir)
+        .filter((f) => f.endsWith(".json"))
+        .sort();
+      for (const file of files) {
+        auditKthemeJsonFile(path.join(kthemeJsonDir, file), file, {
+          isCanonicalDoc: false,
+        });
       }
     } catch (err) {
       log(`Error evaluating Ktheme preset JSON files: ${err.message}`, "error");
+      totalErrors++;
+    }
+  }
+
+  const canonicalDocsDir = path.join(cwd, "docs");
+  if (fs.existsSync(canonicalDocsDir)) {
+    try {
+      const canonicalFiles = fs
+        .readdirSync(canonicalDocsDir)
+        .filter(
+          (f) =>
+            f.endsWith(".json") &&
+            !f.includes("schema") &&
+            !NON_PALETTE_CONTRACT_JSONS.has(f)
+        )
+        .sort();
+      for (const file of canonicalFiles) {
+        auditKthemeJsonFile(path.join(canonicalDocsDir, file), `docs/${file}`, {
+          isCanonicalDoc: true,
+        });
+      }
+    } catch (err) {
+      log(
+        `Error evaluating canonical docs/*.json Ktheme files: ${err.message}`,
+        "error"
+      );
       totalErrors++;
     }
   }
