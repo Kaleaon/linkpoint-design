@@ -115,3 +115,21 @@ test("verifyReleaseBundle detects tampered bundle files", async () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("release-design-bundles.yml configures scheduled and manual semantic release cutting", () => {
+  const workflowPath = path.resolve(
+    path.dirname(new URL(import.meta.url).pathname),
+    "..",
+    ".github",
+    "workflows",
+    "release-design-bundles.yml"
+  );
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  assert.match(workflow, /^\s*schedule:\s*$/m);
+  assert.match(workflow, /cron:\s*"45 6 \* \* \*"/);
+  assert.match(workflow, /required:\s*false/);
+  assert.match(workflow, /releases\/latest/);
+  assert.match(workflow, /TAG="v1\.0\.0"/);
+  assert.match(workflow, /--target "\$SOURCE_COMMIT"/);
+  assert.match(workflow, /^permissions:\n {2}contents: read$/m);
+});

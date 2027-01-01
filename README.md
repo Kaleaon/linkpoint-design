@@ -68,3 +68,16 @@ Canonical Android design artifacts (`canonical-tokens.json`, `skin-contracts.v1.
   ```bash
   node scripts/sync-android.mjs check /path/to/Linkpoint-Android
   ```
+
+## Cutting Versioned Design Releases
+
+Downstream mobile repositories (`Kaleaon/Linkpoint-Android` and `Kaleaon/Linkpoint-Apple`) sync from published semantic GitHub Releases (`v*.*.*`) produced by [`.github/workflows/release-design-bundles.yml`](.github/workflows/release-design-bundles.yml), which attaches all seven deterministic JSON bundles plus a SHA-256 `manifest.json`:
+
+- **Automated daily cutting**: Runs at `06:45 UTC` daily on `main`. If no release exists yet, it publishes `v1.0.0`; otherwise, if bundle-relevant files (`docs/`, `schemas/`, `scripts/export-android-tokens.mjs`, `scripts/android-overrides.mjs`, `scripts/build-release-bundle.mjs`, `tools/contracts-validator.mjs`) changed since the latest release tag, it cuts the next patch release (`vMAJOR.MINOR.(PATCH+1)`) and dispatches downstream repositories.
+- **Manual release via `workflow_dispatch`**: Trigger `Release Design Bundles` from the Actions tab with `dry_run=false` (leave `release_tag` blank to auto-compute the next tag, or provide an explicit `vMAJOR.MINOR.PATCH` tag).
+- **Manual release via Git tag**: Push a semantic tag (for example, `git tag v1.0.0 && git push origin v1.0.0`) to build, verify, publish, and dispatch immediately.
+- **Local dry-run verification**:
+  ```bash
+  node scripts/build-release-bundle.mjs --tag v1.0.0 --out dist/release --verify
+  npm run test:release-bundle
+  ```
