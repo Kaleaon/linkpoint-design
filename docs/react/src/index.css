@@ -136,7 +136,10 @@ textarea:focus-visible {
 /* D36: the FormSwitch track keeps its 42x24 visual, but the hit area is
    expanded to 46x44 via ::after (house 44px floor); the track itself stays
    the focusable element, so the focus ring stays on it. */
-[role="switch"]::after {
+.form-switch {
+  position: relative;
+}
+.form-switch::after {
   content: "";
   position: absolute;
   inset: -10px -2px;
@@ -217,12 +220,12 @@ textarea:focus-visible {
 }
 
 /* D76: the worn-HUD panel close × exposes a real 24x24px DOM button in the
-   title bar and expands its touch halo to 44x44 via an asymmetric ::after
-   without spilling above or past the smallest panel's bottom edge. */
+   title bar and expands its vertical touch halo without spilling left over
+   the adjacent Move HUD button or past the smallest panel's bottom edge. */
 [aria-label="Close panel"]::after {
   content: "";
   position: absolute;
-  inset: -2px 0 -18px -20px;
+  inset: -2px 0 -18px 0;
 }
 
 /* Accessible skip navigation link */

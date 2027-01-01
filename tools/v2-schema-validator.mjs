@@ -522,10 +522,18 @@ export async function validateV2Contracts(repoRoot) {
     "icon-registry-schema.v1.json",
     "skin-contracts.v1.json",
     "skin-contracts-schema.v1.json",
+    "skin-contracts.v2.json",
+    "skin-contracts-schema.v2.json",
     "screen-catalog.json",
     "screen-catalog.schema.json",
     "navigation-taxonomy.v1.json",
     "declutter-contracts.v1.json",
+    "wearable-component-states.v1.json",
+    "wearable-component-states-schema.v1.json",
+    "wearable-ergonomics.v1.json",
+    "wearable-ergonomics-schema.v1.json",
+    "wear-companion-tokens.v1.json",
+    "wear-companion-tokens-schema.v1.json",
   ]);
   const paletteFiles = fs
     .readdirSync(docsDir)

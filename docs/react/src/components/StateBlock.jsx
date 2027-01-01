@@ -52,7 +52,7 @@ export class GlobalErrorBoundary extends Component {
               width: "62px",
               height: "62px",
               flex: "none",
-              borderRadius: "12px",
+              borderRadius: "var(--ktheme-rp, 12px)",
               border: "1px solid var(--ktheme-err, #FF6C6C)",
               background:
                 "color-mix(in srgb, var(--ktheme-err, #FF6C6C) 10%, transparent)",
@@ -125,7 +125,7 @@ export class GlobalErrorBoundary extends Component {
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: "8px",
+              borderRadius: "var(--ktheme-r-control, 8px)",
               background: "var(--ktheme-err, #FF6C6C)",
               color: "var(--ktheme-onerr, #FFFFFF)",
               ...createTypographyStyle({
@@ -261,7 +261,7 @@ export default function StateBlock() {
           style={{
             width: "216px",
             height: "4px",
-            borderRadius: "2px",
+            borderRadius: V.rIndicator ?? "var(--ktheme-r-indicator, 2px)",
             background: V.surf2,
             overflow: "hidden",
           }}

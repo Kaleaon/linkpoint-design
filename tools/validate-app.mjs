@@ -307,10 +307,18 @@ async function runTestSuite() {
       Objects: ["NEARBY", "INSPECT"],
       Parcel: ["GENERAL", "MEDIA"],
       Transactions: ["ALL", "PAYMENTS"],
-      "Mute List": ["AVATARS", "OBJECTS"],
+      "Mute List": ["ALL", "RESIDENTS", "OBJECTS", "SOUNDS"],
       "Offline Grid": ["STATUS", "ACCOUNT", "OAR", "ASSETS", "CACHE"],
       "Grid Console": ["ALL", "ERRORS"],
-      Search: ["FRIENDS", "NEARBY", "SEARCH"],
+      Search: [
+        "DESTINATIONS",
+        "PLACES",
+        "LAND SALES",
+        "EVENTS",
+        "GROUPS",
+        "PEOPLE",
+        "CLASSIFIEDS",
+      ],
     };
 
     for (const [screenKey, tabs] of Object.entries(expectedSubs)) {
@@ -362,7 +370,14 @@ async function runTestSuite() {
       "Parcel",
       "Transactions",
       "Mute List",
+      "Search",
     ];
+
+    assert.strictEqual(
+      FLOATERS.length,
+      20,
+      `FLOATERS must contain all 20 floater windows (including Search), found ${FLOATERS.length}`
+    );
 
     const floaterIds = FLOATERS.map((f) => f.id);
     for (const fid of requiredFloaters) {
@@ -393,7 +408,7 @@ async function runTestSuite() {
     }
     pass(
       "Desktop Floaters Model",
-      `All 19 floater windows configured with valid bounds and FBAR=26px`
+      `All ${FLOATERS.length} floater windows (including Search) configured with valid bounds and FBAR=26px`
     );
   } catch (err) {
     fail("Floaters Verification", err);
@@ -557,11 +572,19 @@ async function runTestSuite() {
       "icon-registry-schema.v1.json",
       "skin-contracts.v1.json",
       "skin-contracts-schema.v1.json",
+      "skin-contracts.v2.json",
+      "skin-contracts-schema.v2.json",
       "screen-catalog.json",
       "screen-catalog.schema.json",
       "navigation-taxonomy.v1.json",
       "declutter-contracts.v1.json",
       "declutter-contracts-schema.v1.json",
+      "wearable-component-states.v1.json",
+      "wearable-component-states-schema.v1.json",
+      "wearable-ergonomics.v1.json",
+      "wearable-ergonomics-schema.v1.json",
+      "wear-companion-tokens.v1.json",
+      "wear-companion-tokens-schema.v1.json",
     ]);
     const paletteJsonFiles = fs
       .readdirSync(docsDir)
@@ -664,6 +687,80 @@ async function runTestSuite() {
         sharedLook[fnName],
         reactLook[fnName],
         `React look.js must re-export canonical ${fnName} from docs/shared/look.js`
+      );
+    }
+
+    // Verify shared constants and React re-exports
+    const sharedConstants = await import(toFileUrl("docs/shared/constants.js"));
+    const reactConstants = await import(
+      toFileUrl("docs/react/src/theme/constants.js")
+    );
+    const reactDialogs = await import(
+      toFileUrl("docs/react/src/theme/dialogs.js")
+    );
+    for (const symName of [
+      "DEVICES",
+      "FBAR",
+      "FLOATERS",
+      "FMENU",
+      "SCREENS",
+      "GRIDS",
+      "CBTN",
+      "CSUB",
+      "CPAD",
+      "CPADR",
+      "HUDS",
+      "HUD_DEFAULT",
+      "TARGETS",
+      "STATES",
+    ]) {
+      assert.strictEqual(
+        sharedConstants[symName],
+        reactConstants[symName],
+        `React constants.js must re-export canonical ${symName} from docs/shared/constants.js`
+      );
+    }
+    assert.strictEqual(
+      sharedConstants.DIALOGS,
+      reactDialogs.DIALOGS,
+      "React dialogs.js must re-export canonical DIALOGS from docs/shared/constants.js"
+    );
+    assert(
+      typeof sharedConstants.DIALOG_FOCUSABLE_SELECTOR === "string" &&
+        sharedConstants.DIALOG_FOCUSABLE_SELECTOR.length > 0,
+      "docs/shared/constants.js must export non-empty DIALOG_FOCUSABLE_SELECTOR"
+    );
+    assert.deepStrictEqual(
+      sharedConstants.SCREENS,
+      reactConstants.SCREEN_REGISTRY.map((s) => s.id),
+      "docs/shared/constants.js SCREENS must match SCREEN_REGISTRY order"
+    );
+    assert(
+      sharedConstants.FLOATERS.some((f) => f.id === "Search"),
+      "docs/shared/constants.js FLOATERS must include Search"
+    );
+
+    // Verify shared color helpers and React re-exports
+    const sharedColor = await import(toFileUrl("docs/shared/color.js"));
+    for (const fnName of [
+      "lumCache",
+      "lumFromRgb",
+      "lum",
+      "ratio",
+      "pickInk",
+      "parseHexRgb",
+      "rgbToHex",
+      "mixHex",
+      "hexToRgba",
+      "hexToRgb",
+      "rgbToHsl",
+      "hslToHex",
+      "ensureHuePreservingContrast",
+    ]) {
+      assert.strictEqual(
+        sharedColor[fnName],
+        colorModule[fnName],
+        `React color.js must re-export canonical ${fnName} from docs/shared/color.js`
       );
     }
 
@@ -899,6 +996,230 @@ async function runTestSuite() {
     );
   } catch (err) {
     fail("React Large-Type Typography Audit", err);
+  }
+
+  // -------------------------------------------------------------
+  // TEST 10: WEBFONT PARITY ACROSS HTML SHELLS, LAYOUTS & MANIFESTS
+  // -------------------------------------------------------------
+  try {
+    const SYSTEM_FONT_ALLOWLIST = new Set([
+      "system-ui",
+      "-apple-system",
+      "blinkmacsystemfont",
+      "sf pro",
+      "sf pro text",
+      "sf pro display",
+      "sfmono-regular",
+      "segoe ui",
+      "helvetica neue",
+      "helvetica",
+      "arial",
+      "arial narrow",
+      "tahoma",
+      "georgia",
+      "courier new",
+      "times new roman",
+      "lucida grande",
+      "futura",
+      "avenir next",
+      "hiragino sans",
+      "sans-serif",
+      "serif",
+      "monospace",
+      "cursive",
+      "fantasy",
+      "ui-sans-serif",
+      "ui-serif",
+      "ui-monospace",
+    ]);
+
+    function parseGoogleFontsFromHtml(htmlContent, fileLabel) {
+      const linkRegex = /https:\/\/fonts\.googleapis\.com\/css2\?[^"'\s>]+/gi;
+      const matches = htmlContent.match(linkRegex) || [];
+      assert(
+        matches.length > 0,
+        `${fileLabel} must include a Google Fonts stylesheet <link>`
+      );
+
+      const rawSpecs = new Set();
+      const loadedFamilies = new Set();
+      let hasDisplaySwap = false;
+
+      for (const rawUrl of matches) {
+        const unescaped = rawUrl.replace(/&amp;/g, "&");
+        const parsed = new URL(unescaped);
+        if (parsed.searchParams.get("display") === "swap") {
+          hasDisplaySwap = true;
+        }
+        for (const famParam of parsed.searchParams.getAll("family")) {
+          rawSpecs.add(famParam);
+          const famName = famParam.split(":")[0].trim();
+          if (famName) {
+            loadedFamilies.add(famName.toLowerCase());
+          }
+        }
+      }
+
+      assert(
+        hasDisplaySwap,
+        `${fileLabel} Google Fonts <link> must include display=swap`
+      );
+      return { rawSpecs, loadedFamilies };
+    }
+
+    function extractFontFamilies(fontStack) {
+      if (typeof fontStack !== "string" || !fontStack.trim()) return [];
+      return fontStack
+        .split(",")
+        .map((part) =>
+          part
+            .trim()
+            .replace(/^["']|["']$/g, "")
+            .trim()
+        )
+        .filter(Boolean);
+    }
+
+    const rootHtml = fs.readFileSync(path.join(cwd, "docs/index.html"), "utf8");
+    const reactHtml = fs.readFileSync(
+      path.join(cwd, "docs/react/index.html"),
+      "utf8"
+    );
+
+    const rootFonts = parseGoogleFontsFromHtml(rootHtml, "docs/index.html");
+    const reactFonts = parseGoogleFontsFromHtml(
+      reactHtml,
+      "docs/react/index.html"
+    );
+
+    // Ensure both HTML shells stay synchronized with exact family list & weight ranges
+    const rootSpecsSorted = [...rootFonts.rawSpecs].sort();
+    const reactSpecsSorted = [...reactFonts.rawSpecs].sort();
+    assert.deepStrictEqual(
+      rootSpecsSorted,
+      reactSpecsSorted,
+      `Google Fonts family/weight declarations must match between docs/index.html (${rootSpecsSorted.join(
+        ", "
+      )}) and docs/react/index.html (${reactSpecsSorted.join(", ")})`
+    );
+
+    // Collect every declared non-system webfont from layouts and docs/*.json manifests
+    const declaredWebfonts = new Map();
+    function recordFontStack(fontStack, sourceLabel) {
+      for (const fam of extractFontFamilies(fontStack)) {
+        const key = fam.toLowerCase();
+        if (SYSTEM_FONT_ALLOWLIST.has(key)) continue;
+        if (!declaredWebfonts.has(key)) {
+          declaredWebfonts.set(key, { displayName: fam, sources: [] });
+        }
+        declaredWebfonts.get(key).sources.push(sourceLabel);
+      }
+    }
+
+    // 1. docs/layout-variations.json
+    const layoutVariationsData = JSON.parse(
+      fs.readFileSync(layoutVariationsPath, "utf8")
+    );
+    for (const layout of layoutVariationsData.layouts || []) {
+      recordFontStack(
+        layout.font,
+        `docs/layout-variations.json:${layout.id}.font`
+      );
+      recordFontStack(
+        layout.displayFont,
+        `docs/layout-variations.json:${layout.id}.displayFont`
+      );
+      recordFontStack(
+        layout.monoFont,
+        `docs/layout-variations.json:${layout.id}.monoFont`
+      );
+    }
+
+    // 2. docs/shared/layouts.js
+    const sharedLayoutsMod = await import(toFileUrl("docs/shared/layouts.js"));
+    const sharedLayouts = sharedLayoutsMod.LAYOUTS || {};
+    const sharedPrimaryKeys = sharedLayoutsMod.PRIMARY_LAYOUT_KEYS || [];
+    for (const lId of sharedPrimaryKeys) {
+      const l = sharedLayouts[lId];
+      if (!l) continue;
+      recordFontStack(l.font, `docs/shared/layouts.js:${lId}.font`);
+      recordFontStack(l.dfont, `docs/shared/layouts.js:${lId}.dfont`);
+      recordFontStack(l.mfont, `docs/shared/layouts.js:${lId}.mfont`);
+    }
+
+    // 3. All docs/*.json theme manifests
+    const docsDir = path.join(cwd, "docs");
+    const docsJsonFiles = fs
+      .readdirSync(docsDir)
+      .filter(
+        (f) =>
+          f.endsWith(".json") &&
+          !f.includes("-schema.") &&
+          !f.endsWith(".schema.json") &&
+          f !== "layout-variations.json"
+      )
+      .sort();
+
+    function collectJsonTypographyFonts(obj, sourcePrefix) {
+      if (!obj || typeof obj !== "object") return;
+      if (Array.isArray(obj)) {
+        obj.forEach((item, idx) =>
+          collectJsonTypographyFonts(item, `${sourcePrefix}[${idx}]`)
+        );
+        return;
+      }
+      for (const [k, v] of Object.entries(obj)) {
+        if (typeof v === "string" && /fontfamily|font$/i.test(k)) {
+          recordFontStack(v, `${sourcePrefix}.${k}`);
+        } else if (v && typeof v === "object") {
+          collectJsonTypographyFonts(v, `${sourcePrefix}.${k}`);
+        }
+      }
+    }
+
+    for (const jsonFile of docsJsonFiles) {
+      const data = JSON.parse(
+        fs.readFileSync(path.join(docsDir, jsonFile), "utf8")
+      );
+      if (data.typography) {
+        collectJsonTypographyFonts(
+          data.typography,
+          `docs/${jsonFile}:typography`
+        );
+      }
+    }
+
+    const missingRoot = [];
+    const missingReact = [];
+    for (const [key, info] of declaredWebfonts.entries()) {
+      const sampleSources = info.sources.slice(0, 3).join(", ");
+      if (!rootFonts.loadedFamilies.has(key)) {
+        missingRoot.push(`"${info.displayName}" (used in ${sampleSources})`);
+      }
+      if (!reactFonts.loadedFamilies.has(key)) {
+        missingReact.push(`"${info.displayName}" (used in ${sampleSources})`);
+      }
+    }
+
+    assert.strictEqual(
+      missingRoot.length,
+      0,
+      `docs/index.html is missing Google Fonts for: ${missingRoot.join("; ")}`
+    );
+    assert.strictEqual(
+      missingReact.length,
+      0,
+      `docs/react/index.html is missing Google Fonts for: ${missingReact.join(
+        "; "
+      )}`
+    );
+
+    pass(
+      "Webfont Parity Across HTML Shells & Manifests",
+      `Verified all ${declaredWebfonts.size} declared non-system webfonts (${rootFonts.loadedFamilies.size} Google Fonts loaded in both docs/index.html and docs/react/index.html with display=swap)`
+    );
+  } catch (err) {
+    fail("Webfont Parity Across HTML Shells & Manifests", err);
   }
 
   // -------------------------------------------------------------

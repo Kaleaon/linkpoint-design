@@ -127,7 +127,8 @@ describe("Login, OfflineGrid, Search, and Inventory accessibility regressions", 
 
     const preMountedBanner = document.getElementById("login-error-banner");
     expect(preMountedBanner).not.toBeNull();
-    expect(preMountedBanner.getAttribute("role")).toBe("alert");
+    expect(preMountedBanner.getAttribute("aria-live")).toBe("assertive");
+    expect(preMountedBanner.getAttribute("aria-atomic")).toBe("true");
     expect(preMountedBanner.textContent).toBe("");
 
     fireEvent.click(connectBtn);
@@ -135,6 +136,7 @@ describe("Login, OfflineGrid, Search, and Inventory accessibility regressions", 
       vi.advanceTimersByTime(1000);
     });
 
+    expect(preMountedBanner.getAttribute("role")).toBe("alert");
     expect(preMountedBanner.textContent).toContain("Error: Unable to reach");
     expect(avatarInput.getAttribute("aria-invalid")).toBe("true");
     expect(passwordInput.getAttribute("aria-invalid")).toBe("true");

@@ -351,10 +351,12 @@ export default function OfflineGrid() {
           >
             <FormField
               label="FIRST NAME"
+              autoComplete="given-name"
               required
               error={accountErrors.firstName || undefined}
             >
               <FormInput
+                aria-label="FIRST NAME"
                 value={state.offlineAccountFirstName ?? ""}
                 onChange={(e) => {
                   if (accountErrors.firstName) {
@@ -383,10 +385,12 @@ export default function OfflineGrid() {
             </FormField>
             <FormField
               label="LAST NAME"
+              autoComplete="family-name"
               required
               error={accountErrors.lastName || undefined}
             >
               <FormInput
+                aria-label="LAST NAME"
                 value={state.offlineAccountLastName ?? ""}
                 onChange={(e) => {
                   if (accountErrors.lastName) {
@@ -415,11 +419,13 @@ export default function OfflineGrid() {
             </FormField>
             <FormField
               label="LOCAL PASSWORD"
+              autoComplete="new-password"
               required
               error={accountErrors.password || undefined}
             >
               <FormInput
                 type="password"
+                aria-label="LOCAL PASSWORD"
                 value={state.offlineAccountPassword || ""}
                 onChange={(e) => {
                   if (accountErrors.password) {

@@ -326,16 +326,19 @@ describe("Split Theme Context Architecture", () => {
     expect(looks.gloss.backgroundImage).toContain("linear-gradient");
     expect(looks.gloss.backdropFilter).toContain("blur(6px)");
 
-    // Modern Glass frosted: deep frosted blur, soft aliases frosted
+    // Modern Glass frosted: deep frosted blur; soft is now distinct from frosted
     expect(looks.frosted).toBeDefined();
     expect(looks.frosted.backdropFilter).toContain("blur(16px)");
-    expect(looks.soft).toEqual(looks.frosted);
+    expect(looks.soft).toBeDefined();
+    expect(looks.soft).not.toEqual(looks.frosted);
+    expect(looks.soft.backdropFilter).toContain("blur(10px)");
 
     // Accent styles preserve distinct shadow treatments
     expect(cardAccentStyle("bevel", V, V.pri).boxShadow).toContain(V.pri);
     expect(cardAccentStyle("gloss", V, V.pri).boxShadow).toContain(V.pri);
     expect(cardAccentStyle("frosted", V, V.pri).boxShadow).toContain(V.pri);
-    expect(cardAccentStyle("soft", V, V.pri)).toEqual(
+    expect(cardAccentStyle("soft", V, V.pri).boxShadow).toContain(V.pri);
+    expect(cardAccentStyle("soft", V, V.pri)).not.toEqual(
       cardAccentStyle("frosted", V, V.pri)
     );
 
@@ -360,7 +363,7 @@ describe("Split Theme Context Architecture", () => {
     expect(glossBtn.backgroundImage).toContain("linear-gradient");
   });
 
-  it("verifies isSweepDesk desktop adaptation on both lcars and sweep keys", () => {
+  it("verifies isSweepDesk desktop adaptation on lcars/sweep only and separates stargate and psp_xmb", () => {
     const mockCf = () => ({
       gap: 4,
       cur: 40,
@@ -387,6 +390,52 @@ describe("Split Theme Context Architecture", () => {
       expect(runtime.isFloat).toBe(true);
       expect(runtime.isSweepDesk).toBe(true);
     }
+
+    // Stargate is NOT LCARS sweep desk and uses dedicated stargate console on mobile
+    const stargateDeskState = {
+      layout: "stargate",
+      palette: "ink",
+      customTheme: null,
+      dense: false,
+      device: "desk",
+      screen: "Chat",
+      cond: "normal",
+    };
+    const stargateDeskTokens = computeThemeTokens(stargateDeskState);
+    const stargateDeskRuntime = computeThemeRuntime(
+      stargateDeskState,
+      mockCf,
+      stargateDeskTokens
+    );
+    expect(stargateDeskRuntime.isFloat).toBe(true);
+    expect(stargateDeskRuntime.isSweepDesk).toBe(false);
+    expect(stargateDeskRuntime.isStargateDesk).toBe(true);
+
+    const stargateMobState = { ...stargateDeskState, device: "and" };
+    const stargateMobRuntime = computeThemeRuntime(
+      stargateMobState,
+      mockCf,
+      stargateDeskTokens
+    );
+    expect(stargateMobRuntime.nav).toBe("stargate");
+    expect(stargateMobRuntime.isConsole).toBe(false);
+    expect(stargateMobRuntime.isStargateConsole).toBe(true);
+    expect(stargateMobRuntime.headLook).toBe("stargate");
+
+    // PSP XMB is NOT Metro tiles/pivot on mobile
+    const xmbState = {
+      layout: "psp_xmb",
+      palette: "ink",
+      customTheme: null,
+      dense: false,
+      device: "and",
+      screen: "Chat",
+      cond: "normal",
+    };
+    const xmbTokens = computeThemeTokens(xmbState);
+    const xmbRuntime = computeThemeRuntime(xmbState, mockCf, xmbTokens);
+    expect(xmbRuntime.nav).toBe("xmb");
+    expect(xmbRuntime.headLook).toBe("xmb");
 
     // Metro desktop floater is NOT sweep desk
     const metroState = {
@@ -423,9 +472,8 @@ describe("Split Theme Context Architecture", () => {
     );
     expect(tokens.typography.displayFontFamily).toContain(tokens.t.dfont);
     expect(tokens.typography.monoFontFamily).toContain("--ktheme-mono-font");
-    expect(tokens.typography.monoFontFamily).toContain(
-      '"JetBrains Mono", monospace'
-    );
+    expect(tokens.t.mfont).toBe('"JetBrains Mono","IBM Plex Mono",monospace');
+    expect(tokens.typography.monoFontFamily).toContain(tokens.t.mfont);
     expect(tokens.typography.fontSizeSmall).toContain(
       "--ktheme-font-size-small"
     );
@@ -434,6 +482,25 @@ describe("Split Theme Context Architecture", () => {
     expect(tokens.typography.fontSizeH1).toContain("--ktheme-font-size-h1");
     expect(tokens.typography.fontWeightBold).toContain(
       "--ktheme-font-weight-bold"
+    );
+
+    // Custom monospace layouts propagate their layout-specific mfont token
+    const pipboyTokens = computeThemeTokens({
+      ...mockState,
+      layout: "pipboy",
+    });
+    expect(pipboyTokens.t.mfont).toContain("Share Tech Mono");
+    expect(pipboyTokens.typography.monoFontFamily).toBe(
+      `var(--ktheme-mono-font, ${pipboyTokens.t.mfont})`
+    );
+
+    const brutalistTokens = computeThemeTokens({
+      ...mockState,
+      layout: "brutalist",
+    });
+    expect(brutalistTokens.t.mfont).toBe('"Courier New",monospace');
+    expect(brutalistTokens.typography.monoFontFamily).toBe(
+      'var(--ktheme-mono-font, "Courier New",monospace)'
     );
 
     // Display-paired layout keeps distinct body, display, and mono font tokens

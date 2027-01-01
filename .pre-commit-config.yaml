@@ -39,12 +39,12 @@ repos:
       - id: check-jsonschema
         name: check-jsonschema (theme presets)
         files: ^(docs/[^/]+\.json|themes/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json)$
-        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
+        exclude: ^docs/(.*-schema\.v\d+\.json|icon-registry\.v\d+\.json|skin-contracts\.v\d+\.json|declutter-contracts\.v\d+\.json|wearable-component-states\.v\d+\.json|wearable-ergonomics\.v\d+\.json|wear-companion-tokens\.v\d+\.json|screen-catalog(\.schema)?\.json|navigation-taxonomy\.v\d+\.json)$
         types: [json]
         args: ["--schemafile", "schemas/theme.schema.json"]
       - id: check-jsonschema
         name: check-jsonschema (meta-schemas)
-        files: ^docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)$
+        files: ^(docs/(.*-schema\.v\d+\.json|screen-catalog\.schema\.json)|schemas/[^/]+\.json)$
         types: [json]
         args: ["--check-metaschema"]
       - id: check-jsonschema
@@ -58,10 +58,30 @@ repos:
         types: [json]
         args: ["--schemafile", "docs/skin-contracts-schema.v1.json"]
       - id: check-jsonschema
+        name: check-jsonschema (skin contracts v2)
+        files: ^docs/skin-contracts\.v2\.json$
+        types: [json]
+        args: ["--schemafile", "docs/skin-contracts-schema.v2.json"]
+      - id: check-jsonschema
         name: check-jsonschema (declutter contracts)
         files: ^docs/declutter-contracts\.v1\.json$
         types: [json]
         args: ["--schemafile", "docs/declutter-contracts-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (wearable component states)
+        files: ^docs/wearable-component-states\.v1\.json$
+        types: [json]
+        args: ["--schemafile", "docs/wearable-component-states-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (wearable ergonomics)
+        files: ^docs/wearable-ergonomics\.v1\.json$
+        types: [json]
+        args: ["--schemafile", "docs/wearable-ergonomics-schema.v1.json"]
+      - id: check-jsonschema
+        name: check-jsonschema (wear companion tokens)
+        files: ^docs/wear-companion-tokens\.v1\.json$
+        types: [json]
+        args: ["--schemafile", "docs/wear-companion-tokens-schema.v1.json"]
       - id: check-jsonschema
         name: check-jsonschema (screen catalog)
         files: ^docs/screen-catalog\.json$
@@ -76,6 +96,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(docs/[^/]+\.json|ktheme-pr/themes/community/[^/]+\.json|scripts/(sync-community-themes\.mjs|theme-sync-config\.json))$
+      - id: layout-parity-check
+        name: layout-parity-check
+        entry: node tools/validate-layouts.mjs --all
+        language: system
+        pass_filenames: false
+        files: ^docs/(layout-variations\.json|shared/layouts\.js|react/src/theme/layouts\.js)$
       - id: ktheme-style-lint
         name: ktheme-style-lint
         entry: python3 scripts/ktheme-style-lint.py

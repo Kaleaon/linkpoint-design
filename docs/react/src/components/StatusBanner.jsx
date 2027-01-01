@@ -57,6 +57,7 @@ export function StatusBanner({
 
   const isError = severity === "error";
   const role = isError ? "alert" : "status";
+  const ariaLive = isError ? "assertive" : "polite";
   const hasContent = Boolean(title || message || children || actions);
   const isVisible = active !== undefined ? Boolean(active) : hasContent;
   const accentColor = isError
@@ -75,7 +76,8 @@ export function StatusBanner({
     return (
       <div
         id={id}
-        role={role}
+        role={isVisible ? role : undefined}
+        aria-live={ariaLive}
         aria-atomic="true"
         data-status-banner="true"
         data-severity={severity}
@@ -207,7 +209,8 @@ export function StatusBanner({
   return (
     <div
       id={id}
-      role={role}
+      role={isVisible ? role : undefined}
+      aria-live={ariaLive}
       aria-atomic="true"
       data-status-banner="true"
       data-severity={severity}

@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useAppState } from "../useAppState.js";
+import {
+  useAppState,
+  TELEMETRY_PAUSED_STORAGE_KEY,
+  LINKPOINT_PREFS_KEY,
+} from "../useAppState.js";
 import { PRIMARY_LAYOUT_KEYS } from "../../theme/layouts.js";
 
 describe("useAppState hook - Balance Polling & Sync", () => {
@@ -243,5 +247,203 @@ describe("useAppState hook - cycleLayout canonical keys", () => {
       result.current.actions.cycleLayout();
     });
     expect(result.current.state.layout).toBe(PRIMARY_LAYOUT_KEYS[1]);
+  });
+});
+
+describe("useAppState hook - telemetryPaused preference & reduced-motion default", () => {
+  const originalMatchMedia = window.matchMedia;
+
+  const mockReducedMotion = (matches) => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === "(prefers-reduced-motion: reduce)" ? matches : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    mockReducedMotion(false);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    window.matchMedia = originalMatchMedia;
+    vi.restoreAllMocks();
+  });
+
+  it("defaults telemetryPaused to false when reduced motion is off and no override is saved", () => {
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(false);
+    expect(result.current.state.toggles.telemetryPaused).toBe(false);
+  });
+
+  it("defaults telemetryPaused to true when prefers-reduced-motion: reduce matches and no override is saved", () => {
+    mockReducedMotion(true);
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(true);
+    expect(result.current.state.toggles.telemetryPaused).toBe(true);
+  });
+
+  it("honors an explicit saved localStorage override even when prefers-reduced-motion: reduce matches", () => {
+    mockReducedMotion(true);
+    localStorage.setItem(TELEMETRY_PAUSED_STORAGE_KEY, "false");
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(false);
+    expect(result.current.state.toggles.telemetryPaused).toBe(false);
+  });
+
+  it("honors an explicit saved toggle inside LINKPOINT_PREFS_KEY", () => {
+    mockReducedMotion(false);
+    localStorage.setItem(
+      LINKPOINT_PREFS_KEY,
+      JSON.stringify({ toggles: { telemetryPaused: true } })
+    );
+    const { result } = renderHook(() => useAppState());
+    expect(result.current.state.telemetryPaused).toBe(true);
+  });
+
+  it("persists telemetryPaused and announces state changes when toggled", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleTelemetryPaused();
+    });
+
+    expect(result.current.state.telemetryPaused).toBe(true);
+    expect(result.current.state.toggles.telemetryPaused).toBe(true);
+    expect(localStorage.getItem(TELEMETRY_PAUSED_STORAGE_KEY)).toBe("true");
+    expect(result.current.state.announcement).toBe("Live telemetry paused");
+
+    act(() => {
+      result.current.actions.toggleSetting("telemetryPaused");
+    });
+
+    expect(result.current.state.telemetryPaused).toBe(false);
+    expect(result.current.state.toggles.telemetryPaused).toBe(false);
+    expect(localStorage.getItem(TELEMETRY_PAUSED_STORAGE_KEY)).toBe("false");
+    expect(result.current.state.announcement).toBe("Live telemetry resumed");
+  });
+});
+
+describe("useAppState hook - invWearSelected", () => {
+  it("adds 'worn' to selected items while preserving existing tags, resets selection, and shows toast", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Sunset Lamp v3");
+      result.current.actions.toggleInvSelectedItem("Brass Panel 512");
+    });
+
+    expect(result.current.state.invSelectMode).toBe(true);
+    expect(result.current.state.invSelected).toEqual([
+      "Sunset Lamp v3",
+      "Brass Panel 512",
+    ]);
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const sunsetLamp = result.current.state.invItems.find(
+      (item) => item.name === "Sunset Lamp v3"
+    );
+    const brassPanel = result.current.state.invItems.find(
+      (item) => item.name === "Brass Panel 512"
+    );
+    const roofKit = result.current.state.invItems.find(
+      (item) => item.name === "Roof Kit (unpacked)"
+    );
+
+    expect(sunsetLamp.tags).toEqual(["recent", "worn"]);
+    expect(brassPanel.tags).toEqual(["recent", "worn"]);
+    expect(roofKit.tags).toEqual(["recent"]);
+    expect(result.current.state.invSelected).toEqual([]);
+    expect(result.current.state.invSelectMode).toBe(false);
+    expect(result.current.state.toast).toBe("Equipped 2 selected items");
+  });
+
+  it("does not duplicate 'worn' tag on already-worn items", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Urban Jacket");
+      result.current.actions.toggleInvSelectedItem("Work Boots");
+    });
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const jacket = result.current.state.invItems.find(
+      (item) => item.name === "Urban Jacket"
+    );
+    const boots = result.current.state.invItems.find(
+      (item) => item.name === "Work Boots"
+    );
+
+    expect(jacket.tags).toEqual(["worn"]);
+    expect(boots.tags).toEqual(["worn", "recent"]);
+    expect(jacket.tags.filter((t) => t === "worn")).toHaveLength(1);
+    expect(boots.tags.filter((t) => t === "worn")).toHaveLength(1);
+  });
+
+  it("skips system folders and custom folders even if passed to invSelected", () => {
+    const { result } = renderHook(() => useAppState());
+
+    act(() => {
+      result.current.actions.invCreateFolder("My Outfits", "Inventory");
+    });
+
+    act(() => {
+      result.current.actions.toggleInvSelectedItem("Objects");
+      result.current.actions.toggleInvSelectedItem("My Outfits");
+      result.current.actions.toggleInvSelectedItem("Sunset Lamp v3");
+    });
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const objectsFolder = result.current.state.invItems.find(
+      (item) => item.name === "Objects"
+    );
+    const customFolder = result.current.state.invItems.find(
+      (item) => item.name === "My Outfits"
+    );
+    const sunsetLamp = result.current.state.invItems.find(
+      (item) => item.name === "Sunset Lamp v3"
+    );
+
+    expect(objectsFolder.tags).toEqual([]);
+    expect(customFolder.tags).toEqual([]);
+    expect(sunsetLamp.tags).toContain("worn");
+  });
+
+  it("treats empty selection as a no-op", () => {
+    const { result } = renderHook(() => useAppState());
+    const initialTags = result.current.state.invItems.map((item) => ({
+      name: item.name,
+      tags: [...item.tags],
+    }));
+
+    act(() => {
+      result.current.actions.invWearSelected();
+    });
+
+    const afterTags = result.current.state.invItems.map((item) => ({
+      name: item.name,
+      tags: [...item.tags],
+    }));
+
+    expect(afterTags).toEqual(initialTags);
+    expect(result.current.state.invSelected).toEqual([]);
+    expect(result.current.state.invSelectMode).toBe(false);
+    expect(result.current.state.toast || "").not.toContain("Equipped");
   });
 });

@@ -10,6 +10,42 @@ import {
 
 export { TYPOGRAPHY_SCALES };
 
+function parseRadiusPx(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.max(0, value);
+  }
+  if (typeof value !== "string") return 0;
+  const trimmed = value.trim();
+  const singleMatch = trimmed.match(/^(\d+(?:\.\d+)?)px$/i);
+  if (singleMatch) return Math.max(0, parseFloat(singleMatch[1]));
+  const parts = trimmed.match(/(\d+(?:\.\d+)?)px/gi);
+  if (parts && parts.length > 0) {
+    return Math.max(...parts.map((part) => parseFloat(part)));
+  }
+  return 0;
+}
+
+/**
+ * Derives bounded semantic radius tokens from layout geometry tokens (rs, rp, navr).
+ * Guarantees 0px across all derived tokens when rs is 0px and clamps pill values (e.g. 999px)
+ * cleanly for rectangular controls, compact badges, micro indicators, and switch controls.
+ */
+export function deriveRadiusTokens(rs, rp, navr) {
+  const rsPx = parseRadiusPx(rs);
+  const rpPx = parseRadiusPx(rp);
+  const clampPx = (basePx, maxPx) => `${Math.min(basePx, maxPx)}px`;
+
+  return {
+    rControl: clampPx(rsPx, 8),
+    rBadge: clampPx(rsPx, 9),
+    rIndicator: clampPx(rsPx, 4),
+    rSwitchTrack: clampPx(rsPx, 12),
+    rSwitchThumb: clampPx(rsPx, 9),
+    rPanel: `${Math.min(rpPx, 24)}px`,
+    rNav: navr || rs || "0px",
+  };
+}
+
 // Helper to audit contrast between two theme token colors
 function auditPair(label, tokenA, tokenB, colorA, colorB, threshold = 4.5) {
   const rawRatio = ratio(colorA, colorB);
@@ -101,13 +137,15 @@ export function computeThemeTokens(state) {
     ...(L.elevation || {}),
     ...(P.elevation || {}),
   };
+  const derivedRadii = deriveRadiusTokens(L.s?.rs, L.s?.rp, L.s?.navr);
   const t = {
     name: L.name + " / " + P.name,
     nav: L.nav,
     font: L.font,
     dfont: L.dfont,
+    mfont: L.mfont,
     note: L.note + "   Colour pack: " + P.note + ".",
-    v: { ...spatialTokens, ...P.c, ...L.s, z, elevation },
+    v: { ...spatialTokens, ...P.c, ...L.s, ...derivedRadii, z, elevation },
   };
   const typography = buildTypographyTokens(
     t.font || '"JetBrains Mono", monospace',
@@ -373,14 +411,38 @@ export function computeThemeTokens(state) {
  * Creates an inline style object utilizing CSS custom properties for typography
  * with fallback values for non-browser environments.
  */
-export function createTypographyStyle({
-  family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
-  size,
-  weight,
-  lineHeight = "1",
-  letterSpacing,
-  fallbackFamily = '"JetBrains Mono", monospace',
-} = {}) {
+export function createTypographyStyle(options = {}) {
+  const isInvalidArgs =
+    arguments.length > 1 ||
+    options === null ||
+    typeof options !== "object" ||
+    Array.isArray(options);
+
+  if (isInvalidArgs) {
+    const isDevOrTest =
+      (typeof process !== "undefined" &&
+        process.env &&
+        (process.env.NODE_ENV === "test" ||
+          process.env.NODE_ENV === "development" ||
+          Boolean(process.env.VITEST))) ||
+      (typeof import.meta !== "undefined" &&
+        import.meta.env &&
+        (Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test"));
+    if (isDevOrTest) {
+      throw new TypeError(
+        "createTypographyStyle() expects a single options object ({ family, size, weight, lineHeight, letterSpacing, fallbackFamily }), not positional or non-object arguments."
+      );
+    }
+  }
+
+  const {
+    family = 'var(--ktheme-font-family, "JetBrains Mono", monospace)',
+    size,
+    weight,
+    lineHeight = "1",
+    letterSpacing,
+    fallbackFamily = '"JetBrains Mono", monospace',
+  } = isInvalidArgs ? {} : options;
   const resolvedFamily =
     family || `var(--ktheme-font-family, ${fallbackFamily})`;
   const style = {};
@@ -402,28 +464,36 @@ export function computeThemeRuntime(state, cf, tokens) {
   const tNav = tokens ? tokens.t.nav : L.nav;
   const isKeypad = Boolean(d.keypad);
 
+  const isStargate = L.id === "stargate";
+  const isXmb = L.id === "psp_xmb";
+
   let nav;
   if (d.desk) nav = "floaters";
   else if (isKeypad) nav = "tabs";
-  else if (tNav === "SWEEP") nav = "sweep";
+  else if (tNav === "SWEEP") nav = isStargate ? "stargate" : "sweep";
   else if (d.split) nav = "rail";
   else
     nav =
       tNav === "TILES"
-        ? "tiles"
+        ? isXmb
+          ? "xmb"
+          : "tiles"
         : tNav === "RAIL" && d.w > 700
           ? "rail"
           : "tabs";
 
   const C = cf();
   const isConsole = nav === "sweep";
+  const isStargateConsole = nav === "stargate";
   const consoleScene =
     isConsole && state.screen === "3D View" && state.cond === "normal";
   const isFloat = nav === "floaters";
+  const isStargateDesk = isFloat && isStargate;
   const isSweepDesk =
     isFloat &&
+    !isStargate &&
     (state.layout === "sweep" || state.layout === "lcars" || tNav === "SWEEP");
-  const bleed = isConsole || isFloat;
+  const bleed = isConsole || isStargateConsole || isFloat;
 
   const scr = state.screen;
   const sel = (n) => scr === n;
@@ -439,9 +509,8 @@ export function computeThemeRuntime(state, cf, tokens) {
   const norm = !stateBlockActive;
   const bare = ["3D View", "Login", "Search"].includes(scr);
   const immersive = scr === "3D View" && norm;
-  // Metro exception: the pivot header IS how you tab through screens, so
-  // 3D View keeps its top bar in pivot layouts instead of going bare —
-  // without it there was no pivot title and no tab-through from 3D.
+  // Metro & PSP XMB exception: the top pivot/cross-axis header IS how you tab
+  // through screens, so 3D View keeps its top bar instead of going bare.
   const layoutHead = tokens ? tokens.LK.head : L.look?.head;
   const keepPivotBar = scr === "3D View" && norm && layoutHead === "pivot";
   const headLook =
@@ -449,7 +518,11 @@ export function computeThemeRuntime(state, cf, tokens) {
       ? "none"
       : nav === "sweep"
         ? "sweep"
-        : layoutHead;
+        : nav === "stargate"
+          ? "stargate"
+          : isXmb && layoutHead === "pivot"
+            ? "xmb"
+            : layoutHead;
 
   return {
     d,
@@ -461,9 +534,12 @@ export function computeThemeRuntime(state, cf, tokens) {
     bare,
     immersive,
     headLook,
+    isStargate,
     isSweepDesk,
+    isStargateDesk,
     C,
     isConsole,
+    isStargateConsole,
     consoleScene,
     isFloat,
     bleed,

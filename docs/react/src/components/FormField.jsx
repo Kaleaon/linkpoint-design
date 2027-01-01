@@ -1,6 +1,7 @@
 import React, { createContext, useId, useState } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { warnInvalidAutoComplete } from "./autocompleteValidation.js";
 
 export const FormFieldContext = createContext(null);
 
@@ -13,12 +14,15 @@ export function FormField({
   helperText,
   error,
   required = false,
+  autoComplete,
   children,
   style,
   className = "",
   labelStyle,
   ...props
 }) {
+  warnInvalidAutoComplete("FormField", autoComplete);
+
   let V = {};
   let t = {};
   try {
@@ -71,6 +75,7 @@ export function FormField({
     ariaDescribedBy,
     ariaInvalid: Boolean(error),
     ariaErrorMessage: errorId || undefined,
+    autoComplete,
   };
 
   // Only a labellable child takes the field id: a wrapper <div> would
@@ -82,9 +87,10 @@ export function FormField({
   const LABELLABLE_TAGS = ["input", "select", "textarea"];
   const renderedChildren = React.Children.map(children, (child) => {
     if (!React.isValidElement(child)) return child;
-    const isLabellable =
-      typeof child.type !== "string" || LABELLABLE_TAGS.includes(child.type);
-    return React.cloneElement(child, {
+    const isNativeLabellable =
+      typeof child.type === "string" && LABELLABLE_TAGS.includes(child.type);
+    const isLabellable = typeof child.type !== "string" || isNativeLabellable;
+    const clonedProps = {
       id: isLabellable ? child.props.id || inputId : child.props.id,
       "aria-describedby": mergeIds(
         ariaDescribedBy,
@@ -98,7 +104,14 @@ export function FormField({
             : undefined,
       "aria-errormessage":
         child.props["aria-errormessage"] || (error ? errorId : undefined),
-    });
+    };
+    if (isNativeLabellable && autoComplete !== undefined) {
+      clonedProps.autoComplete =
+        child.props.autoComplete !== undefined
+          ? child.props.autoComplete
+          : autoComplete;
+    }
+    return React.cloneElement(child, clonedProps);
   });
 
   return (

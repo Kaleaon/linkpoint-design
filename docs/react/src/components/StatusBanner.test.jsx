@@ -4,7 +4,7 @@ import "@testing-library/jest-dom";
 import StatusBanner from "./StatusBanner.jsx";
 
 describe("StatusBanner Component", () => {
-  it("keeps a pre-mounted empty role='alert' container for error severity and announces on transition", () => {
+  it("keeps a pre-mounted empty live-region container for error severity and announces as role='alert' on transition", () => {
     const { rerender } = render(
       <StatusBanner
         id="login-error-banner"
@@ -14,9 +14,11 @@ describe("StatusBanner Component", () => {
       />
     );
 
-    const banner = screen.getByRole("alert");
-    expect(banner.id).toBe("login-error-banner");
+    const banner = document.getElementById("login-error-banner");
+    expect(banner).not.toBeNull();
+    expect(banner.getAttribute("aria-live")).toBe("assertive");
     expect(banner.getAttribute("aria-atomic")).toBe("true");
+    expect(banner.getAttribute("role")).toBeNull();
     expect(banner.textContent).toBe("");
 
     rerender(
@@ -28,6 +30,7 @@ describe("StatusBanner Component", () => {
       />
     );
 
+    expect(banner.getAttribute("role")).toBe("alert");
     expect(banner.textContent).toContain(
       "Error: Unable to reach login.agni.lindenlab.com"
     );
@@ -63,7 +66,10 @@ describe("StatusBanner Component", () => {
       />
     );
 
-    const alertEl = screen.getByRole("alert");
+    const alertEl = document.getElementById("timeout-panel");
+    expect(alertEl).not.toBeNull();
+    expect(alertEl.getAttribute("aria-live")).toBe("assertive");
+    expect(alertEl.getAttribute("role")).toBeNull();
     expect(alertEl.textContent).toBe("");
 
     rerender(
@@ -78,6 +84,8 @@ describe("StatusBanner Component", () => {
         actions={<button type="button">RETRY</button>}
       />
     );
+
+    expect(alertEl.getAttribute("role")).toBe("alert");
 
     expect(alertEl.textContent).toContain("SEARCH QUERY TIMEOUT");
     expect(alertEl.textContent).toContain(
