@@ -160,7 +160,7 @@ function FloaterWindow({
       : isWinamp
         ? {
             border: "1px solid currentColor",
-            borderRadius: "2px",
+            borderRadius: V.rControl || V.rs || "0px",
             boxShadow:
               "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.60)",
             opacity: 0.92,
