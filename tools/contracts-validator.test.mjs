@@ -114,6 +114,8 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.motion.counts.profiles, 3);
     assert.equal(result.motion.counts.reducedMotionRules, 4);
     assert.equal(result.declutter.counts.eepEditorGroups, 6);
+    assert.equal(result.skinsV2.counts.bannerTones, 5);
+    assert.equal(result.skinsV2.counts.bevelSurfaces, 5);
     assert.equal(result.guardrails.counts.ruleCategories, 7);
     assert.equal(result.guardrails.counts.appleDirectionalSymbols, 5);
     assert.equal(result.guardrails.counts.appleRequiredLocales, 11);
@@ -403,6 +405,35 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
           "; "
         )}`
       );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("validates skin-contracts.v2.json and catches missing banner tones, bevel surfaces, or contrast floors", () => {
+    const live = validateSkinContractsV2(REPO_ROOT);
+    assert.equal(
+      live.valid,
+      true,
+      `Unexpected v2 errors:\n${live.errors.join("\n")}`
+    );
+
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const v2Path = path.join(tmpRoot, "docs", "skin-contracts.v2.json");
+      const v2 = JSON.parse(fs.readFileSync(v2Path, "utf8"));
+      delete v2.inlineStatusBanner.tones.ERROR;
+      v2.themeContrastPolicies.macAqua.highContrastTextFloor = 4.5;
+      v2.controlSemantics.themedTextFieldErrorPolicy.errorIsColorOnly = true;
+      v2.adaptiveLayouts.adaptiveSplitCockpit.wideLayoutMinWidth = 600;
+      fs.writeFileSync(v2Path, JSON.stringify(v2, null, 2));
+
+      const result = validateSkinContractsV2(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(result.errors.some((e) => e.includes('tone "ERROR"')));
+      assert.ok(result.errors.some((e) => e.includes("highContrastTextFloor")));
+      assert.ok(result.errors.some((e) => e.includes("errorIsColorOnly")));
+      assert.ok(result.errors.some((e) => e.includes("wideLayoutMinWidth")));
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
