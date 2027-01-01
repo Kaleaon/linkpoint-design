@@ -320,12 +320,27 @@ describe("Shared primitives radius layout matrix", () => {
       );
       const track = getByRole("switch");
       const thumb = track.firstElementChild;
-      expect(track.style.borderRadius, `${layoutId} switch track`).toBe(
-        expected.rSwitchTrack
-      );
-      expect(thumb.style.borderRadius, `${layoutId} switch thumb`).toBe(
-        expected.rSwitchThumb
-      );
+      if (layoutId === "stargate") {
+        expect(track.style.borderRadius, `${layoutId} switch track`).toBe(
+          "0px"
+        );
+        expect(track.style.clipPath, `${layoutId} switch track clipPath`).toContain(
+          "polygon("
+        );
+        expect(thumb.style.borderRadius, `${layoutId} switch thumb`).toBe(
+          "0px"
+        );
+        expect(thumb.style.clipPath, `${layoutId} switch thumb clipPath`).toContain(
+          "polygon("
+        );
+      } else {
+        expect(track.style.borderRadius, `${layoutId} switch track`).toBe(
+          expected.rSwitchTrack
+        );
+        expect(thumb.style.borderRadius, `${layoutId} switch thumb`).toBe(
+          expected.rSwitchThumb
+        );
+      }
       unmount();
     }
 

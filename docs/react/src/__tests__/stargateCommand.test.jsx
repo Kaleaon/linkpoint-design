@@ -5,11 +5,27 @@ import { AppContext } from "../context/AppContext.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
 import StargateChevronStrip from "../components/StargateChevronStrip.jsx";
+import Login from "../screens/Login.jsx";
+import RadarScope from "../components/RadarScope.jsx";
+import FormSwitch from "../components/FormSwitch.jsx";
+import SystemDialog from "../components/SystemDialog.jsx";
+import Toast from "../components/Toast.jsx";
+import { ShellContext } from "../context/ShellContext.jsx";
 import {
   computeThemeTokens,
   computeThemeRuntime,
 } from "../theme/computeTheme.js";
-import { floaterWindowChromeStyle } from "../theme/look.js";
+import {
+  floaterWindowChromeStyle,
+  STARGATE_CHAMFER_CLIPS,
+  isStargateChrome,
+  stargateChamferStyle,
+  stargateSwitchStyle,
+  stargateDialogStyle,
+  stargateToastStyle,
+  stargateTaskbarControlStyle,
+} from "../theme/look.js";
+import * as sharedLook from "../../../shared/look.js";
 import { ratio } from "../theme/color.js";
 import { NAV_ALL } from "../data/content.js";
 import { DEVICES, CBTN } from "../theme/constants.js";
@@ -450,5 +466,374 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         expect(ratio(standbyFg, V.surf2)).toBeGreaterThanOrEqual(4.5);
       }
     );
+  });
+
+  describe("Centralized Stargate chamfer helpers & six preview surfaces", () => {
+    function renderWithProviders(ui, stateOverrides = {}, actionOverrides = {}) {
+      const state = buildTestState({
+        loginMode: "grid",
+        loginGrid: "sl",
+        loginAvatarName: "Ruth Resident",
+        loginPassword: "secret",
+        storedAccounts: [],
+        rMode: "AV",
+        rOpen: null,
+        rMenu: null,
+        dialog: null,
+        toast: "",
+        ...stateOverrides,
+      });
+      const actions = buildTestActions({
+        radarBlipPick: vi.fn(),
+        setLoginMode: vi.fn(),
+        setLoginGrid: vi.fn(),
+        setLoginAvatarName: vi.fn(),
+        setLoginPassword: vi.fn(),
+        connectLogin: vi.fn(),
+        openAddGrid: vi.fn(),
+        ...actionOverrides,
+      });
+      const tokens = computeThemeTokens(state);
+      const d = DEVICES[state.device] || DEVICES.and;
+      const runtime = computeThemeRuntime(
+        state,
+        () => ({ ...STUB_CF(), wide: d.w >= 700 }),
+        tokens
+      );
+      const themeValue = { ...tokens, ...runtime };
+      const shellValue = {
+        openThemeStudio: vi.fn(),
+        closeThemeStudio: vi.fn(),
+        themeStudioOpen: false,
+      };
+      const result = render(
+        <AppContext.Provider value={{ state, actions }}>
+          <ShellContext.Provider value={shellValue}>
+            <ThemeContext.Provider value={themeValue}>
+              {ui}
+            </ThemeContext.Provider>
+          </ShellContext.Provider>
+        </AppContext.Provider>
+      );
+      return { ...result, state, actions, tokens, runtime };
+    }
+
+    it("exports shared Stargate chrome helpers from docs/shared/look.js with 1:1 re-export parity", () => {
+      expect(STARGATE_CHAMFER_CLIPS).toBe(sharedLook.STARGATE_CHAMFER_CLIPS);
+      expect(isStargateChrome).toBe(sharedLook.isStargateChrome);
+      expect(stargateChamferStyle).toBe(sharedLook.stargateChamferStyle);
+      expect(stargateSwitchStyle).toBe(sharedLook.stargateSwitchStyle);
+      expect(stargateDialogStyle).toBe(sharedLook.stargateDialogStyle);
+      expect(stargateToastStyle).toBe(sharedLook.stargateToastStyle);
+      expect(stargateTaskbarControlStyle).toBe(
+        sharedLook.stargateTaskbarControlStyle
+      );
+
+      const sgTokens = computeThemeTokens(
+        buildTestState({ layout: "stargate" })
+      );
+      const termTokens = computeThemeTokens(
+        buildTestState({ layout: "terminal", palette: "emerald" })
+      );
+
+      expect(isStargateChrome("stargate", sgTokens.LK, sgTokens.V)).toBe(true);
+      expect(isStargateChrome("terminal", termTokens.LK, termTokens.V)).toBe(
+        false
+      );
+
+      const chamfer = stargateChamferStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+        variant: "frame",
+      });
+      expect(chamfer.borderRadius).toBe("0px");
+      expect(chamfer.clipPath).toContain("polygon(");
+      expect(
+        stargateChamferStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+
+      const sw = stargateSwitchStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+        isOn: true,
+      });
+      expect(sw.active).toBe(true);
+      expect(sw.track.borderRadius).toBe("0px");
+      expect(sw.track.clipPath).toContain("polygon(");
+      expect(sw.thumb.borderRadius).toBe("0px");
+      expect(sw.thumb.clipPath).toContain("polygon(");
+      expect(
+        stargateSwitchStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        }).active
+      ).toBe(false);
+
+      const dlg = stargateDialogStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(dlg.active).toBe(true);
+      expect(dlg.sheet.borderRadius).toBe("0px");
+      expect(dlg.sheet.clipPath).toContain("polygon(");
+      expect(dlg.button.borderRadius).toBe("0px");
+      expect(dlg.button.clipPath).toContain("polygon(");
+
+      const toast = stargateToastStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(toast.borderRadius).toBe("0px");
+      expect(toast.clipPath).toContain("polygon(");
+      expect(
+        stargateToastStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+
+      const taskbar = stargateTaskbarControlStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(taskbar.borderRadius).toBe("0px");
+      expect(taskbar.clipPath).toContain("polygon(");
+      expect(
+        stargateTaskbarControlStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+    });
+
+    it("renders StargateChevronStrip in Login.jsx when Stargate mode is active and omits striped banner", () => {
+      const { container, unmount } = renderWithProviders(<Login />, {
+        layout: "stargate",
+        screen: "Login",
+      });
+
+      const header = screen.getByTestId("login-header-chrome");
+      expect(header).toHaveAttribute(
+        "data-login-header-style",
+        "STARGATE_CHEVRONS"
+      );
+      expect(header.style.borderRadius).toBe("0px");
+      expect(header.style.clipPath).toContain("polygon(");
+
+      const strip = screen.getByTestId("stargate-chevron-strip");
+      expect(strip.querySelectorAll("[data-chevron-index]")).toHaveLength(7);
+
+      // No diagonal repeating-linear-gradient striped banner
+      const html = container.innerHTML;
+      expect(html).not.toContain("repeating-linear-gradient(-45deg");
+      unmount();
+
+      // Non-Stargate layout does not render StargateChevronStrip
+      renderWithProviders(<Login />, {
+        layout: "terminal",
+        palette: "emerald",
+        screen: "Login",
+      });
+      expect(
+        screen.queryByTestId("stargate-chevron-strip")
+      ).not.toBeInTheDocument();
+    });
+
+    it("renders 7 perimeter chevrons, crosshair reticle, and angular legend in RadarScope.jsx while keeping blips interactive", () => {
+      const radarBlipPick = vi.fn();
+      const { container, unmount } = renderWithProviders(
+        <RadarScope />,
+        { layout: "stargate", screen: "Radar" },
+        { radarBlipPick }
+      );
+
+      const reticle = screen.getByTestId("radar-stargate-reticle");
+      expect(
+        reticle.querySelector('[data-reticle-axis="horizontal"]')
+      ).toBeInTheDocument();
+      expect(
+        reticle.querySelector('[data-reticle-axis="vertical"]')
+      ).toBeInTheDocument();
+
+      const chevrons = screen.getByTestId("radar-stargate-chevrons");
+      const markers = chevrons.querySelectorAll("[data-radar-chevron]");
+      expect(markers).toHaveLength(7);
+      for (const m of markers) {
+        expect(m.style.borderRadius).toBe("0px");
+        expect(m.style.clipPath).toContain("polygon(");
+      }
+
+      const legendIndicators = container.querySelectorAll(
+        '[data-radar-legend-indicator="stargate"]'
+      );
+      expect(legendIndicators).toHaveLength(3);
+      for (const ind of legendIndicators) {
+        expect(ind.style.borderRadius).toBe("0px");
+        expect(ind.style.clipPath).toContain("polygon(");
+      }
+
+      // Blip click handler remains intact
+      const blips = container.querySelectorAll('[aria-label^="Radar blip "]');
+      expect(blips.length).toBeGreaterThan(0);
+      fireEvent.click(blips[0]);
+      expect(radarBlipPick).toHaveBeenCalledTimes(1);
+      unmount();
+
+      // Non-Stargate layout omits Stargate overlay and keeps circular legend indicators
+      const nonSg = renderWithProviders(<RadarScope />, {
+        layout: "terminal",
+        palette: "emerald",
+        screen: "Radar",
+      });
+      expect(
+        screen.queryByTestId("radar-stargate-reticle")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("radar-stargate-chevrons")
+      ).not.toBeInTheDocument();
+      const stdIndicators = nonSg.container.querySelectorAll(
+        '[data-radar-legend-indicator="standard"]'
+      );
+      expect(stdIndicators).toHaveLength(3);
+      for (const ind of stdIndicators) {
+        expect(ind.style.borderRadius).toBe("50%");
+      }
+    });
+
+    it("applies chamfered track and thumb geometry to FormSwitch.jsx in Stargate mode while preserving ARIA and keyboard semantics", () => {
+      const onChange = vi.fn();
+      const { unmount } = renderWithProviders(
+        <FormSwitch
+          checked={false}
+          onChange={onChange}
+          aria-label="Iris shield"
+        />,
+        { layout: "stargate" }
+      );
+
+      const sw = screen.getByRole("switch", { name: "Iris shield" });
+      expect(sw).toHaveAttribute("aria-checked", "false");
+      expect(sw.style.borderRadius).toBe("0px");
+      expect(sw.style.clipPath).toContain("polygon(");
+
+      const thumb = sw.querySelector('[data-switch-thumb="true"]');
+      expect(thumb.style.borderRadius).toBe("0px");
+      expect(thumb.style.clipPath).toContain("polygon(");
+
+      fireEvent.keyDown(sw, { key: " " });
+      expect(onChange).toHaveBeenCalledWith(true);
+      unmount();
+
+      // Non-Stargate keeps rounded radius without chamfer clipPath
+      renderWithProviders(
+        <FormSwitch checked={true} onChange={vi.fn()} aria-label="Sound" />,
+        { layout: "polished", palette: "emerald" }
+      );
+      const nonSgSw = screen.getByRole("switch", { name: "Sound" });
+      expect(nonSgSw.style.clipPath).toBe("");
+      expect(nonSgSw.style.borderRadius).not.toBe("0px");
+    });
+
+    it("applies Stargate chamfered sheet, metadata, input, and button styles in SystemDialog.jsx", () => {
+      const { unmount } = renderWithProviders(<SystemDialog />, {
+        layout: "stargate",
+        dialog: "Pay L$",
+      });
+
+      const sheet = screen.getByTestId("system-dialog-sheet");
+      expect(sheet.style.borderRadius).toBe("0px");
+      expect(sheet.style.clipPath).toContain("polygon(");
+
+      const meta = screen.getByTestId("system-dialog-meta");
+      expect(meta.style.borderRadius).toBe("0px");
+      expect(meta.style.clipPath).toContain("polygon(");
+
+      const otherBtn = screen.getByRole("button", { name: /OTHER AMOUNT/i });
+      expect(otherBtn.style.borderRadius).toBe("0px");
+      expect(otherBtn.style.clipPath).toContain("polygon(");
+
+      // Open custom payment input and verify chamfered input & submit button
+      fireEvent.click(otherBtn);
+      const customSection = screen.getByTestId("custom-payment-section");
+      expect(customSection.style.borderRadius).toBe("0px");
+      expect(customSection.style.clipPath).toContain("polygon(");
+
+      const input = screen.getByPlaceholderText("Enter L$ amount");
+      expect(input.style.borderRadius).toBe("0px");
+      expect(input.style.clipPath).toContain("polygon(");
+
+      const submitBtn = screen.getByTestId("custom-payment-submit");
+      expect(submitBtn.style.borderRadius).toBe("0px");
+      expect(submitBtn.style.clipPath).toContain("polygon(");
+      unmount();
+
+      // Non-Stargate layout preserves rounded sheet without chamfer clipPath
+      renderWithProviders(<SystemDialog />, {
+        layout: "polished",
+        palette: "emerald",
+        dialog: "Pay L$",
+      });
+      const nonSgSheet = screen.getByTestId("system-dialog-sheet");
+      expect(nonSgSheet.style.clipPath).toBe("");
+      expect(nonSgSheet.style.borderRadius).not.toBe("0px");
+    });
+
+    it("applies Stargate chamfered chrome to Toast.jsx in Stargate mode", () => {
+      const { unmount } = renderWithProviders(<Toast />, {
+        layout: "stargate",
+        toast: "Chevron 7 locked",
+      });
+
+      const toast = screen.getByRole("status");
+      expect(toast).toHaveTextContent("Chevron 7 locked");
+      expect(toast.style.borderRadius).toBe("0px");
+      expect(toast.style.clipPath).toContain("polygon(");
+      unmount();
+
+      renderWithProviders(<Toast />, {
+        layout: "polished",
+        palette: "emerald",
+        toast: "Saved",
+      });
+      const nonSgToast = screen.getByRole("status");
+      expect(nonSgToast.style.clipPath).toBe("");
+      expect(nonSgToast.style.borderRadius).not.toBe("0px");
+    });
+
+    it("applies shared Stargate chamfer styles to FloatersDesktop footer quick-chat, SAY, floater tabs, CAM HUD, and dock buttons", () => {
+      const { container } = renderDeviceFrame({
+        layout: "stargate",
+        device: "desk",
+        screen: "Chat",
+      });
+
+      const footer = screen.getByLabelText("Desktop Taskbar");
+      const quickChatInput = screen.getByLabelText("Nearby chat message");
+      expect(quickChatInput.style.borderRadius).toBe("0px");
+      expect(quickChatInput.style.clipPath).toContain("polygon(");
+
+      const sayBtn = screen.getByRole("button", { name: "SAY" });
+      expect(sayBtn.style.borderRadius).toBe("0px");
+      expect(sayBtn.style.clipPath).toContain("polygon(");
+
+      const chatTab = container.querySelector("#taskbar-btn-Chat");
+      expect(chatTab.style.borderRadius).toBe("0px");
+      expect(chatTab.style.clipPath).toContain("polygon(");
+
+      const camHudBtn = screen.getByRole("button", { name: /CAM HUD/i });
+      expect(camHudBtn.style.borderRadius).toBe("0px");
+      expect(camHudBtn.style.clipPath).toContain("polygon(");
+
+      const firstDockKey = Object.keys(CBTN)[0];
+      const dockBtn = footer.querySelector(
+        `button[aria-label="${CBTN[firstDockKey].label}"]`
+      );
+      expect(dockBtn).toBeTruthy();
+      expect(dockBtn.style.borderRadius).toBe("0px");
+      expect(dockBtn.style.clipPath).toContain("polygon(");
+    });
   });
 });
