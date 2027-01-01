@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
+import { useState } from "react";
 import WorldActionSheet, { MAX_PRIMARY_ACTIONS } from "./WorldActionSheet.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
 import { FocusStackProvider } from "../context/FocusStackContext.jsx";
@@ -158,6 +159,89 @@ describe("WorldActionSheet progressive disclosure", () => {
     expect(touchBtn.disabled).toBe(true);
     fireEvent.click(touchBtn);
     expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it("mounts in #modal-root via AccessibleDialogPortal with single role='dialog', traps focus, and layers Escape for destructive alertdialog", () => {
+    function ActionSheetHarness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <FocusStackProvider>
+          <ThemeContext.Provider value={mockTheme}>
+            <div id="app-root">
+              <button
+                type="button"
+                data-testid="open-action-sheet"
+                onClick={() => setOpen(true)}
+              >
+                Open Sheet
+              </button>
+            </div>
+            <div id="modal-root" />
+            {open ? (
+              <WorldActionSheet
+                target={{ name: "Sunset Lamp v3", type: "object" }}
+                onClose={() => setOpen(false)}
+              />
+            ) : null}
+          </ThemeContext.Provider>
+        </FocusStackProvider>
+      );
+    }
+
+    render(<ActionSheetHarness />);
+
+    const trigger = screen.getByTestId("open-action-sheet");
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const modalRoot = document.getElementById("modal-root");
+    const appRoot = document.getElementById("app-root");
+    const dialogs = within(modalRoot).getAllByRole("dialog");
+    expect(dialogs).toHaveLength(1);
+    expect(dialogs[0].getAttribute("aria-modal")).toBe("true");
+    expect(dialogs[0].getAttribute("aria-label")).toBe(
+      "Actions for Sunset Lamp v3"
+    );
+    expect(
+      screen.getByTestId("world-action-sheet-backdrop").style.position
+    ).toBe("fixed");
+    expect(appRoot.hasAttribute("inert")).toBe(true);
+    expect(appRoot.getAttribute("aria-hidden")).toBe("true");
+    expect(modalRoot.querySelectorAll('[data-sentinel="start"]')).toHaveLength(
+      1
+    );
+
+    // Open destructive confirmation nested alertdialog
+    fireEvent.click(
+      screen.getByTestId("action-accordion-toggle-danger_moderation")
+    );
+    const deleteBtn = screen.getByTestId("action-delete");
+    deleteBtn.focus();
+    fireEvent.click(deleteBtn);
+
+    const alertDialog = within(modalRoot).getByRole("alertdialog", {
+      name: "Confirm Delete",
+    });
+    expect(alertDialog.getAttribute("aria-modal")).toBe("true");
+    expect(
+      screen.getByTestId("world-action-destructive-backdrop").style.position
+    ).toBe("fixed");
+
+    // First Escape closes only the alertdialog and restores focus to Delete button
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByTestId("world-action-sheet")).toBeTruthy();
+    expect(document.activeElement).toBe(deleteBtn);
+
+    // Second Escape closes the action sheet and restores focus to original trigger
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(screen.queryByTestId("world-action-sheet")).toBeNull();
+    expect(appRoot.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("portals at V.z.modal (500) and dismisses destructive alertdialog before parent sheet on Escape", () => {

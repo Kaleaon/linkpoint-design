@@ -146,6 +146,18 @@ export function getDefaultWorldHudTopEssentials(isTabletViewport = false) {
 }
 
 /**
+ * Default expanded state for an EEP Environment Editor parameter group.
+ */
+export function isEepSectionDefaultExpanded(groupId) {
+  const cfg = DECLUTTER_CONTRACTS.eepEditor;
+  if (!cfg) return false;
+  if ((cfg.nonCollapsibleGroups || []).includes(groupId)) return true;
+  if ((cfg.defaultCollapsedGroups || []).includes(groupId)) return false;
+  if ((cfg.defaultExpandedGroups || []).includes(groupId)) return true;
+  return false;
+}
+
+/**
  * Default expanded state for a Parcel or Estate admin accordion section.
  * Primary summary sections stay expanded; secondary and danger sections start collapsed.
  */
