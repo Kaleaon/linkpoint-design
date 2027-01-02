@@ -47,6 +47,7 @@ export const BUNDLE_AFFECTING_PATTERNS = Object.freeze([
   /^scripts\/android-overrides\.mjs$/,
   /^tools\/contracts-validator\.mjs$/,
   /^tools\/v2-schema-validator\.mjs$/,
+  /^tools\/wear-companion-validator\.mjs$/,
 ]);
 
 export function parseStableSemver(tag) {
