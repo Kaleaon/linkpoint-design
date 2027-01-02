@@ -33,6 +33,8 @@ import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import FloaterWindow from "./FloaterWindow.jsx";
 import ScreenBody from "./ScreenBody.jsx";
 import {
+  resolveChromeProfile,
+  resolveTactileBevelStyle,
   stargateChamferStyle,
   stargateTaskbarControlStyle,
 } from "../theme/look.js";
@@ -400,6 +402,8 @@ const FloaterLayer = memo(function FloaterLayer({
   isSweepDesk,
   isStargateDesk,
   layoutId,
+  highContrast = false,
+  disabled = false,
   V,
   t,
   LK,
@@ -429,6 +433,8 @@ const FloaterLayer = memo(function FloaterLayer({
         isSweepDesk={isSweepDesk}
         isStargateDesk={isStargateDesk}
         layoutId={layoutId}
+        highContrast={highContrast}
+        disabled={disabled}
         V={V}
         t={t}
         LK={LK}
@@ -445,11 +451,18 @@ const FloaterLayer = memo(function FloaterLayer({
 // floater's real interactive screen content is overlaid on top of its
 // window chrome via `shellStyle`; every other open floater just shows a
 // read-only preview list built from the same data (`FBODY` in the source).
-export default function FloatersDesktop() {
+export default function FloatersDesktop({
+  highContrast = false,
+  disabled = false,
+} = {}) {
   const { state } = useAppStateContext();
   const actions = useAppActions();
   const { V, t, LK, ink, isSweepDesk, isStargateDesk } = useTheme();
   const isTitlebarChrome = LK?.head === "titlebar";
+  const isSkeuomorphDesk =
+    resolveChromeProfile(state.layout, LK, V) === "SKEUOMORPH";
+  const effectiveHighContrast = Boolean(highContrast || V?.highContrast);
+  const effectiveDisabled = Boolean(disabled);
   const retroTitleBarH = isTitlebarChrome ? 32 : FBAR;
   const reducedMotion = usePrefersReducedMotion();
   const [quickMsg, setQuickMsg] = useState("");
@@ -668,6 +681,8 @@ export default function FloatersDesktop() {
           isSweepDesk={isSweepDesk}
           isStargateDesk={isStargateDesk}
           layoutId={state.layout}
+          highContrast={effectiveHighContrast}
+          disabled={effectiveDisabled}
           V={V}
           t={t}
           LK={LK}
@@ -902,6 +917,15 @@ export default function FloatersDesktop() {
         {FLOATERS.filter((f) => state.flOpen[f.id]).map((f) => {
           const min = !!state.flMin[f.id];
           const act = f.id === state.screen && !min;
+          const isTaskbarDisabled = Boolean(effectiveDisabled || f.disabled);
+          const skeuoTaskbarBevel = isSkeuomorphDesk
+            ? resolveTactileBevelStyle({
+                polarity: act ? "sunken" : "raised",
+                V,
+                highContrast: effectiveHighContrast,
+                disabled: isTaskbarDisabled,
+              })
+            : null;
           return (
             <KInteractive
               as="button"
@@ -909,11 +933,18 @@ export default function FloatersDesktop() {
               id={`taskbar-btn-${f.id}`}
               label={f.title}
               aria-pressed={act}
-              onClick={() =>
-                actions.dispatchIntent("FLOATER_TOGGLE", { id: f.id })
+              disabled={isTaskbarDisabled}
+              aria-disabled={isTaskbarDisabled || undefined}
+              data-tactile-bevel={
+                skeuoTaskbarBevel ? skeuoTaskbarBevel.polarity : undefined
               }
+              onClick={() => {
+                if (isTaskbarDisabled) return;
+                actions.dispatchIntent("FLOATER_TOGGLE", { id: f.id });
+              }}
               aria-label={f.title}
               onKeyDown={(e) => {
+                if (isTaskbarDisabled) return;
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   actions.dispatchIntent("FLOATER_TOGGLE", { id: f.id });
@@ -925,11 +956,21 @@ export default function FloatersDesktop() {
                 display: "flex",
                 alignItems: "center",
                 padding: "0 10px",
-                cursor: "pointer",
-                background: act ? V.pri : min ? "transparent" : V.surf2,
+                cursor: isTaskbarDisabled ? "not-allowed" : "pointer",
+                backgroundColor: act ? V.pri : min ? "transparent" : V.surf2,
                 color: act ? ink(V.pri, [V.bg, V.onpri, V.ink]) : V.ink2,
                 border: "1px solid " + (min ? V.outv : "transparent"),
                 borderRadius: isSweepDesk ? "999px" : V.rs,
+                ...(skeuoTaskbarBevel
+                  ? {
+                      border: `${skeuoTaskbarBevel.rimWidth}px solid ${
+                        act ? V.pri : V.outv
+                      }`,
+                      borderRadius: V.rControl || V.rs || "10px",
+                      backgroundImage: skeuoTaskbarBevel.backgroundImage,
+                      boxShadow: skeuoTaskbarBevel.boxShadow,
+                    }
+                  : null),
                 ...(isStargateDesk
                   ? stargateTaskbarControlStyle(V, {
                       layoutId: state.layout,
@@ -938,6 +979,7 @@ export default function FloatersDesktop() {
                       active: act,
                     })
                   : null),
+                ...(isTaskbarDisabled ? { opacity: 0.55 } : null),
                 ...createTypographyStyle({
                   weight: isSweepDesk || isStargateDesk ? "700" : "500",
                   size: "var(--ktheme-font-size-micro, 10px)",

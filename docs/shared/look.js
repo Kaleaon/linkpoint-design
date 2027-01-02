@@ -387,7 +387,12 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
     typeof layoutIdOrOptions === "string"
       ? { layoutId: layoutIdOrOptions }
       : layoutIdOrOptions || {};
-  const { layoutId, highContrast = false, allowOnTonal = false } = opts;
+  const {
+    layoutId,
+    highContrast = false,
+    disabled = false,
+    allowOnTonal = false,
+  } = opts;
   const surfC = V.surfaceContainer || V.surf;
   const surfLow = V.surfaceContainerLow || V.surf;
   const surfLowest = V.surfaceContainerLowest || V.bg || surfC;
@@ -509,16 +514,31 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
           backgroundColor: surfC,
           padding: pad,
         }
-      : {
-          ...fullBorder("1px", V.outv || "rgba(0,0,0,0.28)"),
-          borderRadius: V.rp,
-          backgroundColor: surfC,
-          backgroundImage:
-            "linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(0,0,0,.07) 100%)",
-          padding: pad,
-          boxShadow:
-            "0 2px 5px rgba(0,0,0,.32), 0 1px 0 rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.24)",
-        };
+      : (() => {
+          const tactileBevel = resolveTactileBevelStyle({
+            polarity: "raised",
+            dark: isDarkSurfaceTokens(V),
+            highContrast,
+            disabled,
+          });
+          const elevationShadow = highContrast
+            ? null
+            : "0 2px 5px rgba(0,0,0,.32), 0 1px 0 rgba(0,0,0,.22)";
+          return {
+            ...fullBorder(
+              `${tactileBevel.rimWidth}px`,
+              V.outv || "rgba(0,0,0,0.28)"
+            ),
+            borderRadius: V.rp,
+            backgroundColor: surfC,
+            backgroundImage: tactileBevel.backgroundImage,
+            padding: pad,
+            boxShadow:
+              [elevationShadow, tactileBevel.insetShadow]
+                .filter(Boolean)
+                .join(", ") || "none",
+          };
+        })();
 
   const chamfer = isStargate
     ? {
@@ -599,7 +619,7 @@ export function cardLooks(V, pad, layoutIdOrOptions = {}) {
   };
 }
 
-export function cardAccentStyle(cardKind, V, accent, layoutId) {
+export function cardAccentStyle(cardKind, V, accent, layoutId, options = {}) {
   if (!accent) return null;
   const resolvedId = layoutId || V?.layoutId;
   const profile = resolvedId ? CHROME_PROFILES[resolvedId] : null;
@@ -664,11 +684,23 @@ export function cardAccentStyle(cardKind, V, accent, layoutId) {
     return { outline: "2px solid " + accent, outlineOffset: "-2px" };
   if (cardKind === "bevel") {
     if (V?.rp === "0px" || V?.rs === "0px") return null;
+    const highContrast = Boolean(options?.highContrast || V?.highContrast);
+    const disabled = Boolean(options?.disabled);
+    const tactileBevel = resolveTactileBevelStyle({
+      polarity: "raised",
+      dark: isDarkSurfaceTokens(V),
+      highContrast,
+      disabled,
+    });
+    const elevationShadow = highContrast ? null : "0 2px 5px rgba(0,0,0,.32)";
     return {
-      boxShadow:
-        "inset 4px 0 0 " +
-        accent +
-        ", 0 2px 5px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.24)",
+      boxShadow: [
+        "inset 4px 0 0 " + accent,
+        elevationShadow,
+        tactileBevel.insetShadow,
+      ]
+        .filter(Boolean)
+        .join(", "),
     };
   }
   if (cardKind === "gloss")
@@ -708,6 +740,7 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions, maybeOptions) {
 
   const {
     highContrast = false,
+    disabled = false,
     useDefaultBorder = true,
     allowBorderlessInBrutalist = false,
     allowOnTonal = false,
@@ -718,9 +751,17 @@ export function panelLook(V, LK, pad, accent, layoutIdOrOptions, maybeOptions) {
     borderStyle = "default",
   } = options;
   const cardKind = LK?.card || "box";
-  const looks = cardLooks(V, pad, { layoutId, highContrast, allowOnTonal });
+  const looks = cardLooks(V, pad, {
+    layoutId,
+    highContrast,
+    disabled,
+    allowOnTonal,
+  });
   const base = looks[cardKind] || looks.box;
-  const acc = cardAccentStyle(cardKind, V, accent, layoutId);
+  const acc = cardAccentStyle(cardKind, V, accent, layoutId, {
+    highContrast,
+    disabled,
+  });
   const result = { ...base, ...acc };
   if (!useDefaultBorder) {
     const brutalistPolicy = resolveBrutalistBorderPolicy({
@@ -840,13 +881,25 @@ export function actionButtonStyle(
   const isPspXmb = profile === "PSP_XMB";
   const isCyberpunk =
     profile === "CYBERPUNK" || (!profile && cardKind === "chamfer");
-  const highContrast = Boolean(options?.highContrast || a?.highContrast);
+  const highContrast = Boolean(
+    options?.highContrast || a?.highContrast || V?.highContrast
+  );
+  const disabled = Boolean(options?.disabled || a?.disabled);
   const isSharp = V.rs === "0px";
   const isSharpBevel = !isWinamp && cardKind === "bevel" && isSharp;
   const isBevel = !isWinamp && cardKind === "bevel" && !isSharp;
   const isGloss = cardKind === "gloss";
   const isPill = V.rs === "999px" || isMacAqua || isOrbital;
   const isFlat = cardKind === "flat";
+  const tactileBevel = isBevel
+    ? resolveTactileBevelStyle({
+        polarity:
+          options?.polarity === "sunken" || a?.pressed ? "sunken" : "raised",
+        dark: isDarkSurfaceTokens(V),
+        highContrast,
+        disabled,
+      })
+    : null;
   const cyberpunkBorderWidth = `${resolveHighContrastHairlineWidth(
     highContrast,
     1
@@ -861,11 +914,17 @@ export function actionButtonStyle(
             borderStyle: "solid",
             borderColor: V.pri || V.outv,
           }
-        : {
-            borderWidth: "1px",
-            borderStyle: "solid",
-            borderColor: isStargate ? V.pri || V.outv : V.outv,
-          };
+        : isBevel
+          ? {
+              borderWidth: `${tactileBevel.rimWidth}px`,
+              borderStyle: "solid",
+              borderColor: V.outv,
+            }
+          : {
+              borderWidth: "1px",
+              borderStyle: "solid",
+              borderColor: isStargate ? V.pri || V.outv : V.outv,
+            };
   const base = {
     flex: 1,
     height: "44px",
@@ -930,10 +989,17 @@ export function actionButtonStyle(
               }
             : isBevel
               ? {
-                  backgroundImage:
-                    "linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(0,0,0,.12) 100%)",
+                  backgroundImage: tactileBevel.backgroundImage,
                   boxShadow:
-                    "0 2px 3px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.28)",
+                    [
+                      highContrast ? null : "0 2px 3px rgba(0,0,0,.32)",
+                      tactileBevel.insetShadow,
+                    ]
+                      .filter(Boolean)
+                      .join(", ") || "none",
+                  ...(disabled
+                    ? { cursor: "not-allowed", opacity: 0.6 }
+                    : null),
                 }
               : isGloss
                 ? {
@@ -1038,7 +1104,9 @@ export function segOnLooks(V) {
   };
 }
 
-export function bottomTabBarStyle(V, LK, layoutId) {
+export function bottomTabBarStyle(V, LK, layoutId, options = {}) {
+  const highContrast = Boolean(options?.highContrast || V?.highContrast);
+  const disabled = Boolean(options?.disabled);
   const cardKind = LK?.card || "box";
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
   const profile = resolveChromeProfile(resolvedLayoutId, LK, V);
@@ -1197,18 +1265,26 @@ export function bottomTabBarStyle(V, LK, layoutId) {
     };
   }
   if (isBevel) {
+    const tactileBevel = resolveTactileBevelStyle({
+      polarity: "raised",
+      dark: isDarkSurfaceTokens(V),
+      highContrast,
+      disabled,
+    });
+    const elevationShadow = highContrast ? null : "0 -2px 6px rgba(0,0,0,.22)";
     return {
       ...base,
       gap: "4px",
-      borderTop: "1px solid " + V.outv,
-      backgroundImage:
-        "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.14) 100%)",
+      borderTop: `${tactileBevel.rimWidth}px solid ${V.outv}`,
+      backgroundImage: tactileBevel.backgroundImage,
       paddingTop: "6px",
       paddingRight: "6px",
       paddingLeft: "6px",
       paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
       boxShadow:
-        "inset 0 1px 0 rgba(255,255,255,.32), 0 -2px 6px rgba(0,0,0,.22)",
+        [elevationShadow, tactileBevel.insetShadow]
+          .filter(Boolean)
+          .join(", ") || "none",
     };
   }
   if (isGloss) {
@@ -1382,19 +1458,26 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
     };
   }
   if (isBevel) {
+    const highContrast = Boolean(options?.highContrast || V?.highContrast);
+    const disabled = Boolean(options?.disabled);
+    const tactileBevel = resolveTactileBevelStyle({
+      polarity: active ? "sunken" : "raised",
+      dark: isDarkSurfaceTokens(V),
+      highContrast,
+      disabled,
+    });
     return {
       ...base,
       padding: "8px 4px",
       borderRadius: V.navr || "8px",
-      border: active ? "1px solid " + V.outv : "1px solid transparent",
+      border: active
+        ? `${tactileBevel.rimWidth}px solid ${V.outv}`
+        : `${tactileBevel.rimWidth}px solid transparent`,
       backgroundColor: active ? V.priC : "transparent",
-      backgroundImage: active
-        ? "linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(255,255,255,.08) 100%)"
-        : undefined,
+      backgroundImage: active ? tactileBevel.backgroundImage : undefined,
       color: active ? V.onpriC : V.ink2,
-      boxShadow: active
-        ? "inset 0 2px 4px rgba(0,0,0,.32), inset 0 -1px 0 rgba(255,255,255,.25)"
-        : undefined,
+      boxShadow: active ? tactileBevel.boxShadow : undefined,
+      ...(disabled ? { cursor: "not-allowed", opacity: 0.6 } : null),
     };
   }
   if (isGloss) {
@@ -1438,7 +1521,7 @@ export function bottomTabItemStyle(V, LK, active, layoutId, options = {}) {
   };
 }
 
-const TACTILE_BEVEL_TOKENS = Object.freeze({
+export const TACTILE_BEVEL_TOKENS = Object.freeze({
   disabledAlphaScale: 0.38,
   highContrastAlphaScale: 0,
   normalRimWidth: 1,
@@ -1457,6 +1540,20 @@ const TACTILE_BEVEL_TOKENS = Object.freeze({
       bottomArc: 0.34,
     }),
   }),
+  sunken: Object.freeze({
+    light: Object.freeze({
+      topSheen: 0.14,
+      bottomSheen: 0.08,
+      topArc: 0.28,
+      bottomArc: 0.24,
+    }),
+    dark: Object.freeze({
+      topSheen: 0.22,
+      bottomSheen: 0.06,
+      topArc: 0.4,
+      bottomArc: 0.14,
+    }),
+  }),
 });
 
 function isLightSurfaceColor(hex) {
@@ -1467,6 +1564,68 @@ function isLightSurfaceColor(hex) {
   const g = parseInt(clean.slice(2, 4), 16) / 255;
   const b = parseInt(clean.slice(4, 6), 16) / 255;
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+}
+
+function isDarkSurfaceTokens(V) {
+  if (typeof V?.light === "boolean") return !V.light;
+  return !isLightSurfaceColor(V?.surf || V?.bg);
+}
+
+export function resolveTactileBevelStyle({
+  polarity = "raised",
+  dark,
+  highContrast = false,
+  disabled = false,
+  V = null,
+} = {}) {
+  const resolvedPolarity = polarity === "sunken" ? "sunken" : "raised";
+  const isDark =
+    typeof dark === "boolean" ? dark : V ? isDarkSurfaceTokens(V) : true;
+  const alphas =
+    TACTILE_BEVEL_TOKENS[resolvedPolarity][isDark ? "dark" : "light"];
+  const alphaScale = highContrast
+    ? TACTILE_BEVEL_TOKENS.highContrastAlphaScale
+    : disabled
+      ? TACTILE_BEVEL_TOKENS.disabledAlphaScale
+      : 1;
+  const rimWidth = highContrast
+    ? Math.max(
+        TACTILE_BEVEL_TOKENS.normalRimWidth,
+        TACTILE_BEVEL_TOKENS.highContrastRimWidthFloor
+      )
+    : TACTILE_BEVEL_TOKENS.normalRimWidth;
+  const topSheen = +(alphas.topSheen * alphaScale).toFixed(4);
+  const bottomSheen = +(alphas.bottomSheen * alphaScale).toFixed(4);
+  const topArc = +(alphas.topArc * alphaScale).toFixed(4);
+  const bottomArc = +(alphas.bottomArc * alphaScale).toFixed(4);
+
+  const isSunken = resolvedPolarity === "sunken";
+  const topColor = isSunken ? "0,0,0" : "255,255,255";
+  const bottomColor = isSunken ? "255,255,255" : "0,0,0";
+  const backgroundImage =
+    alphaScale > 0
+      ? `linear-gradient(180deg, rgba(${topColor},${topSheen}) 0%, rgba(${topColor},0) 50%, rgba(${bottomColor},${bottomSheen}) 100%)`
+      : "none";
+  const insetShadow =
+    alphaScale > 0
+      ? `inset 0 1px 0 rgba(${topColor},${topArc}), inset 0 -1px 0 rgba(${bottomColor},${bottomArc})`
+      : null;
+
+  return {
+    polarity: resolvedPolarity,
+    dark: isDark,
+    highContrast: Boolean(highContrast),
+    disabled: Boolean(disabled),
+    alphaScale,
+    rimWidth,
+    topSheen,
+    bottomSheen,
+    topArc,
+    bottomArc,
+    backgroundImage,
+    insetShadow,
+    boxShadow: insetShadow || "none",
+  };
 }
 
 export function floaterWindowChromeStyle(V, LK, options = {}) {
@@ -1487,46 +1646,23 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     !isStargate && (profile === "LCARS_SPLIT_FRAME" || isSweepDesk);
 
   if (profile === "SKEUOMORPH") {
-    const isLight =
-      typeof V?.light === "boolean"
-        ? V.light
-        : isLightSurfaceColor(V?.surf || V?.bg);
-    const alphas = isLight
-      ? TACTILE_BEVEL_TOKENS.raised.light
-      : TACTILE_BEVEL_TOKENS.raised.dark;
-    const alphaScale = highContrast
-      ? TACTILE_BEVEL_TOKENS.highContrastAlphaScale
-      : disabled
-        ? TACTILE_BEVEL_TOKENS.disabledAlphaScale
-        : 1;
-    const rimWidth = highContrast
-      ? Math.max(
-          TACTILE_BEVEL_TOKENS.normalRimWidth,
-          TACTILE_BEVEL_TOKENS.highContrastRimWidthFloor
-        )
-      : TACTILE_BEVEL_TOKENS.normalRimWidth;
-    const topSheen = +(alphas.topSheen * alphaScale).toFixed(4);
-    const bottomSheen = +(alphas.bottomSheen * alphaScale).toFixed(4);
-    const topArc = +(alphas.topArc * alphaScale).toFixed(4);
-    const bottomArc = +(alphas.bottomArc * alphaScale).toFixed(4);
+    const bevel = resolveTactileBevelStyle({
+      polarity: "raised",
+      dark: isDarkSurfaceTokens(V),
+      highContrast,
+      disabled,
+    });
     const elevationShadow = highContrast
       ? null
       : isActive
-        ? "0 14px 36px rgba(0,0,0,.44)"
+        ? "0 14px 36px rgba(0,0,0,0.5)"
         : "0 6px 18px rgba(0,0,0,.28)";
-    const bevelArcs =
-      alphaScale > 0
-        ? `inset 0 1px 0 rgba(255,255,255,${topArc}), inset 0 -1px 0 rgba(0,0,0,${bottomArc})`
-        : null;
     const boxShadow =
-      [elevationShadow, bevelArcs].filter(Boolean).join(", ") || "none";
+      [elevationShadow, bevel.insetShadow].filter(Boolean).join(", ") || "none";
     return {
-      border: `${rimWidth}px solid ${isActive ? V.pri : V.outv}`,
+      border: `${bevel.rimWidth}px solid ${isActive ? V.pri : V.outv}`,
       borderRadius: isShaded ? V.rs || "10px" : V.rp || "12px",
-      backgroundImage:
-        alphaScale > 0
-          ? `linear-gradient(180deg, rgba(255,255,255,${topSheen}) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,${bottomSheen}) 100%)`
-          : "none",
+      backgroundImage: bevel.backgroundImage,
       boxShadow,
     };
   }
@@ -2169,18 +2305,28 @@ export const LOGIN_HEADER_STYLE_BUILDERS = Object.freeze({
       null
     );
   },
-  SKEUOMORPH_BEZEL: (V) => {
+  SKEUOMORPH_BEZEL: (V, LK, options = {}) => {
     const surf2 = tokenOf(V, "surf2", "var(--ktheme-surf2, #1b2a2d)");
     const outv = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const highContrast = Boolean(options?.highContrast || V?.highContrast);
+    const disabled = Boolean(options?.disabled);
+    const tactileBevel = resolveTactileBevelStyle({
+      polarity: "raised",
+      dark: isDarkSurfaceTokens(V),
+      highContrast,
+      disabled,
+    });
+    const elevationShadow = highContrast ? null : "0 2px 6px rgba(0,0,0,.28)";
     return makeLoginHeader(
       {
         height: "64px",
         backgroundColor: surf2,
-        backgroundImage:
-          "linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(0,0,0,.14) 100%)",
-        borderBottom: `1px solid ${outv}`,
+        backgroundImage: tactileBevel.backgroundImage,
+        borderBottom: `${tactileBevel.rimWidth}px solid ${outv}`,
         boxShadow:
-          "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.28)",
+          [elevationShadow, tactileBevel.insetShadow]
+            .filter(Boolean)
+            .join(", ") || "none",
       },
       null
     );
@@ -2263,7 +2409,7 @@ export const LOGIN_HEADER_STYLE_BUILDERS = Object.freeze({
   },
 });
 
-export function loginHeaderStyle(styleName, V = {}, LK = {}) {
+export function loginHeaderStyle(styleName, V = {}, LK = {}, options = {}) {
   const key = Object.prototype.hasOwnProperty.call(
     LOGIN_HEADER_STYLE_BUILDERS,
     styleName
@@ -2272,7 +2418,7 @@ export function loginHeaderStyle(styleName, V = {}, LK = {}) {
     : "NONE";
   return {
     styleName: key,
-    ...LOGIN_HEADER_STYLE_BUILDERS[key](V, LK),
+    ...LOGIN_HEADER_STYLE_BUILDERS[key](V, LK, options),
   };
 }
 
@@ -2396,24 +2542,38 @@ export const PREVIEW_CARD_CHROME_BUILDERS = Object.freeze({
       : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
     boxShadow: "none",
   }),
-  SKEUOMORPH_TACTILE: (V, active) => ({
-    borderRadius: "12px",
-    border: `${active ? "2px" : "1px"} solid ${
-      active
-        ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
-        : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
-    }`,
-    backgroundColor: active
-      ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
-      : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
-    backgroundImage:
-      "linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.10) 100%)",
-    color: active
-      ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
-      : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
-    boxShadow:
-      "0 2px 6px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.22)",
-  }),
+  SKEUOMORPH_TACTILE: (V, active, options = {}) => {
+    const highContrast = Boolean(options?.highContrast || V?.highContrast);
+    const disabled = Boolean(options?.disabled);
+    const tactileBevel = resolveTactileBevelStyle({
+      polarity: active ? "sunken" : "raised",
+      dark: isDarkSurfaceTokens(V),
+      highContrast,
+      disabled,
+    });
+    const borderWidth = Math.max(active ? 2 : 1, tactileBevel.rimWidth);
+    const elevationShadow = highContrast ? null : "0 2px 6px rgba(0,0,0,.30)";
+    return {
+      borderRadius: "12px",
+      border: `${borderWidth}px solid ${
+        active
+          ? tokenOf(V, "pri", "var(--ktheme-pri, #6cff9a)")
+          : tokenOf(V, "outv", "var(--ktheme-outv, #365047)")
+      }`,
+      backgroundColor: active
+        ? tokenOf(V, "priC", "var(--ktheme-priC, #1b2a2d)")
+        : tokenOf(V, "surf", "var(--ktheme-surf, #101a1c)"),
+      backgroundImage: tactileBevel.backgroundImage,
+      color: active
+        ? tokenOf(V, "onpriC", "var(--ktheme-onpriC, #d7ffe4)")
+        : tokenOf(V, "ink", "var(--ktheme-ink, #d7f5e6)"),
+      boxShadow:
+        [elevationShadow, tactileBevel.insetShadow]
+          .filter(Boolean)
+          .join(", ") || "none",
+      ...(disabled ? { cursor: "not-allowed", opacity: 0.6 } : null),
+    };
+  },
   CYBERPUNK_CHAMFER: (V, active) => ({
     borderRadius: "0px",
     border: `${active ? "2px" : "1px"} solid ${tokenOf(
@@ -2531,14 +2691,19 @@ export const PREVIEW_CARD_CHROME_BUILDERS = Object.freeze({
   }),
 });
 
-export function previewCardChromeStyle(chromeName, V = {}, active = false) {
+export function previewCardChromeStyle(
+  chromeName,
+  V = {},
+  active = false,
+  options = {}
+) {
   const key = Object.prototype.hasOwnProperty.call(
     PREVIEW_CARD_CHROME_BUILDERS,
     chromeName
   )
     ? chromeName
     : "STANDARD";
-  return PREVIEW_CARD_CHROME_BUILDERS[key](V, active);
+  return PREVIEW_CARD_CHROME_BUILDERS[key](V, active, options);
 }
 
 // Attach to globalThis for browser script tag / x-dc inclusion
@@ -2575,6 +2740,8 @@ if (typeof globalThis !== "undefined") {
     segOnLooks,
     bottomTabBarStyle,
     bottomTabItemStyle,
+    TACTILE_BEVEL_TOKENS,
+    resolveTactileBevelStyle,
     floaterWindowChromeStyle,
     menuDropdownChromeStyle,
     navActive,

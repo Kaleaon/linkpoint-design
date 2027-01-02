@@ -13,6 +13,7 @@ import {
   resolveChromeProfile,
   resolveCyberpunkTacticalFrameColors,
   resolveHighContrastHairlineWidth,
+  resolveTactileBevelStyle,
 } from "../theme/look.js";
 import CyberpunkTacticalFrameOverlay from "./CyberpunkTacticalFrameOverlay.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -34,6 +35,7 @@ function FloaterWindow({
   isStargateDesk = false,
   layoutId,
   highContrast = false,
+  disabled = false,
   V,
   t,
   LK,
@@ -43,6 +45,7 @@ function FloaterWindow({
   const resolvedLayoutId = layoutId || LK?.layoutId || V?.layoutId;
   const chromeProfile = resolveChromeProfile(resolvedLayoutId, LK, V);
   const effectiveHighContrast = Boolean(highContrast || V?.highContrast);
+  const effectiveDisabled = Boolean(disabled);
   const isTitlebarChrome =
     isTitlebarChromeProp ??
     (chromeProfile === "WIN95_CLASSIC" || LK?.head === "titlebar");
@@ -55,6 +58,7 @@ function FloaterWindow({
     !isLcarsDesk &&
     (chromeProfile === "STARGATE_COMMAND" || Boolean(isStargateDesk));
   const isCyberpunk = chromeProfile === "CYBERPUNK";
+  const isSkeuomorph = chromeProfile === "SKEUOMORPH";
   const isWinamp = chromeProfile === "WINAMP_CLASSIC";
   const isMacAqua = chromeProfile === "MAC_AQUA";
   const isPspXmb = chromeProfile === "PSP_XMB";
@@ -152,6 +156,23 @@ function FloaterWindow({
     }
   };
 
+  const skeuoRaisedBevel = isSkeuomorph
+    ? resolveTactileBevelStyle({
+        polarity: "raised",
+        V,
+        highContrast: effectiveHighContrast,
+        disabled: effectiveDisabled,
+      })
+    : null;
+  const skeuoSunkenBevel = isSkeuomorph
+    ? resolveTactileBevelStyle({
+        polarity: "sunken",
+        V,
+        highContrast: effectiveHighContrast,
+        disabled: effectiveDisabled,
+      })
+    : null;
+
   const controlButtonChrome = isTitlebarChrome
     ? {
         width: "28px",
@@ -161,57 +182,65 @@ function FloaterWindow({
         borderRadius: "0px",
         ...retroBevelRaised(),
       }
-    : isMacAqua
+    : isSkeuomorph && skeuoRaisedBevel
       ? {
-          border: "1px solid currentColor",
-          borderRadius: "999px",
-          backgroundImage:
-            "linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 50%, rgba(0,0,0,.12) 100%)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,.65)",
-          opacity: 0.95,
+          border: `${skeuoRaisedBevel.rimWidth}px solid currentColor`,
+          borderRadius: V.rControl || V.rs || "10px",
+          backgroundImage: skeuoRaisedBevel.backgroundImage,
+          boxShadow: skeuoRaisedBevel.boxShadow,
+          opacity: effectiveDisabled ? 0.55 : 0.94,
         }
-      : isWinamp
+      : isMacAqua
         ? {
             border: "1px solid currentColor",
-            borderRadius: V.rControl || V.rs || "0px",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.60)",
-            opacity: 0.92,
+            borderRadius: "999px",
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 50%, rgba(0,0,0,.12) 100%)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,.65)",
+            opacity: 0.95,
           }
-        : isStargate
+        : isWinamp
           ? {
               border: "1px solid currentColor",
-              borderRadius: "0px",
-              clipPath: chamferClipPath(
-                "4px",
-                CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
-              ),
+              borderRadius: V.rControl || V.rs || "0px",
+              boxShadow:
+                "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.60)",
               opacity: 0.92,
             }
-          : isCyberpunk
+          : isStargate
             ? {
-                border: `${cyberpunkBorderWidth}px solid currentColor`,
+                border: "1px solid currentColor",
                 borderRadius: "0px",
                 clipPath: chamferClipPath(
                   "4px",
-                  CHAMFER_MODES.ASYMMETRIC_TWO_CORNER
+                  CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
                 ),
-                background: "transparent",
-                opacity: 0.96,
+                opacity: 0.92,
               }
-            : isArtDeco
+            : isCyberpunk
               ? {
-                  border: `${artDecoBorderWidth}px solid currentColor`,
+                  border: `${cyberpunkBorderWidth}px solid currentColor`,
                   borderRadius: "0px",
+                  clipPath: chamferClipPath(
+                    "4px",
+                    CHAMFER_MODES.ASYMMETRIC_TWO_CORNER
+                  ),
                   background: "transparent",
-                  opacity: 0.94,
+                  opacity: 0.96,
                 }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius:
-                    isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
-                  opacity: 0.85,
-                };
+              : isArtDeco
+                ? {
+                    border: `${artDecoBorderWidth}px solid currentColor`,
+                    borderRadius: "0px",
+                    background: "transparent",
+                    opacity: 0.94,
+                  }
+                : {
+                    border: "1px solid currentColor",
+                    borderRadius:
+                      isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
+                    opacity: 0.85,
+                  };
 
   const titlebarStyle = {
     flex: "none",
@@ -290,7 +319,15 @@ function FloaterWindow({
                           artDecoBorderWidth * 2
                         }px 0 ${artDecoDividerColor}`,
                       }
-                    : null),
+                    : isSkeuomorph && skeuoRaisedBevel
+                      ? {
+                          backgroundImage: skeuoRaisedBevel.backgroundImage,
+                          boxShadow: skeuoRaisedBevel.boxShadow,
+                          borderBottom: `${skeuoRaisedBevel.rimWidth}px solid ${
+                            isActive ? V.pri : V.outv
+                          }`,
+                        }
+                      : null),
   };
 
   return (
@@ -323,6 +360,7 @@ function FloaterWindow({
           isStargateDesk: isStargate,
           layoutId: resolvedLayoutId,
           highContrast: effectiveHighContrast,
+          disabled: effectiveDisabled,
         }),
         overflow: isCyberpunk || controlsOpen ? "visible" : "hidden",
       }}
@@ -444,10 +482,13 @@ function FloaterWindow({
         <KInteractive
           ref={toggleBtnRef}
           as="button"
+          disabled={effectiveDisabled}
+          aria-disabled={effectiveDisabled || undefined}
           data-testid={`floater-controls-toggle-${floater.id}`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
+            if (effectiveDisabled) return;
             actions.flFocus(floater.id);
             setControlsOpen((v) => !v);
           }}
@@ -478,33 +519,53 @@ function FloaterWindow({
                   borderRadius: "0px",
                   ...retroBevelRaised(),
                 }
-              : isArtDeco
-                ? {
-                    border: `${artDecoBorderWidth}px solid currentColor`,
-                    borderRadius: "0px",
-                    opacity: controlsOpen ? 1 : 0.94,
-                  }
-                : {
-                    border: "1px solid currentColor",
-                    borderRadius: isSweepDesk ? "999px" : V.rs,
-                    opacity: controlsOpen ? 1 : 0.85,
-                  }),
+              : isSkeuomorph && skeuoRaisedBevel && skeuoSunkenBevel
+                ? (() => {
+                    const toggleBevel = controlsOpen
+                      ? skeuoSunkenBevel
+                      : skeuoRaisedBevel;
+                    return {
+                      border: `${toggleBevel.rimWidth}px solid currentColor`,
+                      borderRadius: V.rControl || V.rs || "10px",
+                      backgroundImage: toggleBevel.backgroundImage,
+                      boxShadow: toggleBevel.boxShadow,
+                      opacity: effectiveDisabled
+                        ? 0.55
+                        : controlsOpen
+                          ? 1
+                          : 0.94,
+                    };
+                  })()
+                : isArtDeco
+                  ? {
+                      border: `${artDecoBorderWidth}px solid currentColor`,
+                      borderRadius: "0px",
+                      opacity: controlsOpen ? 1 : 0.94,
+                    }
+                  : {
+                      border: "1px solid currentColor",
+                      borderRadius: isSweepDesk ? "999px" : V.rs,
+                      opacity: controlsOpen ? 1 : 0.85,
+                    }),
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
               lineHeight: "1",
               family: t.dfont,
             }),
-            cursor: "pointer",
+            cursor: effectiveDisabled ? "not-allowed" : "pointer",
           }}
         >
           <Icon name="move" size={11} />
         </KInteractive>
         <KInteractive
           as="button"
+          disabled={effectiveDisabled}
+          aria-disabled={effectiveDisabled || undefined}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
+            if (effectiveDisabled) return;
             actions.dispatchIntent("FLOATER_SHADE", { id: floater.id });
           }}
           label={isShaded ? "Unshade (Expand)" : "Shade (Rollup)"}
@@ -528,16 +589,19 @@ function FloaterWindow({
               lineHeight: "1",
               family: t.dfont,
             }),
-            cursor: "pointer",
+            cursor: effectiveDisabled ? "not-allowed" : "pointer",
           }}
         >
           <Icon name={isShaded ? "chevron-down" : "chevron-up"} size={11} />
         </KInteractive>
         <KInteractive
           as="button"
+          disabled={effectiveDisabled}
+          aria-disabled={effectiveDisabled || undefined}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
+            if (effectiveDisabled) return;
             actions.dispatchIntent("FLOATER_MINIMIZE", { id: floater.id });
           }}
           label="Minimize"
@@ -561,16 +625,19 @@ function FloaterWindow({
               lineHeight: "1",
               family: t.dfont,
             }),
-            cursor: "pointer",
+            cursor: effectiveDisabled ? "not-allowed" : "pointer",
           }}
         >
           &minus;
         </KInteractive>
         <KInteractive
           as="button"
+          disabled={effectiveDisabled}
+          aria-disabled={effectiveDisabled || undefined}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
+            if (effectiveDisabled) return;
             actions.dispatchIntent("FLOATER_CLOSE", { id: floater.id });
           }}
           label="Close"
@@ -594,7 +661,7 @@ function FloaterWindow({
               lineHeight: "1",
               family: t.dfont,
             }),
-            cursor: "pointer",
+            cursor: effectiveDisabled ? "not-allowed" : "pointer",
           }}
         >
           &times;
@@ -957,6 +1024,7 @@ function areFloaterPropsEqual(prev, next) {
     prev.isStargateDesk === next.isStargateDesk &&
     prev.layoutId === next.layoutId &&
     prev.highContrast === next.highContrast &&
+    prev.disabled === next.disabled &&
     prev.V === next.V &&
     prev.t === next.t &&
     prev.LK === next.LK &&

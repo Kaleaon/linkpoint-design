@@ -42,6 +42,8 @@ export {
   segOnLooks,
   bottomTabBarStyle,
   bottomTabItemStyle,
+  TACTILE_BEVEL_TOKENS,
+  resolveTactileBevelStyle,
   floaterWindowChromeStyle,
   menuDropdownChromeStyle,
   SLIDER_TRACK_STYLE_BUILDERS,
