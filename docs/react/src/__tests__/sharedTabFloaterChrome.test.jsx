@@ -340,6 +340,46 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     }
   });
 
+  it("renders borderless (0px) LCARS sweep floaters in standard contrast and 2px borders in high contrast", () => {
+    for (const isActive of [true, false]) {
+      const tokens = computeThemeTokens({
+        layout: "lcars",
+        palette: "lcars",
+        screen: "Chat",
+        device: "desk",
+        dense: false,
+        largeType: false,
+      });
+      const expectedColor = isActive ? tokens.V.pri : tokens.V.outv;
+
+      const standardChrome = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+        isActive,
+        isShaded: false,
+        isSweepDesk: true,
+        layoutId: "lcars",
+        highContrast: false,
+      });
+      expect(standardChrome.border).toBe(`0px solid ${expectedColor}`);
+      expect(standardChrome.boxShadow).toBe("none");
+
+      const hcChrome = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+        isActive,
+        isShaded: false,
+        isSweepDesk: true,
+        layoutId: "lcars",
+        highContrast: true,
+      });
+      expect(hcChrome.border).toBe(`2px solid ${expectedColor}`);
+      expect(hcChrome.boxShadow).toBe("none");
+
+      const { container, unmount } = renderFloaterWithLayout("lcars", isActive);
+      const win = container.querySelector('[data-floater-id="Chat"]');
+      expect(win).toBeTruthy();
+      expect(win.style.borderWidth).toBe("0px");
+      unmount();
+    }
+  });
+
   it("preserves bevel floater shadow for retro_os and elevated shadows for other desktop layouts", () => {
     const retroActive = renderFloaterWithLayout("retro_os", true);
     const retroWin = retroActive.container.querySelector(

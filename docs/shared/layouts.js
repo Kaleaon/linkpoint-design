@@ -11,6 +11,61 @@ import {
 export const PRIMARY_LAYOUT_KEYS = CANONICAL_LAYOUT_KEYS;
 export { LAYOUT_ALIASES, normalizeLayoutKey };
 
+export const STARGATE_TELEMETRY = Object.freeze({
+  chevronCount: 7,
+  chevronNarrowWidthThresholdDp: 140,
+  chevronFullPreferredGapDp: 6,
+  chevronNarrowMinGapDp: 2,
+  chevronNarrowMaxGapDp: 3,
+  chevronTipMaxWidthRatio: 0.22,
+  chevronTipMaxHeightRatio: 0.4,
+  chevronMaxTipDp: 4,
+  chevronMinStripHeightDp: 10,
+  chevronAccentPreferredGapDp: 4,
+  chevronAccentMaxTipDp: 2.5,
+  chevronAccentTipMaxWidthRatio: 0.25,
+  notchCount: 3,
+  notchMinSurfaceWidthDp: 64,
+  notchMinSurfaceHeightDp: 20,
+  notchWidthDp: 8,
+  notchHeightDp: 2.5,
+  notchGapDp: 4,
+  notchTipInsetDp: 2,
+  notchCenterAlpha: 1.0,
+  notchSideAlpha: 0.72,
+  headerCompactInlineMinWidthDp: 480,
+  headerCompactInlineWideWidthDp: 600,
+  headerCompactInlineStripWideWidthDp: 112,
+  headerCompactInlineStripCompactWidthDp: 92,
+  headerCompactInlineStripHeightDp: 10,
+  headerCompactInlineReadoutMaxWidthDp: 56,
+  headerCompactHairlineStripMaxWidthDp: 112,
+  headerCompactHairlineStripHeightDp: 6,
+  headerFullStripMaxWidthDp: 168,
+  headerFullStripHeightDp: 10,
+  desktopMenuStripWideWidthDp: 96,
+  desktopMenuReadoutBreakpointDp: 960,
+  desktopMenuMediumBreakpointDp: 700,
+  desktopMenuStripMinBreakpointDp: 560,
+  desktopMenuStripMediumWidthDp: 76,
+  desktopMenuStripCompactWidthDp: 64,
+  desktopMenuReadoutMaxWidthDp: 224,
+});
+
+export function getStargatePerimeterAngles(
+  chevronCount = STARGATE_TELEMETRY.chevronCount
+) {
+  const count =
+    Number.isInteger(chevronCount) && chevronCount > 0
+      ? chevronCount
+      : STARGATE_TELEMETRY.chevronCount;
+  return Array.from({ length: count }, (_, idx) => -90 + (idx * 360) / count);
+}
+
+export const STARGATE_PERIMETER_ANGLES = Object.freeze(
+  getStargatePerimeterAngles(STARGATE_TELEMETRY.chevronCount)
+);
+
 export const LAYOUTS = {
   terminal: {
     id: "terminal",
@@ -534,6 +589,8 @@ export const LAYOUTS = {
       sliderTrackStyle: "CHAMFERED",
       loginHeaderStyle: "STARGATE_CHEVRONS",
       previewCardChrome: "STARGATE_COMMAND",
+      surfaceCornerFrame: "STARGATE_TACTICAL_FRAME",
+      radarPerimeterStyle: "STARGATE_CHEVRONS",
     },
     desktopAdaptation: {
       windowChrome: {
@@ -571,6 +628,7 @@ export const LAYOUTS = {
         showElbowBar: false,
       },
     },
+    stargateTelemetry: STARGATE_TELEMETRY,
     note: "7-chevron telemetry strip, angular chamfered frames, and tactical sweep dock.",
   },
   winamp: {
@@ -738,6 +796,9 @@ if (typeof globalThis !== "undefined") {
     LAYOUT_ALIASES,
     Z_INDEX,
     ELEVATION,
+    STARGATE_TELEMETRY,
+    STARGATE_PERIMETER_ANGLES,
+    getStargatePerimeterAngles,
     resolveLayout,
     normalizeLayoutKey,
   };

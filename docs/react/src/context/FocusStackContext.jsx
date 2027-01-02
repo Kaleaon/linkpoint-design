@@ -2,9 +2,40 @@ import { createContext, useContext, useRef, useCallback } from "react";
 
 const FocusStackContext = createContext(null);
 
+const fallbackActivePopups = new Set();
+
+const FALLBACK_FOCUS_STACK = {
+  pushTrigger: () => {},
+  popTrigger: () => null,
+  restoreFocus: () => false,
+  registerPortal: () => {},
+  unregisterPortal: () => {},
+  isTopPortal: () => fallbackActivePopups.size === 0,
+  registerPopup: (id) => {
+    if (!id) return;
+    fallbackActivePopups.delete(id);
+    fallbackActivePopups.add(id);
+  },
+  unregisterPopup: (id) => {
+    if (!id) return;
+    fallbackActivePopups.delete(id);
+  },
+  hasActivePopup: () => fallbackActivePopups.size > 0,
+  isTopPopup: (id) => {
+    if (!id || fallbackActivePopups.size === 0) return true;
+    let lastId = null;
+    for (const key of fallbackActivePopups) {
+      lastId = key;
+    }
+    return lastId === id;
+  },
+  activeCount: 0,
+};
+
 export function FocusStackProvider({ children }) {
   const triggerStackRef = useRef([]);
   const activePortalsRef = useRef(new Map());
+  const activePopupsRef = useRef(new Set());
 
   const updateBackgroundState = useCallback(() => {
     const appRoot =
@@ -100,7 +131,32 @@ export function FocusStackProvider({ children }) {
     [updateBackgroundState, restoreFocus]
   );
 
+  const registerPopup = useCallback((id) => {
+    if (!id) return;
+    activePopupsRef.current.delete(id);
+    activePopupsRef.current.add(id);
+  }, []);
+
+  const unregisterPopup = useCallback((id) => {
+    if (!id) return;
+    activePopupsRef.current.delete(id);
+  }, []);
+
+  const hasActivePopup = useCallback(() => {
+    return activePopupsRef.current.size > 0;
+  }, []);
+
+  const isTopPopup = useCallback((id) => {
+    if (!id || activePopupsRef.current.size === 0) return true;
+    let lastId = null;
+    for (const key of activePopupsRef.current) {
+      lastId = key;
+    }
+    return lastId === id;
+  }, []);
+
   const isTopPortal = useCallback((id) => {
+    if (activePopupsRef.current.size > 0) return false;
     if (!id || activePortalsRef.current.size === 0) return true;
     let lastId = null;
     for (const key of activePortalsRef.current.keys()) {
@@ -116,6 +172,10 @@ export function FocusStackProvider({ children }) {
     registerPortal,
     unregisterPortal,
     isTopPortal,
+    registerPopup,
+    unregisterPopup,
+    hasActivePopup,
+    isTopPopup,
     activeCount: activePortalsRef.current.size,
   };
 
@@ -130,15 +190,7 @@ export function useFocusStack() {
   const context = useContext(FocusStackContext);
   if (!context) {
     // Graceful fallback if component is used outside FocusStackProvider
-    return {
-      pushTrigger: () => {},
-      popTrigger: () => null,
-      restoreFocus: () => false,
-      registerPortal: () => {},
-      unregisterPortal: () => {},
-      isTopPortal: () => true,
-      activeCount: 0,
-    };
+    return FALLBACK_FOCUS_STACK;
   }
   return context;
 }

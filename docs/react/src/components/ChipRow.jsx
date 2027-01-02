@@ -3,6 +3,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { IM_CHIPS, GROUP_CHIPS, FRIEND_ROWS } from "../data/content.js";
 import { TabGroup, TabList, Tab } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { stargateChipStyle } from "../theme/look.js";
 
 // Ported from `chips`/`chipList`/`activeChip` — Chat's IM/GROUP thread picker.
 // Local has no chip row (it's the single always-on nearby feed). The trailing
@@ -12,7 +13,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 export default function ChipRow({ style }) {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, t, LK, scr, norm } = useTheme();
+  const { V, t, LK, scr, norm, layoutId } = useTheme();
   if (!norm || scr !== "Chat" || LK.chips === false) return null;
 
   const curTab = state.tabs.Chat;
@@ -29,6 +30,23 @@ export default function ChipRow({ style }) {
     }
   };
 
+  const stargateInactive = stargateChipStyle(V, {
+    layoutId,
+    LK,
+    active: false,
+  });
+  const stargateActive = stargateChipStyle(V, {
+    layoutId,
+    LK,
+    active: true,
+  });
+  const stargateAll = stargateChipStyle(V, {
+    layoutId,
+    LK,
+    dashed: true,
+  });
+  const isStargate = stargateInactive.active;
+
   const chipBase = {
     flex: "none",
     height: "44px",
@@ -41,6 +59,7 @@ export default function ChipRow({ style }) {
     background: V.surf,
     cursor: "pointer",
     color: V.ink2,
+    ...(isStargate ? stargateInactive.chip : null),
   };
 
   return (
@@ -79,6 +98,7 @@ export default function ChipRow({ style }) {
                         borderColor: V.pri,
                         background: V.priC,
                         color: V.onpriC,
+                        ...(isStargate ? stargateActive.chip : null),
                       }
                     : null),
                 }}
@@ -92,12 +112,13 @@ export default function ChipRow({ style }) {
                     flex: "none",
                     background: n === "Nyx Vaher" ? V.ok : V.ink2,
                     ...(active ? { boxShadow: "0 0 0 1px " + V.onpriC } : null),
+                    ...(isStargate ? stargateInactive.indicator : null),
                   }}
                 />
                 <span
                   style={{
                     ...createTypographyStyle({
-                      weight: "400",
+                      weight: active && isStargate ? "700" : "400",
                       size: "var(--ktheme-font-size-small, 12px)",
                       lineHeight: "1",
                       family: t.font,
@@ -125,6 +146,7 @@ export default function ChipRow({ style }) {
                         lineHeight: "1",
                         family: t.font,
                       }),
+                      ...(isStargate ? stargateInactive.badge : null),
                     }}
                   >
                     {badge}
@@ -147,7 +169,11 @@ export default function ChipRow({ style }) {
             actions.openSearch("Chat");
           }
         }}
-        style={{ ...chipBase, borderStyle: "dashed" }}
+        style={{
+          ...chipBase,
+          borderStyle: "dashed",
+          ...(isStargate ? stargateAll.chip : null),
+        }}
       >
         <span
           style={{
@@ -156,6 +182,7 @@ export default function ChipRow({ style }) {
             borderRadius: V.rIndicator ?? "var(--ktheme-r-indicator, 4px)",
             flex: "none",
             background: V.pri,
+            ...(isStargate ? stargateAll.indicator : null),
           }}
         />
         <span

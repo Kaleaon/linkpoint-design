@@ -4,6 +4,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 
 const FALLBACK_V = {
   pri: "var(--ktheme-pri)",
@@ -199,7 +200,17 @@ function CompactActionRow({
   const ctx = tokensCtx || themeCtx;
   const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
-  const [menuOpen, setMenuOpen] = useState(false);
+  const {
+    isOpen: menuOpen,
+    getTriggerProps,
+    getMenuProps,
+    getItemProps,
+  } = usePopupMenu({
+    items: menuItems,
+    onSelect: (item) => item.onClick?.(),
+    ariaLabel: `Audio actions for ${title}`,
+    restoreFocusOnClose: true,
+  });
 
   return (
     <div
@@ -271,9 +282,7 @@ function CompactActionRow({
       <div style={{ position: "relative" }}>
         <KInteractive
           as="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
+          {...getTriggerProps()}
           data-testid={overflowTestId}
           label={overflowLabel}
           style={{
@@ -294,7 +303,7 @@ function CompactActionRow({
 
         {menuOpen ? (
           <div
-            role="menu"
+            {...getMenuProps()}
             data-testid={menuTestId}
             style={{
               position: "absolute",
@@ -311,17 +320,13 @@ function CompactActionRow({
               gap: "4px",
             }}
           >
-            {menuItems.map((item) => (
+            {menuItems.map((item, idx) => (
               <KInteractive
                 key={item.id}
                 as="button"
-                role="menuitem"
+                {...getItemProps(idx, item)}
                 data-testid={item.testId}
                 label={item.label}
-                onClick={() => {
-                  setMenuOpen(false);
-                  item.onClick();
-                }}
                 style={{
                   minHeight: SOUND_REFERENCE_CONTRACT.minTouchTarget,
                   width: "100%",

@@ -5,8 +5,10 @@ import {
   resolveChromeProfile,
   resolveCyberpunkTacticalFrameColors,
   resolveHighContrastHairlineWidth,
+  resolveStargateTacticalFrameColors,
 } from "../theme/look.js";
 import CyberpunkTacticalFrameOverlay from "./CyberpunkTacticalFrameOverlay.jsx";
+import StargateTacticalFrameOverlay from "./StargateTacticalFrameOverlay.jsx";
 
 const FALLBACK_V = {
   surf: "var(--ktheme-surf)",
@@ -77,18 +79,31 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const chromeProfile = resolveChromeProfile(layoutId, LK, V);
   const isCyberpunkOverlay =
     chromeProfile === "CYBERPUNK" && Boolean(useDefaultBorder);
+  const isStargateOverlay =
+    chromeProfile === "STARGATE_COMMAND" && Boolean(useDefaultBorder);
   const cyberpunkStrokeWidth = resolveHighContrastHairlineWidth(
     effectiveHighContrast,
     1
   );
+  const stargateStrokeWidth = resolveHighContrastHairlineWidth(
+    effectiveHighContrast,
+    1.5
+  );
+  const containerSurface =
+    style?.backgroundColor || style?.background || V.surfaceContainer || V.surf;
   const cyberpunkFrameColors = isCyberpunkOverlay
     ? resolveCyberpunkTacticalFrameColors({
         accentColor: accent || V.pri || V.outv,
-        containerColor:
-          style?.backgroundColor ||
-          style?.background ||
-          V.surfaceContainer ||
-          V.surf,
+        containerColor: containerSurface,
+        fallbackSurface: V.bg || V.surf,
+        topSurfaceColor,
+        highContrast: effectiveHighContrast,
+      })
+    : null;
+  const stargateFrameColors = isStargateOverlay
+    ? resolveStargateTacticalFrameColors({
+        accentColor: accent || V.pri || V.outv,
+        containerColor: containerSurface,
         fallbackSurface: V.bg || V.surf,
         topSurfaceColor,
         highContrast: effectiveHighContrast,
@@ -97,7 +112,7 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
 
   const mergedStyle = {
     ...lookStyle,
-    ...(isCyberpunkOverlay && !style?.position
+    ...((isCyberpunkOverlay || isStargateOverlay) && !style?.position
       ? { position: "relative" }
       : null),
     ...(effectiveDisabled ? { opacity: 0.68, cursor: "not-allowed" } : null),
@@ -129,6 +144,18 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
           strokeWidth={cyberpunkStrokeWidth}
           highContrast={effectiveHighContrast}
           insetPx={overlayInsetPx}
+        />
+      )}
+      {isStargateOverlay && stargateFrameColors && (
+        <StargateTacticalFrameOverlay
+          topBorderColor={stargateFrameColors.topBorderColor}
+          bottomBorderColor={stargateFrameColors.bottomBorderColor}
+          chevronColor={stargateFrameColors.chevronColor}
+          sideChevronColor={stargateFrameColors.sideChevronColor}
+          chamferSize={8}
+          strokeWidth={stargateStrokeWidth}
+          highContrast={effectiveHighContrast}
+          insetPx={0}
         />
       )}
     </Component>

@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { stargateToggleStyle } from "../theme/look.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 
@@ -65,6 +66,13 @@ export const ToggleButton = React.forwardRef(function ToggleButton(
     ctx?.t?.font || "var(--ktheme-font, system-ui, sans-serif)";
 
   const isPressed = Boolean(active);
+  const stargateStyle = stargateToggleStyle(V, {
+    layoutId: ctx?.layoutId,
+    LK: ctx?.LK,
+    active: isPressed,
+    variant,
+    highContrast: Boolean(V?.highContrast),
+  });
 
   const baseStyle =
     variant === "chip"
@@ -91,6 +99,7 @@ export const ToggleButton = React.forwardRef(function ToggleButton(
           color: isPressed ? V.onpriC : V.ink2,
           background: isPressed ? V.priC : "transparent",
           cursor: "pointer",
+          ...stargateStyle,
         }
       : {
           flex: 1,
@@ -123,6 +132,7 @@ export const ToggleButton = React.forwardRef(function ToggleButton(
                 color: V.ink2,
                 borderBottom: "2px solid transparent",
               }),
+          ...stargateStyle,
         };
 
   return (

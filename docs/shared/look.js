@@ -421,6 +421,241 @@ export function stargatePopoverStyle(V = {}, options = {}) {
   };
 }
 
+export function stargateSegmentedBarStyle(V = {}, options = {}) {
+  const { layoutId, LK, isFloat = false, highContrast = false } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return {
+      active: false,
+      container: {},
+      tab: {},
+      activeTab: {},
+      badge: {},
+      lockBar: {},
+    };
+  }
+  const pri = V.pri || V.outv;
+  const outv = V.outv || pri;
+  const bw = `${resolveHighContrastHairlineWidth(highContrast, 1)}px`;
+  return {
+    active: true,
+    container: isFloat
+      ? {
+          borderRadius: "0px",
+        }
+      : {
+          borderRadius: "0px",
+          clipPath: STARGATE_CHAMFER_CLIPS.control,
+          background: V.surf,
+          ...(pri
+            ? {
+                border: `${bw} solid ${pri}`,
+                boxShadow: `inset 0 2px 0 ${pri}`,
+              }
+            : null),
+          gap: "4px",
+          padding: "3px",
+        },
+    tab: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(outv ? { border: `${bw} solid ${outv}` } : null),
+      textTransform: "uppercase",
+      letterSpacing: ".1em",
+      padding: isFloat ? "2px 10px" : "6px 10px",
+    },
+    activeTab: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(pri
+        ? {
+            border: `${bw} solid ${pri}`,
+            boxShadow: `inset 0 2px 0 ${pri}`,
+          }
+        : null),
+      background: V.priC,
+      color: V.onpriC,
+      textTransform: "uppercase",
+      letterSpacing: ".1em",
+      padding: isFloat ? "2px 10px" : "6px 10px",
+    },
+    badge: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+    lockBar: {
+      activeColor: V.onpriC || V.pri,
+      inactiveColor: V.ink2 || V.outv,
+    },
+  };
+}
+
+export function stargateHeaderChromeStyle(V = {}, options = {}) {
+  const { layoutId, LK, highContrast = false } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return {
+      active: false,
+      backButton: {},
+      returnChip: {},
+      iconButton: {},
+      primaryIconButton: {},
+      linkPill: {},
+      linkDot: {},
+      soundIndicator: {},
+      popoverMenu: {},
+      menuItem: {},
+    };
+  }
+  const pri = V.pri || V.outv;
+  const outv = V.outv || pri;
+  const ok = V.ok || pri;
+  const bw = `${resolveHighContrastHairlineWidth(highContrast, 1)}px`;
+  return {
+    active: true,
+    backButton: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      ...(pri ? { border: `${bw} solid ${pri}` } : null),
+      background: V.surf2 || V.surf,
+      color: V.pri || V.ink,
+    },
+    returnChip: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      ...(pri ? { border: `${bw} solid ${pri}` } : null),
+      background: V.surf2 || V.surf,
+      color: V.ink,
+    },
+    iconButton: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      ...(outv ? { border: `${bw} solid ${outv}` } : null),
+      background: V.surf2 || V.surf,
+      color: V.pri || V.ink,
+    },
+    primaryIconButton: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      ...(pri ? { border: `${bw} solid ${pri}` } : null),
+      background: V.pri,
+      color: V.onpri || V.bg,
+    },
+    linkPill: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+      ...(ok
+        ? {
+            border: `${bw} solid ${ok}`,
+            boxShadow: `inset 0 2px 0 ${ok}`,
+          }
+        : null),
+      background: V.surf2 || V.surf,
+    },
+    linkDot: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+    soundIndicator: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+    popoverMenu: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.hud,
+      ...(pri
+        ? {
+            border: `${bw} solid ${pri}`,
+            boxShadow: `inset 0 2px 0 ${pri}, 0 8px 24px rgba(0,0,0,0.38)`,
+          }
+        : null),
+    },
+    menuItem: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.compact,
+    },
+  };
+}
+
+export function stargateChipStyle(V = {}, options = {}) {
+  const {
+    layoutId,
+    LK,
+    active = false,
+    dashed = false,
+    highContrast = false,
+  } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) {
+    return {
+      active: false,
+      chip: {},
+      indicator: {},
+      badge: {},
+    };
+  }
+  const pri = V.pri || V.outv;
+  const outv = V.outv || pri;
+  const bw = `${resolveHighContrastHairlineWidth(highContrast, 1)}px`;
+  const borderColor = active || dashed ? pri : outv;
+  const borderStyle = dashed ? "dashed" : "solid";
+  return {
+    active: true,
+    chip: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      ...(borderColor
+        ? { border: `${bw} ${borderStyle} ${borderColor}` }
+        : null),
+      ...(active && pri ? { boxShadow: `inset 0 2px 0 ${pri}` } : null),
+    },
+    indicator: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+    badge: {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.chevron,
+    },
+  };
+}
+
+export function stargateToggleStyle(V = {}, options = {}) {
+  const {
+    layoutId,
+    LK,
+    active = false,
+    variant = "segmented",
+    highContrast = false,
+  } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const pri = V.pri || V.outv;
+  const outv = V.outv || pri;
+  const borderColor = active ? pri : outv;
+  if (variant === "chip") {
+    const bw = `${resolveHighContrastHairlineWidth(
+      highContrast,
+      active ? 2 : 1
+    )}px`;
+    return {
+      borderRadius: "0px",
+      clipPath: STARGATE_CHAMFER_CLIPS.control,
+      ...(borderColor ? { border: `${bw} solid ${borderColor}` } : null),
+      ...(active && pri ? { boxShadow: `inset 0 2px 0 ${pri}` } : null),
+      textTransform: "uppercase",
+    };
+  }
+  const bw = `${resolveHighContrastHairlineWidth(highContrast, 1)}px`;
+  const sideStroke = borderColor ? `${bw} solid ${borderColor}` : "none";
+  return {
+    borderRadius: "0px",
+    clipPath: STARGATE_CHAMFER_CLIPS.compact,
+    borderTop: sideStroke,
+    borderRight: sideStroke,
+    borderLeft: sideStroke,
+    borderBottom: active && pri ? `2px solid ${pri}` : sideStroke,
+    ...(active && pri ? { boxShadow: `inset 0 2px 0 ${pri}` } : null),
+    textTransform: "uppercase",
+  };
+}
+
 function compactPadValue(pad) {
   if (typeof pad === "number")
     return Math.max(0, Math.round(pad * 0.75)) + "px";
@@ -1852,9 +2087,11 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
         ? "0 18px 48px rgba(0,0,0,.65)"
         : "0 6px 18px rgba(0,0,0,.34)";
 
+  const lcarsBorderWidth = highContrast ? HIGH_CONTRAST_STROKE_FLOOR_PX : 0;
+
   return {
     border:
-      (isLcarsSweep ? "2px solid " : "1px solid ") +
+      (isLcarsSweep ? `${lcarsBorderWidth}px solid ` : "1px solid ") +
       (isActive ? V.pri : V.outv),
     borderRadius: isLcarsSweep
       ? isShaded

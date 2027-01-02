@@ -4,7 +4,12 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
+import StargateRadialReticle from "./StargateRadialReticle.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import {
+  isStargateChrome,
+  resolveStargateRadialChevronColors,
+} from "../theme/look.js";
 
 export const RADIAL_PIE_GEOMETRY = {
   outerRadius: 108,
@@ -61,10 +66,26 @@ export default function RadialPieMenu({
   onMoreActions = null,
   onClose = () => {},
 }) {
-  const { V, t, ink } = useTheme();
+  const { V, t, LK, ink, layoutId, isStargate, highContrast } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const sliceRefs = useRef([]);
+
+  const resolvedLayoutId = layoutId || V?.layoutId;
+  const effectiveHighContrast = Boolean(highContrast || V?.highContrast);
+  const stargateActive =
+    Boolean(isStargate) || isStargateChrome(resolvedLayoutId, LK, V);
+
+  const stargateChevronColors = useMemo(() => {
+    if (!stargateActive) return null;
+    return resolveStargateRadialChevronColors({
+      primary: V.pri,
+      secondary: V.sec || V.outv || V.pri,
+      tertiary: V.ter || V.ok || V.pri,
+      reticleHalo: V.bg || V.surf,
+      highContrast: effectiveHighContrast,
+    });
+  }, [stargateActive, V, effectiveHighContrast]);
 
   const disabledMap = useMemo(
     () => resolveDisabledMap(target, disabledSlices, rlvRestricted),
@@ -173,6 +194,13 @@ export default function RadialPieMenu({
     return `M ${x1} ${y1} L ${x2} ${y2} A ${outerR} ${outerR} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${innerR} ${innerR} 0 0 0 ${x1} ${y1} Z`;
   };
 
+  const activeSliceMidAngleDeg =
+    hoveredIdx !== null &&
+    PIE_SLICES[hoveredIdx] &&
+    !disabledMap[PIE_SLICES[hoveredIdx].id]
+      ? PIE_SLICES[hoveredIdx].angle
+      : null;
+
   return (
     <AccessibleDialogPortal
       isOpen={true}
@@ -202,6 +230,7 @@ export default function RadialPieMenu({
           data-outer-radius={outerR}
           data-inner-radius={innerR}
           data-safe-margin={safeMargin}
+          data-stargate-radial={stargateActive ? "true" : undefined}
           onClick={(e) => e.stopPropagation()}
           style={{
             position: "absolute",
@@ -342,6 +371,17 @@ export default function RadialPieMenu({
                 style={{ cursor: "pointer" }}
               />
             </svg>
+
+            {stargateActive && stargateChevronColors && (
+              <StargateRadialReticle
+                center={center}
+                radius={outerR}
+                chevronColors={stargateChevronColors}
+                activeSliceMidAngleDeg={activeSliceMidAngleDeg}
+                highContrast={effectiveHighContrast}
+                reducedMotion={reducedMotion}
+              />
+            )}
 
             {/* Decorative Center Target Info (pointer-events: none; interactive close is the SVG circle hub) */}
             <div

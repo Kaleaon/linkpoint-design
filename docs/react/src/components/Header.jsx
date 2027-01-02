@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   useAppActions,
   useAppStateContext,
@@ -16,11 +16,13 @@ import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
 import XmbHeader from "./XmbHeader.jsx";
 import SoundSheet from "./SoundSheet.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 import {
   CHAMFER_MODES,
   chamferClipPath,
   retroBevelRaised,
   resolveChromeProfile,
+  stargateHeaderChromeStyle,
 } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
@@ -126,10 +128,14 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
   const isSweep = variant === "sweep";
   const isRule = variant === "rule";
   const isEditorial = variant === "editorial";
+  const isStargate = variant === "stargate";
+  const stargateHeader = stargateHeaderChromeStyle(V, {
+    layoutId: isStargate ? "stargate" : undefined,
+  });
 
   const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule
+    isRetro || isRule || isStargate
       ? "0px"
       : isSweep
         ? sweepRadius
@@ -182,6 +188,7 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
+          ...(isStargate ? stargateHeader.backButton : null),
         };
 
   return (
@@ -234,6 +241,7 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
             letterSpacing: ".06em",
             textTransform: "uppercase",
             ...(isRetro ? retroBevelRaised() : {}),
+            ...(isStargate ? stargateHeader.returnChip : null),
           }}
         >
           <span>{subScreenBack.returnTab}</span>
@@ -254,37 +262,16 @@ function HeaderActionSlots({
   collapseSecondary,
   variant = "stack",
 }) {
-  const [openMenu, setOpenMenu] = useState(null);
   const [localSoundSheetOpen, setLocalSoundSheetOpen] = useState(false);
-  const menuContainerRef = useRef(null);
-
-  useEffect(() => {
-    if (!openMenu) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setOpenMenu(null);
-      }
-    };
-    const handlePointerDown = (event) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(event.target)
-      ) {
-        setOpenMenu(null);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("mousedown", handlePointerDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("mousedown", handlePointerDown);
-    };
-  }, [openMenu]);
 
   const isRetro = variant === "retro";
   const isSweep = variant === "sweep";
   const isRule = variant === "rule";
   const isEditorial = variant === "editorial";
+  const isStargate = variant === "stargate";
+  const stargateHeader = stargateHeaderChromeStyle(V, {
+    layoutId: isStargate ? "stargate" : undefined,
+  });
 
   const showLink = scr === "Chat";
   const headerIcons = getHeaderIcons(scr, actions);
@@ -317,7 +304,7 @@ function HeaderActionSlots({
 
   const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule
+    isRetro || isRule || isStargate
       ? "0px"
       : isSweep
         ? sweepRadius
@@ -365,6 +352,26 @@ function HeaderActionSlots({
     },
   ];
 
+  const {
+    isOpen: accountMenuOpen,
+    close: closeAccountMenu,
+    getTriggerProps: getAccountTriggerProps,
+    getMenuProps: getAccountMenuProps,
+    getItemProps: getAccountItemProps,
+  } = usePopupMenu({
+    items: accountMenuActions,
+    onOpenChange: (nextOpen) => {
+      if (nextOpen) {
+        setSoundSheetOpen(false);
+      }
+    },
+    onSelect: (item) => {
+      item.onClick();
+    },
+    ariaLabel: "Account and appearance menu",
+    restoreFocusOnClose: true,
+  });
+
   const iconBtnStyle = (isPrimary = false) => {
     if (isRetro) {
       return {
@@ -397,6 +404,22 @@ function HeaderActionSlots({
         color: isPrimary ? V.onpri || V.bg : V.onsec || V.bg,
         borderRadius: sweepRadius,
         cursor: "pointer",
+      };
+    }
+    if (isStargate) {
+      return {
+        flex: "none",
+        minWidth: targetMin,
+        minHeight: targetMin,
+        width: targetMin,
+        height: targetMin,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        ...(isPrimary
+          ? stargateHeader.primaryIconButton
+          : stargateHeader.iconButton),
       };
     }
     return {
@@ -480,6 +503,44 @@ function HeaderActionSlots({
         >
           LINK
         </span>
+      );
+    }
+    if (isStargate) {
+      return (
+        <div
+          data-testid="topbar_link_badge"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            height: "26px",
+            padding: "0 8px",
+            ...stargateHeader.linkPill,
+          }}
+        >
+          <span
+            style={{
+              width: "5px",
+              height: "5px",
+              background: V.ok,
+              ...stargateHeader.linkDot,
+            }}
+          />
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".15em",
+              color: V.ok,
+            }}
+          >
+            LINK
+          </span>
+        </div>
       );
     }
     if (isRule) {
@@ -591,7 +652,7 @@ function HeaderActionSlots({
     );
   };
 
-  const iconSize = isSweep || isRule || isEditorial ? 16 : 18;
+  const iconSize = isSweep || isRule || isEditorial || isStargate ? 16 : 18;
 
   const popoverMenuStyle = {
     position: "absolute",
@@ -606,9 +667,10 @@ function HeaderActionSlots({
     background: V.surf,
     color: V.ink,
     border: isRetro ? undefined : "1px solid " + V.outv,
-    borderRadius: isRetro || isRule ? "0px" : V.rs,
+    borderRadius: isRetro || isRule || isStargate ? "0px" : V.rs,
     boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
     ...(isRetro ? retroBevelRaised() : {}),
+    ...(isStargate ? stargateHeader.popoverMenu : null),
   };
 
   const menuItemStyle = {
@@ -621,7 +683,7 @@ function HeaderActionSlots({
     background: "transparent",
     color: V.ink,
     border: "none",
-    borderRadius: isRetro || isRule ? "0px" : V.rs,
+    borderRadius: isRetro || isRule || isStargate ? "0px" : V.rs,
     textAlign: "left",
     cursor: "pointer",
     ...createTypographyStyle({
@@ -630,18 +692,18 @@ function HeaderActionSlots({
       lineHeight: "1.2",
       family: t.font,
     }),
+    ...(isStargate ? stargateHeader.menuItem : null),
   };
 
   return (
     <div
-      ref={menuContainerRef}
       style={{
         flex: "none",
         display: "flex",
         alignItems: "center",
         gap: !collapseSecondary
           ? "4px"
-          : isSweep || isRule || isEditorial
+          : isSweep || isRule || isEditorial || isStargate
             ? "6px"
             : "8px",
         position: "relative",
@@ -670,7 +732,7 @@ function HeaderActionSlots({
         aria-haspopup="dialog"
         aria-expanded={soundSheetOpen}
         onClick={() => {
-          setOpenMenu(null);
+          closeAccountMenu({ restoreFocus: false });
           setSoundSheetOpen(!soundSheetOpen);
         }}
         label={soundIndicator.label}
@@ -697,8 +759,13 @@ function HeaderActionSlots({
               width: "6px",
               height: "6px",
               borderRadius:
-                isRetro || isRule ? "0px" : isSweep ? sweepRadius : "999px",
+                isRetro || isRule || isStargate
+                  ? "0px"
+                  : isSweep
+                    ? sweepRadius
+                    : "999px",
               background: soundBadgeColor,
+              ...(isStargate ? stargateHeader.soundIndicator : null),
             }}
           />
         ) : null}
@@ -708,7 +775,7 @@ function HeaderActionSlots({
         as="button"
         data-testid="topbar_action_notifications"
         onClick={() => {
-          setOpenMenu(null);
+          closeAccountMenu({ restoreFocus: false });
           setSoundSheetOpen(false);
           actions?.setScreen?.("Notices");
         }}
@@ -722,13 +789,8 @@ function HeaderActionSlots({
       {/* Slot 3: Account & Overflow (L$ balance, Appearance, Teleport history, Profile) */}
       <KInteractive
         as="button"
+        {...getAccountTriggerProps()}
         data-testid="topbar_action_account"
-        aria-haspopup="menu"
-        aria-expanded={openMenu === "account"}
-        onClick={() => {
-          setSoundSheetOpen(false);
-          setOpenMenu((prev) => (prev === "account" ? null : "account"));
-        }}
         label="Account & More"
         title="Account & More"
         className={isRetro ? "retro-bevel-btn" : undefined}
@@ -736,24 +798,19 @@ function HeaderActionSlots({
       >
         <Icon name="user" size={16} />
       </KInteractive>
-      {openMenu === "account" ? (
+      {accountMenuOpen ? (
         <div
-          role="menu"
+          {...getAccountMenuProps()}
           data-testid="topbar_account_menu"
-          aria-label="Account and appearance menu"
           style={popoverMenuStyle}
         >
-          {accountMenuActions.map((item) => (
+          {accountMenuActions.map((item, idx) => (
             <KInteractive
               as="button"
               key={item.id}
-              role="menuitem"
+              {...getAccountItemProps(idx, item)}
               data-testid={`topbar_account_${item.id}`}
               label={item.label}
-              onClick={() => {
-                item.onClick();
-                setOpenMenu(null);
-              }}
               style={menuItemStyle}
             >
               <Icon name={item.icon} size={15} />
@@ -1431,7 +1488,7 @@ function StargateHead({
           V={V}
           t={t}
           targetMin={targetMin}
-          variant="rule"
+          variant="stargate"
         />
         <Heading
           level={1}
@@ -1463,7 +1520,7 @@ function StargateHead({
           targetMin={targetMin}
           openThemeStudio={openThemeStudio}
           collapseSecondary={collapseSecondary}
-          variant="rule"
+          variant="stargate"
         />
       </div>
       {subtitle ? (

@@ -12,6 +12,7 @@ import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
 import DirectionalPad from "../components/DirectionalPad.jsx";
 import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 
 export default function Map() {
   const { state } = useAppStateContext();
@@ -744,6 +745,7 @@ export default function Map() {
           </ActionButton>
           <ActionButton
             data-testid="map-controls-button"
+            aria-expanded={showControlsSheet}
             onClick={() => setShowControlsSheet((v) => !v)}
             label="Map controls"
             style={{
@@ -758,20 +760,28 @@ export default function Map() {
         </div>
 
         {/* Map Controls Sheet (Refresh, Jump to Grid, Legend, Directional Pan) */}
-        {showControlsSheet ? (
+        <AccessibleDialogPortal
+          isOpen={showControlsSheet}
+          isModal={false}
+          inline={true}
+          closeOnEscape={true}
+          onClose={() => setShowControlsSheet(false)}
+          role="dialog"
+          ariaLabel="Map controls"
+          contentTestId="map-controls-sheet"
+          contentClassName="map-control-overlay"
+          contentStyle={{
+            position: "absolute",
+            right: "62px",
+            top: "10px",
+            zIndex: 15,
+            minWidth: "200px",
+          }}
+        >
           <SurfacePanel
-            className="map-control-overlay"
-            role="dialog"
-            aria-label="Map controls"
-            data-testid="map-controls-sheet"
             pad="10px"
             elevation="floating"
             style={{
-              position: "absolute",
-              right: "62px",
-              top: "10px",
-              zIndex: 15,
-              minWidth: "200px",
               display: "flex",
               flexDirection: "column",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
@@ -845,7 +855,7 @@ export default function Map() {
               </ActionButton>
             </div>
           </SurfacePanel>
-        ) : null}
+        </AccessibleDialogPortal>
 
         {/* Visible Single-Pointer Directional Pan Pad (WCAG 2.5.7 / 2.5.8 44x44px) */}
         <div
@@ -915,15 +925,23 @@ export default function Map() {
       <TeleportRecoverySheet style={{ margin: "8px 16px 0", flexShrink: 0 }} />
 
       {/* Compact Share Overflow Menu (Copy SLURL, Show QR, Scan QR) */}
-      {showShareMenu ? (
+      <AccessibleDialogPortal
+        isOpen={showShareMenu}
+        isModal={false}
+        inline={true}
+        closeOnEscape={true}
+        onClose={() => setShowShareMenu(false)}
+        role="dialog"
+        ariaLabel="Share location"
+        contentTestId="map-share-menu"
+        contentStyle={{
+          margin: "8px 16px 0",
+          flexShrink: 0,
+        }}
+      >
         <SurfacePanel
-          role="dialog"
-          aria-label="Share location"
-          data-testid="map-share-menu"
           pad="10px"
           style={{
-            margin: "8px 16px 0",
-            flexShrink: 0,
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
@@ -980,7 +998,7 @@ export default function Map() {
             <Icon name="x" size={13} />
           </ActionButton>
         </SurfacePanel>
-      ) : null}
+      </AccessibleDialogPortal>
 
       {/* Map Action Footer */}
       <div style={mapFootStyle}>
@@ -1024,6 +1042,7 @@ export default function Map() {
         </ActionButton>
         <ActionButton
           data-testid="map-share-button"
+          aria-expanded={showShareMenu}
           onClick={() => setShowShareMenu((v) => !v)}
           label="Share SLURL or QR"
           style={{
