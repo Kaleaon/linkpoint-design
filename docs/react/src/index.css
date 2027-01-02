@@ -1034,8 +1034,8 @@ textarea:focus-visible {
   width: var(--lp-slider-thumb-size, 20px);
   height: var(--lp-slider-thumb-size, 20px);
   margin-top: calc(
-    (var(--lp-slider-track-height, 8px) - var(--lp-slider-thumb-size, 20px)) /
-      2 - 1px
+    (var(--lp-slider-track-height, 8px) - var(--lp-slider-thumb-size, 20px)) / 2 -
+      1px
   );
   border-radius: var(--lp-slider-thumb-radius, 999px);
   background: var(--lp-slider-thumb-bg, var(--ktheme-pri, #6cff9a));

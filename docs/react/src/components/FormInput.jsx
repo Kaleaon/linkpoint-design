@@ -66,8 +66,8 @@ const FormInput = forwardRef(function FormInput(
   );
   const effectiveDisabled = Boolean(
     disabled ||
-    props["aria-disabled"] === true ||
-    props["aria-disabled"] === "true"
+      props["aria-disabled"] === true ||
+      props["aria-disabled"] === "true"
   );
   const sunkenWellBevel = isSkeuomorph
     ? resolveTactileBevelStyle({
