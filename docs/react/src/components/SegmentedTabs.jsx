@@ -5,10 +5,12 @@ import {
   retroBevelRaised,
   retroBevelInset,
   resolveTactileBevelStyle,
+  stargateSegmentedBarStyle,
 } from "../theme/look.js";
 import { CSUB, subView, setSub } from "../theme/constants.js";
 import { TabGroup, TabList, Tab, useTabContext } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import StargateChevronLockBar from "./StargateChevronLockBar.jsx";
 
 // Ported from `segTabs`/`segWrap`/`hasSeg`. The labels come from CSUB — the one
 // sub-view table the LCARS rail also renders — so a screen gains a tab strip by
@@ -22,7 +24,7 @@ export default function SegmentedTabs({
 }) {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, t, LK, nav, isFloat, norm, scr } = useTheme();
+  const { V, t, LK, nav, isFloat, norm, scr, layoutId } = useTheme();
   const parentTabContext = useTabContext();
 
   if (!norm) return null;
@@ -52,6 +54,14 @@ export default function SegmentedTabs({
     LK?.card === "bevel" && LK?.head === "stack" && segLook === "fill";
   const effectiveHighContrast = Boolean(highContrast || V?.highContrast);
   const effectiveDisabled = Boolean(disabled);
+  const stargateSeg = stargateSegmentedBarStyle(V, {
+    layoutId,
+    LK,
+    isFloat,
+    highContrast: effectiveHighContrast,
+  });
+  const isStargateSeg = stargateSeg.active;
+  const isConsoleMargin = nav === "sweep" || nav === "stargate";
   const skeuoRaisedBevel = isSkeuomorphBevel
     ? resolveTactileBevelStyle({
         polarity: "raised",
@@ -137,19 +147,21 @@ export default function SegmentedTabs({
         margin: 0,
         borderBottom: "1px solid " + V.outv,
         background: V.surf,
+        ...(isStargateSeg ? stargateSeg.container : null),
         ...containerStyle,
       }
     : segLook === "fill"
       ? {
           flex: "none",
           display: "flex",
-          margin: nav === "sweep" ? "12px 12px 10px 16px" : "2px 16px 10px",
+          margin: isConsoleMargin ? "12px 12px 10px 16px" : "2px 16px 10px",
           border:
             isSkeuomorphBevel && skeuoRaisedBevel
               ? `${skeuoRaisedBevel.rimWidth}px solid ${V.outv}`
               : "1px solid " + V.outv,
           borderRadius: isSkeuomorphBevel ? skeuoRadius : V.rs,
           ...(isSkeuomorphBevel ? { gap: "4px", padding: "2px" } : null),
+          ...(isStargateSeg ? stargateSeg.container : null),
           // D201: scrolls horizontally (like the text/pivot branch) instead
           // of clipping — the five Offline Grid pills' min-content widths
           // exceed the strip under wide-font fill packs (LCARS 295 vs 271),
@@ -196,7 +208,7 @@ export default function SegmentedTabs({
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          margin: nav === "sweep" ? "12px 12px 10px 16px" : "2px 16px 10px",
+          margin: isConsoleMargin ? "12px 12px 10px 16px" : "2px 16px 10px",
           ...containerStyle,
         }
       : {
@@ -215,7 +227,13 @@ export default function SegmentedTabs({
         const active = x.label === curSub;
         const style = {
           ...base,
-          ...(active ? onLook : null),
+          ...(isStargateSeg
+            ? active
+              ? stargateSeg.activeTab
+              : stargateSeg.tab
+            : active
+              ? onLook
+              : null),
           whiteSpace: "nowrap",
           ...(isFloat
             ? {
@@ -223,7 +241,11 @@ export default function SegmentedTabs({
                 height: "28px",
                 padding: "0 12px",
                 flex: "none",
-                borderRadius: isSkeuomorphBevel ? skeuoRadius : 0,
+                borderRadius: isStargateSeg
+                  ? "0px"
+                  : isSkeuomorphBevel
+                    ? skeuoRadius
+                    : 0,
                 ...createTypographyStyle({
                   weight: "600",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -234,17 +256,8 @@ export default function SegmentedTabs({
               }
             : null),
         };
-        return (
-          <Tab
-            key={x.label}
-            index={index}
-            disabled={effectiveDisabled}
-            aria-disabled={effectiveDisabled || undefined}
-            data-tactile-bevel={
-              isSkeuomorphBevel ? (active ? "sunken" : "raised") : undefined
-            }
-            style={style}
-          >
+        const tabLabelAndBadge = (
+          <>
             <span
               style={{
                 font: "inherit",
@@ -272,11 +285,57 @@ export default function SegmentedTabs({
                     lineHeight: "1",
                     family: t.font,
                   }),
+                  ...(isStargateSeg ? stargateSeg.badge : null),
                 }}
               >
                 {x.badge}
               </span>
             ) : null}
+          </>
+        );
+        return (
+          <Tab
+            key={x.label}
+            index={index}
+            disabled={effectiveDisabled}
+            aria-disabled={effectiveDisabled || undefined}
+            data-tactile-bevel={
+              isSkeuomorphBevel ? (active ? "sunken" : "raised") : undefined
+            }
+            data-stargate-chrome={isStargateSeg ? "true" : undefined}
+            style={style}
+          >
+            {isStargateSeg ? (
+              <span
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: isFloat ? "2px" : "3px",
+                }}
+              >
+                <StargateChevronLockBar
+                  active={active}
+                  activeColor={stargateSeg.lockBar?.activeColor}
+                  inactiveColor={stargateSeg.lockBar?.inactiveColor}
+                  disabled={effectiveDisabled}
+                  testId={`segmented-tab-lock-${x.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                />
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                  }}
+                >
+                  {tabLabelAndBadge}
+                </span>
+              </span>
+            ) : (
+              tabLabelAndBadge
+            )}
           </Tab>
         );
       })}

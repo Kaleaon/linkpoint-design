@@ -21,6 +21,7 @@ import {
   chamferClipPath,
   retroBevelRaised,
   resolveChromeProfile,
+  stargateHeaderChromeStyle,
 } from "../theme/look.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
@@ -126,10 +127,14 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
   const isSweep = variant === "sweep";
   const isRule = variant === "rule";
   const isEditorial = variant === "editorial";
+  const isStargate = variant === "stargate";
+  const stargateHeader = stargateHeaderChromeStyle(V, {
+    layoutId: isStargate ? "stargate" : undefined,
+  });
 
   const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule
+    isRetro || isRule || isStargate
       ? "0px"
       : isSweep
         ? sweepRadius
@@ -182,6 +187,7 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
+          ...(isStargate ? stargateHeader.backButton : null),
         };
 
   return (
@@ -234,6 +240,7 @@ function SubScreenBackLeading({ subScreenBack, V, t, targetMin, variant }) {
             letterSpacing: ".06em",
             textTransform: "uppercase",
             ...(isRetro ? retroBevelRaised() : {}),
+            ...(isStargate ? stargateHeader.returnChip : null),
           }}
         >
           <span>{subScreenBack.returnTab}</span>
@@ -285,6 +292,10 @@ function HeaderActionSlots({
   const isSweep = variant === "sweep";
   const isRule = variant === "rule";
   const isEditorial = variant === "editorial";
+  const isStargate = variant === "stargate";
+  const stargateHeader = stargateHeaderChromeStyle(V, {
+    layoutId: isStargate ? "stargate" : undefined,
+  });
 
   const showLink = scr === "Chat";
   const headerIcons = getHeaderIcons(scr, actions);
@@ -317,7 +328,7 @@ function HeaderActionSlots({
 
   const sweepRadius = V.rs ?? "999px";
   const radius =
-    isRetro || isRule
+    isRetro || isRule || isStargate
       ? "0px"
       : isSweep
         ? sweepRadius
@@ -397,6 +408,22 @@ function HeaderActionSlots({
         color: isPrimary ? V.onpri || V.bg : V.onsec || V.bg,
         borderRadius: sweepRadius,
         cursor: "pointer",
+      };
+    }
+    if (isStargate) {
+      return {
+        flex: "none",
+        minWidth: targetMin,
+        minHeight: targetMin,
+        width: targetMin,
+        height: targetMin,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        ...(isPrimary
+          ? stargateHeader.primaryIconButton
+          : stargateHeader.iconButton),
       };
     }
     return {
@@ -480,6 +507,44 @@ function HeaderActionSlots({
         >
           LINK
         </span>
+      );
+    }
+    if (isStargate) {
+      return (
+        <div
+          data-testid="topbar_link_badge"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            height: "26px",
+            padding: "0 8px",
+            ...stargateHeader.linkPill,
+          }}
+        >
+          <span
+            style={{
+              width: "5px",
+              height: "5px",
+              background: V.ok,
+              ...stargateHeader.linkDot,
+            }}
+          />
+          <span
+            style={{
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.font,
+              }),
+              letterSpacing: ".15em",
+              color: V.ok,
+            }}
+          >
+            LINK
+          </span>
+        </div>
       );
     }
     if (isRule) {
@@ -591,7 +656,7 @@ function HeaderActionSlots({
     );
   };
 
-  const iconSize = isSweep || isRule || isEditorial ? 16 : 18;
+  const iconSize = isSweep || isRule || isEditorial || isStargate ? 16 : 18;
 
   const popoverMenuStyle = {
     position: "absolute",
@@ -606,9 +671,10 @@ function HeaderActionSlots({
     background: V.surf,
     color: V.ink,
     border: isRetro ? undefined : "1px solid " + V.outv,
-    borderRadius: isRetro || isRule ? "0px" : V.rs,
+    borderRadius: isRetro || isRule || isStargate ? "0px" : V.rs,
     boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
     ...(isRetro ? retroBevelRaised() : {}),
+    ...(isStargate ? stargateHeader.popoverMenu : null),
   };
 
   const menuItemStyle = {
@@ -621,7 +687,7 @@ function HeaderActionSlots({
     background: "transparent",
     color: V.ink,
     border: "none",
-    borderRadius: isRetro || isRule ? "0px" : V.rs,
+    borderRadius: isRetro || isRule || isStargate ? "0px" : V.rs,
     textAlign: "left",
     cursor: "pointer",
     ...createTypographyStyle({
@@ -630,6 +696,7 @@ function HeaderActionSlots({
       lineHeight: "1.2",
       family: t.font,
     }),
+    ...(isStargate ? stargateHeader.menuItem : null),
   };
 
   return (
@@ -641,7 +708,7 @@ function HeaderActionSlots({
         alignItems: "center",
         gap: !collapseSecondary
           ? "4px"
-          : isSweep || isRule || isEditorial
+          : isSweep || isRule || isEditorial || isStargate
             ? "6px"
             : "8px",
         position: "relative",
@@ -697,8 +764,13 @@ function HeaderActionSlots({
               width: "6px",
               height: "6px",
               borderRadius:
-                isRetro || isRule ? "0px" : isSweep ? sweepRadius : "999px",
+                isRetro || isRule || isStargate
+                  ? "0px"
+                  : isSweep
+                    ? sweepRadius
+                    : "999px",
               background: soundBadgeColor,
+              ...(isStargate ? stargateHeader.soundIndicator : null),
             }}
           />
         ) : null}
@@ -1431,7 +1503,7 @@ function StargateHead({
           V={V}
           t={t}
           targetMin={targetMin}
-          variant="rule"
+          variant="stargate"
         />
         <Heading
           level={1}
@@ -1463,7 +1535,7 @@ function StargateHead({
           targetMin={targetMin}
           openThemeStudio={openThemeStudio}
           collapseSecondary={collapseSecondary}
-          variant="rule"
+          variant="stargate"
         />
       </div>
       {subtitle ? (
