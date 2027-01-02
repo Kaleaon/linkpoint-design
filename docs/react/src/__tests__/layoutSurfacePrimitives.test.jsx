@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { useEffect } from "react";
-import { render } from "@testing-library/react";
+import { useEffect, useRef } from "react";
+import { fireEvent, render } from "@testing-library/react";
 import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider } from "../context/ThemeContext.jsx";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
@@ -19,6 +19,7 @@ import {
 } from "../theme/look.js";
 import DeviceFrame from "../components/DeviceFrame.jsx";
 import Header from "../components/Header.jsx";
+import { PIVOT_SECTIONS } from "../components/PivotHeader.jsx";
 import RailNav from "../components/RailNav.jsx";
 import { ShellContext } from "../context/ShellContext.jsx";
 
@@ -663,6 +664,126 @@ describe("Shared layout surface primitives contract", () => {
       ).toBeNull();
       expect(xmbHeader.style.fontFamily).not.toContain("Segoe UI");
       expect(xmbNav.style.fontFamily).not.toContain("Segoe UI");
+    });
+
+    it("renders XmbHeader with Heading, NavList semantics, and roving keyboard focus", () => {
+      function XmbHarness({ initialScreen = "Chat" }) {
+        const { actions } = useApp();
+        const initializedRef = useRef(false);
+        useEffect(() => {
+          if (initializedRef.current) return;
+          initializedRef.current = true;
+          actions.setDevice("and");
+          actions.setLayout("psp_xmb");
+          actions.setScreen(initialScreen);
+        }, [actions, initialScreen]);
+        return <Header />;
+      }
+
+      const { container } = render(
+        <AppProvider>
+          <ThemeProvider>
+            <ShellContext.Provider value={{ openThemeStudio: () => {} }}>
+              <XmbHarness initialScreen="Chat" />
+            </ShellContext.Provider>
+          </ThemeProvider>
+        </AppProvider>
+      );
+
+      const xmbHeader = container.querySelector(
+        '[data-testid="psp-xmb-header"]'
+      );
+      expect(xmbHeader).toBeTruthy();
+
+      const heading = xmbHeader.querySelector("h1");
+      expect(heading).toBeTruthy();
+      expect(heading.textContent).toBe("LINKPOINT · XMB");
+
+      expect(xmbHeader.querySelector('[role="tablist"]')).toBeNull();
+      expect(xmbHeader.querySelector('[role="tab"]')).toBeNull();
+
+      const nav = xmbHeader.querySelector('nav[aria-label="XMB Categories"]');
+      expect(nav).toBeTruthy();
+
+      const buttons = Array.from(nav.querySelectorAll("button"));
+      expect(buttons).toHaveLength(PIVOT_SECTIONS.slice(0, 5).length);
+
+      const initialIdx = buttons.findIndex(
+        (btn) => btn.getAttribute("aria-current") === "page"
+      );
+      expect(initialIdx).toBeGreaterThanOrEqual(0);
+      buttons.forEach((btn, idx) => {
+        expect(btn.tabIndex).toBe(idx === initialIdx ? 0 : -1);
+      });
+
+      buttons[initialIdx].focus();
+      expect(document.activeElement).toBe(buttons[initialIdx]);
+
+      const nextIdx = (initialIdx + 1) % buttons.length;
+      fireEvent.keyDown(buttons[initialIdx], { key: "ArrowRight" });
+      expect(document.activeElement).toBe(buttons[nextIdx]);
+      expect(buttons[nextIdx].getAttribute("aria-current")).toBe("page");
+      expect(buttons[nextIdx].tabIndex).toBe(0);
+      expect(buttons[initialIdx].tabIndex).toBe(-1);
+
+      fireEvent.keyDown(buttons[nextIdx], { key: "ArrowLeft" });
+      expect(document.activeElement).toBe(buttons[initialIdx]);
+      expect(buttons[initialIdx].getAttribute("aria-current")).toBe("page");
+      expect(buttons[initialIdx].tabIndex).toBe(0);
+
+      fireEvent.keyDown(buttons[initialIdx], { key: "End" });
+      expect(document.activeElement).toBe(buttons[buttons.length - 1]);
+      expect(buttons[buttons.length - 1].getAttribute("aria-current")).toBe(
+        "page"
+      );
+      expect(buttons[buttons.length - 1].tabIndex).toBe(0);
+
+      fireEvent.keyDown(buttons[buttons.length - 1], { key: "Home" });
+      expect(document.activeElement).toBe(buttons[0]);
+      expect(buttons[0].getAttribute("aria-current")).toBe("page");
+      expect(buttons[0].tabIndex).toBe(0);
+    });
+
+    it("keeps first XmbHeader button tabbable with no aria-current on non-pivot screens", () => {
+      function NonPivotXmbHarness() {
+        const { actions } = useApp();
+        const initializedRef = useRef(false);
+        useEffect(() => {
+          if (initializedRef.current) return;
+          initializedRef.current = true;
+          actions.setDevice("and");
+          actions.setLayout("psp_xmb");
+          actions.setScreen("More");
+        }, [actions]);
+        return <Header />;
+      }
+
+      const { container } = render(
+        <AppProvider>
+          <ThemeProvider>
+            <ShellContext.Provider value={{ openThemeStudio: () => {} }}>
+              <NonPivotXmbHarness />
+            </ShellContext.Provider>
+          </ThemeProvider>
+        </AppProvider>
+      );
+
+      const nav = container.querySelector('nav[aria-label="XMB Categories"]');
+      expect(nav).toBeTruthy();
+
+      const buttons = Array.from(nav.querySelectorAll("button"));
+      expect(buttons).toHaveLength(PIVOT_SECTIONS.slice(0, 5).length);
+      buttons.forEach((btn, idx) => {
+        expect(btn.getAttribute("aria-current")).toBeNull();
+        expect(btn.tabIndex).toBe(idx === 0 ? 0 : -1);
+      });
+
+      buttons[0].focus();
+      fireEvent.keyDown(buttons[0], { key: "ArrowRight" });
+      expect(document.activeElement).toBe(buttons[1]);
+      expect(buttons[1].getAttribute("aria-current")).toBe("page");
+      expect(buttons[1].tabIndex).toBe(0);
+      expect(buttons[0].tabIndex).toBe(-1);
     });
 
     it("renders ultra-slim 68px compact rail for compact vs 104px standard rail for art_deco", () => {
