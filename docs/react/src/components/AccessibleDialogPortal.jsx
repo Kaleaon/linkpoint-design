@@ -197,7 +197,9 @@ export default function AccessibleDialogPortal({
 
   if (isInline) {
     const inlineClassName =
-      `accessible-dialog-portal accessible-dialog-inline ${className || ""} ${contentClassName || ""}`.trim();
+      `accessible-dialog-portal accessible-dialog-inline ${className || ""} ${
+        contentClassName || ""
+      }`.trim();
     const inlineStyle =
       style || contentStyle ? { ...style, ...contentStyle } : undefined;
     return (
