@@ -436,9 +436,8 @@ export const SKIN_CONTROL_PROFILE_AXES = [
 export const REQUIRED_SHADER_UNIFORMS = {
   REFRACTIVE_GLASS_AGSL: [
     "uResolution",
-    "uCornerRadius",
-    "uBottomCornerRadius",
     "uCornerRadii",
+    "uDensity",
     "uTint",
     "uAccent",
     "uHighlight",
@@ -447,6 +446,78 @@ export const REQUIRED_SHADER_UNIFORMS = {
   ],
   FRUTIGER_AERO_GLOSS_AGSL: ["uResolution", "uBase", "uAccent", "uHighlight"],
 };
+
+export const FORBIDDEN_SHADER_UNIFORMS = {
+  REFRACTIVE_GLASS_AGSL: ["uCornerRadius", "uBottomCornerRadius"],
+};
+
+function validateRefractiveGlassDerivedBoundsAndDensity(
+  fileLabel,
+  shader,
+  uniformNames,
+  errors
+) {
+  for (const legacyUniform of FORBIDDEN_SHADER_UNIFORMS.REFRACTIVE_GLASS_AGSL) {
+    if (uniformNames.has(legacyUniform)) {
+      errors.push(
+        `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" must not declare removed legacy uniform "${legacyUniform}" (use uCornerRadii)`
+      );
+    }
+  }
+
+  const uDensity = (shader.uniforms || []).find((u) => u.name === "uDensity");
+  if (
+    uDensity &&
+    (uDensity.glslType !== "float" ||
+      typeof uDensity.min !== "number" ||
+      typeof uDensity.max !== "number" ||
+      typeof uDensity.default !== "number" ||
+      uDensity.min < 1 ||
+      uDensity.min > uDensity.max ||
+      uDensity.default < uDensity.min ||
+      uDensity.default > uDensity.max)
+  ) {
+    errors.push(
+      `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" uniform "uDensity" must be a float with min >= 1.0 and valid bounds (min=${uDensity.min}, default=${uDensity.default}, max=${uDensity.max})`
+    );
+  }
+
+  const bounds = shader.derivedBounds || {};
+  if ("fresnelRimMinPx" in bounds) {
+    errors.push(
+      `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" derivedBounds must not declare physical-pixel "fresnelRimMinPx" (use dp-scaled fresnelRimMinDp)`
+    );
+  }
+  if (
+    typeof bounds.fresnelRimMinDp !== "number" ||
+    bounds.fresnelRimMinDp <= 0
+  ) {
+    errors.push(
+      `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" derivedBounds.fresnelRimMinDp must be a positive number`
+    );
+  }
+  if (
+    typeof bounds.innerRimWidthDp !== "number" ||
+    bounds.innerRimWidthDp <= 0
+  ) {
+    errors.push(
+      `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" derivedBounds.innerRimWidthDp must be a positive number`
+    );
+  }
+  if (typeof bounds.innerRimPeakOffsetDp !== "number") {
+    errors.push(
+      `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" derivedBounds.innerRimPeakOffsetDp must be a number`
+    );
+  }
+  if (
+    typeof bounds.innerRimOuterFeatherDp !== "number" ||
+    bounds.innerRimOuterFeatherDp < 0
+  ) {
+    errors.push(
+      `${fileLabel}: shader "REFRACTIVE_GLASS_AGSL" derivedBounds.innerRimOuterFeatherDp must be a non-negative number`
+    );
+  }
+}
 
 export const REQUIRED_WEARABLE_SCREENS = [
   "Overview",
@@ -1255,6 +1326,14 @@ export function validateSkinContracts(repoRoot = DEFAULT_REPO_ROOT) {
           `docs/skin-contracts.v1.json: shader "${shaderId}" missing required uniform "${reqU}"`
         );
       }
+    }
+    if (shaderId === "REFRACTIVE_GLASS_AGSL") {
+      validateRefractiveGlassDerivedBoundsAndDensity(
+        "docs/skin-contracts.v1.json",
+        shader,
+        uniformNames,
+        errors
+      );
     }
 
     // Verify watch shader-disable policy and flat-surface fallback
@@ -2794,6 +2873,14 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
           `docs/skin-contracts.v2.json: shader "${shaderId}" missing required uniform "${reqU}"`
         );
       }
+    }
+    if (shaderId === "REFRACTIVE_GLASS_AGSL") {
+      validateRefractiveGlassDerivedBoundsAndDensity(
+        "docs/skin-contracts.v2.json",
+        shader,
+        uniformNames,
+        errors
+      );
     }
   }
 

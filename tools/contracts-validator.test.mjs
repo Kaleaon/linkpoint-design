@@ -1485,4 +1485,109 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  it("fails in both v1 and v2 when REFRACTIVE_GLASS_AGSL omits uDensity, re-adds legacy corner uniforms, or uses physical-pixel fresnelRimMinPx", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      for (const [fileName, validator] of [
+        ["skin-contracts.v1.json", validateSkinContracts],
+        ["skin-contracts.v2.json", validateSkinContractsV2],
+      ]) {
+        const skinPath = path.join(tmpRoot, "docs", fileName);
+        const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+        const shader = skin.shaders.REFRACTIVE_GLASS_AGSL;
+
+        shader.uniforms = shader.uniforms.filter((u) => u.name !== "uDensity");
+        shader.uniforms.push(
+          {
+            name: "uCornerRadius",
+            glslType: "float",
+            unit: "px",
+            min: 0,
+            max: 128,
+            default: 22,
+            description: "Deprecated top corner radius.",
+          },
+          {
+            name: "uBottomCornerRadius",
+            glslType: "float",
+            unit: "px",
+            min: 0,
+            max: 128,
+            default: 22,
+            description: "Deprecated bottom corner radius.",
+          }
+        );
+        delete shader.derivedBounds.fresnelRimMinDp;
+        delete shader.derivedBounds.innerRimWidthDp;
+        shader.derivedBounds.fresnelRimMinPx = 14;
+        fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+        const result = validator(tmpRoot);
+        assert.equal(result.valid, false);
+        assert.ok(
+          result.errors.some(
+            (e) =>
+              e.includes("REFRACTIVE_GLASS_AGSL") &&
+              e.includes('missing required uniform "uDensity"')
+          ),
+          `Expected missing uDensity error for ${fileName}, got: ${result.errors.join("; ")}`
+        );
+        assert.ok(
+          result.errors.some(
+            (e) =>
+              e.includes("REFRACTIVE_GLASS_AGSL") &&
+              e.includes('removed legacy uniform "uCornerRadius"')
+          ),
+          `Expected legacy uCornerRadius error for ${fileName}, got: ${result.errors.join("; ")}`
+        );
+        assert.ok(
+          result.errors.some(
+            (e) =>
+              e.includes("REFRACTIVE_GLASS_AGSL") &&
+              e.includes('removed legacy uniform "uBottomCornerRadius"')
+          ),
+          `Expected legacy uBottomCornerRadius error for ${fileName}, got: ${result.errors.join("; ")}`
+        );
+        assert.ok(
+          result.errors.some((e) => e.includes("fresnelRimMinPx")),
+          `Expected deprecated fresnelRimMinPx error for ${fileName}, got: ${result.errors.join("; ")}`
+        );
+        assert.ok(
+          result.errors.some((e) => e.includes("fresnelRimMinDp")),
+          `Expected missing fresnelRimMinDp error for ${fileName}, got: ${result.errors.join("; ")}`
+        );
+        assert.ok(
+          result.errors.some((e) => e.includes("innerRimWidthDp")),
+          `Expected missing innerRimWidthDp error for ${fileName}, got: ${result.errors.join("; ")}`
+        );
+      }
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when REFRACTIVE_GLASS_AGSL uDensity min falls below 1.0", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const v2Path = path.join(tmpRoot, "docs", "skin-contracts.v2.json");
+      const v2 = JSON.parse(fs.readFileSync(v2Path, "utf8"));
+      const uDensity = v2.shaders.REFRACTIVE_GLASS_AGSL.uniforms.find(
+        (u) => u.name === "uDensity"
+      );
+      uDensity.min = 0.5;
+      fs.writeFileSync(v2Path, JSON.stringify(v2, null, 2));
+
+      const result = validateSkinContractsV2(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) => e.includes("uDensity") && e.includes("min >= 1.0")
+        ),
+        `Expected uDensity min >= 1.0 error, got: ${result.errors.join("; ")}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });
