@@ -34,6 +34,7 @@ function getModalRootNode() {
 export default function AccessibleDialogPortal({
   isOpen = true,
   isModal = true,
+  inline = false,
   closeOnEscape = isModal,
   onClose,
   triggerElement,
@@ -41,6 +42,9 @@ export default function AccessibleDialogPortal({
   ariaLabelledby,
   ariaDescribedby,
   role = "dialog",
+  contentTestId,
+  contentClassName,
+  contentStyle,
   children,
   style,
   className,
@@ -52,6 +56,7 @@ export default function AccessibleDialogPortal({
   const legacyCtx = useContext(ThemeContext);
   const themeTokens = tokensCtx || legacyCtx || {};
   const [mounted, setMounted] = useState(false);
+  const isInline = Boolean(inline && !isModal);
 
   useEffect(() => {
     setMounted(true);
@@ -73,7 +78,7 @@ export default function AccessibleDialogPortal({
 
   // Initial focus scheduling when portal opens
   useEffect(() => {
-    if (!isOpen || !mounted) return;
+    if (!isOpen || (!isInline && !mounted)) return;
 
     const scheduleFocus =
       typeof requestAnimationFrame === "function"
@@ -106,7 +111,7 @@ export default function AccessibleDialogPortal({
     return () => {
       cancelSchedule(timerId);
     };
-  }, [isOpen, mounted]);
+  }, [isOpen, isInline, mounted]);
 
   // Escape key handling (enabled by default for modals only)
   useEffect(() => {
@@ -130,10 +135,10 @@ export default function AccessibleDialogPortal({
     };
   }, [isOpen, closeOnEscape, onClose, focusStack, portalId]);
 
-  if (!isOpen || !mounted) return null;
+  if (!isOpen || (!isInline && !mounted)) return null;
 
-  const targetNode = getModalRootNode();
-  if (!targetNode) return null;
+  const targetNode = isInline ? null : getModalRootNode();
+  if (!isInline && !targetNode) return null;
 
   const focusFirst = () => {
     if (!contentRef.current) return;
@@ -190,6 +195,28 @@ export default function AccessibleDialogPortal({
     ...style,
   };
 
+  if (isInline) {
+    const inlineClassName =
+      `accessible-dialog-portal accessible-dialog-inline ${className || ""} ${contentClassName || ""}`.trim();
+    const inlineStyle =
+      style || contentStyle ? { ...style, ...contentStyle } : undefined;
+    return (
+      <div
+        ref={contentRef}
+        role={role || undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-describedby={ariaDescribedby}
+        data-testid={contentTestId}
+        className={inlineClassName}
+        tabIndex={-1}
+        style={inlineStyle}
+      >
+        {children}
+      </div>
+    );
+  }
+
   const portalContent = (
     <div
       className={`accessible-dialog-portal ${className || ""}`.trim()}
@@ -214,9 +241,13 @@ export default function AccessibleDialogPortal({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
         aria-describedby={ariaDescribedby}
+        data-testid={contentTestId}
+        className={contentClassName}
         tabIndex={-1}
         style={
-          isModal ? { position: "fixed", inset: 0, zIndex: 999 } : undefined
+          isModal
+            ? { position: "fixed", inset: 0, zIndex: 999, ...contentStyle }
+            : contentStyle
         }
       >
         {children}

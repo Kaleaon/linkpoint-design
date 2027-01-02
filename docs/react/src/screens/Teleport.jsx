@@ -16,6 +16,7 @@ import ActionButton from "../components/ActionButton.jsx";
 import TogglePillGroup from "../components/TogglePillGroup.jsx";
 import FormInput from "../components/FormInput.jsx";
 import TeleportRecoverySheet from "../components/TeleportRecoverySheet.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 
 const TELEPORT_HISTORY = [
   {
@@ -242,6 +243,7 @@ export default function Teleport() {
 
             <ActionButton
               data-testid="places-share-button"
+              aria-expanded={showShareMenu}
               onClick={() => setShowShareMenu((v) => !v)}
               aria-label="Share SLURL or QR"
             >
@@ -251,75 +253,78 @@ export default function Teleport() {
           </div>
         </div>
 
-        {showShareMenu && (
+        <AccessibleDialogPortal
+          isOpen={showShareMenu}
+          isModal={false}
+          inline={true}
+          closeOnEscape={true}
+          onClose={() => setShowShareMenu(false)}
+          role="dialog"
+          ariaLabel="Share place"
+          contentTestId="places-share-menu"
+          contentStyle={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: LK?.gap || "var(--ktheme-gap, 8px)",
+            padding: pad,
+            borderRadius: V.rs,
+            background: V.surf2,
+            border: "1px solid " + V.outv,
+          }}
+        >
           <div
-            role="dialog"
-            aria-label="Share place"
-            data-testid="places-share-menu"
             style={{
               display: "flex",
               flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
               gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              padding: pad,
-              borderRadius: V.rs,
-              background: V.surf2,
-              border: "1px solid " + V.outv,
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: LK?.gap || "var(--ktheme-gap, 8px)",
-              }}
-            >
-              <ActionButton
-                compact
-                onClick={() => {
-                  actions.notify(`Copied SLURL: ${activeSlurl}`);
-                  setShowShareMenu(false);
-                }}
-                aria-label="Copy SLURL"
-              >
-                <Icon name="copy" size={13} />
-                <span>COPY SLURL</span>
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => {
-                  actions.notify(
-                    `Showing QR for ${activeRegionName} ${activeRegionCoords}`
-                  );
-                  setShowShareMenu(false);
-                }}
-                aria-label="Show QR"
-              >
-                <Icon name="qr-code" size={13} />
-                <span>SHOW QR</span>
-              </ActionButton>
-              <ActionButton
-                compact
-                onClick={() => {
-                  actions.notify("Opened QR scanner");
-                  setShowShareMenu(false);
-                }}
-                aria-label="Scan QR"
-              >
-                <Icon name="scan-line" size={13} />
-                <span>SCAN QR</span>
-              </ActionButton>
-            </div>
             <ActionButton
               compact
-              onClick={() => setShowShareMenu(false)}
-              aria-label="Close share menu"
+              onClick={() => {
+                actions.notify(`Copied SLURL: ${activeSlurl}`);
+                setShowShareMenu(false);
+              }}
+              aria-label="Copy SLURL"
             >
-              <Icon name="x" size={13} />
+              <Icon name="copy" size={13} />
+              <span>COPY SLURL</span>
+            </ActionButton>
+            <ActionButton
+              compact
+              onClick={() => {
+                actions.notify(
+                  `Showing QR for ${activeRegionName} ${activeRegionCoords}`
+                );
+                setShowShareMenu(false);
+              }}
+              aria-label="Show QR"
+            >
+              <Icon name="qr-code" size={13} />
+              <span>SHOW QR</span>
+            </ActionButton>
+            <ActionButton
+              compact
+              onClick={() => {
+                actions.notify("Opened QR scanner");
+                setShowShareMenu(false);
+              }}
+              aria-label="Scan QR"
+            >
+              <Icon name="scan-line" size={13} />
+              <span>SCAN QR</span>
             </ActionButton>
           </div>
-        )}
+          <ActionButton
+            compact
+            onClick={() => setShowShareMenu(false)}
+            aria-label="Close share menu"
+          >
+            <Icon name="x" size={13} />
+          </ActionButton>
+        </AccessibleDialogPortal>
 
         {/* SLURL Input Bar */}
         <form
