@@ -3,6 +3,10 @@ import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import KInteractive from "./KInteractive.jsx";
 import ActionButton from "./ActionButton.jsx";
 import Icon from "./Icon.jsx";
+import {
+  isStargateChrome,
+  stargateDesktopControlStyle,
+} from "../theme/look.js";
 
 const FALLBACK_V = {
   surf: "var(--ktheme-surf)",
@@ -56,6 +60,12 @@ export default function DirectionalPad({
   const themeCtx = useContext(ThemeContext);
   const ctx = tokensCtx || themeCtx;
   const V = ctx?.V || FALLBACK_V;
+  const LK = ctx?.LK;
+  const layoutId = ctx?.layoutId || V?.layoutId;
+  const isStargate = isStargateChrome(layoutId, LK, V);
+  const stargateControlChrome = isStargate
+    ? stargateDesktopControlStyle(V, { layoutId, LK, variant: "compact" })
+    : null;
 
   const resolvedSize =
     buttonSize ||
@@ -105,6 +115,7 @@ export default function DirectionalPad({
             minHeight: resolvedSize,
             padding: 0,
             borderRadius: round ? "999px" : V.rs,
+            ...stargateControlChrome,
             ...buttonStyle,
           }}
         >
@@ -131,6 +142,7 @@ export default function DirectionalPad({
           border: "1px solid " + V.outv,
           color: V.ink,
           borderRadius: round ? "999px" : V.rs,
+          ...stargateControlChrome,
           cursor: "pointer",
           display: "flex",
           alignItems: "center",

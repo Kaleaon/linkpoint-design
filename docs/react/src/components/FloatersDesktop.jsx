@@ -36,6 +36,7 @@ import {
   resolveChromeProfile,
   resolveTactileBevelStyle,
   stargateChamferStyle,
+  stargateDesktopControlStyle,
   stargateTaskbarControlStyle,
 } from "../theme/look.js";
 
@@ -230,6 +231,14 @@ const DesktopScene = memo(function DesktopScene({
             color: V.pri,
             border: "1px solid " + V.outv,
             borderRadius: isSweepDesk ? "999px" : V.rs,
+            ...(isStargateDesk
+              ? stargateDesktopControlStyle(V, {
+                  layoutId: layoutId || "stargate",
+                  LK,
+                  variant: "compact",
+                  borderColor: V.pri || V.outv,
+                })
+              : null),
             cursor: "pointer",
             ...createTypographyStyle({
               weight: "600",
@@ -318,6 +327,14 @@ const DesktopScene = memo(function DesktopScene({
                 justifyContent: "center",
                 cursor: "pointer",
                 color: V.ink2,
+                ...(isStargateDesk
+                  ? stargateDesktopControlStyle(V, {
+                      layoutId: layoutId || "stargate",
+                      LK,
+                      variant: "compact",
+                      borderColor: V.outv,
+                    })
+                  : null),
                 fontSize: "var(--ktheme-font-size-small, 12px)",
                 lineHeight: 1,
               }}

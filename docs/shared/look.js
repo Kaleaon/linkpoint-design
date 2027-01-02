@@ -369,6 +369,58 @@ export function stargateTaskbarControlStyle(V = {}, options = {}) {
   };
 }
 
+export function stargateDesktopControlStyle(V = {}, options = {}) {
+  const {
+    layoutId,
+    LK,
+    variant = "compact",
+    active = false,
+    borderColor,
+    opacity,
+  } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.compact;
+  const resolvedBorder = borderColor || (active ? V.pri || V.outv : null);
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(resolvedBorder ? { border: `1px solid ${resolvedBorder}` } : null),
+    ...(typeof opacity === "number" ? { opacity } : null),
+  };
+}
+
+export function stargateMenuTriggerStyle(V = {}, options = {}) {
+  const { layoutId, LK, open = false, variant = "compact" } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.compact;
+  const accent = V.pri || V.outv;
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(open && accent ? { border: `1px solid ${accent}` } : null),
+  };
+}
+
+export function stargatePopoverStyle(V = {}, options = {}) {
+  const { layoutId, LK, variant = "hud", accentColor } = options || {};
+  if (!isStargateChrome(layoutId, LK, V)) return {};
+  const clipPath =
+    STARGATE_CHAMFER_CLIPS[variant] || STARGATE_CHAMFER_CLIPS.hud;
+  const accent = accentColor || V.pri || V.outv;
+  return {
+    borderRadius: "0px",
+    clipPath,
+    ...(accent
+      ? {
+          border: `1px solid ${accent}`,
+          boxShadow: `inset 0 2px 0 ${accent}, 0 12px 32px rgba(0, 0, 0, 0.5)`,
+        }
+      : null),
+  };
+}
+
 function compactPadValue(pad) {
   if (typeof pad === "number")
     return Math.max(0, Math.round(pad * 0.75)) + "px";
@@ -2719,6 +2771,9 @@ if (typeof globalThis !== "undefined") {
     stargateDialogStyle,
     stargateToastStyle,
     stargateTaskbarControlStyle,
+    stargateDesktopControlStyle,
+    stargateMenuTriggerStyle,
+    stargatePopoverStyle,
     sideBorder,
     fullBorder,
     noBorder,

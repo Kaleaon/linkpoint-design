@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import { LAYOUTS } from "../theme/layouts.js";
 import { LAYOUTS as SHARED_LAYOUTS } from "../../../shared/layouts.js";
+import { computeThemeTokens } from "../theme/computeTheme.js";
 import { PALETTES } from "../theme/palettes.js";
 import { actionButtonStyle, segLooks } from "../theme/look.js";
 import { ratio } from "../theme/color.js";
@@ -127,6 +128,29 @@ describe("Remaining Layout Variations & Cross-Cutting Standards Audit", () => {
       expect(sharedDef.look).toEqual(reactDef.look);
       expect(sharedDef.note).toBe(reactDef.note);
       expect(sharedDef.id).toBe(id);
+
+      if (id === "stargate") {
+        expect(sharedDef.desktopAdaptation).toEqual(jsonDef.desktopAdaptation);
+        expect(reactDef.desktopAdaptation).toEqual(jsonDef.desktopAdaptation);
+        const tokens = computeThemeTokens({
+          layout: "stargate",
+          palette: "stargate_sg1",
+          device: "desk",
+          dense: false,
+        });
+        expect(tokens.desktopAdaptation?.menuBar?.height).toBe(
+          jsonDef.desktopAdaptation.menuBar.height
+        );
+        expect(tokens.desktopAdaptation?.menuBar?.letterSpacing).toBe(
+          jsonDef.desktopAdaptation.menuBar.letterSpacing
+        );
+        expect(tokens.desktopAdaptation?.menuBar?.textTransform).toBe(
+          jsonDef.desktopAdaptation.menuBar.textTransform
+        );
+        expect(tokens.V.desktopMenuBarHeight).toBe(
+          `${jsonDef.desktopAdaptation.menuBar.height}px`
+        );
+      }
     }
   });
 

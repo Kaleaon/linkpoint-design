@@ -6,15 +6,37 @@ import KInteractive from "./KInteractive.jsx";
 import StargateChevronStrip from "./StargateChevronStrip.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
-import { menuDropdownChromeStyle } from "../theme/look.js";
+import {
+  menuDropdownChromeStyle,
+  stargateDesktopControlStyle,
+  stargateMenuTriggerStyle,
+} from "../theme/look.js";
+
+const DEFAULT_MENU_BAR_HEIGHT = "32px";
 
 // Ported from `fmBar`/`fmMenus` — the desktop-only File/Edit/View/World/
 // Build/Help bar with Firestorm-style interactive menu commands.
 export default function MenuBar() {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, t, LK, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
+  const {
+    V,
+    t,
+    LK,
+    desktopAdaptation,
+    ink,
+    isFloat,
+    isSweepDesk,
+    isStargateDesk,
+  } = useTheme();
   const { openThemeStudio } = useShell();
+  const menuBarTokens = desktopAdaptation?.menuBar;
+  const menuBarHeight =
+    typeof menuBarTokens?.height === "number" &&
+    Number.isFinite(menuBarTokens.height)
+      ? `${menuBarTokens.height}px`
+      : DEFAULT_MENU_BAR_HEIGHT;
+  const stargateLayoutId = state.layout || (isStargateDesk ? "stargate" : null);
 
   const handleMenuClick = (menuLabel, itemLabel) => {
     actions.setMenu(null);
@@ -89,7 +111,7 @@ export default function MenuBar() {
         flex: "none",
         display: "flex",
         alignItems: "stretch",
-        height: "32px",
+        height: menuBarHeight,
         padding: "0 8px",
         background: V.surf,
         borderBottom:
@@ -134,14 +156,23 @@ export default function MenuBar() {
                     family: isSweepDesk || isStargateDesk ? t.dfont : t.font,
                   }),
                   letterSpacing:
-                    isSweepDesk || isStargateDesk ? ".12em" : ".04em",
+                    menuBarTokens?.letterSpacing ||
+                    (isSweepDesk || isStargateDesk ? ".12em" : ".04em"),
                   borderRadius: isSweepDesk ? "999px" : V.rs,
+                  ...(isStargateDesk
+                    ? stargateMenuTriggerStyle(V, {
+                        layoutId: stargateLayoutId,
+                        LK,
+                        open,
+                      })
+                    : null),
                   textTransform:
-                    isSweepDesk || isStargateDesk
+                    menuBarTokens?.textTransform ||
+                    (isSweepDesk || isStargateDesk
                       ? "uppercase"
                       : state.layout === "metro"
                         ? "lowercase"
-                        : "none",
+                        : "none"),
                   outline:
                     isHeaderFocused && !open ? "1px solid " + V.pri : "none",
                   outlineOffset: "-2px",
@@ -155,7 +186,7 @@ export default function MenuBar() {
                   style={{
                     position: "absolute",
                     left: 0,
-                    top: "32px",
+                    top: menuBarHeight,
                     minWidth: "216px",
                     background: V.surf,
                     ...menuDropdownChromeStyle(V, LK, {
@@ -277,6 +308,14 @@ export default function MenuBar() {
             padding: "0 8px",
             border: "1px solid " + V.outv,
             borderRadius: isSweepDesk ? "999px" : V.rs,
+            ...(isStargateDesk
+              ? stargateDesktopControlStyle(V, {
+                  layoutId: stargateLayoutId,
+                  LK,
+                  variant: "compact",
+                  borderColor: V.outv,
+                })
+              : null),
             background: V.pri,
             color: ink(V.pri, [V.bg, V.onpri, V.ink]),
             ...createTypographyStyle({
