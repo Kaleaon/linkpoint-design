@@ -492,9 +492,11 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
           );
           assert.ok(
             actual >= PALETTE_CONTRAST_MIN_RATIO,
-            `Expected ${palette.canonicalId} ${fgKey} (${palette.colors[fgKey]}) on ${bgKey} (${palette.colors[bgKey]}) >= 4.5:1, got ${actual.toFixed(
-              2
-            )}:1`
+            `Expected ${palette.canonicalId} ${fgKey} (${
+              palette.colors[fgKey]
+            }) on ${bgKey} (${
+              palette.colors[bgKey]
+            }) >= 4.5:1, got ${actual.toFixed(2)}:1`
           );
         }
       }
