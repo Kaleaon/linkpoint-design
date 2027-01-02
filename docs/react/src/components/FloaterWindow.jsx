@@ -13,9 +13,11 @@ import {
   resolveChromeProfile,
   resolveCyberpunkTacticalFrameColors,
   resolveHighContrastHairlineWidth,
+  resolveStargateTacticalFrameColors,
   resolveTactileBevelStyle,
 } from "../theme/look.js";
 import CyberpunkTacticalFrameOverlay from "./CyberpunkTacticalFrameOverlay.jsx";
+import StargateTacticalFrameOverlay from "./StargateTacticalFrameOverlay.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 
 const TASKBAR_SCROLL_PADDING = "40px";
@@ -70,6 +72,10 @@ function FloaterWindow({
     effectiveHighContrast,
     1
   );
+  const stargateBorderWidth = resolveHighContrastHairlineWidth(
+    effectiveHighContrast,
+    1.5
+  );
   const artDecoBorderWidth = resolveHighContrastHairlineWidth(
     effectiveHighContrast,
     1
@@ -94,6 +100,16 @@ function FloaterWindow({
         highContrast: effectiveHighContrast,
       })
     : null;
+  const stargateFrameColors = isStargate
+    ? resolveStargateTacticalFrameColors({
+        accentColor: isActive ? V.pri : V.outv,
+        containerColor: isShaded ? titlebarBackground : V.surf,
+        fallbackSurface: V.bg || V.surf,
+        topSurfaceColor: titlebarBackground,
+        highContrast: effectiveHighContrast,
+      })
+    : null;
+  const showStargateNotches = !isShaded && rect.w >= 240;
   const headingId = `floater-heading-${String(floater.id)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")}`;
@@ -378,6 +394,21 @@ function FloaterWindow({
           strokeWidth={cyberpunkBorderWidth}
           highContrast={effectiveHighContrast}
           insetPx={-cyberpunkBorderWidth}
+        />
+      )}
+      {isStargate && stargateFrameColors && (
+        <StargateTacticalFrameOverlay
+          width={rect.w}
+          height={isShaded ? titleBarHeight : rect.h}
+          chamferSize={isShaded ? 4 : 6}
+          showChevronNotches={showStargateNotches}
+          topBorderColor={stargateFrameColors.topBorderColor}
+          bottomBorderColor={stargateFrameColors.bottomBorderColor}
+          chevronColor={stargateFrameColors.chevronColor}
+          sideChevronColor={stargateFrameColors.sideChevronColor}
+          strokeWidth={stargateBorderWidth}
+          highContrast={effectiveHighContrast}
+          insetPx={0}
         />
       )}
       <div

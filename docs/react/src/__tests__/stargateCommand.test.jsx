@@ -7,6 +7,9 @@ import DeviceFrame from "../components/DeviceFrame.jsx";
 import StargateChevronStrip from "../components/StargateChevronStrip.jsx";
 import Login from "../screens/Login.jsx";
 import RadarScope from "../components/RadarScope.jsx";
+import RadialPieMenu, { PIE_SLICES } from "../components/RadialPieMenu.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import FloaterWindow from "../components/FloaterWindow.jsx";
 import FormSwitch from "../components/FormSwitch.jsx";
 import SystemDialog from "../components/SystemDialog.jsx";
 import Toast from "../components/Toast.jsx";
@@ -23,12 +26,22 @@ import {
   chamferClipPath,
   floaterWindowChromeStyle,
   isStargateChrome,
+  resolveStargateRadialChevronColors,
+  resolveStargateTacticalFrameColors,
   stargateChamferStyle,
   stargateSwitchStyle,
   stargateDialogStyle,
   stargateToastStyle,
   stargateTaskbarControlStyle,
 } from "../theme/look.js";
+import {
+  LAYOUTS,
+  STARGATE_PERIMETER_ANGLES,
+  STARGATE_TELEMETRY,
+  getStargatePerimeterAngles,
+} from "../theme/layouts.js";
+import { PALETTES } from "../theme/palettes.js";
+import layoutVariations from "../../../layout-variations.json";
 import * as sharedLook from "../../../shared/look.js";
 import { ratio } from "../theme/color.js";
 import { NAV_ALL } from "../data/content.js";
@@ -971,6 +984,520 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(dockBtn).toBeTruthy();
       expect(dockBtn.style.borderRadius).toBe("0px");
       expect(dockBtn.style.clipPath).toContain("polygon(");
+    });
+  });
+
+  describe("Token-driven Stargate SVG chrome primitives & contrast resolvers", () => {
+    function renderWithStargateTheme(
+      ui,
+      stateOverrides = {},
+      actionOverrides = {}
+    ) {
+      const state = buildTestState({
+        rMode: "AV",
+        rOpen: null,
+        rMenu: null,
+        ...stateOverrides,
+      });
+      const actions = buildTestActions({
+        radarBlipPick: vi.fn(),
+        ...actionOverrides,
+      });
+      const tokens = computeThemeTokens(state);
+      const d = DEVICES[state.device] || DEVICES.and;
+      const runtime = computeThemeRuntime(
+        state,
+        () => ({ ...STUB_CF(), wide: d.w >= 700 }),
+        tokens
+      );
+      const themeValue = { ...tokens, ...runtime };
+      const result = render(
+        <AppContext.Provider value={{ state, actions }}>
+          <ThemeContext.Provider value={themeValue}>{ui}</ThemeContext.Provider>
+        </AppContext.Provider>
+      );
+      return { ...result, state, actions, tokens, runtime, themeValue };
+    }
+
+    it("exports canonical stargateTelemetry in sync with layout-variations.json and declares STARGATE_TACTICAL_FRAME / STARGATE_CHEVRONS contracts", () => {
+      const jsonStargate = layoutVariations.layouts.find(
+        (entry) => entry.id === "stargate"
+      );
+      expect(jsonStargate).toBeTruthy();
+      expect(STARGATE_TELEMETRY).toEqual(jsonStargate.stargateTelemetry);
+      expect(LAYOUTS.stargate.stargateTelemetry).toBe(STARGATE_TELEMETRY);
+      expect(LAYOUTS.stargate.look.surfaceCornerFrame).toBe(
+        "STARGATE_TACTICAL_FRAME"
+      );
+      expect(LAYOUTS.stargate.look.radarPerimeterStyle).toBe(
+        "STARGATE_CHEVRONS"
+      );
+
+      expect(STARGATE_TELEMETRY.chevronCount).toBe(7);
+      expect(STARGATE_TELEMETRY.notchCount).toBe(3);
+      expect(STARGATE_TELEMETRY.notchMinSurfaceWidthDp).toBe(64);
+      expect(STARGATE_TELEMETRY.notchMinSurfaceHeightDp).toBe(20);
+      expect(STARGATE_TELEMETRY.notchWidthDp).toBe(8);
+      expect(STARGATE_TELEMETRY.notchHeightDp).toBe(2.5);
+      expect(STARGATE_TELEMETRY.notchGapDp).toBe(4);
+      expect(STARGATE_TELEMETRY.notchTipInsetDp).toBe(2);
+
+      const expectedAngles = Array.from(
+        { length: 7 },
+        (_, idx) => -90 + (idx * 360) / 7
+      );
+      expect(STARGATE_PERIMETER_ANGLES).toEqual(expectedAngles);
+      expect(getStargatePerimeterAngles()).toEqual(expectedAngles);
+    });
+
+    it("renders dual-ring perimeter, 7 halo-backed chevron ticks from -90 deg, and active-slice inward lock chevron in RadialPieMenu", () => {
+      const { unmount } = renderWithStargateTheme(
+        <RadialPieMenu
+          target={{ name: "DHD Console", type: "object" }}
+          x={220}
+          y={220}
+          bounds={{ width: 600, height: 600 }}
+        />,
+        { layout: "stargate", palette: "stargate_sg1" }
+      );
+
+      const menu = screen.getByTestId("radial-pie-menu");
+      expect(menu).toHaveAttribute("data-stargate-radial", "true");
+
+      const reticle = screen.getByTestId("radial-stargate-reticle");
+      expect(reticle).toHaveAttribute("aria-hidden", "true");
+      expect(reticle).toHaveAttribute("focusable", "false");
+      expect(reticle.style.pointerEvents).toBe("none");
+
+      // Dual-ring outer gate-ring perimeter
+      expect(
+        reticle.querySelector('[data-stargate-ring="halo"]')
+      ).toBeInTheDocument();
+      expect(
+        reticle.querySelector('[data-stargate-ring="rim"]')
+      ).toBeInTheDocument();
+
+      // 7 halo-backed chevron ticks starting at -90 degrees
+      const chevrons = reticle.querySelectorAll("[data-stargate-chevron]");
+      const halos = reticle.querySelectorAll("[data-stargate-chevron-halo]");
+      expect(chevrons).toHaveLength(7);
+      expect(halos).toHaveLength(7);
+      const renderedAngles = Array.from(chevrons).map((el) =>
+        Number(el.getAttribute("data-chevron-angle"))
+      );
+      expect(renderedAngles).toEqual(STARGATE_PERIMETER_ANGLES);
+      expect(renderedAngles[0]).toBe(-90);
+
+      // No lock chevron until a slice is hovered or focused
+      expect(
+        screen.queryByTestId("radial-stargate-lock-chevron")
+      ).not.toBeInTheDocument();
+
+      // Hovering a slice renders the inward lock chevron at that slice's angle
+      const paySlice = screen.getByTestId("radial-slice-pay");
+      fireEvent.mouseEnter(paySlice);
+      const lockOnHover = screen.getByTestId("radial-stargate-lock-chevron");
+      expect(lockOnHover).toHaveAttribute(
+        "data-lock-angle",
+        String(PIE_SLICES.find((s) => s.id === "pay").angle)
+      );
+      expect(
+        lockOnHover.querySelector('[data-stargate-lock="halo"]')
+      ).toBeInTheDocument();
+      expect(
+        lockOnHover.querySelector('[data-stargate-lock="accent"]')
+      ).toBeInTheDocument();
+
+      // Focusing another slice moves the lock chevron to the focused slice's angle
+      const inspectSlice = screen.getByTestId("radial-slice-inspect");
+      fireEvent.focus(inspectSlice);
+      expect(
+        screen.getByTestId("radial-stargate-lock-chevron")
+      ).toHaveAttribute(
+        "data-lock-angle",
+        String(PIE_SLICES.find((s) => s.id === "inspect").angle)
+      );
+      unmount();
+
+      // Non-Stargate layout omits the Stargate radial reticle
+      renderWithStargateTheme(
+        <RadialPieMenu
+          target={{ name: "DHD Console", type: "object" }}
+          x={220}
+          y={220}
+          bounds={{ width: 600, height: 600 }}
+        />,
+        { layout: "terminal", palette: "emerald" }
+      );
+      expect(
+        screen.queryByTestId("radial-stargate-reticle")
+      ).not.toBeInTheDocument();
+    });
+
+    it("disables radial chevron highlight transitions under prefers-reduced-motion and shares 7-chevron angles with RadarScope", () => {
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation((query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      }));
+
+      try {
+        const radial = renderWithStargateTheme(
+          <RadialPieMenu
+            target={{ name: "DHD Console", type: "object" }}
+            x={220}
+            y={220}
+            bounds={{ width: 600, height: 600 }}
+          />,
+          { layout: "stargate", palette: "stargate_atlantis" }
+        );
+        const reticle = screen.getByTestId("radial-stargate-reticle");
+        expect(reticle).toHaveAttribute("data-reduced-motion", "true");
+        const radialChevrons = reticle.querySelectorAll(
+          "[data-stargate-chevron]"
+        );
+        for (const el of radialChevrons) {
+          expect(el.style.transition).toBe("none");
+        }
+        fireEvent.mouseEnter(screen.getByTestId("radial-slice-touch"));
+        const lockChevron = screen.getByTestId("radial-stargate-lock-chevron");
+        expect(lockChevron.style.transition).toBe("none");
+        const radialAngles = Array.from(radialChevrons).map((el) =>
+          Number(el.getAttribute("data-chevron-angle"))
+        );
+        radial.unmount();
+
+        renderWithStargateTheme(<RadarScope />, {
+          layout: "stargate",
+          palette: "stargate_atlantis",
+          screen: "Radar",
+        });
+        const radarChevrons = screen
+          .getByTestId("radar-stargate-chevrons")
+          .querySelectorAll("[data-radar-chevron]");
+        const radarAngles = Array.from(radarChevrons).map((el) =>
+          Number(el.getAttribute("data-chevron-angle"))
+        );
+        expect(radarAngles).toEqual(STARGATE_PERIMETER_ANGLES);
+        expect(radarAngles).toEqual(radialAngles);
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
+
+    it("mounts StargateTacticalFrameOverlay in SurfacePanel with 4 corner brackets, 64x20 notch gating, and High Contrast 2px stroke + full-contrast side notches", () => {
+      // Default SurfacePanel (>= 64x20 fallback in JSDOM): renders 4 corner brackets + 3 notches
+      const normal = renderWithStargateTheme(
+        <SurfacePanel>
+          <span>Gate Telemetry</span>
+        </SurfacePanel>,
+        { layout: "stargate", palette: "stargate_sg1" }
+      );
+      const panel = normal.container.querySelector(
+        '[data-surface-panel="true"]'
+      );
+      expect(panel).toHaveAttribute("data-chrome-profile", "STARGATE_COMMAND");
+      const overlay = panel.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(overlay).toBeInTheDocument();
+      expect(overlay).toHaveAttribute("aria-hidden", "true");
+      expect(overlay).toHaveAttribute("focusable", "false");
+      expect(overlay.style.pointerEvents).toBe("none");
+      expect(overlay.querySelectorAll("[data-stargate-corner]")).toHaveLength(
+        4
+      );
+      expect(overlay).toHaveAttribute("data-notches-visible", "true");
+      expect(overlay.querySelectorAll("[data-stargate-notch]")).toHaveLength(3);
+      normal.unmount();
+
+      // Small measured SurfacePanel (< 64px wide or < 20px tall): hides 3 top-center notches
+      const rectSpy = vi
+        .spyOn(SVGElement.prototype, "getBoundingClientRect")
+        .mockReturnValue({
+          width: 48,
+          height: 32,
+          top: 0,
+          left: 0,
+          right: 48,
+          bottom: 32,
+          x: 0,
+          y: 0,
+          toJSON: () => {},
+        });
+      const narrow = renderWithStargateTheme(
+        <SurfacePanel>
+          <span>Narrow</span>
+        </SurfacePanel>,
+        { layout: "stargate", palette: "stargate_sg1" }
+      );
+      const narrowOverlay = narrow.container.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(
+        narrowOverlay.querySelectorAll("[data-stargate-corner]")
+      ).toHaveLength(4);
+      expect(narrowOverlay).toHaveAttribute("data-notches-visible", "false");
+      expect(
+        narrowOverlay.querySelectorAll("[data-stargate-notch]")
+      ).toHaveLength(0);
+      narrow.unmount();
+
+      rectSpy.mockReturnValue({
+        width: 120,
+        height: 16,
+        top: 0,
+        left: 0,
+        right: 120,
+        bottom: 16,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+      const shortPanel = renderWithStargateTheme(
+        <SurfacePanel>
+          <span>Short</span>
+        </SurfacePanel>,
+        { layout: "stargate", palette: "stargate_sg1" }
+      );
+      const shortOverlay = shortPanel.container.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(shortOverlay).toHaveAttribute("data-notches-visible", "false");
+      expect(
+        shortOverlay.querySelectorAll("[data-stargate-notch]")
+      ).toHaveLength(0);
+      shortPanel.unmount();
+      rectSpy.mockRestore();
+
+      // High Contrast mode enforces 2px stroke floor and full-contrast side notch color
+      const hc = renderWithStargateTheme(
+        <SurfacePanel highContrast={true}>
+          <span>HC Telemetry</span>
+        </SurfacePanel>,
+        { layout: "stargate", palette: "stargate_sg1" }
+      );
+      const hcOverlay = hc.container.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(hcOverlay).toHaveAttribute("data-high-contrast", "true");
+      expect(hcOverlay).toHaveAttribute("data-stroke-width", "2");
+      expect(hcOverlay.getAttribute("data-side-chevron-color")).toBe(
+        hcOverlay.getAttribute("data-chevron-color")
+      );
+      hc.unmount();
+
+      // useDefaultBorder={false} omits the Stargate tactical overlay
+      const borderless = renderWithStargateTheme(
+        <SurfacePanel useDefaultBorder={false}>
+          <span>Borderless</span>
+        </SurfacePanel>,
+        { layout: "stargate", palette: "stargate_sg1" }
+      );
+      expect(
+        borderless.container.querySelector(
+          '[data-stargate-tactical-frame="true"]'
+        )
+      ).not.toBeInTheDocument();
+    });
+
+    it("mounts StargateTacticalFrameOverlay in FloaterWindow with 6px open / 4px shaded chamfers and hides notches when shaded or narrower than 240px", () => {
+      const tokens = computeThemeTokens(
+        buildTestState({
+          layout: "stargate",
+          palette: "stargate_sg1",
+          device: "desk",
+        })
+      );
+      const actions = buildTestActions();
+      const baseProps = {
+        floater: { id: "Chat", title: "CHAT" },
+        isActive: true,
+        isTopZ: true,
+        zIndexOffset: 2,
+        rows: ["Incoming wormhole"],
+        titleBarHeight: 30,
+        isSweepDesk: false,
+        isStargateDesk: true,
+        layoutId: "stargate",
+        V: tokens.V,
+        t: tokens.t,
+        LK: tokens.LK,
+        ink: tokens.ink,
+        actions,
+      };
+
+      // Open & wide (>= 240px): 6px chamfer + 3 notches visible
+      const openWide = render(
+        <FloaterWindow
+          {...baseProps}
+          rect={{ x: 20, y: 20, w: 320, h: 240 }}
+          isShaded={false}
+        />
+      );
+      const openOverlay = openWide.container.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(openOverlay).toBeInTheDocument();
+      expect(openOverlay).toHaveAttribute("aria-hidden", "true");
+      expect(openOverlay.style.pointerEvents).toBe("none");
+      expect(openOverlay).toHaveAttribute("data-chamfer-size", "6");
+      expect(openOverlay).toHaveAttribute("data-notches-visible", "true");
+      expect(
+        openOverlay.querySelectorAll("[data-stargate-notch]")
+      ).toHaveLength(3);
+      openWide.unmount();
+
+      // Open & narrow (< 240px): 6px chamfer + notches hidden
+      const openNarrow = render(
+        <FloaterWindow
+          {...baseProps}
+          rect={{ x: 20, y: 20, w: 220, h: 240 }}
+          isShaded={false}
+        />
+      );
+      const narrowOverlay = openNarrow.container.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(narrowOverlay).toHaveAttribute("data-chamfer-size", "6");
+      expect(narrowOverlay).toHaveAttribute("data-notches-visible", "false");
+      expect(
+        narrowOverlay.querySelectorAll("[data-stargate-notch]")
+      ).toHaveLength(0);
+      openNarrow.unmount();
+
+      // Shaded (even when wide >= 240px): 4px chamfer + notches hidden
+      const shadedWide = render(
+        <FloaterWindow
+          {...baseProps}
+          rect={{ x: 20, y: 20, w: 320, h: 240 }}
+          isShaded={true}
+        />
+      );
+      const shadedOverlay = shadedWide.container.querySelector(
+        '[data-stargate-tactical-frame="true"]'
+      );
+      expect(shadedOverlay).toHaveAttribute("data-chamfer-size", "4");
+      expect(shadedOverlay).toHaveAttribute("data-notches-visible", "false");
+      expect(
+        shadedOverlay.querySelectorAll("[data-stargate-notch]")
+      ).toHaveLength(0);
+    });
+
+    it("passes WCAG 2.2 AA (>= 3.0:1) and High Contrast (>= 4.5:1) guardrails for tactical frames and radial chevrons across all 64 palettes", () => {
+      const paletteKeys = Object.keys(PALETTES);
+      expect(paletteKeys).toHaveLength(64);
+      const failures = [];
+
+      for (const palette of paletteKeys) {
+        for (const highContrast of [false, true]) {
+          const floor = highContrast ? 4.5 : 3.0;
+          const modeLabel = highContrast ? "HC" : "STD";
+          const { V } = computeThemeTokens(
+            buildTestState({
+              layout: "stargate",
+              palette,
+              cond: highContrast ? "hc" : "normal",
+            })
+          );
+
+          // 1. Stargate tactical frame colors (surface + distinct header titlebar)
+          const frame = resolveStargateTacticalFrameColors({
+            accentColor: V.pri,
+            containerColor: V.surf,
+            fallbackSurface: V.bg,
+            topSurfaceColor: V.surf2,
+            highContrast,
+          });
+          if (ratio(frame.bottomBorderColor, V.surf) < floor) {
+            failures.push(
+              `${palette}[${modeLabel}] frame.bottomBorderColor vs surf: ${ratio(
+                frame.bottomBorderColor,
+                V.surf
+              ).toFixed(2)}:1 < ${floor}:1`
+            );
+          }
+          if (ratio(frame.topBorderColor, V.surf2) < floor) {
+            failures.push(
+              `${palette}[${modeLabel}] frame.topBorderColor vs surf2: ${ratio(
+                frame.topBorderColor,
+                V.surf2
+              ).toFixed(2)}:1 < ${floor}:1`
+            );
+          }
+          if (ratio(frame.chevronColor, V.surf2) < floor) {
+            failures.push(
+              `${palette}[${modeLabel}] frame.chevronColor vs surf2: ${ratio(
+                frame.chevronColor,
+                V.surf2
+              ).toFixed(2)}:1 < ${floor}:1`
+            );
+          }
+          if (ratio(frame.sideChevronColor, V.surf2) < floor) {
+            failures.push(
+              `${palette}[${modeLabel}] frame.sideChevronColor vs surf2: ${ratio(
+                frame.sideChevronColor,
+                V.surf2
+              ).toFixed(2)}:1 < ${floor}:1`
+            );
+          }
+          if (highContrast && frame.sideChevronColor !== frame.chevronColor) {
+            failures.push(
+              `${palette}[${modeLabel}] HC sideChevronColor must equal full-contrast chevronColor`
+            );
+          }
+
+          // 2. Stargate 7-chevron radial reticle colors (idle & runDetent + dual-layer black/white backdrop check)
+          for (const isRunDetent of [false, true]) {
+            const stateLabel = isRunDetent ? "runDetent" : "idle";
+            const radial = resolveStargateRadialChevronColors({
+              primary: V.pri,
+              secondary: V.sec || V.outv || V.pri,
+              tertiary: V.ter || V.ok || V.pri,
+              reticleHalo: V.bg || V.surf,
+              isRunDetent,
+              highContrast,
+            });
+            const pairs = [
+              ["primaryChevron", radial.primaryChevron, radial.chevronHalo],
+              ["secondaryChevron", radial.secondaryChevron, radial.chevronHalo],
+              ["lockAccent", radial.lockAccent, radial.lockHalo],
+            ];
+            for (const [name, fg, halo] of pairs) {
+              const pairRatio = ratio(fg, halo);
+              if (pairRatio < floor) {
+                failures.push(
+                  `${palette}[${modeLabel}/${stateLabel}] ${name} vs halo: ${pairRatio.toFixed(
+                    2
+                  )}:1 < ${floor}:1`
+                );
+              }
+              for (const [bgName, backdrop] of [
+                ["black", "#000000"],
+                ["white", "#FFFFFF"],
+              ]) {
+                const best = Math.max(
+                  ratio(fg, backdrop),
+                  ratio(halo, backdrop)
+                );
+                if (best < floor) {
+                  failures.push(
+                    `${palette}[${modeLabel}/${stateLabel}] ${name} over ${bgName}: max(fg,halo) ${best.toFixed(
+                      2
+                    )}:1 < ${floor}:1`
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+
+      expect(failures).toEqual([]);
     });
   });
 });

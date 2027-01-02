@@ -1,10 +1,12 @@
 import { MORE_HUB_ID, MORE_HUB_SCREEN_IDS } from "./constants.js";
+import { STARGATE_TELEMETRY } from "./layouts.js";
 import {
   ensureHuePreservingContrast,
   hexToRgba,
   mixHex,
   parseHexRgb,
   pickInk,
+  ratio,
   rgbToHex,
 } from "./color.js";
 
@@ -162,6 +164,166 @@ export function resolveCyberpunkTacticalFrameColors({
     topBorderColor,
     bottomBorderColor,
     tickColor: topBorderColor,
+  };
+}
+
+function ensureMinContrastAcrossSurfaces(color, surfaces, floor) {
+  const validSurfaces = (
+    Array.isArray(surfaces) ? surfaces : [surfaces]
+  ).filter(Boolean);
+  if (!color || validSurfaces.length === 0) return color;
+
+  const candidate = ensureHuePreservingContrast(color, validSurfaces, floor);
+  const minRatio = (hex) =>
+    Math.min(...validSurfaces.map((surface) => ratio(hex, surface)));
+
+  if (minRatio(candidate) >= floor) {
+    return candidate;
+  }
+
+  // If extreme hue lightness (0.04..0.96) cannot meet High Contrast on a mid-tone
+  // surface, fall back to whichever pure monochrome ink maximizes min contrast.
+  const whiteMin = minRatio("#FFFFFF");
+  const blackMin = minRatio("#000000");
+  return whiteMin >= blackMin ? "#FFFFFF" : "#000000";
+}
+
+function toOpaqueHex(color, fallbackHex = "#000000") {
+  const fallbackRgb = parseHexRgb(fallbackHex) || { r: 0, g: 0, b: 0 };
+  const safeFallback = rgbToHex(fallbackRgb.r, fallbackRgb.g, fallbackRgb.b);
+  const parsed = parseColorWithAlpha(color);
+  if (!parsed) return safeFallback;
+  if (parsed.a <= 0) return safeFallback;
+  if (parsed.a >= 1) return rgbToHex(parsed.r, parsed.g, parsed.b);
+  return compositeOverOpaque(color, safeFallback);
+}
+
+/**
+ * Resolves WCAG 2.2 AA (>= 3.0:1, or >= 4.5:1 in High Contrast) colors for
+ * `StargateTacticalFrameOverlay`, contrasting top brackets and chevron notches
+ * against `topSurfaceColor` (when provided) and bottom brackets against
+ * `containerColor`, matching Android `resolveStargateTacticalFrameColors`.
+ */
+export function resolveStargateTacticalFrameColors({
+  accentColor,
+  containerColor,
+  fallbackSurface = null,
+  topSurfaceColor = null,
+  highContrast = false,
+} = {}) {
+  const chromeFloor = highContrast ? 4.5 : 3.0;
+  const fallbackRgb = parseHexRgb(fallbackSurface);
+  const opaqueFallback = fallbackRgb
+    ? rgbToHex(fallbackRgb.r, fallbackRgb.g, fallbackRgb.b)
+    : rgbToHex(16, 22, 28);
+  const containerParsed = parseColorWithAlpha(containerColor);
+  const bottomSurfaces =
+    !containerParsed || containerParsed.a <= 0
+      ? [opaqueFallback]
+      : containerParsed.a < 1
+        ? [
+            rgbToHex(containerParsed.r, containerParsed.g, containerParsed.b),
+            compositeOverOpaque(containerColor, opaqueFallback),
+          ]
+        : [rgbToHex(containerParsed.r, containerParsed.g, containerParsed.b)];
+
+  const resolveSideNotch = (chevronColor, surfaces) => {
+    if (highContrast) return chevronColor;
+    const bg = surfaces[surfaces.length - 1];
+    const stepped = mixHex(bg, chevronColor, STARGATE_TELEMETRY.notchSideAlpha);
+    return ensureMinContrastAcrossSurfaces(stepped, surfaces, chromeFloor);
+  };
+
+  const bottomBorderColor = ensureMinContrastAcrossSurfaces(
+    accentColor,
+    bottomSurfaces,
+    chromeFloor
+  );
+
+  if (!topSurfaceColor) {
+    const chevronColor = bottomBorderColor;
+    const sideChevronColor = resolveSideNotch(chevronColor, bottomSurfaces);
+    return {
+      topBorderColor: bottomBorderColor,
+      bottomBorderColor,
+      chevronColor,
+      sideChevronColor,
+    };
+  }
+
+  const resolvedOpaqueContainer = bottomSurfaces[bottomSurfaces.length - 1];
+  const opaqueTopBg = compositeOverOpaque(
+    topSurfaceColor,
+    resolvedOpaqueContainer
+  );
+  const topBorderColor = ensureMinContrastAcrossSurfaces(
+    accentColor,
+    [opaqueTopBg],
+    chromeFloor
+  );
+  const chevronColor = topBorderColor;
+  const sideChevronColor = resolveSideNotch(chevronColor, [opaqueTopBg]);
+
+  return {
+    topBorderColor,
+    bottomBorderColor,
+    chevronColor,
+    sideChevronColor,
+  };
+}
+
+/**
+ * Resolves WCAG 2.2 AA (>= 3.0:1, or >= 4.5:1 in High Contrast) opaque halo and
+ * chevron stroke colors for Stargate Command's 7-chevron radial reticle and
+ * active-slice lock chevron, matching Android `resolveStargateRadialChevronColors`.
+ */
+export function resolveStargateRadialChevronColors({
+  primary,
+  secondary = null,
+  tertiary = null,
+  reticleHalo = null,
+  isRunDetent = false,
+  highContrast = false,
+} = {}) {
+  const chromeFloor = highContrast ? 4.5 : 3.0;
+  const opaqueHalo = toOpaqueHex(reticleHalo, "#000000");
+
+  const resolveAgainstHalo = (fgColor) => {
+    const baseHex = toOpaqueHex(fgColor, "#FFFFFF");
+    let resolved = ensureMinContrastAcrossSurfaces(
+      baseHex,
+      [opaqueHalo],
+      chromeFloor
+    );
+    // Guarantee dual-layer visibility over both pure black and pure white 3D
+    // viewport backdrops (at least one of fg or opaqueHalo meets chromeFloor).
+    const visBlack = Math.max(
+      ratio(resolved, "#000000"),
+      ratio(opaqueHalo, "#000000")
+    );
+    const visWhite = Math.max(
+      ratio(resolved, "#FFFFFF"),
+      ratio(opaqueHalo, "#FFFFFF")
+    );
+    if (visBlack < chromeFloor || visWhite < chromeFloor) {
+      resolved = pickInk(opaqueHalo, ["#FFFFFF", "#000000"]);
+    }
+    return resolved;
+  };
+
+  const primaryChevron = resolveAgainstHalo(primary);
+  const secondaryChevron = resolveAgainstHalo(secondary || primary);
+  const lockBase = isRunDetent ? tertiary || primary : primary;
+  const lockAccent = isRunDetent
+    ? resolveAgainstHalo(lockBase)
+    : primaryChevron;
+
+  return {
+    primaryChevron,
+    secondaryChevron,
+    chevronHalo: opaqueHalo,
+    lockAccent,
+    lockHalo: opaqueHalo,
   };
 }
 
