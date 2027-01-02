@@ -5,6 +5,10 @@ import { AppContext } from "../context/AppContext.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
 import DeviceFrame from "../components/DeviceFrame.jsx";
 import StargateChevronStrip from "../components/StargateChevronStrip.jsx";
+import StargateChevronLockBar from "../components/StargateChevronLockBar.jsx";
+import SegmentedTabs from "../components/SegmentedTabs.jsx";
+import ChipRow from "../components/ChipRow.jsx";
+import ToggleGroup, { ToggleButton } from "../components/ToggleGroup.jsx";
 import Login from "../screens/Login.jsx";
 import RadarScope from "../components/RadarScope.jsx";
 import RadialPieMenu, { PIE_SLICES } from "../components/RadialPieMenu.jsx";
@@ -33,6 +37,10 @@ import {
   stargateDialogStyle,
   stargateToastStyle,
   stargateTaskbarControlStyle,
+  stargateSegmentedBarStyle,
+  stargateHeaderChromeStyle,
+  stargateChipStyle,
+  stargateToggleStyle,
 } from "../theme/look.js";
 import {
   LAYOUTS,
@@ -678,6 +686,14 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(stargateTaskbarControlStyle).toBe(
         sharedLook.stargateTaskbarControlStyle
       );
+      expect(stargateSegmentedBarStyle).toBe(
+        sharedLook.stargateSegmentedBarStyle
+      );
+      expect(stargateHeaderChromeStyle).toBe(
+        sharedLook.stargateHeaderChromeStyle
+      );
+      expect(stargateChipStyle).toBe(sharedLook.stargateChipStyle);
+      expect(stargateToggleStyle).toBe(sharedLook.stargateToggleStyle);
 
       const sgTokens = computeThemeTokens(
         buildTestState({ layout: "stargate" })
@@ -753,6 +769,93 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(taskbar.clipPath).toContain("polygon(");
       expect(
         stargateTaskbarControlStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+
+      const seg = stargateSegmentedBarStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(seg.active).toBe(true);
+      expect(seg.container.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(seg.container.clipPath, "6px");
+      expectEightVertexSymmetricChamfer(seg.tab.clipPath, "4px");
+      expectEightVertexSymmetricChamfer(seg.activeTab.clipPath, "4px");
+      expectEightVertexSymmetricChamfer(seg.badge.clipPath, "4px");
+      expect(
+        stargateSegmentedBarStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({
+        active: false,
+        container: {},
+        tab: {},
+        activeTab: {},
+        badge: {},
+        lockBar: {},
+      });
+
+      const hdr = stargateHeaderChromeStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(hdr.active).toBe(true);
+      expectEightVertexSymmetricChamfer(hdr.backButton.clipPath, "6px");
+      expectEightVertexSymmetricChamfer(hdr.returnChip.clipPath, "6px");
+      expectEightVertexSymmetricChamfer(hdr.iconButton.clipPath, "6px");
+      expectEightVertexSymmetricChamfer(hdr.primaryIconButton.clipPath, "6px");
+      expectEightVertexSymmetricChamfer(hdr.linkPill.clipPath, "4px");
+      expectEightVertexSymmetricChamfer(hdr.popoverMenu.clipPath, "8px");
+      expectEightVertexSymmetricChamfer(hdr.menuItem.clipPath, "4px");
+      expect(
+        stargateHeaderChromeStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        }).active
+      ).toBe(false);
+
+      const chip = stargateChipStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+        active: true,
+      });
+      expect(chip.active).toBe(true);
+      expectEightVertexSymmetricChamfer(chip.chip.clipPath, "6px");
+      expectEightVertexSymmetricChamfer(chip.indicator.clipPath, "4px");
+      expectEightVertexSymmetricChamfer(chip.badge.clipPath, "4px");
+      expect(
+        stargateChipStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({
+        active: false,
+        chip: {},
+        indicator: {},
+        badge: {},
+      });
+
+      const toggleChip = stargateToggleStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+        active: true,
+        variant: "chip",
+      });
+      expect(toggleChip.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(toggleChip.clipPath, "6px");
+      const toggleSeg = stargateToggleStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+        active: false,
+        variant: "segmented",
+      });
+      expect(toggleSeg.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(toggleSeg.clipPath, "4px");
+      expect(
+        stargateToggleStyle(termTokens.V, {
           layoutId: "terminal",
           LK: termTokens.LK,
         })
@@ -984,6 +1087,241 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(dockBtn).toBeTruthy();
       expect(dockBtn.style.borderRadius).toBe("0px");
       expect(dockBtn.style.clipPath).toContain("polygon(");
+    });
+
+    it("renders StargateChevronLockBar with active/inactive widths, chamfer clip-path, and reduced-motion support", () => {
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation((query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      }));
+
+      try {
+        const { unmount } = renderWithProviders(
+          <div>
+            <StargateChevronLockBar active={true} testId="lock-active" />
+            <StargateChevronLockBar active={false} testId="lock-inactive" />
+          </div>,
+          { layout: "stargate" }
+        );
+
+        const activeBar = screen.getByTestId("lock-active");
+        const inactiveBar = screen.getByTestId("lock-inactive");
+
+        expect(activeBar).toHaveAttribute("data-lock-state", "active");
+        expect(activeBar).toHaveAttribute("data-reduced-motion", "true");
+        expect(activeBar.style.width).toBe("18px");
+        expect(activeBar.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(activeBar.style.clipPath, "4px");
+        expect(activeBar.style.transition).toBe("none");
+
+        expect(inactiveBar).toHaveAttribute("data-lock-state", "inactive");
+        expect(inactiveBar.style.width).toBe("8px");
+        expect(inactiveBar.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(inactiveBar.style.clipPath, "4px");
+        expect(inactiveBar.style.transition).toBe("none");
+        unmount();
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
+
+    it("applies Stargate console margins, chamfered chrome, and StargateChevronLockBar in SegmentedTabs.jsx", () => {
+      const { container, unmount } = renderWithProviders(<SegmentedTabs />, {
+        layout: "stargate",
+        device: "and",
+        screen: "Chat",
+        tabs: { Chat: "LOCAL" },
+      });
+
+      const tabList = screen.getByRole("tablist", { name: "View Filters" });
+      expect(tabList.style.margin).toBe("12px 12px 10px 16px");
+      expect(tabList.style.overflowX).toBe("auto");
+      expect(tabList.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(tabList.style.clipPath, "6px");
+
+      const tabs = screen.getAllByRole("tab");
+      expect(tabs).toHaveLength(3);
+      for (const tab of tabs) {
+        expect(tab.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(tab.style.clipPath, "4px");
+        const lockBar = tab.querySelector(
+          '[data-stargate-chevron-lock-bar="true"]'
+        );
+        expect(lockBar).toBeTruthy();
+        expectEightVertexSymmetricChamfer(lockBar.style.clipPath, "4px");
+      }
+
+      const activeLock = tabs[0].querySelector(
+        '[data-stargate-chevron-lock-bar="true"]'
+      );
+      const inactiveLock = tabs[1].querySelector(
+        '[data-stargate-chevron-lock-bar="true"]'
+      );
+      expect(activeLock).toHaveAttribute("data-lock-state", "active");
+      expect(inactiveLock).toHaveAttribute("data-lock-state", "inactive");
+
+      // Unread badges on IM and GROUP tabs use chamfered 0px geometry
+      const imBadge = tabs[1].querySelector("span > span > span:last-child");
+      expect(imBadge).toHaveTextContent("3");
+      expect(imBadge.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(imBadge.style.clipPath, "4px");
+      expect(collectPillOrElbowViolations(container)).toEqual([]);
+      unmount();
+
+      // Trailing slot row container also uses Stargate console margin
+      const withTrailing = renderWithProviders(
+        <SegmentedTabs trailingSlot={<button type="button">Filter</button>} />,
+        {
+          layout: "stargate",
+          device: "and",
+          screen: "Chat",
+          tabs: { Chat: "IM" },
+        }
+      );
+      const row = screen.getByTestId("segmented-tabs-row");
+      expect(row.style.margin).toBe("12px 12px 10px 16px");
+      withTrailing.unmount();
+
+      // Non-Stargate layout omits chevron lock bars and chamfer clip-paths
+      const nonSg = renderWithProviders(<SegmentedTabs />, {
+        layout: "polished",
+        palette: "emerald",
+        device: "and",
+        screen: "Chat",
+        tabs: { Chat: "LOCAL" },
+      });
+      const nonSgList = screen.getByRole("tablist", { name: "View Filters" });
+      expect(nonSgList.style.clipPath).toBe("");
+      expect(nonSgList.style.margin).toBe("2px 16px 10px");
+      expect(
+        nonSg.container.querySelectorAll(
+          '[data-stargate-chevron-lock-bar="true"]'
+        )
+      ).toHaveLength(0);
+      nonSg.unmount();
+    });
+
+    it("applies chamfered Stargate chrome to ChipRow.jsx thread chips, unread badges, and ALL (n) control", () => {
+      const { container, unmount } = renderWithProviders(<ChipRow />, {
+        layout: "stargate",
+        device: "and",
+        screen: "Chat",
+        tabs: { Chat: "IM" },
+        chip: "Nyx Vaher",
+      });
+
+      const scrollWrap = container.firstElementChild;
+      expect(scrollWrap.style.overflowX).toBe("auto");
+
+      const threadTabs = screen.getAllByRole("tab");
+      expect(threadTabs.length).toBeGreaterThan(0);
+      for (const tab of threadTabs) {
+        expect(tab.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(tab.style.clipPath, "6px");
+        const dot = tab.firstElementChild;
+        expect(dot.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(dot.style.clipPath, "4px");
+      }
+
+      // Kit Sandalwood unread badge uses chamfered 0px geometry
+      const kitTab = screen.getByRole("tab", {
+        name: "Chat with Kit Sandalwood",
+      });
+      const kitBadge = kitTab.lastElementChild;
+      expect(kitBadge).toHaveTextContent("2");
+      expect(kitBadge.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(kitBadge.style.clipPath, "4px");
+
+      // Dashed ALL (n) button uses chamfered 0px geometry and dashed border
+      const allBtn = screen.getByRole("button", {
+        name: /View all \d+ contacts/i,
+      });
+      expect(allBtn.style.borderRadius).toBe("0px");
+      expect(allBtn.style.borderStyle).toBe("dashed");
+      expectEightVertexSymmetricChamfer(allBtn.style.clipPath, "6px");
+      expect(collectPillOrElbowViolations(container)).toEqual([]);
+      unmount();
+
+      // Non-Stargate layout preserves V.rs without chamfer clip-path
+      renderWithProviders(<ChipRow />, {
+        layout: "polished",
+        palette: "emerald",
+        device: "and",
+        screen: "Chat",
+        tabs: { Chat: "IM" },
+        chip: "Nyx Vaher",
+      });
+      const nonSgTab = screen.getByRole("tab", {
+        name: "Chat with Nyx Vaher",
+      });
+      expect(nonSgTab.style.clipPath).toBe("");
+      expect(nonSgTab.style.borderRadius).not.toBe("0px");
+    });
+
+    it("applies chamfered Stargate chrome to ToggleGroup.jsx chip and segmented buttons while preserving a11y indicators", () => {
+      const { unmount } = renderWithProviders(
+        <div>
+          <ToggleGroup label="Chip filters">
+            <ToggleButton variant="chip" active={true} label="ONLINE">
+              ONLINE
+            </ToggleButton>
+            <ToggleButton variant="chip" active={false} label="NEARBY">
+              NEARBY
+            </ToggleButton>
+          </ToggleGroup>
+          <ToggleGroup label="Mode selector">
+            <ToggleButton variant="segmented" active={true} label="GRID">
+              GRID
+            </ToggleButton>
+            <ToggleButton variant="segmented" active={false} label="OFFLINE">
+              OFFLINE
+            </ToggleButton>
+          </ToggleGroup>
+        </div>,
+        { layout: "stargate" }
+      );
+
+      const chipActive = screen.getByRole("button", { name: "ONLINE" });
+      const chipInactive = screen.getByRole("button", { name: "NEARBY" });
+      const segActive = screen.getByRole("button", { name: "GRID" });
+      const segInactive = screen.getByRole("button", { name: "OFFLINE" });
+
+      expect(chipActive).toHaveAttribute("aria-pressed", "true");
+      expect(
+        chipActive.querySelector('[data-toggle-indicator="check"]')
+      ).toBeTruthy();
+      expect(chipActive.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(chipActive.style.clipPath, "6px");
+      expect(chipInactive.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(chipInactive.style.clipPath, "6px");
+
+      expect(segActive).toHaveAttribute("aria-pressed", "true");
+      expect(
+        segActive.querySelector('[data-toggle-indicator="check"]')
+      ).toBeTruthy();
+      expect(segActive.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(segActive.style.clipPath, "4px");
+      expect(segInactive.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(segInactive.style.clipPath, "4px");
+      unmount();
+
+      // Non-Stargate layout omits chamfer clip-path
+      renderWithProviders(
+        <ToggleGroup label="Chip filters">
+          <ToggleButton variant="chip" active={true} label="ONLINE">
+            ONLINE
+          </ToggleButton>
+        </ToggleGroup>,
+        { layout: "polished", palette: "emerald" }
+      );
+      const nonSgChip = screen.getByRole("button", { name: "ONLINE" });
+      expect(nonSgChip.style.clipPath).toBe("");
+      expect(nonSgChip.style.borderRadius).not.toBe("0px");
     });
   });
 
