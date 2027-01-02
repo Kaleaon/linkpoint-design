@@ -1,12 +1,15 @@
 import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { useState } from "react";
 import {
   usePopupMenu,
   getFirstEnabledIndex,
   getLastEnabledIndex,
   getNextEnabledIndex,
 } from "../usePopupMenu.js";
+import AccessibleDialogPortal from "../../components/AccessibleDialogPortal.jsx";
+import { FocusStackProvider } from "../../context/FocusStackContext.jsx";
 
 const SAMPLE_ITEMS = [
   { id: "mute", label: "Mute Member", disabled: false },
@@ -152,5 +155,84 @@ describe("usePopupMenu hook", () => {
     expect(screen.queryByTestId("menu")).toBeNull();
     expect(document.activeElement).toBe(trigger);
     expect(parentKeyDown).not.toHaveBeenCalled();
+  });
+
+  it("dismisses on outside pointer or mouse down without stealing focus from clicked target", () => {
+    render(
+      <div>
+        <TestPopupMenu />
+        <button type="button" data-testid="outside-target">
+          Outside Target
+        </button>
+      </div>
+    );
+
+    const trigger = screen.getByTestId("trigger");
+    const outsideTarget = screen.getByTestId("outside-target");
+
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("menu")).toBeInTheDocument();
+
+    // Pointer down inside menu should not dismiss
+    fireEvent.pointerDown(screen.getByTestId("item-mute"));
+    expect(screen.getByTestId("menu")).toBeInTheDocument();
+
+    // Outside pointer down closes menu and preserves focus on outside target
+    outsideTarget.focus();
+    fireEvent.pointerDown(outsideTarget);
+    expect(screen.queryByTestId("menu")).toBeNull();
+    expect(document.activeElement).toBe(outsideTarget);
+
+    // Outside mouse down also closes menu without stealing focus
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("menu")).toBeInTheDocument();
+    outsideTarget.focus();
+    fireEvent.mouseDown(outsideTarget);
+    expect(screen.queryByTestId("menu")).toBeNull();
+    expect(document.activeElement).toBe(outsideTarget);
+  });
+
+  it("closes only the popup menu on first Escape inside AccessibleDialogPortal and closes the dialog on second Escape", () => {
+    const onDialogClose = vi.fn();
+
+    function DialogWithPopupMenu() {
+      const [dialogOpen, setDialogOpen] = useState(true);
+      return (
+        <FocusStackProvider>
+          <div id="app-root" />
+          <div id="modal-root" />
+          <AccessibleDialogPortal
+            isOpen={dialogOpen}
+            isModal={true}
+            closeOnEscape={true}
+            onClose={() => {
+              onDialogClose();
+              setDialogOpen(false);
+            }}
+            ariaLabel="Test Modal"
+          >
+            <TestPopupMenu />
+          </AccessibleDialogPortal>
+        </FocusStackProvider>
+      );
+    }
+
+    render(<DialogWithPopupMenu />);
+
+    const trigger = screen.getByTestId("trigger");
+    fireEvent.click(trigger);
+    expect(screen.getByTestId("menu")).toBeInTheDocument();
+
+    // First Escape closes only the popup menu and restores focus to trigger
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("menu")).toBeNull();
+    expect(onDialogClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Test Modal" })).toBeTruthy();
+    expect(document.activeElement).toBe(trigger);
+
+    // Second Escape closes the dialog portal
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onDialogClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog", { name: "Test Modal" })).toBeNull();
   });
 });

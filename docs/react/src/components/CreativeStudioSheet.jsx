@@ -4,6 +4,7 @@ import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
 import AccordionSection from "./AccordionSection.jsx";
 import Icon from "./Icon.jsx";
 import { TabGroup, TabList, Tab, TabPanel } from "./TabGroup.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import {
   getBuildStudioContract,
@@ -636,7 +637,6 @@ export default function CreativeStudioSheet({
   const [eepExpanded, setEepExpanded] = useState(buildInitialEepExpanded);
   const [eepValues, setEepValues] = useState(buildInitialEepValues);
   const [eepDayCycleMode, setEepDayCycleMode] = useState("fixed");
-  const [eepOverflowOpen, setEepOverflowOpen] = useState(false);
   const [eepStatus, setEepStatus] = useState("");
   const [expandedSections, setExpandedSections] = useState(() =>
     getBuildStudioDefaultExpandedSectionIds()
@@ -671,9 +671,66 @@ export default function CreativeStudioSheet({
     });
   };
 
+  const handleEepRevert = () => {
+    setEepValues(buildInitialEepValues());
+    setEepDayCycleMode("fixed");
+    setDirty(false);
+    setEepStatus("Reverted to region/parcel baseline.");
+  };
+
+  const eepOverflowActions = [
+    {
+      id: "apply-parcel",
+      label: "Apply to Parcel",
+      icon: "map-pin",
+      onClick: () => {
+        setDirty(false);
+        setEepStatus("Applied EEP to parcel.");
+        if (onSave) onSave(studio.id);
+      },
+    },
+    {
+      id: "apply-region",
+      label: "Apply to Region",
+      icon: "globe",
+      onClick: () => {
+        setDirty(false);
+        setEepStatus("Applied EEP to region.");
+        if (onSave) onSave(studio.id);
+      },
+    },
+    {
+      id: "load",
+      label: "Load from Inventory",
+      icon: "folder-open",
+      onClick: () => {
+        setEepStatus("Opened Inventory Settings picker.");
+      },
+    },
+    {
+      id: "revert",
+      label: "Revert",
+      icon: "rotate-ccw",
+      onClick: handleEepRevert,
+    },
+  ];
+
+  const {
+    isOpen: eepOverflowOpen,
+    close: closeEepOverflow,
+    getTriggerProps: getEepOverflowTriggerProps,
+    getMenuProps: getEepOverflowMenuProps,
+    getItemProps: getEepOverflowItemProps,
+  } = usePopupMenu({
+    items: eepOverflowActions,
+    onSelect: (action) => action.onClick(),
+    ariaLabel: "EEP secondary actions",
+    restoreFocusOnClose: true,
+  });
+
   const handleClose = () => {
     setDirty(false);
-    setEepOverflowOpen(false);
+    closeEepOverflow({ restoreFocus: false });
     setExpandedSections(getBuildStudioDefaultExpandedSectionIds());
     if (onClose) onClose();
   };
@@ -692,14 +749,6 @@ export default function CreativeStudioSheet({
             EEP_BASELINE_VALUES[ctrl.key]
         ) > 0.001
     );
-
-  const handleEepRevert = () => {
-    setEepValues(buildInitialEepValues());
-    setEepDayCycleMode("fixed");
-    setDirty(false);
-    setEepOverflowOpen(false);
-    setEepStatus("Reverted to region/parcel baseline.");
-  };
 
   const renderEepSlider = (control) => {
     const val = eepValues[control.key] ?? control.defaultValue;
@@ -876,7 +925,7 @@ export default function CreativeStudioSheet({
           if (item) {
             setStudioId(item.id);
             setActiveTabIndex(0);
-            setEepOverflowOpen(false);
+            closeEepOverflow({ restoreFocus: false });
           }
         }}
       >
@@ -1418,7 +1467,7 @@ export default function CreativeStudioSheet({
             data-testid="eep-footer-apply"
             onClick={() => {
               setDirty(false);
-              setEepOverflowOpen(false);
+              closeEepOverflow({ restoreFocus: false });
               setEepStatus("Applied EEP environment.");
               if (onSave) onSave(studio.id);
             }}
@@ -1446,7 +1495,7 @@ export default function CreativeStudioSheet({
             data-testid="eep-footer-save"
             onClick={() => {
               setDirty(false);
-              setEepOverflowOpen(false);
+              closeEepOverflow({ restoreFocus: false });
               setEepStatus("Saved Settings asset to Inventory.");
               if (onSave) onSave(studio.id);
             }}
@@ -1474,9 +1523,7 @@ export default function CreativeStudioSheet({
               type="button"
               data-testid="eep-footer-overflow-toggle"
               aria-label="More EEP actions"
-              aria-haspopup="menu"
-              aria-expanded={eepOverflowOpen}
-              onClick={() => setEepOverflowOpen((prev) => !prev)}
+              {...getEepOverflowTriggerProps()}
               style={{
                 minWidth: "44px",
                 minHeight: "44px",
@@ -1494,8 +1541,7 @@ export default function CreativeStudioSheet({
             </button>
             {eepOverflowOpen ? (
               <div
-                role="menu"
-                aria-label="EEP secondary actions"
+                {...getEepOverflowMenuProps()}
                 data-testid="eep-footer-overflow-menu"
                 style={{
                   position: "absolute",
@@ -1512,51 +1558,12 @@ export default function CreativeStudioSheet({
                   boxShadow: "0 6px 18px rgba(0, 0, 0, 0.28)",
                 }}
               >
-                {[
-                  {
-                    id: "apply-parcel",
-                    label: "Apply to Parcel",
-                    icon: "map-pin",
-                    onClick: () => {
-                      setDirty(false);
-                      setEepOverflowOpen(false);
-                      setEepStatus("Applied EEP to parcel.");
-                      if (onSave) onSave(studio.id);
-                    },
-                  },
-                  {
-                    id: "apply-region",
-                    label: "Apply to Region",
-                    icon: "globe",
-                    onClick: () => {
-                      setDirty(false);
-                      setEepOverflowOpen(false);
-                      setEepStatus("Applied EEP to region.");
-                      if (onSave) onSave(studio.id);
-                    },
-                  },
-                  {
-                    id: "load",
-                    label: "Load from Inventory",
-                    icon: "folder-open",
-                    onClick: () => {
-                      setEepOverflowOpen(false);
-                      setEepStatus("Opened Inventory Settings picker.");
-                    },
-                  },
-                  {
-                    id: "revert",
-                    label: "Revert",
-                    icon: "rotate-ccw",
-                    onClick: handleEepRevert,
-                  },
-                ].map((action) => (
+                {eepOverflowActions.map((action, idx) => (
                   <button
                     key={action.id}
                     type="button"
-                    role="menuitem"
                     data-testid={`eep-overflow-${action.id}`}
-                    onClick={action.onClick}
+                    {...getEepOverflowItemProps(idx, action)}
                     style={{
                       minHeight: "44px",
                       padding: "0 10px",

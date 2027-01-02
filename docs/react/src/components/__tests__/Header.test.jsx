@@ -978,4 +978,147 @@ describe("SweepHead corner tokens and RuleHead title centering", () => {
       expect(chip.style.minHeight).toBe("24px");
     }
   });
+
+  it("renders StargateHead with chamfered back, return-tab, action, LINK, and popover menu controls while preserving RuleHead flat squares", () => {
+    const stargateState = {
+      ...BASE_STATE,
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "flip",
+      screen: "Chat",
+    };
+
+    const stargateTheme = {
+      ...BASE_THEME_CONTEXT,
+      headLook: "stargate",
+      scr: "Chat",
+      isConsole: false,
+      isStargateConsole: false,
+      layoutId: "stargate",
+    };
+
+    const { unmount } = render(
+      <AppContext.Provider
+        value={{
+          state: stargateState,
+          actions: { setScreen: vi.fn(), openSearch: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={stargateTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+              returnTab: "CHAT",
+              onReturnTab: vi.fn(),
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const expectedControlClip = chamferClipPath(
+      "6px",
+      CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+    );
+    const expectedCompactClip = chamferClipPath(
+      "4px",
+      CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+    );
+    const expectedHudClip = chamferClipPath(
+      "8px",
+      CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
+    );
+
+    const backBtn = screen.getByTestId("more_back_button");
+    expect(backBtn.style.borderRadius).toBe("0px");
+    expect(backBtn.style.clipPath).toBe(expectedControlClip);
+    expect(backBtn.style.minWidth).toBe("44px");
+    expect(backBtn.style.minHeight).toBe("44px");
+
+    const returnChip = screen.getByTestId("more_return_tab_chip");
+    expect(returnChip.style.borderRadius).toBe("0px");
+    expect(returnChip.style.clipPath).toBe(expectedControlClip);
+    expect(returnChip.style.minHeight).toBe("44px");
+
+    const linkBadge = screen.getByTestId("topbar_link_badge");
+    expect(linkBadge.style.borderRadius).toBe("0px");
+    expect(linkBadge.style.clipPath).toBe(expectedCompactClip);
+
+    const soundBtn = screen.getByTestId("topbar_sound_button");
+    const notifBtn = screen.getByTestId("topbar_action_notifications");
+    const accountBtn = screen.getByTestId("topbar_action_account");
+    for (const btn of [soundBtn, notifBtn, accountBtn]) {
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.clipPath).toBe(expectedControlClip);
+      expect(btn.style.minWidth).toBe("44px");
+      expect(btn.style.minHeight).toBe("44px");
+    }
+
+    fireEvent.click(accountBtn);
+    const accountMenu = screen.getByTestId("topbar_account_menu");
+    expect(accountMenu.style.borderRadius).toBe("0px");
+    expect(accountMenu.style.clipPath).toBe(expectedHudClip);
+    const menuItems = Array.from(accountMenu.querySelectorAll("button"));
+    expect(menuItems.length).toBeGreaterThan(0);
+    for (const item of menuItems) {
+      expect(item.style.borderRadius).toBe("0px");
+      expect(item.style.clipPath).toBe(expectedCompactClip);
+    }
+    unmount();
+
+    // Verify Swiss Grid RuleHead still renders flat variant="rule" squares with no chamfer clipPath
+    const ruleState = {
+      ...BASE_STATE,
+      layout: "swiss",
+      palette: "ink",
+      device: "ios",
+      screen: "Chat",
+    };
+    const ruleTheme = {
+      ...BASE_THEME_CONTEXT,
+      V: { ...BASE_THEME_CONTEXT.V, rs: "0px" },
+      headLook: "rule",
+      scr: "Chat",
+      isConsole: false,
+      layoutId: "swiss",
+    };
+    render(
+      <AppContext.Provider
+        value={{
+          state: ruleState,
+          actions: { setScreen: vi.fn(), openSearch: vi.fn() },
+        }}
+      >
+        <ThemeContext.Provider value={ruleTheme}>
+          <Header
+            subScreenBack={{
+              onBack: vi.fn(),
+              label: "Back to More",
+              returnTab: "CHAT",
+              onReturnTab: vi.fn(),
+            }}
+          />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const ruleBack = screen.getByTestId("more_back_button");
+    expect(ruleBack.style.borderRadius).toBe("0px");
+    expect(ruleBack.style.clipPath).toBe("");
+
+    const ruleReturn = screen.getByTestId("more_return_tab_chip");
+    expect(ruleReturn.style.borderRadius).toBe("0px");
+    expect(ruleReturn.style.clipPath).toBe("");
+
+    const ruleSound = screen.getByTestId("topbar_sound_button");
+    expect(ruleSound.style.borderRadius).toBe("0px");
+    expect(ruleSound.style.clipPath).toBe("");
+
+    const ruleAccount = screen.getByTestId("topbar_action_account");
+    fireEvent.click(ruleAccount);
+    const ruleMenu = screen.getByTestId("topbar_account_menu");
+    expect(ruleMenu.style.borderRadius).toBe("0px");
+    expect(ruleMenu.style.clipPath).toBe("");
+  });
 });

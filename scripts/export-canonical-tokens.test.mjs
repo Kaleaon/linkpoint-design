@@ -26,6 +26,7 @@ import {
   validateCanonicalTokenBundle,
   validateLayoutDesktopAdaptation,
   validatePaletteContrast,
+  validatePaletteDesktopAdaptation,
 } from "./export-canonical-tokens.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -440,6 +441,117 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
       );
       assert.equal(directErrors.length, 1);
       assert.match(directErrors[0], /shadowPolicy "ELEVATED"/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("enforces LCARS palette desktopAdaptation parity (0dp border and disabled shadows) across all four LCARS palettes", async () => {
+    const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
+    const palettesById = new Map(
+      bundle.palettes.map((p) => [p.canonicalId, p])
+    );
+    const layoutsById = new Map(bundle.layouts.map((l) => [l.canonicalId, l]));
+
+    for (const lcarsPaletteId of [
+      "lcars",
+      "lcars_blue",
+      "lcars_tng",
+      "lcars_picard",
+    ]) {
+      const palette = palettesById.get(lcarsPaletteId);
+      assert.ok(palette, `Missing canonical palette "${lcarsPaletteId}"`);
+      assert.equal(
+        palette.desktopAdaptation.windowChrome.headerStyle,
+        "LCARS_ELBOW"
+      );
+      assert.equal(
+        palette.desktopAdaptation.windowChrome.borderWidthDp,
+        0,
+        `Palette "${lcarsPaletteId}" must export borderWidthDp === 0`
+      );
+      assert.equal(
+        palette.desktopAdaptation.windowChrome.shadow.enabled,
+        false
+      );
+      assert.equal(
+        palette.desktopAdaptation.menuBar.dropdownShadow.enabled,
+        false
+      );
+      assert.equal(palette.desktopAdaptation.cameraHud.shadow.enabled, false);
+    }
+
+    // Direct unit checks on validatePaletteDesktopAdaptation
+    const lcarsPalette = palettesById.get("lcars");
+    const nonZeroBorder = structuredClone(lcarsPalette.desktopAdaptation);
+    nonZeroBorder.windowChrome.borderWidthDp = 1;
+    const borderErrors = validatePaletteDesktopAdaptation(
+      "lcars",
+      nonZeroBorder,
+      layoutsById
+    );
+    assert.equal(borderErrors.length, 1);
+    assert.match(
+      borderErrors[0],
+      /palettes\.lcars\.desktopAdaptation\.windowChrome\.borderWidthDp: expected 0/
+    );
+
+    const enabledShadow = structuredClone(lcarsPalette.desktopAdaptation);
+    enabledShadow.windowChrome.shadow.enabled = true;
+    const shadowErrors = validatePaletteDesktopAdaptation(
+      "lcars",
+      enabledShadow,
+      layoutsById
+    );
+    assert.equal(shadowErrors.length, 1);
+    assert.match(
+      shadowErrors[0],
+      /palettes\.lcars\.desktopAdaptation\.windowChrome\.shadow\.enabled: expected false/
+    );
+
+    // End-to-end rejection when an LCARS palette manifest sets borderWidth: 1 or enables shadow
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-lcars-palette-parity-")
+    );
+    try {
+      const tmpDocsDir = path.join(tmpDir, "docs");
+      fs.mkdirSync(tmpDocsDir, { recursive: true });
+      for (const entry of fs.readdirSync(path.join(REPO_ROOT, "docs"))) {
+        if (entry === "lcars-blue.json") continue;
+        const srcPath = path.join(REPO_ROOT, "docs", entry);
+        const dstPath = path.join(tmpDocsDir, entry);
+        const stat = fs.lstatSync(srcPath);
+        fs.symlinkSync(srcPath, dstPath, stat.isDirectory() ? "dir" : "file");
+      }
+
+      const originalLcarsBlue = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, "docs", "lcars-blue.json"), "utf8")
+      );
+
+      const brokenBorder = structuredClone(originalLcarsBlue);
+      brokenBorder.adaptation.desktopAdaptation.windowChrome.borderWidth = 1;
+      fs.writeFileSync(
+        path.join(tmpDocsDir, "lcars-blue.json"),
+        JSON.stringify(brokenBorder, null, 2),
+        "utf8"
+      );
+      await assert.rejects(
+        () => exportCanonicalTokens({ repoRoot: tmpDir }),
+        /Palette "lcars_blue" desktopAdaptation contradicts canonical layout tokens[\s\S]*borderWidthDp: expected 0.*got 1/
+      );
+
+      const brokenShadow = structuredClone(originalLcarsBlue);
+      brokenShadow.adaptation.desktopAdaptation.windowChrome.shadow =
+        "0 6px 18px rgba(0,0,0,0.34)";
+      fs.writeFileSync(
+        path.join(tmpDocsDir, "lcars-blue.json"),
+        JSON.stringify(brokenShadow, null, 2),
+        "utf8"
+      );
+      await assert.rejects(
+        () => exportCanonicalTokens({ repoRoot: tmpDir }),
+        /Palette "lcars_blue" desktopAdaptation contradicts canonical layout tokens[\s\S]*windowChrome\.shadow\.enabled: expected false.*got true/
+      );
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

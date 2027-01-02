@@ -10,6 +10,7 @@ import ActionButton from "../components/ActionButton.jsx";
 import AccordionSection from "../components/AccordionSection.jsx";
 import FormInput from "../components/FormInput.jsx";
 import SearchCombobox from "../components/SearchCombobox.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 import {
   isAppearanceSectionExpanded,
   isOutfitsWornGroupDefaultExpanded,
@@ -224,7 +225,6 @@ export default function Outfits() {
   const [worn, setWorn] = useState(DEFAULT_WORN);
   const [outfits, setOutfits] = useState(SAVED_OUTFITS);
   const [query, setQuery] = useState("");
-  const [headerOverflowOpen, setHeaderOverflowOpen] = useState(false);
   const [wornExpanded, setWornExpanded] = useState(() => ({
     body: isOutfitsWornGroupDefaultExpanded("body"),
     clothing: isOutfitsWornGroupDefaultExpanded("clothing"),
@@ -233,7 +233,6 @@ export default function Outfits() {
 
   // Prototype APPEARANCE editor state
   const [appearanceSearch, setAppearanceSearch] = useState("");
-  const [appearanceOverflowOpen, setAppearanceOverflowOpen] = useState(false);
   const [poseStandEnabled, setPoseStandEnabled] = useState(false);
   const [comparingBaseline, setComparingBaseline] = useState(false);
   const [hoverHeight, setHoverHeight] = useState(0);
@@ -293,9 +292,110 @@ export default function Outfits() {
     setHistoryStack((prev) => [...prev.slice(-19), { ...sliderValues }]);
     setRedoStack([]);
     setSliderValues(defaults);
-    setAppearanceOverflowOpen(false);
     actions.notify("Reset shape sliders to neutral defaults");
   };
+
+  const headerOverflowActions = [
+    {
+      id: "detach-all",
+      testId: "outfits-overflow-detach-all",
+      label: "Take off all attachments",
+      icon: "trash-2",
+      text: "DETACH ALL",
+      onClick: () => {
+        setWorn((w) => ({ ...w, attachments: [] }));
+        actions.notify("Detached all accessories & HUDs");
+      },
+    },
+    {
+      id: "reset-skeleton",
+      testId: "outfits-overflow-reset-skeleton",
+      label: "Reset avatar skeleton",
+      icon: "refresh-cw",
+      text: "RESET SKELETON",
+      onClick: () => {
+        actions.notify("Avatar skeleton & mesh morphs reset");
+      },
+    },
+  ];
+
+  const {
+    isOpen: headerOverflowOpen,
+    getTriggerProps: getHeaderOverflowTriggerProps,
+    getMenuProps: getHeaderOverflowMenuProps,
+    getItemProps: getHeaderOverflowItemProps,
+  } = usePopupMenu({
+    items: headerOverflowActions,
+    onSelect: (item) => item.onClick(),
+    ariaLabel: "More outfit actions",
+    restoreFocusOnClose: true,
+  });
+
+  const appearanceOverflowActions = [
+    {
+      id: "pose-stand",
+      testId: "outfits-appearance-overflow-pose-stand",
+      label: "Toggle pose stand",
+      icon: "user",
+      text: poseStandEnabled ? "POSE STAND: ON" : "POSE STAND: OFF",
+      onClick: () => {
+        setPoseStandEnabled((prev) => !prev);
+        actions.notify(
+          poseStandEnabled ? "Pose stand disabled" : "Pose stand enabled"
+        );
+      },
+    },
+    {
+      id: "reset",
+      testId: "outfits-appearance-overflow-reset",
+      label: "Reset neutral shape",
+      icon: "refresh-cw",
+      text: "RESET NEUTRAL",
+      onClick: handleResetNeutral,
+    },
+    {
+      id: "save-new",
+      testId: "outfits-appearance-overflow-save-new",
+      label: "Save as new shape",
+      icon: "copy",
+      text: "SAVE AS NEW",
+      onClick: () => {
+        actions.notify("Saved shape as new inventory item");
+      },
+    },
+    {
+      id: "export-xml",
+      testId: "outfits-appearance-overflow-export-xml",
+      label: "Export shape XML",
+      icon: "download",
+      text: "EXPORT XML",
+      onClick: () => {
+        actions.notify("Exported shape XML");
+      },
+    },
+    {
+      id: "import-xml",
+      testId: "outfits-appearance-overflow-import-xml",
+      label: "Import shape XML",
+      icon: "upload",
+      text: "IMPORT XML",
+      onClick: () => {
+        actions.notify("Opened shape XML import");
+      },
+    },
+  ];
+
+  const {
+    isOpen: appearanceOverflowOpen,
+    getTriggerProps: getAppearanceOverflowTriggerProps,
+    getMenuProps: getAppearanceOverflowMenuProps,
+    getItemProps: getAppearanceOverflowItemProps,
+  } = usePopupMenu({
+    items: appearanceOverflowActions,
+    onSelect: (item) => item.onClick(),
+    ariaLabel: "More appearance utilities",
+    restoreFocusOnClose: true,
+  });
 
   const removeItem = (cat, id, name) => {
     setWorn((prev) => ({
@@ -508,11 +608,9 @@ export default function Outfits() {
           </ActionButton>
           <div style={{ position: "relative" }}>
             <ActionButton
+              {...getHeaderOverflowTriggerProps()}
               data-testid="outfits-header-overflow-btn"
               label="More outfit actions"
-              aria-expanded={headerOverflowOpen}
-              aria-haspopup="menu"
-              onClick={() => setHeaderOverflowOpen((prev) => !prev)}
               style={{
                 minHeight: "44px",
                 minWidth: "44px",
@@ -526,7 +624,7 @@ export default function Outfits() {
             </ActionButton>
             {headerOverflowOpen && (
               <div
-                role="menu"
+                {...getHeaderOverflowMenuProps()}
                 data-testid="outfits-header-overflow-menu"
                 style={{
                   position: "absolute",
@@ -544,45 +642,24 @@ export default function Outfits() {
                   gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                 }}
               >
-                <ActionButton
-                  role="menuitem"
-                  data-testid="outfits-overflow-detach-all"
-                  label="Take off all attachments"
-                  onClick={() => {
-                    setWorn((w) => ({ ...w, attachments: [] }));
-                    setHeaderOverflowOpen(false);
-                    actions.notify("Detached all accessories & HUDs");
-                  }}
-                  style={{
-                    minHeight: "44px",
-                    justifyContent: "flex-start",
-                    padding: `0 ${pad}`,
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <Icon name="trash-2" size={14} />
-                  DETACH ALL
-                </ActionButton>
-                <ActionButton
-                  role="menuitem"
-                  data-testid="outfits-overflow-reset-skeleton"
-                  label="Reset avatar skeleton"
-                  onClick={() => {
-                    setHeaderOverflowOpen(false);
-                    actions.notify("Avatar skeleton & mesh morphs reset");
-                  }}
-                  style={{
-                    minHeight: "44px",
-                    justifyContent: "flex-start",
-                    padding: `0 ${pad}`,
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <Icon name="refresh-cw" size={14} />
-                  RESET SKELETON
-                </ActionButton>
+                {headerOverflowActions.map((item, idx) => (
+                  <ActionButton
+                    key={item.id}
+                    {...getHeaderOverflowItemProps(idx, item)}
+                    data-testid={item.testId}
+                    label={item.label}
+                    style={{
+                      minHeight: "44px",
+                      justifyContent: "flex-start",
+                      padding: `0 ${pad}`,
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <Icon name={item.icon} size={14} />
+                    {item.text}
+                  </ActionButton>
+                ))}
               </div>
             )}
           </div>
@@ -1109,11 +1186,9 @@ export default function Outfits() {
               </ActionButton>
               <div style={{ position: "relative" }}>
                 <ActionButton
+                  {...getAppearanceOverflowTriggerProps()}
                   data-testid="outfits-appearance-overflow-btn"
                   label="More appearance utilities"
-                  aria-expanded={appearanceOverflowOpen}
-                  aria-haspopup="menu"
-                  onClick={() => setAppearanceOverflowOpen((prev) => !prev)}
                   style={{
                     minHeight: "44px",
                     minWidth: "44px",
@@ -1124,7 +1199,7 @@ export default function Outfits() {
                 </ActionButton>
                 {appearanceOverflowOpen && (
                   <div
-                    role="menu"
+                    {...getAppearanceOverflowMenuProps()}
                     data-testid="outfits-appearance-overflow-menu"
                     style={{
                       position: "absolute",
@@ -1142,98 +1217,23 @@ export default function Outfits() {
                       gap: `calc(${LK?.gap || "var(--ktheme-gap, 8px)"} * 0.5)`,
                     }}
                   >
-                    <ActionButton
-                      role="menuitem"
-                      data-testid="outfits-appearance-overflow-pose-stand"
-                      label="Toggle pose stand"
-                      onClick={() => {
-                        setPoseStandEnabled((prev) => !prev);
-                        setAppearanceOverflowOpen(false);
-                        actions.notify(
-                          poseStandEnabled
-                            ? "Pose stand disabled"
-                            : "Pose stand enabled"
-                        );
-                      }}
-                      style={{
-                        minHeight: "44px",
-                        justifyContent: "flex-start",
-                        padding: `0 ${pad}`,
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      <Icon name="user" size={14} />
-                      {poseStandEnabled ? "POSE STAND: ON" : "POSE STAND: OFF"}
-                    </ActionButton>
-                    <ActionButton
-                      role="menuitem"
-                      data-testid="outfits-appearance-overflow-reset"
-                      label="Reset neutral shape"
-                      onClick={handleResetNeutral}
-                      style={{
-                        minHeight: "44px",
-                        justifyContent: "flex-start",
-                        padding: `0 ${pad}`,
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      <Icon name="refresh-cw" size={14} />
-                      RESET NEUTRAL
-                    </ActionButton>
-                    <ActionButton
-                      role="menuitem"
-                      data-testid="outfits-appearance-overflow-save-new"
-                      label="Save as new shape"
-                      onClick={() => {
-                        setAppearanceOverflowOpen(false);
-                        actions.notify("Saved shape as new inventory item");
-                      }}
-                      style={{
-                        minHeight: "44px",
-                        justifyContent: "flex-start",
-                        padding: `0 ${pad}`,
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      <Icon name="copy" size={14} />
-                      SAVE AS NEW
-                    </ActionButton>
-                    <ActionButton
-                      role="menuitem"
-                      data-testid="outfits-appearance-overflow-export-xml"
-                      label="Export shape XML"
-                      onClick={() => {
-                        setAppearanceOverflowOpen(false);
-                        actions.notify("Exported shape XML");
-                      }}
-                      style={{
-                        minHeight: "44px",
-                        justifyContent: "flex-start",
-                        padding: `0 ${pad}`,
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      <Icon name="download" size={14} />
-                      EXPORT XML
-                    </ActionButton>
-                    <ActionButton
-                      role="menuitem"
-                      data-testid="outfits-appearance-overflow-import-xml"
-                      label="Import shape XML"
-                      onClick={() => {
-                        setAppearanceOverflowOpen(false);
-                        actions.notify("Opened shape XML import");
-                      }}
-                      style={{
-                        minHeight: "44px",
-                        justifyContent: "flex-start",
-                        padding: `0 ${pad}`,
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      <Icon name="upload" size={14} />
-                      IMPORT XML
-                    </ActionButton>
+                    {appearanceOverflowActions.map((item, idx) => (
+                      <ActionButton
+                        key={item.id}
+                        {...getAppearanceOverflowItemProps(idx, item)}
+                        data-testid={item.testId}
+                        label={item.label}
+                        style={{
+                          minHeight: "44px",
+                          justifyContent: "flex-start",
+                          padding: `0 ${pad}`,
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        }}
+                      >
+                        <Icon name={item.icon} size={14} />
+                        {item.text}
+                      </ActionButton>
+                    ))}
                   </div>
                 )}
               </div>
@@ -1265,7 +1265,6 @@ export default function Outfits() {
                   minHeight: "40px",
                   background: "transparent",
                   border: "none",
-                  outline: "none",
                   color: V.ink,
                   ...createTypographyStyle({
                     weight: "400",
