@@ -518,6 +518,11 @@ describe("Android schema v6 token exporter", () => {
       )
     );
     assert.equal(winampJson.colorScheme.outlineVariant, "#6B7E9C");
+    assert.deepEqual(
+      winampJson.adaptation.desktopAdaptation,
+      winampVariation.desktopAdaptation,
+      "docs/winamp-classic.json desktopAdaptation must match docs/layout-variations.json winamp entry"
+    );
 
     const hexToRelLum = (hex) => {
       const rgb = [1, 3, 5].map((i) => {

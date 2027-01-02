@@ -1741,4 +1741,87 @@ describe("desktopAdaptation cornerProfile coherence and paired theme coverage", 
     });
     assert.equal(failChecks[0].status, "FAIL");
   });
+
+  it("enforces exact desktopAdaptation parity between docs/winamp-classic.json and docs/layout-variations.json", () => {
+    const variations = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs/layout-variations.json"),
+        "utf8"
+      )
+    );
+    const winampDef = variations.layouts.find((l) => l.id === "winamp");
+    assert.ok(winampDef, "Missing winamp in docs/layout-variations.json");
+
+    const winampDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs/winamp-classic.json"), "utf8")
+    );
+
+    const liveChecks = validateDesktopAdaptationCoherence({
+      layoutDef: winampDef,
+      pairedThemes: [
+        {
+          id: "winamp-classic",
+          source: "docs/winamp-classic.json",
+          data: winampDoc,
+        },
+      ],
+    });
+    const parityCheck = liveChecks.find(
+      (c) => c.id === "desktop-adaptation.winamp.winamp-classic.parity"
+    );
+    assert.ok(
+      parityCheck,
+      "Missing winamp-classic desktopAdaptation parity check"
+    );
+    assert.equal(
+      parityCheck.status,
+      "PASS",
+      `Expected winamp-classic parity PASS, got: ${parityCheck.message}`
+    );
+
+    const driftMutations = [
+      (d) => {
+        d.windowChrome.panelRadius = 0;
+      },
+      (d) => {
+        d.windowChrome.controlRadius = 0;
+      },
+      (d) => {
+        d.windowChrome.borderWidth = 2;
+      },
+      (d) => {
+        d.windowChrome.shadow = "3px 3px 0px rgba(0, 0, 0, 0.45)";
+      },
+      (d) => {
+        d.menuBar.dropdownShadow = "2px 2px 0px rgba(0, 0, 0, 0.4)";
+      },
+      (d) => {
+        d.cameraHud.shadow = "2px 2px 0px rgba(0, 0, 0, 0.4)";
+      },
+    ];
+
+    for (const mutate of driftMutations) {
+      const drifted = structuredClone(winampDoc);
+      mutate(drifted.adaptation.desktopAdaptation);
+      const driftedChecks = validateDesktopAdaptationCoherence({
+        layoutDef: winampDef,
+        pairedThemes: [
+          {
+            id: "winamp-classic",
+            source: "docs/winamp-classic.json",
+            data: drifted,
+          },
+        ],
+      });
+      const failedParity = driftedChecks.find(
+        (c) => c.id === "desktop-adaptation.winamp.winamp-classic.parity"
+      );
+      assert.ok(failedParity);
+      assert.equal(
+        failedParity.status,
+        "FAIL",
+        `Expected drifted winamp-classic desktopAdaptation to fail parity check`
+      );
+    }
+  });
 });
