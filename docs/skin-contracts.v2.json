@@ -1346,6 +1346,12 @@
       "highContrastTextFloor": 7,
       "standardChromeFloor": 3,
       "highContrastChromeFloor": 4.5
+    },
+    "winampClassic": {
+      "standardTextFloor": 4.5,
+      "standardChromeFloor": 3,
+      "highContrastTextFloor": 7,
+      "highContrastChromeFloor": 4.5
     }
   },
   "controlSemantics": {

@@ -138,6 +138,18 @@ describe("Chrome enums end-to-end bindings in React", () => {
       expect(slider).toHaveClass("lp-range-slider");
     }
     unmountSound();
+
+    const { container: winampSoundContainer, unmount: unmountWinampSound } =
+      renderWithLayout("winamp", <Sound />);
+    const winampSliders = winampSoundContainer.querySelectorAll(
+      'input[type="range"]'
+    );
+    expect(winampSliders.length).toBeGreaterThan(0);
+    for (const slider of winampSliders) {
+      expect(slider).toHaveAttribute("data-slider-track-style", "SHARP");
+      expect(slider).toHaveClass("lp-range-slider");
+    }
+    unmountWinampSound();
   });
 
   it("renders all 21 ThemeStudio layout buttons with their bound PreviewCardChrome", () => {

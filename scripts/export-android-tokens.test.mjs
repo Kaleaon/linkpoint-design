@@ -518,6 +518,11 @@ describe("Android schema v6 token exporter", () => {
       )
     );
     assert.equal(winampJson.colorScheme.outlineVariant, "#6B7E9C");
+    assert.deepEqual(
+      winampJson.adaptation.desktopAdaptation,
+      winampVariation.desktopAdaptation,
+      "docs/winamp-classic.json desktopAdaptation must match docs/layout-variations.json winamp entry"
+    );
 
     const hexToRelLum = (hex) => {
       const rgb = [1, 3, 5].map((i) => {
@@ -814,6 +819,10 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(layout.loginHeaderStyle, contractEntry.loginHeaderStyle);
       assert.equal(layout.previewCardChrome, contractEntry.previewCardChrome);
     }
+
+    const winampLayout = bundle.layouts.find((l) => l.canonicalId === "winamp");
+    assert.ok(winampLayout, 'Missing exported layout "winamp"');
+    assert.equal(winampLayout.sliderTrackStyle, "SHARP");
   });
 
   it("derives shadowPolicy from docs/layout-variations.json across all 21 layouts and rejects mismatches", async () => {

@@ -36,6 +36,11 @@ test("isBundleAffectingPath distinguishes contract/token paths from unrelated fi
     "docs/navigation-taxonomy.v1.json",
     "docs/screen-catalog.json",
     "docs/declutter-contracts.v1.json",
+    "docs/form-factor-tokens.v1.json",
+    "docs/guardrail-contracts.v1.json",
+    "docs/wear-companion-tokens.v1.json",
+    "docs/wearable-component-states.v1.json",
+    "docs/wearable-ergonomics.v1.json",
     "docs/shared/android-overrides.json",
     "docs/shared/layouts.js",
     "schemas/android-canonical-tokens.schema.v7.json",
@@ -43,6 +48,7 @@ test("isBundleAffectingPath distinguishes contract/token paths from unrelated fi
     "scripts/export-android-tokens.mjs",
     "scripts/export-canonical-tokens.mjs",
     "tools/contracts-validator.mjs",
+    "tools/wear-companion-validator.mjs",
   ]) {
     assert.equal(
       isBundleAffectingPath(affecting),

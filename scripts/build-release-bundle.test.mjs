@@ -79,7 +79,7 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
 
     const verify = verifyReleaseBundle(dirA);
     assert.equal(verify.valid, true, verify.errors.join("; "));
-    assert.equal(Object.keys(resA.manifest.bundles).length, 8);
+    assert.equal(Object.keys(resA.manifest.bundles).length, 13);
     assert.equal(
       resA.manifest.bundles["canonical-tokens.json"].schemaVersion,
       7
@@ -109,11 +109,44 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
       resA.manifest.bundles["declutter-contracts.v1.json"].schemaVersion,
       1
     );
+    assert.equal(
+      resA.manifest.bundles["form-factor-tokens.v1.json"].schemaVersion,
+      1
+    );
+    assert.equal(
+      resA.manifest.bundles["guardrail-contracts.v1.json"].schemaVersion,
+      1
+    );
+    assert.equal(
+      resA.manifest.bundles["wear-companion-tokens.v1.json"].schemaVersion,
+      1
+    );
+    assert.equal(
+      resA.manifest.bundles["wearable-component-states.v1.json"].schemaVersion,
+      1
+    );
+    assert.equal(
+      resA.manifest.bundles["wearable-ergonomics.v1.json"].schemaVersion,
+      1
+    );
+    for (const filename of REQUIRED_BUNDLE_FILES) {
+      const parsed = JSON.parse(
+        fs.readFileSync(path.join(dirA, filename), "utf8")
+      );
+      assert.equal(
+        parsed.sourceCommit,
+        FIXED_COMMIT,
+        `${filename} must stamp sourceCommit`
+      );
+      assert.match(
+        parsed.contentHash,
+        /^sha256:[0-9a-f]{64}$/,
+        `${filename} must stamp contentHash`
+      );
+    }
     const stampedAllowlist = JSON.parse(
       fs.readFileSync(path.join(dirA, "android-overlay-allowlist.json"), "utf8")
     );
-    assert.equal(stampedAllowlist.sourceCommit, FIXED_COMMIT);
-    assert.match(stampedAllowlist.contentHash, /^sha256:[0-9a-f]{64}$/);
     assert.equal(
       stampedAllowlist.sourceContentHash,
       stampedAllowlist.contentHash
@@ -261,6 +294,12 @@ test("release-design-bundles.yml splits read-only build from isolated publish wi
   );
   assert.match(publishJob, /dist\/release\/android-overlay-allowlist\.json/);
   assert.match(publishJob, /dist\/release\/SHA256SUMS\.txt/);
+  for (const filename of REQUIRED_BUNDLE_FILES) {
+    assert.ok(
+      publishJob.includes(`dist/release/${filename}`),
+      `publish job must attest and upload dist/release/${filename}`
+    );
+  }
   assert.match(publishJob, /--verify-tag/);
   assert.match(
     publishJob,

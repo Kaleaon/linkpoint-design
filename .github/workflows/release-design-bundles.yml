@@ -134,6 +134,8 @@ jobs:
           npm run test:catalog
           npm run validate:contracts
           npm run test:contracts
+          npm run validate:wear-tokens
+          npm run test:wear-tokens
           npm run validate:android-tokens
           npm run test:android-tokens
           npm run test:release-bundle
@@ -220,6 +222,11 @@ jobs:
             screen-catalog.json
             android-overlay-allowlist.json
             declutter-contracts.v1.json
+            form-factor-tokens.v1.json
+            guardrail-contracts.v1.json
+            wear-companion-tokens.v1.json
+            wearable-component-states.v1.json
+            wearable-ergonomics.v1.json
             manifest.json
           )
           for file in "${EXPECTED_FILES[@]}"; do
@@ -259,6 +266,11 @@ jobs:
             dist/release/screen-catalog.json
             dist/release/android-overlay-allowlist.json
             dist/release/declutter-contracts.v1.json
+            dist/release/form-factor-tokens.v1.json
+            dist/release/guardrail-contracts.v1.json
+            dist/release/wear-companion-tokens.v1.json
+            dist/release/wearable-component-states.v1.json
+            dist/release/wearable-ergonomics.v1.json
             dist/release/manifest.json
             dist/release/SHA256SUMS.txt
 
@@ -280,6 +292,11 @@ jobs:
             dist/release/screen-catalog.json
             dist/release/android-overlay-allowlist.json
             dist/release/declutter-contracts.v1.json
+            dist/release/form-factor-tokens.v1.json
+            dist/release/guardrail-contracts.v1.json
+            dist/release/wear-companion-tokens.v1.json
+            dist/release/wearable-component-states.v1.json
+            dist/release/wearable-ergonomics.v1.json
             dist/release/manifest.json
             dist/release/SHA256SUMS.txt
           )
@@ -347,5 +364,5 @@ jobs:
             echo "- **Reason:** \`${REASON}\`"
             echo "- **Source commit:** \`${SOURCE_COMMIT}\`"
             echo "- **Checksums:** \`SHA256SUMS.txt\` verified and uploaded"
-            echo "- **Provenance:** SLSA build provenance attested for all 9 JSON bundles and \`SHA256SUMS.txt\`"
+            echo "- **Provenance:** SLSA build provenance attested for all 14 JSON bundles and \`SHA256SUMS.txt\`"
           } >> "$GITHUB_STEP_SUMMARY"

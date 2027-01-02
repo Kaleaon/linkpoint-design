@@ -22,6 +22,7 @@ import {
   validateRetroOsInvariants,
   validateStatusHueHygiene,
   validateStructurePaletteDecoupling,
+  validateSurfaceHierarchy,
   validateWcagContrast,
 } from "./rules.mjs";
 
@@ -369,7 +370,7 @@ export function auditLayoutTarget({
     );
   }
 
-  // Validate paired theme JSONs (28-role coverage, WCAG 2.2 contrast, status hue hygiene)
+  // Validate paired theme JSONs (28-role coverage, WCAG 2.2 contrast, status hue hygiene, surface hierarchy)
   for (const theme of pairedThemes) {
     const cs = theme.data?.colorScheme;
     checks.push(...validateColorSchemeCoverage(cs, theme.source));
@@ -377,6 +378,16 @@ export function auditLayoutTarget({
     checks.push(
       ...validateStatusHueHygiene(cs, theme.paletteJsEntry, theme.source)
     );
+    if (Object.prototype.hasOwnProperty.call(theme, "surfaceContainers")) {
+      checks.push(
+        ...validateSurfaceHierarchy(
+          cs,
+          theme.surfaceContainers,
+          Boolean(theme.data?.darkMode),
+          theme.source
+        )
+      );
+    }
   }
 
   // Validate any standalone paletteJs entries without a matching theme JSON
@@ -463,10 +474,15 @@ export async function auditRepository(repoRoot, options = {}) {
   // Global checks: root layout-variations.json colorScheme + global a11y invariants
   // + catalog-wide status hue hygiene across all 45 palettes
   const catalogStatusChecks = [];
+  const surfaceContainersByThemeId = new Map();
   const overlayPath = path.join(repoRoot, "scripts/theme-catalog-overlay.json");
   const overlay = readJsonIfExists(overlayPath);
-  if (overlay && Array.isArray(overlay.palettes)) {
+  const hasOverlay = Boolean(overlay && Array.isArray(overlay.palettes));
+  if (hasOverlay) {
     for (const item of overlay.palettes) {
+      if (item?.id) {
+        surfaceContainersByThemeId.set(item.id, item.surfaceContainers || null);
+      }
       const relSource = `docs/${item.id}.json`;
       const themeData = readJsonIfExists(path.join(repoRoot, relSource));
       const paletteJsEntry = palettes[item.key] || null;
@@ -520,6 +536,12 @@ export async function auditRepository(repoRoot, options = {}) {
           source: relSource,
           data,
           paletteJsEntry: palKey ? palettes[palKey] || null : null,
+          ...(hasOverlay
+            ? {
+                surfaceContainers:
+                  surfaceContainersByThemeId.get(themeId) ?? null,
+              }
+            : {}),
         });
       }
     });
