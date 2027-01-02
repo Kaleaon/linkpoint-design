@@ -286,7 +286,9 @@ function FloaterWindow({
                   : isArtDeco
                     ? {
                         borderBottom: `${artDecoBorderWidth}px solid ${artDecoDividerColor}`,
-                        boxShadow: `inset 0 -${artDecoBorderWidth}px 0 ${titlebarBackground}, inset 0 -${artDecoBorderWidth * 2}px 0 ${artDecoDividerColor}`,
+                        boxShadow: `inset 0 -${artDecoBorderWidth}px 0 ${titlebarBackground}, inset 0 -${
+                          artDecoBorderWidth * 2
+                        }px 0 ${artDecoDividerColor}`,
                       }
                     : null),
   };
