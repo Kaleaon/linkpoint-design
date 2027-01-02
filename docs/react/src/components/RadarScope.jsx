@@ -8,13 +8,9 @@ import {
   panelLook,
   STARGATE_CHAMFER_CLIPS,
 } from "../theme/look.js";
+import { StargateRadarChevronRing } from "./StargateRadialReticle.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
-
-const STARGATE_PERIMETER_ANGLES = Array.from(
-  { length: 7 },
-  (_, idx) => -90 + (idx * 360) / 7
-);
 
 const RINGS = [
   [10, "WHISPER 10m"],
@@ -134,44 +130,13 @@ export default function RadarScope() {
               }}
             />
           </div>
-          <div
-            aria-hidden="true"
-            data-testid="radar-stargate-chevrons"
-            style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-            }}
-          >
-            {STARGATE_PERIMETER_ANGLES.map((angleDeg, idx) => {
-              const rad = (angleDeg * Math.PI) / 180;
-              const ringRadius = rPix(100);
-              const cx = ringRadius * Math.cos(rad);
-              const cy = ringRadius * Math.sin(rad);
-              return (
-                <span
-                  key={idx}
-                  data-radar-chevron={String(idx + 1)}
-                  style={{
-                    position: "absolute",
-                    left: "calc(50% + " + cx.toFixed(1) + "px)",
-                    top: "calc(50% + " + cy.toFixed(1) + "px)",
-                    width: "8px",
-                    height: "6px",
-                    transform: `translate(-50%, -50%) rotate(${Math.round(
-                      angleDeg + 90
-                    )}deg)`,
-                    background: idx === 0 ? V.pri : V.sec || V.pri,
-                    border: "1px solid " + V.pri,
-                    borderRadius: "0px",
-                    clipPath: STARGATE_CHAMFER_CLIPS.chevron,
-                    opacity: idx === 0 ? 0.95 : 0.72,
-                    transition: reducedMotion ? "none" : "opacity 180ms ease",
-                  }}
-                />
-              );
-            })}
-          </div>
+          <StargateRadarChevronRing
+            ringRadius={rPix(100)}
+            primaryColor={V.pri}
+            secondaryColor={V.sec || V.pri}
+            borderColor={V.pri}
+            reducedMotion={reducedMotion}
+          />
         </>
       ) : null}
       <div

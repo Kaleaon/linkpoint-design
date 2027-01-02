@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useId } from "react";
+import { useFocusStack } from "../context/FocusStackContext.jsx";
 
 const defaultIsItemDisabled = (item) => Boolean(item && item.disabled);
 
@@ -167,9 +168,11 @@ export function usePopupMenu({
   ariaLabel,
   ariaLabelledby,
   restoreFocusOnClose = true,
+  closeOnOutsideClick = true,
 } = {}) {
   const generatedId = useId();
   const menuId = providedMenuId || `popup-menu-${generatedId}`;
+  const { registerPopup, unregisterPopup, isTopPopup } = useFocusStack();
 
   const isControlled = controlledOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -285,6 +288,15 @@ export function usePopupMenu({
     }
   }, [isOpen, items, isItemDisabled]);
 
+  // Register open popup menu with FocusStackContext so parent dialogs yield Escape
+  useEffect(() => {
+    if (!isOpen) return;
+    registerPopup(menuId);
+    return () => {
+      unregisterPopup(menuId);
+    };
+  }, [isOpen, menuId, registerPopup, unregisterPopup]);
+
   // Handle Escape at window level while menu is open so Escape closes only this menu
   useEffect(() => {
     if (!isOpen) return;
@@ -292,6 +304,7 @@ export function usePopupMenu({
     const handleWindowKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Esc") {
         if (e.defaultPrevented) return;
+        if (!isTopPopup(menuId)) return;
         e.preventDefault();
         e.stopPropagation();
         close({ restoreFocus: true });
@@ -302,7 +315,37 @@ export function usePopupMenu({
     return () => {
       window.removeEventListener("keydown", handleWindowKeyDown, true);
     };
-  }, [isOpen, close]);
+  }, [isOpen, menuId, isTopPopup, close]);
+
+  // Dismiss on outside pointer/mouse interaction without stealing focus
+  useEffect(() => {
+    if (!isOpen || !closeOnOutsideClick) return;
+
+    let dismissed = false;
+    const handleOutsidePointerDown = (e) => {
+      if (dismissed) return;
+      const target = e.target;
+      if (
+        (menuRef.current && menuRef.current.contains(target)) ||
+        (triggerRef.current && triggerRef.current.contains(target))
+      ) {
+        return;
+      }
+      dismissed = true;
+      close({ restoreFocus: false });
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown, true);
+    document.addEventListener("mousedown", handleOutsidePointerDown, true);
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsidePointerDown,
+        true
+      );
+      document.removeEventListener("mousedown", handleOutsidePointerDown, true);
+    };
+  }, [isOpen, closeOnOutsideClick, close]);
 
   const handleTriggerKeyDown = useCallback(
     (e) => {

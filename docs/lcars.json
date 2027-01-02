@@ -127,7 +127,7 @@
         "cornerStyle": "pill",
         "panelRadius": 22,
         "controlRadius": 999,
-        "borderWidth": 1,
+        "borderWidth": 0,
         "shadow": "none"
       },
       "menuBar": {

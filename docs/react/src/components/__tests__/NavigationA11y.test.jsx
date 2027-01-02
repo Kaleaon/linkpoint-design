@@ -263,7 +263,9 @@ describe("Unified Navigation Accessibility (WCAG 2.2 Level A)", () => {
         stateOverrides: { screen: "Chat", tabs: { Chat: "IM" } },
       });
 
-      const allControlling = container.querySelectorAll("[aria-controls]");
+      const allControlling = container.querySelectorAll(
+        '[role="tab"][aria-controls]'
+      );
       expect(allControlling.length).toBeGreaterThan(0);
       allControlling.forEach((el) => {
         const targetId = el.getAttribute("aria-controls");

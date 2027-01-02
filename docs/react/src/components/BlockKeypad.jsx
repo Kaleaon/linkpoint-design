@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
+import { resolveChromeProfile, stargateDialogStyle } from "../theme/look.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import AccessibleDialogPortal from "./AccessibleDialogPortal.jsx";
@@ -23,7 +24,7 @@ export default function BlockKeypad({
   onConfirm,
   onCancel,
 }) {
-  const { V, t, LK, pad, ink } = useTheme();
+  const { V, t, LK, layoutId, pad, ink } = useTheme();
   const [value, setValue] = useState(String(initialValue || ""));
 
   const handleDigit = useCallback(
@@ -83,7 +84,9 @@ export default function BlockKeypad({
   );
 
   const numVal = Number(value) || 0;
-  const isLcars = LK?.card === "cap" || LK?.head === "sweep";
+  const chromeProfile = resolveChromeProfile(layoutId, LK, V);
+  const isLcars = chromeProfile === "LCARS_SPLIT_FRAME";
+  const stargateDialog = stargateDialogStyle(V, { layoutId, LK });
   const controlRadius = V.rControl ?? "var(--ktheme-r-control, 4px)";
   const btnRadius = isLcars ? "0px" : controlRadius;
   const dfontVar = `var(--ktheme-display-font, ${
@@ -115,6 +118,7 @@ export default function BlockKeypad({
     cursor: "pointer",
     userSelect: "none",
     transition: "background 0.1s ease",
+    ...stargateDialog.button,
   };
 
   const actionBtn = (primary = false, danger = false) => ({
@@ -143,6 +147,7 @@ export default function BlockKeypad({
     lineHeight: "1",
     letterSpacing: ".14em",
     whiteSpace: "nowrap",
+    ...stargateDialog.button,
   });
 
   return (
@@ -185,6 +190,7 @@ export default function BlockKeypad({
             display: "flex",
             flexDirection: "column",
             gap: "12px",
+            ...stargateDialog.sheet,
           }}
         >
           {/* Header with LCARS alphanumeric subsystem code */}
@@ -271,6 +277,7 @@ export default function BlockKeypad({
               display: "flex",
               alignItems: "baseline",
               justifyContent: "space-between",
+              ...stargateDialog.input,
             }}
           >
             <span
@@ -350,6 +357,7 @@ export default function BlockKeypad({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    ...stargateDialog.button,
                   }}
                 >
                   +{p}

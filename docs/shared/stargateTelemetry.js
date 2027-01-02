@@ -2,11 +2,9 @@
 // Mirrors Linkpoint-Android's StargateChevronStrip.kt, StargateCommandShell.kt,
 // and DesktopMenuTelemetryLayout.kt using canonical LAYOUTS.stargate.stargateTelemetry tokens.
 
-import { LAYOUTS } from "./layouts.js";
+import { STARGATE_TELEMETRY } from "./layouts.js";
 
-export const STARGATE_TELEMETRY = Object.freeze({
-  ...LAYOUTS.stargate.stargateTelemetry,
-});
+export { STARGATE_TELEMETRY };
 
 export const STARGATE_CHEVRON_SECTORS = Object.freeze([
   Object.freeze({

@@ -14,6 +14,7 @@ import {
   deriveRadiusTokens,
 } from "../theme/computeTheme.js";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
+import { resolveChromeProfile } from "../theme/look.js";
 import FormSwitch from "../components/FormSwitch.jsx";
 import SegmentedTabs from "../components/SegmentedTabs.jsx";
 import BottomTabs from "../components/BottomTabs.jsx";
@@ -527,13 +528,16 @@ describe("Shared primitives radius layout matrix", () => {
       "winamp",
       "psp_xmb",
       "lcars",
+      "stargate",
     ]) {
       const { V, LK } = computeThemeTokens({
         layout: layoutId,
         palette: "ink",
       });
-      const isLcars = LK?.card === "cap" || LK?.head === "sweep";
-      const expectedInnerRadius = isLcars ? "0px" : V.rControl;
+      const chromeProfile = resolveChromeProfile(layoutId, LK, V);
+      const isLcars = chromeProfile === "LCARS_SPLIT_FRAME";
+      const isStargate = chromeProfile === "STARGATE_COMMAND";
+      const expectedInnerRadius = isLcars || isStargate ? "0px" : V.rControl;
 
       const { getByRole, getByText, baseElement, unmount } = renderWithAppTheme(
         <BlockKeypad
@@ -553,6 +557,14 @@ describe("Shared primitives radius layout matrix", () => {
         `${layoutId} BlockKeypad readout well`
       ).toBe(expectedInnerRadius);
 
+      const modalShell = readoutWell.parentElement;
+      expect(modalShell).toBeTruthy();
+      if (isLcars) {
+        expect(modalShell.style.borderLeft).toContain("6px solid");
+      } else {
+        expect(modalShell.style.borderLeft).not.toContain("6px solid");
+      }
+
       const presetBtn = getByText("+100").closest("button");
       expect(
         presetBtn.style.borderRadius,
@@ -565,11 +577,26 @@ describe("Shared primitives radius layout matrix", () => {
         `${layoutId} BlockKeypad digit button`
       ).toBe(expectedInnerRadius);
 
+      const cancelBtn = getByRole("button", { name: "CANCEL" });
       const confirmBtn = getByRole("button", { name: "CONFIRM" });
       if (isLcars) {
         expect(confirmBtn.style.borderRadius).toBe("0 22px 22px 0");
+      } else if (isStargate) {
+        expect(confirmBtn.style.borderRadius).toBe("0px");
       } else {
         expect(confirmBtn.style.borderRadius).toBe(V.rs);
+      }
+
+      if (isStargate) {
+        expect(modalShell.style.clipPath).toContain("polygon(");
+        expect(readoutWell.style.clipPath).toContain("polygon(");
+        expect(presetBtn.style.clipPath).toContain("polygon(");
+        expect(digitBtn.style.clipPath).toContain("polygon(");
+        expect(cancelBtn.style.clipPath).toContain("polygon(");
+        expect(confirmBtn.style.clipPath).toContain("polygon(");
+      } else {
+        expect(modalShell.style.clipPath).toBe("");
+        expect(confirmBtn.style.clipPath).toBe("");
       }
 
       unmount();
