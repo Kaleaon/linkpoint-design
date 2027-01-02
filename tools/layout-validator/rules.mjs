@@ -2323,6 +2323,55 @@ export function validateDesktopAdaptationCoherence({
         })
       );
     }
+
+    if (
+      layoutDef.id === "winamp" &&
+      theme.id === "winamp-classic" &&
+      layoutDef.desktopAdaptation &&
+      typeof layoutDef.desktopAdaptation === "object"
+    ) {
+      const diffs = [];
+      const sections = [
+        "windowChrome",
+        "menuBar",
+        "taskbar",
+        "cameraHud",
+        "sweep",
+      ];
+      for (const section of sections) {
+        const expectedSection = layoutDef.desktopAdaptation[section] || {};
+        const actualSection = desktop[section] || {};
+        const keys = new Set([
+          ...Object.keys(expectedSection),
+          ...Object.keys(actualSection),
+        ]);
+        for (const key of keys) {
+          if (actualSection[key] !== expectedSection[key]) {
+            diffs.push(
+              `${section}.${key}: expected ${JSON.stringify(
+                expectedSection[key]
+              )}, got ${JSON.stringify(actualSection[key])}`
+            );
+          }
+        }
+      }
+      const parityPass = diffs.length === 0;
+      checks.push(
+        makeCheck({
+          id: "desktop-adaptation.winamp.winamp-classic.parity",
+          category: "layout-invariant",
+          pass: parityPass,
+          message: parityPass
+            ? "winamp-classic desktopAdaptation matches canonical winamp entry in docs/layout-variations.json"
+            : `winamp-classic desktopAdaptation drifted from docs/layout-variations.json (${diffs.join(
+                "; "
+              )})`,
+          source: src,
+          expected: JSON.stringify(layoutDef.desktopAdaptation),
+          actual: JSON.stringify(desktop),
+        })
+      );
+    }
   }
 
   return checks;

@@ -452,14 +452,22 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
         expect(win.style.backdropFilter).toContain("blur(12px)");
         expect(win.style.boxShadow).not.toBe("none");
       } else if (layout === "winamp") {
-        expect(win.style.borderRadius).toBe("1px");
-        expect(win.style.boxShadow).toContain("0 10px 26px");
+        expect(win.style.borderRadius).toBe("2px");
+        expect(win.style.borderWidth).toBe("1.5px");
+        expect(win.style.boxShadow).not.toContain("0 10px 26px");
+        expect(win.style.boxShadow).not.toContain("0 4px 14px");
+        expect(win.style.boxShadow).toContain("inset 0 1px 0");
+        expect(win.style.boxShadow).toContain("inset 1px 0 0");
+        expect(win.style.boxShadow).toContain("inset 0 -1px 0");
+        expect(win.style.boxShadow).toContain("inset -1px 0 0");
         const titlebarButtons = container.querySelectorAll(
           '[data-floater-titlebar="true"] button'
         );
         expect(titlebarButtons.length).toBeGreaterThan(0);
         for (const btn of titlebarButtons) {
-          expect(btn.style.borderRadius).toBe("0px");
+          expect(btn.style.borderRadius).toBe("2px");
+          expect(btn.style.boxShadow).toContain("inset 0 1px 0");
+          expect(btn.style.boxShadow).toContain("inset 0 -1px 0");
         }
         const winampTokens = computeThemeTokens({
           layout: "winamp",
@@ -469,12 +477,24 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
           dense: false,
           largeType: false,
         });
+        const inactiveChrome = floaterWindowChromeStyle(
+          winampTokens.V,
+          winampTokens.LK,
+          { isActive: false, isShaded: false, layoutId: "winamp" }
+        );
+        expect(inactiveChrome.border).toMatch(/^1\.5px solid /);
+        expect(inactiveChrome.borderRadius).toBe("2px");
+        expect(inactiveChrome.boxShadow).not.toContain("0 4px 14px");
+        expect(inactiveChrome.boxShadow).toContain("inset 0 1px 0");
+        expect(inactiveChrome.boxShadow).toContain("inset 0 -1px 0");
         const shadedChrome = floaterWindowChromeStyle(
           winampTokens.V,
           winampTokens.LK,
           { isActive: true, isShaded: true, layoutId: "winamp" }
         );
-        expect(shadedChrome.borderRadius).toBe("0px");
+        expect(shadedChrome.border).toMatch(/^1\.5px solid /);
+        expect(shadedChrome.borderRadius).toBe("2px");
+        expect(shadedChrome.boxShadow).not.toContain("0 10px 26px");
       } else if (layout === "mac_aqua") {
         const titlebar = container.querySelector(
           '[data-floater-titlebar="true"]'

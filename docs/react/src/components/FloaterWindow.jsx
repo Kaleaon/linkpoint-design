@@ -202,9 +202,9 @@ function FloaterWindow({
         : isWinamp
           ? {
               border: "1px solid currentColor",
-              borderRadius: V.rControl || V.rs || "0px",
+              borderRadius: "2px",
               boxShadow:
-                "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.60)",
+                "inset 0 1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.60), inset -1px 0 0 rgba(0,0,0,.50)",
               opacity: 0.92,
             }
           : isStargate
@@ -536,17 +536,22 @@ function FloaterWindow({
                           : 0.94,
                     };
                   })()
-                : isArtDeco
+                : isWinamp
                   ? {
-                      border: `${artDecoBorderWidth}px solid currentColor`,
-                      borderRadius: "0px",
-                      opacity: controlsOpen ? 1 : 0.94,
+                      ...controlButtonChrome,
+                      opacity: controlsOpen ? 1 : 0.92,
                     }
-                  : {
-                      border: "1px solid currentColor",
-                      borderRadius: isSweepDesk ? "999px" : V.rs,
-                      opacity: controlsOpen ? 1 : 0.85,
-                    }),
+                  : isArtDeco
+                    ? {
+                        border: `${artDecoBorderWidth}px solid currentColor`,
+                        borderRadius: "0px",
+                        opacity: controlsOpen ? 1 : 0.94,
+                      }
+                    : {
+                        border: "1px solid currentColor",
+                        borderRadius: isSweepDesk ? "999px" : V.rs,
+                        opacity: controlsOpen ? 1 : 0.85,
+                      }),
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",

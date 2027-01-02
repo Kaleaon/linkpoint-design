@@ -183,7 +183,7 @@
                 },
                 "borderWidth": {
                   "minimum": 0,
-                  "type": "integer"
+                  "type": "number"
                 },
                 "controlRadius": {
                   "minimum": 0,
