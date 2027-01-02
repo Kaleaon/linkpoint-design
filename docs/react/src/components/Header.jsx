@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   useAppActions,
   useAppStateContext,
@@ -16,6 +16,7 @@ import KInteractive from "./KInteractive.jsx";
 import PivotHeader from "./PivotHeader.jsx";
 import XmbHeader from "./XmbHeader.jsx";
 import SoundSheet from "./SoundSheet.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 import {
   CHAMFER_MODES,
   chamferClipPath,
@@ -254,32 +255,7 @@ function HeaderActionSlots({
   collapseSecondary,
   variant = "stack",
 }) {
-  const [openMenu, setOpenMenu] = useState(null);
   const [localSoundSheetOpen, setLocalSoundSheetOpen] = useState(false);
-  const menuContainerRef = useRef(null);
-
-  useEffect(() => {
-    if (!openMenu) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setOpenMenu(null);
-      }
-    };
-    const handlePointerDown = (event) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(event.target)
-      ) {
-        setOpenMenu(null);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("mousedown", handlePointerDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("mousedown", handlePointerDown);
-    };
-  }, [openMenu]);
 
   const isRetro = variant === "retro";
   const isSweep = variant === "sweep";
@@ -364,6 +340,26 @@ function HeaderActionSlots({
       onClick: () => actions?.setScreen?.("Profile"),
     },
   ];
+
+  const {
+    isOpen: accountMenuOpen,
+    close: closeAccountMenu,
+    getTriggerProps: getAccountTriggerProps,
+    getMenuProps: getAccountMenuProps,
+    getItemProps: getAccountItemProps,
+  } = usePopupMenu({
+    items: accountMenuActions,
+    onOpenChange: (nextOpen) => {
+      if (nextOpen) {
+        setSoundSheetOpen(false);
+      }
+    },
+    onSelect: (item) => {
+      item.onClick();
+    },
+    ariaLabel: "Account and appearance menu",
+    restoreFocusOnClose: true,
+  });
 
   const iconBtnStyle = (isPrimary = false) => {
     if (isRetro) {
@@ -634,7 +630,6 @@ function HeaderActionSlots({
 
   return (
     <div
-      ref={menuContainerRef}
       style={{
         flex: "none",
         display: "flex",
@@ -670,7 +665,7 @@ function HeaderActionSlots({
         aria-haspopup="dialog"
         aria-expanded={soundSheetOpen}
         onClick={() => {
-          setOpenMenu(null);
+          closeAccountMenu({ restoreFocus: false });
           setSoundSheetOpen(!soundSheetOpen);
         }}
         label={soundIndicator.label}
@@ -708,7 +703,7 @@ function HeaderActionSlots({
         as="button"
         data-testid="topbar_action_notifications"
         onClick={() => {
-          setOpenMenu(null);
+          closeAccountMenu({ restoreFocus: false });
           setSoundSheetOpen(false);
           actions?.setScreen?.("Notices");
         }}
@@ -722,13 +717,8 @@ function HeaderActionSlots({
       {/* Slot 3: Account & Overflow (L$ balance, Appearance, Teleport history, Profile) */}
       <KInteractive
         as="button"
+        {...getAccountTriggerProps()}
         data-testid="topbar_action_account"
-        aria-haspopup="menu"
-        aria-expanded={openMenu === "account"}
-        onClick={() => {
-          setSoundSheetOpen(false);
-          setOpenMenu((prev) => (prev === "account" ? null : "account"));
-        }}
         label="Account & More"
         title="Account & More"
         className={isRetro ? "retro-bevel-btn" : undefined}
@@ -736,24 +726,19 @@ function HeaderActionSlots({
       >
         <Icon name="user" size={16} />
       </KInteractive>
-      {openMenu === "account" ? (
+      {accountMenuOpen ? (
         <div
-          role="menu"
+          {...getAccountMenuProps()}
           data-testid="topbar_account_menu"
-          aria-label="Account and appearance menu"
           style={popoverMenuStyle}
         >
-          {accountMenuActions.map((item) => (
+          {accountMenuActions.map((item, idx) => (
             <KInteractive
               as="button"
               key={item.id}
-              role="menuitem"
+              {...getAccountItemProps(idx, item)}
               data-testid={`topbar_account_${item.id}`}
               label={item.label}
-              onClick={() => {
-                item.onClick();
-                setOpenMenu(null);
-              }}
               style={menuItemStyle}
             >
               <Icon name={item.icon} size={15} />

@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { DEVICES } from "../theme/constants.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import Icon from "./Icon.jsx";
+import { usePopupMenu } from "../hooks/usePopupMenu.js";
 
 const PRESENCE_OPTIONS = ["Online", "Away", "Busy"];
 
@@ -33,7 +34,6 @@ export default function ChatTabUtilityActions({
   const [presence, setPresence] = useState("Online");
   const [searchOpen, setSearchOpen] = useState(false);
   const [autoTranslate, setAutoTranslate] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const effectiveViewportWidth =
     typeof viewportWidth === "number"
@@ -116,6 +116,61 @@ export default function ChatTabUtilityActions({
   const presenceDotColor =
     presence === "Online" ? V.ok : presence === "Away" ? V.warn : V.err;
 
+  const menuItems = [
+    ...(collapseUtilities
+      ? [
+          {
+            id: "presence",
+            testId: "chat-chrome-menu-presence",
+            type: "presence",
+            label: `Presence: ${presence}`,
+            onClick: cyclePresence,
+          },
+        ]
+      : []),
+    ...(collapseUtilities && isLocal
+      ? [
+          {
+            id: "search",
+            testId: "chat-chrome-menu-search",
+            icon: "search",
+            label: searchOpen ? "Hide search" : "Search transcript",
+            onClick: toggleSearch,
+          },
+        ]
+      : []),
+    ...(isLocal
+      ? [
+          {
+            id: "auto-translate",
+            testId: "local-chat-auto-translate-chip",
+            icon: "globe",
+            label: autoTranslate ? "Auto-translate: On" : "Auto-translate",
+            onClick: toggleAutoTranslate,
+          },
+        ]
+      : []),
+    {
+      id: "chat-logs",
+      testId: "chat-open-logs-chip",
+      icon: "history",
+      label: "Chat logs",
+      onClick: openChatLogs,
+    },
+  ];
+
+  const {
+    isOpen: menuOpen,
+    getTriggerProps,
+    getMenuProps,
+    getItemProps,
+  } = usePopupMenu({
+    items: menuItems,
+    onSelect: (item) => item.onClick(),
+    ariaLabel: "Chat actions",
+    restoreFocusOnClose: true,
+  });
+
   return (
     <div
       data-testid="chat-tab-utility-actions"
@@ -178,10 +233,8 @@ export default function ChatTabUtilityActions({
         type="button"
         data-testid="chat-chrome-more-button"
         aria-label="Chat utility actions"
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
         title="Chat utility actions"
-        onClick={() => setMenuOpen((prev) => !prev)}
+        {...getTriggerProps()}
         style={{
           ...buttonBaseStyle,
           ...(menuOpen
@@ -198,9 +251,8 @@ export default function ChatTabUtilityActions({
 
       {menuOpen && (
         <div
-          role="menu"
           data-testid="chat-chrome-more-menu"
-          aria-label="Chat actions"
+          {...getMenuProps()}
           style={{
             position: "absolute",
             top: "calc(100% + 4px)",
@@ -217,15 +269,12 @@ export default function ChatTabUtilityActions({
             gap: "2px",
           }}
         >
-          {collapseUtilities && (
+          {menuItems.map((item, idx) => (
             <button
+              key={item.id}
               type="button"
-              role="menuitem"
-              data-testid="chat-chrome-menu-presence"
-              onClick={() => {
-                cyclePresence();
-                setMenuOpen(false);
-              }}
+              data-testid={item.testId}
+              {...getItemProps(idx, item)}
               style={{
                 ...buttonBaseStyle,
                 width: "100%",
@@ -235,85 +284,23 @@ export default function ChatTabUtilityActions({
                 padding: "0 10px",
               }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  width: "8px",
-                  height: "8px",
-                  borderRadius: "4px",
-                  background: presenceDotColor,
-                  flex: "none",
-                }}
-              />
-              <span>Presence: {presence}</span>
+              {item.type === "presence" ? (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: "8px",
+                    height: "8px",
+                    borderRadius: "4px",
+                    background: presenceDotColor,
+                    flex: "none",
+                  }}
+                />
+              ) : (
+                <Icon name={item.icon} size={15} />
+              )}
+              <span>{item.label}</span>
             </button>
-          )}
-          {collapseUtilities && isLocal && (
-            <button
-              type="button"
-              role="menuitem"
-              data-testid="chat-chrome-menu-search"
-              onClick={() => {
-                toggleSearch();
-                setMenuOpen(false);
-              }}
-              style={{
-                ...buttonBaseStyle,
-                width: "100%",
-                justifyContent: "flex-start",
-                border: "none",
-                background: "transparent",
-                padding: "0 10px",
-              }}
-            >
-              <Icon name="search" size={15} />
-              <span>{searchOpen ? "Hide search" : "Search transcript"}</span>
-            </button>
-          )}
-          {isLocal && (
-            <button
-              type="button"
-              role="menuitem"
-              data-testid="local-chat-auto-translate-chip"
-              onClick={() => {
-                toggleAutoTranslate();
-                setMenuOpen(false);
-              }}
-              style={{
-                ...buttonBaseStyle,
-                width: "100%",
-                justifyContent: "flex-start",
-                border: "none",
-                background: "transparent",
-                padding: "0 10px",
-              }}
-            >
-              <Icon name="globe" size={15} />
-              <span>
-                {autoTranslate ? "Auto-translate: On" : "Auto-translate"}
-              </span>
-            </button>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            data-testid="chat-open-logs-chip"
-            onClick={() => {
-              openChatLogs();
-              setMenuOpen(false);
-            }}
-            style={{
-              ...buttonBaseStyle,
-              width: "100%",
-              justifyContent: "flex-start",
-              border: "none",
-              background: "transparent",
-              padding: "0 10px",
-            }}
-          >
-            <Icon name="history" size={15} />
-            <span>Chat logs</span>
-          </button>
+          ))}
         </div>
       )}
     </div>

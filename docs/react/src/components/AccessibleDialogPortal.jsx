@@ -119,7 +119,8 @@ export default function AccessibleDialogPortal({
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Esc") {
-        if (!focusStack.isTopPortal(portalId)) return;
+        if (!focusStack.isTopPortal(portalId) || focusStack.hasActivePopup?.())
+          return;
         e.preventDefault();
         e.stopPropagation();
         if (typeof onClose === "function") {
@@ -196,7 +197,9 @@ export default function AccessibleDialogPortal({
 
   if (isInline) {
     const inlineClassName =
-      `accessible-dialog-portal accessible-dialog-inline ${className || ""} ${contentClassName || ""}`.trim();
+      `accessible-dialog-portal accessible-dialog-inline ${className || ""} ${
+        contentClassName || ""
+      }`.trim();
     const inlineStyle =
       style || contentStyle ? { ...style, ...contentStyle } : undefined;
     return (
