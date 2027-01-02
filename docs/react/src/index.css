@@ -457,12 +457,28 @@ textarea:focus-visible {
   transform-origin: 60px 60px;
   animation: lpldRing 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+@keyframes lpldStargateSpin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+.lpld-stargate-arc {
+  transform-origin: 60px 60px;
+  animation: lpldStargateSpin 1.05s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .lpld-top,
   .lpld-bot,
   .lpld-core,
-  .lpld-ring {
+  .lpld-ring,
+  .lpld-stargate-arc {
     animation: none;
+  }
+  .lpld-stargate-arc {
+    transform: rotate(-90deg);
   }
   .lpld-top {
     transform: translateY(-15px);
@@ -515,6 +531,7 @@ textarea:focus-visible {
 [data-large-type="true"] .lpld-bot,
 [data-large-type="true"] .lpld-core,
 [data-large-type="true"] .lpld-ring,
+[data-large-type="true"] .lpld-stargate-arc,
 [data-large-type="true"] .r-ping,
 [data-large-type="true"] .lp-pulse {
   animation: none !important;
@@ -1017,8 +1034,8 @@ textarea:focus-visible {
   width: var(--lp-slider-thumb-size, 20px);
   height: var(--lp-slider-thumb-size, 20px);
   margin-top: calc(
-    (var(--lp-slider-track-height, 8px) - var(--lp-slider-thumb-size, 20px)) / 2 -
-      1px
+    (var(--lp-slider-track-height, 8px) - var(--lp-slider-thumb-size, 20px)) /
+      2 - 1px
   );
   border-radius: var(--lp-slider-thumb-radius, 999px);
   background: var(--lp-slider-thumb-bg, var(--ktheme-pri, #6cff9a));
@@ -1050,6 +1067,43 @@ textarea:focus-visible {
 
 .lp-range-slider[data-slider-track-style="CHAMFERED"]::-webkit-slider-thumb {
   clip-path: polygon(25% 0%, 100% 0%, 100% 75%, 75% 100%, 0% 100%, 0% 25%);
+}
+
+.lp-range-slider[data-slider-track-style="CHAMFERED"]::-moz-range-thumb {
+  clip-path: polygon(25% 0%, 100% 0%, 100% 75%, 75% 100%, 0% 100%, 0% 25%);
+}
+
+.lp-range-slider[data-slider-thumb-style="STARGATE_CHAMFER"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 20px;
+  margin-top: calc((var(--lp-slider-track-height, 8px) - 20px) / 2 - 1px);
+  border-radius: 0px;
+  clip-path: polygon(
+    3px 0,
+    calc(100% - 3px) 0,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    0 calc(100% - 3px),
+    0 3px
+  );
+}
+
+.lp-range-slider[data-slider-thumb-style="STARGATE_CHAMFER"]::-moz-range-thumb {
+  width: 14px;
+  height: 20px;
+  border-radius: 0px;
+  clip-path: polygon(
+    3px 0,
+    calc(100% - 3px) 0,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    0 calc(100% - 3px),
+    0 3px
+  );
 }
 
 /* =========================================================================

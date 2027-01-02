@@ -3,6 +3,7 @@ import { FormFieldContext } from "./FormField.jsx";
 import { ThemeTokensContext, ThemeContext } from "../context/ThemeContext.jsx";
 import { AppContext } from "../context/AppContext.jsx";
 import {
+  isStargateChrome,
   resolveChromeProfile,
   resolveTactileBevelStyle,
   sliderTrackStyle,
@@ -55,6 +56,9 @@ const FormInput = forwardRef(function FormInput(
   const LK = themeTokens?.LK;
   const resolvedLayoutId =
     themeTokens?.layoutId || LK?.layoutId || V?.layoutId || app?.state?.layout;
+  const isStargate = isStargateChrome(resolvedLayoutId, LK, V);
+  const resolvedSliderThumbStyle =
+    isRange && isStargate ? "STARGATE_CHAMFER" : undefined;
   const isSkeuomorph =
     !isRange && resolveChromeProfile(resolvedLayoutId, LK, V) === "SKEUOMORPH";
   const effectiveHighContrast = Boolean(
@@ -62,8 +66,8 @@ const FormInput = forwardRef(function FormInput(
   );
   const effectiveDisabled = Boolean(
     disabled ||
-      props["aria-disabled"] === true ||
-      props["aria-disabled"] === "true"
+    props["aria-disabled"] === true ||
+    props["aria-disabled"] === "true"
   );
   const sunkenWellBevel = isSkeuomorph
     ? resolveTactileBevelStyle({
@@ -120,6 +124,7 @@ const FormInput = forwardRef(function FormInput(
       aria-invalid={ariaInvalid}
       aria-errormessage={ariaErrorMessage}
       data-slider-track-style={resolvedSliderStyle}
+      data-slider-thumb-style={resolvedSliderThumbStyle}
       data-tactile-bevel={
         sunkenWellBevel ? sunkenWellBevel.polarity : undefined
       }

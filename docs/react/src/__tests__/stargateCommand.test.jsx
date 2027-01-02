@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "@testing-library/jest-dom/vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { AppContext } from "../context/AppContext.jsx";
 import { ThemeContext } from "../context/ThemeContext.jsx";
@@ -7,7 +10,16 @@ import DeviceFrame from "../components/DeviceFrame.jsx";
 import StargateChevronStrip from "../components/StargateChevronStrip.jsx";
 import Login from "../screens/Login.jsx";
 import RadarScope from "../components/RadarScope.jsx";
+import FormInput from "../components/FormInput.jsx";
+import FormSelect from "../components/FormSelect.jsx";
 import FormSwitch from "../components/FormSwitch.jsx";
+import SegmentedMeter from "../components/SegmentedMeter.jsx";
+import CrystalLoader from "../components/CrystalLoader.jsx";
+import {
+  WorldHudDrawerShell,
+  HudDrawerSection,
+  WORLD_HUD_DRAWER_CONTRACT,
+} from "../components/WorldHudDrawerShell.jsx";
 import SystemDialog from "../components/SystemDialog.jsx";
 import Toast from "../components/Toast.jsx";
 import { ShellContext } from "../context/ShellContext.jsx";
@@ -971,6 +983,313 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(dockBtn).toBeTruthy();
       expect(dockBtn.style.borderRadius).toBe("0px");
       expect(dockBtn.style.clipPath).toContain("polygon(");
+    });
+
+    it("emits STARGATE_CHAMFER slider thumb discriminator in FormInput and defines 8-vertex WebKit/Firefox CSS rules while keeping Cyberpunk 6-vertex rules", () => {
+      const { unmount } = renderWithProviders(
+        <FormInput
+          type="range"
+          min={0}
+          max={100}
+          defaultValue={50}
+          aria-label="Iris power"
+        />,
+        { layout: "stargate" }
+      );
+      const sgSlider = screen.getByRole("slider", { name: "Iris power" });
+      expect(sgSlider).toHaveAttribute("data-slider-track-style", "CHAMFERED");
+      expect(sgSlider).toHaveAttribute(
+        "data-slider-thumb-style",
+        "STARGATE_CHAMFER"
+      );
+      unmount();
+
+      renderWithProviders(
+        <FormInput
+          type="range"
+          min={0}
+          max={100}
+          defaultValue={50}
+          aria-label="Cyber volume"
+        />,
+        { layout: "cyberpunk", palette: "ink" }
+      );
+      const cyberSlider = screen.getByRole("slider", { name: "Cyber volume" });
+      expect(cyberSlider).toHaveAttribute(
+        "data-slider-track-style",
+        "CHAMFERED"
+      );
+      expect(cyberSlider).not.toHaveAttribute("data-slider-thumb-style");
+
+      const testDir = path.dirname(fileURLToPath(import.meta.url));
+      const indexCss = fs.readFileSync(
+        path.resolve(testDir, "../index.css"),
+        "utf8"
+      );
+      // Cyberpunk 6-vertex bevel on both WebKit and Firefox
+      expect(indexCss).toMatch(
+        /\.lp-range-slider\[data-slider-track-style="CHAMFERED"\]::-webkit-slider-thumb\s*\{[^}]*polygon\(25% 0%, 100% 0%, 100% 75%, 75% 100%, 0% 100%, 0% 25%\)/
+      );
+      expect(indexCss).toMatch(
+        /\.lp-range-slider\[data-slider-track-style="CHAMFERED"\]::-moz-range-thumb\s*\{[^}]*polygon\(25% 0%, 100% 0%, 100% 75%, 75% 100%, 0% 100%, 0% 25%\)/
+      );
+      // Stargate 8-vertex symmetric chamfer (14px x 20px) on both WebKit and Firefox
+      for (const pseudo of ["::-webkit-slider-thumb", "::-moz-range-thumb"]) {
+        const ruleRe = new RegExp(
+          `\\.lp-range-slider\\[data-slider-thumb-style="STARGATE_CHAMFER"\\]${pseudo}\\s*\\{([^}]*)\\}`
+        );
+        const match = indexCss.match(ruleRe);
+        expect(match).toBeTruthy();
+        const body = match[1];
+        expect(body).toContain("width: 14px;");
+        expect(body).toContain("height: 20px;");
+        expect(body).toContain("border-radius: 0px;");
+        const polyMatch = body.match(/clip-path:\s*(polygon\([^;]+\))/);
+        expect(polyMatch).toBeTruthy();
+        expect(countPolygonVertices(polyMatch[1].replace(/\s+/g, " "))).toBe(8);
+      }
+    });
+
+    it("renders 7 trapezoidal chevron segments in SegmentedMeter under Stargate Command with threshold colors and reverts to 20 blocks in non-Stargate layouts", () => {
+      const { container, unmount, tokens } = renderWithProviders(
+        <SegmentedMeter
+          value={100}
+          max={100}
+          label="Gate power"
+          showReadout={true}
+          systemCode="CHV-PWR"
+          warnThreshold={0.7}
+          dangerThreshold={0.9}
+        />,
+        { layout: "stargate" }
+      );
+
+      const meter = screen.getByRole("meter", { name: "Gate power" });
+      expect(meter).toHaveAttribute("aria-valuenow", "100");
+      expect(meter).toHaveAttribute("aria-valuemin", "0");
+      expect(meter).toHaveAttribute("aria-valuemax", "100");
+      expect(meter).toHaveAttribute("data-stargate-chevrons", "true");
+      expect(screen.getByText("CHV-PWR")).toBeInTheDocument();
+      expect(screen.getByText("100 / 100 (100%)")).toBeInTheDocument();
+
+      const segments = container.querySelectorAll("[data-chevron-segment]");
+      expect(segments).toHaveLength(7);
+      for (const seg of segments) {
+        expect(seg.style.borderRadius).toBe("0px");
+        expect(seg.style.clipPath).toBe(
+          STARGATE_CHAMFER_CLIPS.trapezoidChevron
+        );
+        expect(seg).toHaveAttribute("data-chevron-active", "true");
+      }
+
+      // Nominal (1/7 < 0.7), warn (5/7 >= 0.7), danger (7/7 >= 0.9) all distinct threshold hues
+      expect(segments[0].style.background).not.toBe(
+        segments[4].style.background
+      );
+      expect(segments[4].style.background).not.toBe(
+        segments[6].style.background
+      );
+      expect(tokens.V.pri).toBeTruthy();
+      unmount();
+
+      // Non-Stargate layout renders default 20 blocks without chevron clip-paths
+      const nonSg = renderWithProviders(
+        <SegmentedMeter value={50} max={100} label="Sim load" />,
+        { layout: "polished", palette: "emerald" }
+      );
+      const nonSgMeter = screen.getByRole("meter", { name: "Sim load" });
+      expect(nonSgMeter).not.toHaveAttribute("data-stargate-chevrons");
+      expect(nonSgMeter.children).toHaveLength(20);
+      expect(
+        nonSg.container.querySelectorAll("[data-chevron-segment]")
+      ).toHaveLength(0);
+    });
+
+    it("renders 7-chevron gate-ring SVG in CrystalLoader under Stargate Command with --ktheme-* tokens and reduced-motion support, while preserving octahedron outside Stargate", () => {
+      const { container, unmount } = renderWithProviders(
+        <CrystalLoader size={72} />,
+        { layout: "stargate" }
+      );
+
+      const wrapper = screen.getByRole("img", { name: "Loading" });
+      expect(wrapper).toHaveAttribute(
+        "data-loader-variant",
+        "stargate-gate-ring"
+      );
+      expect(wrapper).toHaveAttribute("data-reduced-motion", "false");
+
+      const ticks = container.querySelectorAll("[data-gate-chevron-tick]");
+      expect(ticks).toHaveLength(7);
+      expect(ticks[0]).toHaveAttribute("data-primary-tick", "true");
+      expect(Number(ticks[0].getAttribute("stroke-width"))).toBeGreaterThan(
+        Number(ticks[1].getAttribute("stroke-width"))
+      );
+
+      const activeArc = container.querySelector(
+        '[data-gate-active-arc="true"]'
+      );
+      expect(activeArc).toBeTruthy();
+      expect(activeArc).toHaveClass("lpld-stargate-arc");
+      expect(activeArc.style.animation).not.toBe("none");
+
+      // Every stroked element uses canonical --ktheme-* custom properties
+      const strokedEls = Array.from(container.querySelectorAll("svg [stroke]"));
+      expect(strokedEls.length).toBe(9);
+      for (const el of strokedEls) {
+        expect(el.getAttribute("stroke")).toMatch(/^var\(--ktheme-/);
+      }
+      unmount();
+
+      // Reduced motion pauses spin animation and shows static arc
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation((query) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      }));
+      try {
+        const reduced = renderWithProviders(<CrystalLoader />, {
+          layout: "stargate",
+        });
+        const reducedWrapper = screen.getByRole("img", { name: "Loading" });
+        expect(reducedWrapper).toHaveAttribute("data-reduced-motion", "true");
+        const reducedArc = reduced.container.querySelector(
+          '[data-gate-active-arc="true"]'
+        );
+        expect(reducedArc.style.animation).toBe("none");
+        reduced.unmount();
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
+
+      // Non-Stargate layout keeps octahedron crystal SVG
+      const nonSg = renderWithProviders(<CrystalLoader />, {
+        layout: "polished",
+        palette: "emerald",
+      });
+      expect(nonSg.container.querySelector(".lpld-top")).toBeTruthy();
+      expect(
+        nonSg.container.querySelector("[data-gate-chevron-tick]")
+      ).toBeNull();
+      nonSg.unmount();
+
+      // Provider-free render safely falls back to octahedron crystal SVG
+      const standalone = render(<CrystalLoader />);
+      expect(standalone.container.querySelector(".lpld-top")).toBeTruthy();
+      expect(
+        standalone.container.querySelector("[data-gate-chevron-tick]")
+      ).toBeNull();
+    });
+
+    it("applies compact Stargate chamfer to FormSelect while keeping 36px minHeight and aria-invalid error border", () => {
+      const { unmount } = renderWithProviders(
+        <FormSelect aria-label="Dialing preset" aria-invalid={true}>
+          <option value="p3x">P3X-888</option>
+        </FormSelect>,
+        { layout: "stargate" }
+      );
+
+      const select = screen.getByRole("combobox", { name: "Dialing preset" });
+      expect(select.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(select.style.clipPath, "4px");
+      expect(select.style.minHeight).toBe("36px");
+      expect(select).toHaveAttribute("aria-invalid", "true");
+      expect(select.style.border).toMatch(/^1px solid /);
+      unmount();
+
+      // Non-Stargate reverts to theme radius without clipPath
+      renderWithProviders(
+        <FormSelect aria-label="Region preset">
+          <option value="agni">Agni</option>
+        </FormSelect>,
+        { layout: "polished", palette: "emerald" }
+      );
+      const nonSgSelect = screen.getByRole("combobox", {
+        name: "Region preset",
+      });
+      expect(nonSgSelect.style.clipPath).toBe("");
+      expect(nonSgSelect.style.borderRadius).not.toBe("0px");
+      expect(nonSgSelect.style.minHeight).toBe("36px");
+    });
+
+    it("applies Stargate chamfers to WorldHudDrawerShell collapse/close buttons and HudDrawerSection collapsible toggle buttons while keeping 44px touch targets", () => {
+      const { unmount } = renderWithProviders(
+        <WorldHudDrawerShell
+          isOpen={true}
+          inline={true}
+          drawerId="StargateTest"
+          title="GATE CONTROLS"
+          onClose={vi.fn()}
+        >
+          <HudDrawerSection
+            title="Iris & Shield"
+            sectionId="iris-shield"
+            summary="Sealed"
+            collapsible={true}
+          >
+            <div>Body</div>
+          </HudDrawerSection>
+        </WorldHudDrawerShell>,
+        { layout: "stargate" }
+      );
+
+      const collapseBtn = screen.getByTestId(
+        "hud-drawer-collapse-StargateTest"
+      );
+      const closeBtn = screen.getByTestId("hud-drawer-close-StargateTest");
+      const sectionToggle = screen.getByTestId(
+        "hud-drawer-section-toggle-iris-shield"
+      );
+
+      for (const btn of [collapseBtn, closeBtn]) {
+        expect(btn.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(btn.style.clipPath, "4px");
+        expect(btn.style.minWidth).toBe(
+          WORLD_HUD_DRAWER_CONTRACT.minTouchTarget
+        );
+        expect(btn.style.minHeight).toBe(
+          WORLD_HUD_DRAWER_CONTRACT.minTouchTarget
+        );
+      }
+      expect(sectionToggle.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(sectionToggle.style.clipPath, "4px");
+      expect(sectionToggle.style.minHeight).toBe(
+        WORLD_HUD_DRAWER_CONTRACT.minTouchTarget
+      );
+      unmount();
+
+      // Non-Stargate layout omits chamfer clipPath on drawer trigger buttons
+      renderWithProviders(
+        <WorldHudDrawerShell
+          isOpen={true}
+          inline={true}
+          drawerId="PolishedTest"
+          title="QUICK PREFS"
+          onClose={vi.fn()}
+        >
+          <HudDrawerSection
+            title="Sky Presets"
+            sectionId="sky-presets"
+            collapsible={true}
+          >
+            <div>Body</div>
+          </HudDrawerSection>
+        </WorldHudDrawerShell>,
+        { layout: "polished", palette: "emerald" }
+      );
+      expect(
+        screen.getByTestId("hud-drawer-collapse-PolishedTest").style.clipPath
+      ).toBe("");
+      expect(
+        screen.getByTestId("hud-drawer-close-PolishedTest").style.clipPath
+      ).toBe("");
+      expect(
+        screen.getByTestId("hud-drawer-section-toggle-sky-presets").style
+          .clipPath
+      ).toBe("");
     });
   });
 });

@@ -1,9 +1,12 @@
 import { useTheme } from "../context/ThemeContext.jsx";
+import { isStargateChrome, STARGATE_CHAMFER_CLIPS } from "../theme/look.js";
+
+const STARGATE_CHEVRON_COUNT = 7;
 
 /**
- * SegmentedMeter — Authentic 24th-century LCARS / Cyberpunk discrete tick bar meter.
- * Displays quantitative telemetry as chunky, discrete level indicator blocks with
- * threshold color shifting (nominal -> cautionary -> critical alert).
+ * SegmentedMeter — Authentic 24th-century LCARS / Cyberpunk / Stargate discrete tick bar meter.
+ * Displays quantitative telemetry as chunky, discrete level indicator blocks (or 7 trapezoidal
+ * chevrons under Stargate Command) with threshold color shifting (nominal -> cautionary -> critical alert).
  */
 export default function SegmentedMeter({
   value = 0,
@@ -21,29 +24,39 @@ export default function SegmentedMeter({
   systemCode,
   style,
 }) {
-  const { V, t, LK } = useTheme();
+  const { V, t, LK, layoutId } = useTheme();
+  const isStargate = isStargateChrome(layoutId, LK, V);
 
   const safeVal = Math.max(0, Number(value) || 0);
   const safeMax = Math.max(1, Number(max) || 100);
   const ratio = Math.min(1, safeVal / safeMax);
   const percent = Math.round(ratio * 100);
 
+  const effectiveSegments = isStargate ? STARGATE_CHEVRON_COUNT : segments;
+  const effectiveHeight = isStargate
+    ? Math.max(Number(height) || 12, 12)
+    : height;
+  const effectiveGap = isStargate ? Math.max(Number(gap) || 3, 3) : gap;
+
   // Discrete active block count
-  const activeCount = Math.round(ratio * segments);
+  const activeCount = Math.round(ratio * effectiveSegments);
 
   const blockBg = inactiveColor || V.surf2 || "rgba(255,255,255,0.08)";
   const isPill =
-    LK?.card === "gloss" ||
-    LK?.card === "frosted" ||
-    LK?.card === "soft" ||
-    V.rs === "999px";
-  const blockRadius = isPill
-    ? "999px"
-    : LK?.card === "cap" || LK?.card === "flat" || LK?.card === "chamfer"
-      ? "0px"
-      : LK?.card === "bevel"
-        ? "2px"
-        : "1px";
+    !isStargate &&
+    (LK?.card === "gloss" ||
+      LK?.card === "frosted" ||
+      LK?.card === "soft" ||
+      V.rs === "999px");
+  const blockRadius = isStargate
+    ? "0px"
+    : isPill
+      ? "999px"
+      : LK?.card === "cap" || LK?.card === "flat" || LK?.card === "chamfer"
+        ? "0px"
+        : LK?.card === "bevel"
+          ? "2px"
+          : "1px";
 
   const defaultReadout = `${safeVal.toLocaleString()} / ${safeMax.toLocaleString()} (${percent}%)`;
   const readoutText = readoutFormat
@@ -111,28 +124,29 @@ export default function SegmentedMeter({
         </div>
       )}
 
-      {/* Discrete Segmented Tick Blocks */}
+      {/* Discrete Segmented Tick Blocks (or 7 Stargate trapezoidal chevrons) */}
       <div
         role="meter"
         aria-valuenow={safeVal}
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-label={label}
+        data-stargate-chevrons={isStargate ? "true" : undefined}
         style={{
           display: "flex",
           alignItems: "stretch",
-          gap: `${gap}px`,
+          gap: `${effectiveGap}px`,
           width: "100%",
-          height: `${height}px`,
+          height: `${effectiveHeight}px`,
           background: "transparent",
         }}
       >
-        {Array.from({ length: segments }).map((_, i) => {
+        {Array.from({ length: effectiveSegments }).map((_, i) => {
           const isActive = i < activeCount;
           // Per-tick color shift for critical alert threshold when near max
           let tickColor = blockBg;
           if (isActive) {
-            const tickRatio = (i + 1) / segments;
+            const tickRatio = (i + 1) / effectiveSegments;
             if (tickRatio >= dangerThreshold) {
               tickColor = V.err || "#ef4444";
             } else if (tickRatio >= warnThreshold) {
@@ -145,12 +159,27 @@ export default function SegmentedMeter({
           return (
             <div
               key={i}
+              data-chevron-segment={isStargate ? String(i + 1) : undefined}
+              data-chevron-active={
+                isStargate ? (isActive ? "true" : "false") : undefined
+              }
               style={{
                 flex: 1,
-                minWidth: "2px",
+                minWidth: isStargate ? "6px" : "2px",
                 height: "100%",
                 background: tickColor,
                 borderRadius: blockRadius,
+                ...(isStargate
+                  ? {
+                      clipPath: STARGATE_CHAMFER_CLIPS.trapezoidChevron,
+                      border: `1px solid ${
+                        isActive
+                          ? tickColor
+                          : V.outv || "rgba(255,255,255,0.18)"
+                      }`,
+                      boxSizing: "border-box",
+                    }
+                  : null),
                 opacity: isActive ? 1 : 0.45,
                 transition: "background-color 0.15s ease, opacity 0.15s ease",
               }}
