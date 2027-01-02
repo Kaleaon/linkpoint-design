@@ -669,4 +669,196 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
     expect(win.style.backgroundImage).toContain("linear-gradient");
     rendered.unmount();
   });
+
+  it("renders art_deco (LEFT_RAIL) desktop floater chrome across active, inactive, shaded, and High Contrast states", () => {
+    const tokens = computeThemeTokens({
+      layout: "art_deco",
+      palette: "ink",
+      screen: "Chat",
+      device: "desk",
+    });
+
+    const activeNormal = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: true,
+      isShaded: false,
+      layoutId: "art_deco",
+      highContrast: false,
+    });
+    expect(activeNormal.border).toBe(`2px solid ${tokens.V.pri}`);
+    expect(activeNormal.borderRadius).toBe("0px");
+    expect(activeNormal.boxShadow).toContain("0 14px 36px");
+    expect(activeNormal.boxShadow).toContain(
+      `inset 0 0 0 3px ${tokens.V.bg}, inset 0 0 0 4px ${tokens.V.outv}`
+    );
+
+    const inactiveNormal = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: false,
+      isShaded: false,
+      layoutId: "art_deco",
+      highContrast: false,
+    });
+    expect(inactiveNormal.border).toBe(`1px solid ${tokens.V.outv}`);
+    expect(inactiveNormal.borderRadius).toBe("0px");
+    expect(inactiveNormal.boxShadow).toContain("0 6px 18px");
+    expect(inactiveNormal.boxShadow).toContain(
+      `inset 0 0 0 3px ${tokens.V.bg}, inset 0 0 0 4px ${tokens.V.outv}`
+    );
+
+    const shadedNormal = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: true,
+      isShaded: true,
+      layoutId: "art_deco",
+      highContrast: false,
+    });
+    expect(shadedNormal.borderRadius).toBe("0px");
+    expect(shadedNormal.boxShadow).toContain(`inset 0 0 0 3px ${tokens.V.bg}`);
+
+    const inactiveHighContrast = floaterWindowChromeStyle(tokens.V, tokens.LK, {
+      isActive: false,
+      isShaded: false,
+      layoutId: "art_deco",
+      highContrast: true,
+    });
+    expect(inactiveHighContrast.border).toBe(`2px solid ${tokens.V.outv}`);
+    expect(inactiveHighContrast.borderRadius).toBe("0px");
+    expect(inactiveHighContrast.boxShadow).toContain(
+      `inset 0 0 0 3px ${tokens.V.bg}, inset 0 0 0 5px ${tokens.V.outv}`
+    );
+
+    const actions = {
+      flFocus: vi.fn(),
+      flMove: vi.fn(),
+      flDrag: vi.fn(),
+      flResize: vi.fn(),
+      dispatchIntent: vi.fn(),
+    };
+
+    const renderArtDeco = ({
+      isActive = true,
+      isShaded = false,
+      highContrast = false,
+    } = {}) =>
+      render(
+        <FloaterWindow
+          floater={{ id: "Chat", title: "Chat", icon: "message-square" }}
+          rect={{ x: 20, y: 24, w: 424, h: 296 }}
+          isActive={isActive}
+          isTopZ={isActive}
+          isShaded={isShaded}
+          zIndexOffset={isActive ? 1 : 0}
+          rows={isActive || isShaded ? null : [{ a: "Hello", b: "14:00" }]}
+          titleBarHeight={26}
+          isTitlebarChrome={false}
+          isSweepDesk={false}
+          layoutId="art_deco"
+          highContrast={highContrast}
+          V={tokens.V}
+          t={tokens.t}
+          LK={tokens.LK}
+          ink={tokens.ink}
+          actions={actions}
+        />
+      );
+
+    // Active expanded
+    const activeView = renderArtDeco({
+      isActive: true,
+      isShaded: false,
+      highContrast: false,
+    });
+    const activeWin = activeView.container.querySelector(
+      '[data-floater-id="Chat"]'
+    );
+    const activeTitlebar = activeView.container.querySelector(
+      '[data-floater-titlebar="true"]'
+    );
+    const activeBadge = activeView.container.querySelector(
+      '[data-testid="art-deco-floater-badge"]'
+    );
+    expect(activeWin.getAttribute("data-chrome-profile")).toBe("LEFT_RAIL");
+    expect(activeWin.style.borderRadius).toBe("0px");
+    expect(activeWin.style.boxShadow).toContain("inset 0 0 0 3px");
+    expect(activeTitlebar.style.letterSpacing).toBe("0.18em");
+    expect(activeTitlebar.style.textTransform).toBe("uppercase");
+    expect(activeTitlebar.style.borderBottom).toContain("1px solid");
+    expect(activeTitlebar.style.boxShadow).toContain("inset 0 -2px 0");
+    expect(activeBadge).toBeTruthy();
+    expect(activeBadge.textContent).toBe("◆");
+    expect(activeBadge.getAttribute("aria-hidden")).toBe("true");
+    for (const btn of activeView.container.querySelectorAll(
+      '[data-floater-titlebar="true"] button'
+    )) {
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.border).toContain("1px solid");
+    }
+    activeView.unmount();
+
+    // Inactive expanded
+    const inactiveView = renderArtDeco({
+      isActive: false,
+      isShaded: false,
+      highContrast: false,
+    });
+    const inactiveWin = inactiveView.container.querySelector(
+      '[data-floater-id="Chat"]'
+    );
+    const inactiveBadge = inactiveView.container.querySelector(
+      '[data-testid="art-deco-floater-badge"]'
+    );
+    expect(inactiveWin.getAttribute("data-chrome-profile")).toBe("LEFT_RAIL");
+    expect(inactiveWin.style.borderRadius).toBe("0px");
+    expect(inactiveWin.style.border).toContain("1px solid");
+    expect(inactiveWin.style.boxShadow).toContain("0 6px 18px");
+    expect(inactiveBadge?.textContent).toBe("◆");
+    expect(inactiveBadge?.getAttribute("aria-hidden")).toBe("true");
+    inactiveView.unmount();
+
+    // Shaded
+    const shadedView = renderArtDeco({
+      isActive: true,
+      isShaded: true,
+      highContrast: false,
+    });
+    const shadedWin = shadedView.container.querySelector(
+      '[data-floater-id="Chat"]'
+    );
+    const shadedTitlebar = shadedView.container.querySelector(
+      '[data-floater-titlebar="true"]'
+    );
+    const shadedBadge = shadedView.container.querySelector(
+      '[data-testid="art-deco-floater-badge"]'
+    );
+    expect(shadedWin.getAttribute("data-chrome-profile")).toBe("LEFT_RAIL");
+    expect(shadedWin.style.height).toBe("26px");
+    expect(shadedWin.style.borderRadius).toBe("0px");
+    expect(shadedTitlebar.style.letterSpacing).toBe("0.18em");
+    expect(shadedTitlebar.style.textTransform).toBe("uppercase");
+    expect(shadedBadge?.textContent).toBe("◆");
+    expect(shadedBadge?.getAttribute("aria-hidden")).toBe("true");
+    shadedView.unmount();
+
+    // High Contrast (inactive)
+    const hcView = renderArtDeco({
+      isActive: false,
+      isShaded: false,
+      highContrast: true,
+    });
+    const hcWin = hcView.container.querySelector('[data-floater-id="Chat"]');
+    const hcTitlebar = hcView.container.querySelector(
+      '[data-floater-titlebar="true"]'
+    );
+    expect(hcWin.getAttribute("data-chrome-profile")).toBe("LEFT_RAIL");
+    expect(hcWin.style.borderRadius).toBe("0px");
+    expect(hcWin.style.border).toContain("2px solid");
+    expect(hcWin.style.boxShadow).toContain("inset 0 0 0 5px");
+    expect(hcTitlebar.style.borderBottom).toContain("2px solid");
+    expect(hcTitlebar.style.boxShadow).toContain("inset 0 -4px 0");
+    for (const btn of hcView.container.querySelectorAll(
+      '[data-floater-titlebar="true"] button'
+    )) {
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.border).toContain("2px solid");
+    }
+    hcView.unmount();
+  });
 });
