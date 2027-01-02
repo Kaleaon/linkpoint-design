@@ -11,11 +11,12 @@ import Inventory from "../screens/Inventory.jsx";
 import Friends from "../screens/Friends.jsx";
 import MuteList from "../screens/MuteList.jsx";
 import Objects from "../screens/Objects.jsx";
+import Outfits from "../screens/Outfits.jsx";
 import Transactions from "../screens/Transactions.jsx";
 import Teleport from "../screens/Teleport.jsx";
 import Login from "../screens/Login.jsx";
 import Settings from "../screens/Settings.jsx";
-import { AppProvider } from "../context/AppContext.jsx";
+import { AppProvider, useApp } from "../context/AppContext.jsx";
 import { ThemeProvider, useThemeTokens } from "../context/ThemeContext.jsx";
 import { computeThemeTokens } from "../theme/computeTheme.js";
 import { ratio } from "../theme/color.js";
@@ -306,6 +307,37 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
     expect(viewport.style.outline).not.toBe("none");
   });
 
+  it("does not apply inline outline: none on Outfits appearance search input", () => {
+    function OutfitsAppearanceHarness() {
+      const { actions } = useApp();
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="switch-to-appearance"
+            onClick={() => actions.setTab("Outfits", "APPEARANCE")}
+          >
+            Appearance
+          </button>
+          <Outfits />
+        </div>
+      );
+    }
+
+    render(
+      <AppProvider>
+        <ThemeProvider>
+          <OutfitsAppearanceHarness />
+        </ThemeProvider>
+      </AppProvider>
+    );
+
+    fireEvent.click(screen.getByTestId("switch-to-appearance"));
+    const input = screen.getByTestId("outfits-appearance-search");
+    expect(input).toBeDefined();
+    expect(input.style.outline).not.toBe("none");
+  });
+
   it("keeps inline outline: none off every D128-fixed control file", () => {
     // Backstop for the controls no render case can reach (the Parcel MEDIA
     // inputs -- their sub-view switch lives in SegmentedTabs, not the
@@ -321,6 +353,7 @@ describe("Theme-Aware Focus Rings & Accessibility", () => {
       "../screens/Map.jsx",
       "../screens/MuteList.jsx",
       "../screens/Objects.jsx",
+      "../screens/Outfits.jsx",
       "../screens/Parcel.jsx",
       "../screens/Settings.jsx",
       "../screens/Teleport.jsx",
