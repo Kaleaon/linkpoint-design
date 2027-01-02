@@ -1,6 +1,11 @@
 import { useAppActions, useAppStateContext } from "../context/AppContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
-import { segLooks, retroBevelRaised, retroBevelInset } from "../theme/look.js";
+import {
+  segLooks,
+  retroBevelRaised,
+  retroBevelInset,
+  resolveTactileBevelStyle,
+} from "../theme/look.js";
 import { CSUB, subView, setSub } from "../theme/constants.js";
 import { TabGroup, TabList, Tab, useTabContext } from "./TabGroup.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
@@ -12,6 +17,8 @@ export default function SegmentedTabs({
   children,
   style: containerStyle,
   trailingSlot = null,
+  highContrast = false,
+  disabled = false,
 }) {
   const { state } = useAppStateContext();
   const actions = useAppActions();
@@ -41,6 +48,27 @@ export default function SegmentedTabs({
 
   const isTitlebarBevel = LK?.card === "bevel" && LK?.head === "titlebar";
   const segLook = LK.seg || "fill";
+  const isSkeuomorphBevel =
+    LK?.card === "bevel" && LK?.head === "stack" && segLook === "fill";
+  const effectiveHighContrast = Boolean(highContrast || V?.highContrast);
+  const effectiveDisabled = Boolean(disabled);
+  const skeuoRaisedBevel = isSkeuomorphBevel
+    ? resolveTactileBevelStyle({
+        polarity: "raised",
+        V,
+        highContrast: effectiveHighContrast,
+        disabled: effectiveDisabled,
+      })
+    : null;
+  const skeuoSunkenBevel = isSkeuomorphBevel
+    ? resolveTactileBevelStyle({
+        polarity: "sunken",
+        V,
+        highContrast: effectiveHighContrast,
+        disabled: effectiveDisabled,
+      })
+    : null;
+  const skeuoRadius = V.rControl || V.rs || "10px";
   const looks = segLooks(V, t.font);
   const base = isTitlebarBevel
     ? {
@@ -51,18 +79,41 @@ export default function SegmentedTabs({
         letterSpacing: ".08em",
         ...retroBevelRaised(),
       }
-    : looks[segLook];
+    : isSkeuomorphBevel && skeuoRaisedBevel
+      ? {
+          ...looks[segLook],
+          background: undefined,
+          backgroundColor: V.surfaceContainer || V.surf,
+          backgroundImage: skeuoRaisedBevel.backgroundImage,
+          boxShadow: skeuoRaisedBevel.boxShadow,
+          border: `${skeuoRaisedBevel.rimWidth}px solid ${V.outv}`,
+          borderRadius: skeuoRadius,
+          ...(effectiveDisabled
+            ? { opacity: 0.55, cursor: "not-allowed" }
+            : null),
+        }
+      : looks[segLook];
   const on = isTitlebarBevel
     ? {
         background: V.priC,
         color: V.onpriC,
         ...retroBevelInset(),
       }
-    : {
-        background: V.priC,
-        color: V.onpriC,
-        borderBottom: "2px solid " + V.pri,
-      };
+    : isSkeuomorphBevel && skeuoSunkenBevel
+      ? {
+          background: undefined,
+          backgroundColor: V.priC,
+          color: V.onpriC,
+          backgroundImage: skeuoSunkenBevel.backgroundImage,
+          boxShadow: skeuoSunkenBevel.boxShadow,
+          border: `${skeuoSunkenBevel.rimWidth}px solid ${V.pri}`,
+          borderRadius: skeuoRadius,
+        }
+      : {
+          background: V.priC,
+          color: V.onpriC,
+          borderBottom: "2px solid " + V.pri,
+        };
   const onLook =
     segLook === "fill"
       ? { ...on, color: V.onpriC }
@@ -93,8 +144,12 @@ export default function SegmentedTabs({
           flex: "none",
           display: "flex",
           margin: nav === "sweep" ? "12px 12px 10px 16px" : "2px 16px 10px",
-          border: "1px solid " + V.outv,
-          borderRadius: V.rs,
+          border:
+            isSkeuomorphBevel && skeuoRaisedBevel
+              ? `${skeuoRaisedBevel.rimWidth}px solid ${V.outv}`
+              : "1px solid " + V.outv,
+          borderRadius: isSkeuomorphBevel ? skeuoRadius : V.rs,
+          ...(isSkeuomorphBevel ? { gap: "4px", padding: "2px" } : null),
           // D201: scrolls horizontally (like the text/pivot branch) instead
           // of clipping — the five Offline Grid pills' min-content widths
           // exceed the strip under wide-font fill packs (LCARS 295 vs 271),
@@ -168,7 +223,7 @@ export default function SegmentedTabs({
                 height: "28px",
                 padding: "0 12px",
                 flex: "none",
-                borderRadius: 0,
+                borderRadius: isSkeuomorphBevel ? skeuoRadius : 0,
                 ...createTypographyStyle({
                   weight: "600",
                   size: "var(--ktheme-font-size-micro, 10px)",
@@ -180,7 +235,16 @@ export default function SegmentedTabs({
             : null),
         };
         return (
-          <Tab key={x.label} index={index} style={style}>
+          <Tab
+            key={x.label}
+            index={index}
+            disabled={effectiveDisabled}
+            aria-disabled={effectiveDisabled || undefined}
+            data-tactile-bevel={
+              isSkeuomorphBevel ? (active ? "sunken" : "raised") : undefined
+            }
+            style={style}
+          >
             <span
               style={{
                 font: "inherit",

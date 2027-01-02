@@ -36,6 +36,7 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     allowBorderlessInBrutalist = false,
     allowOnTonal = false,
     highContrast = false,
+    disabled = false,
     topSurfaceColor = null,
     style,
     className,
@@ -55,9 +56,15 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   const effectiveHighContrast = Boolean(
     highContrast || ctx?.highContrast || V?.highContrast
   );
+  const effectiveDisabled = Boolean(
+    disabled ||
+      props["aria-disabled"] === true ||
+      props["aria-disabled"] === "true"
+  );
   const lookStyle = panelLook(V, LK, effectivePad, accent, {
     layoutId,
     highContrast: effectiveHighContrast,
+    disabled: effectiveDisabled,
     useDefaultBorder,
     allowBorderlessInBrutalist,
     allowOnTonal,
@@ -93,6 +100,7 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
     ...(isCyberpunkOverlay && !style?.position
       ? { position: "relative" }
       : null),
+    ...(effectiveDisabled ? { opacity: 0.68, cursor: "not-allowed" } : null),
     ...style,
   };
   const overlayInsetPx =
@@ -105,6 +113,8 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
       data-surface-panel="true"
       data-card-look={LK?.card || "box"}
       data-chrome-profile={chromeProfile}
+      data-disabled={effectiveDisabled ? "true" : undefined}
+      aria-disabled={effectiveDisabled || undefined}
       style={mergedStyle}
       {...props}
     >

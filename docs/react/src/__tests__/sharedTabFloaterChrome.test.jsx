@@ -2,19 +2,30 @@ import { describe, it, expect, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { useEffect, useRef } from "react";
 import { render, screen } from "@testing-library/react";
-import { AppContext } from "../context/AppContext.jsx";
-import { ThemeContext } from "../context/ThemeContext.jsx";
+import { AppContext, AppProvider, useApp } from "../context/AppContext.jsx";
+import { ThemeContext, ThemeProvider } from "../context/ThemeContext.jsx";
 import BottomTabs from "../components/BottomTabs.jsx";
 import FloaterWindow from "../components/FloaterWindow.jsx";
+import FloatersDesktop from "../components/FloatersDesktop.jsx";
+import SurfacePanel from "../components/SurfacePanel.jsx";
+import SegmentedTabs from "../components/SegmentedTabs.jsx";
+import FormInput from "../components/FormInput.jsx";
 import { LAYOUTS, PRIMARY_LAYOUT_KEYS } from "../theme/layouts.js";
 import { LAYOUTS as SHARED_LAYOUTS } from "../../../shared/layouts.js";
 import { PALETTES } from "../theme/palettes.js";
 import { computeThemeTokens } from "../theme/computeTheme.js";
 import {
+  TACTILE_BEVEL_TOKENS,
+  resolveTactileBevelStyle,
+  cardLooks,
+  actionButtonStyle,
   bottomTabBarStyle,
   bottomTabItemStyle,
   floaterWindowChromeStyle,
+  loginHeaderStyle,
+  previewCardChromeStyle,
 } from "../theme/look.js";
 
 vi.mock("../components/ScreenBody.jsx", () => ({
@@ -608,7 +619,7 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
       "inset 0 1px 0 rgba(255,255,255,0.22)"
     );
     expect(darkActive.boxShadow).toContain("inset 0 -1px 0 rgba(0,0,0,0.34)");
-    expect(darkActive.boxShadow).toContain("0 14px 36px");
+    expect(darkActive.boxShadow).toContain("0 14px 36px rgba(0,0,0,0.5)");
 
     const lightActive = floaterWindowChromeStyle(
       lightTokens.V,
@@ -860,5 +871,515 @@ describe("Shared Tab & Floater Chrome Driven by Layout Tokens", () => {
       expect(btn.style.border).toContain("2px solid");
     }
     hcView.unmount();
+  });
+
+  it("matches CANONICAL_TACTILE_BEVEL tokens and resolves raised/sunken/light/dark/disabled/highContrast bevel styles", () => {
+    const skinContracts = JSON.parse(
+      fs.readFileSync(path.resolve(DOCS_DIR, "skin-contracts.v2.json"), "utf8")
+    );
+    expect(TACTILE_BEVEL_TOKENS).toEqual({
+      disabledAlphaScale: skinContracts.tactileBevelSurfaces.disabledAlphaScale,
+      highContrastAlphaScale:
+        skinContracts.tactileBevelSurfaces.highContrastAlphaScale,
+      normalRimWidth: skinContracts.tactileBevelSurfaces.normalRimWidth,
+      highContrastRimWidthFloor:
+        skinContracts.tactileBevelSurfaces.highContrastRimWidthFloor,
+      raised: {
+        light: {
+          topSheen: 0.14,
+          bottomSheen: 0.08,
+          topArc: 0.42,
+          bottomArc: 0.24,
+        },
+        dark: {
+          topSheen: 0.08,
+          bottomSheen: 0.12,
+          topArc: 0.22,
+          bottomArc: 0.34,
+        },
+      },
+      sunken: {
+        light: {
+          topSheen: 0.14,
+          bottomSheen: 0.08,
+          topArc: 0.28,
+          bottomArc: 0.24,
+        },
+        dark: {
+          topSheen: 0.22,
+          bottomSheen: 0.06,
+          topArc: 0.4,
+          bottomArc: 0.14,
+        },
+      },
+    });
+
+    const raisedLight = resolveTactileBevelStyle({
+      polarity: "raised",
+      dark: false,
+    });
+    expect(raisedLight.rimWidth).toBe(1);
+    expect(raisedLight.backgroundImage).toContain("rgba(255,255,255,0.14)");
+    expect(raisedLight.backgroundImage).toContain("rgba(0,0,0,0.08)");
+    expect(raisedLight.boxShadow).toBe(
+      "inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.24)"
+    );
+
+    const sunkenDark = resolveTactileBevelStyle({
+      polarity: "sunken",
+      dark: true,
+    });
+    expect(sunkenDark.rimWidth).toBe(1);
+    expect(sunkenDark.backgroundImage).toContain("rgba(0,0,0,0.22)");
+    expect(sunkenDark.backgroundImage).toContain("rgba(255,255,255,0.06)");
+    expect(sunkenDark.boxShadow).toBe(
+      "inset 0 1px 0 rgba(0,0,0,0.4), inset 0 -1px 0 rgba(255,255,255,0.14)"
+    );
+
+    const sunkenLightDisabled = resolveTactileBevelStyle({
+      polarity: "sunken",
+      dark: false,
+      disabled: true,
+    });
+    expect(sunkenLightDisabled.alphaScale).toBe(0.38);
+    expect(sunkenLightDisabled.topSheen).toBe(0.0532);
+    expect(sunkenLightDisabled.bottomSheen).toBe(0.0304);
+    expect(sunkenLightDisabled.topArc).toBe(0.1064);
+    expect(sunkenLightDisabled.bottomArc).toBe(0.0912);
+
+    const hcSunken = resolveTactileBevelStyle({
+      polarity: "sunken",
+      dark: true,
+      highContrast: true,
+      disabled: true,
+    });
+    expect(hcSunken.alphaScale).toBe(0);
+    expect(hcSunken.rimWidth).toBe(2);
+    expect(hcSunken.backgroundImage).toBe("none");
+    expect(hcSunken.boxShadow).toBe("none");
+  });
+
+  it("routes all six legacy bevel helpers through resolveTactileBevelStyle with light/dark, disabled, and High Contrast states", () => {
+    const darkTokens = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "ink",
+      screen: "Chat",
+      device: "and",
+    });
+    const lightTokens = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "paper",
+      screen: "Chat",
+      device: "and",
+    });
+
+    // 1. cardLooks.bevel
+    const cardDark = cardLooks(darkTokens.V, "12px", {
+      layoutId: "skeuomorph",
+    }).bevel;
+    const cardLight = cardLooks(lightTokens.V, "12px", {
+      layoutId: "skeuomorph",
+    }).bevel;
+    const cardDisabled = cardLooks(darkTokens.V, "12px", {
+      layoutId: "skeuomorph",
+      disabled: true,
+    }).bevel;
+    const cardHc = cardLooks(darkTokens.V, "12px", {
+      layoutId: "skeuomorph",
+      highContrast: true,
+    }).bevel;
+    expect(cardDark.backgroundImage).toContain("rgba(255,255,255,0.08)");
+    expect(cardLight.backgroundImage).toContain("rgba(255,255,255,0.14)");
+    expect(cardDisabled.backgroundImage).toContain("rgba(255,255,255,0.0304)");
+    expect(cardHc.backgroundImage).toBe("none");
+    expect(cardHc.boxShadow).toBe("none");
+    expect(cardHc.borderTopWidth).toBe("2px");
+
+    // 2. actionButtonStyle (isBevel)
+    const btnDark = actionButtonStyle(
+      darkTokens.V,
+      darkTokens.t.font,
+      { primary: true },
+      "bevel",
+      "skeuomorph"
+    );
+    const btnDisabled = actionButtonStyle(
+      darkTokens.V,
+      darkTokens.t.font,
+      { primary: true, disabled: true },
+      "bevel",
+      "skeuomorph"
+    );
+    const btnHc = actionButtonStyle(
+      darkTokens.V,
+      darkTokens.t.font,
+      { primary: true },
+      "bevel",
+      "skeuomorph",
+      { highContrast: true }
+    );
+    expect(btnDark.backgroundImage).toContain("rgba(255,255,255,0.08)");
+    expect(btnDisabled.backgroundImage).toContain("rgba(255,255,255,0.0304)");
+    expect(btnDisabled.cursor).toBe("not-allowed");
+    expect(btnHc.backgroundImage).toBe("none");
+    expect(btnHc.boxShadow).toBe("none");
+    expect(btnHc.borderWidth).toBe("2px");
+
+    // 3. bottomTabBarStyle (isBevel)
+    const barLight = bottomTabBarStyle(
+      lightTokens.V,
+      lightTokens.LK,
+      "skeuomorph"
+    );
+    const barHc = bottomTabBarStyle(darkTokens.V, darkTokens.LK, "skeuomorph", {
+      highContrast: true,
+    });
+    expect(barLight.backgroundImage).toContain("rgba(255,255,255,0.14)");
+    expect(barHc.backgroundImage).toBe("none");
+    expect(barHc.boxShadow).toBe("none");
+    expect(barHc.borderTop).toContain("2px solid");
+
+    // 4. bottomTabItemStyle (isBevel)
+    const tabActiveDark = bottomTabItemStyle(
+      darkTokens.V,
+      darkTokens.LK,
+      true,
+      "skeuomorph"
+    );
+    const tabActiveDisabled = bottomTabItemStyle(
+      darkTokens.V,
+      darkTokens.LK,
+      true,
+      "skeuomorph",
+      { disabled: true }
+    );
+    const tabActiveHc = bottomTabItemStyle(
+      darkTokens.V,
+      darkTokens.LK,
+      true,
+      "skeuomorph",
+      { highContrast: true }
+    );
+    expect(tabActiveDark.backgroundImage).toContain("rgba(0,0,0,0.22)");
+    expect(tabActiveDark.boxShadow).toContain("inset 0 1px 0 rgba(0,0,0,0.4)");
+    expect(tabActiveDisabled.backgroundImage).toContain("rgba(0,0,0,0.0836)");
+    expect(tabActiveHc.backgroundImage).toBe("none");
+    expect(tabActiveHc.boxShadow).toBe("none");
+    expect(tabActiveHc.border).toContain("2px solid");
+
+    // 5. SKEUOMORPH_BEZEL
+    const loginDark = loginHeaderStyle(
+      "SKEUOMORPH_BEZEL",
+      darkTokens.V,
+      darkTokens.LK
+    );
+    const loginHc = loginHeaderStyle(
+      "SKEUOMORPH_BEZEL",
+      darkTokens.V,
+      darkTokens.LK,
+      { highContrast: true }
+    );
+    expect(loginDark.containerStyle.backgroundImage).toContain(
+      "rgba(255,255,255,0.08)"
+    );
+    expect(loginHc.containerStyle.backgroundImage).toBe("none");
+    expect(loginHc.containerStyle.boxShadow).toBe("none");
+    expect(loginHc.containerStyle.borderBottom).toContain("2px solid");
+
+    // 6. SKEUOMORPH_TACTILE
+    const previewInactive = previewCardChromeStyle(
+      "SKEUOMORPH_TACTILE",
+      lightTokens.V,
+      false
+    );
+    const previewActive = previewCardChromeStyle(
+      "SKEUOMORPH_TACTILE",
+      darkTokens.V,
+      true
+    );
+    const previewHc = previewCardChromeStyle(
+      "SKEUOMORPH_TACTILE",
+      darkTokens.V,
+      false,
+      { highContrast: true }
+    );
+    expect(previewInactive.backgroundImage).toContain("rgba(255,255,255,0.14)");
+    expect(previewActive.backgroundImage).toContain("rgba(0,0,0,0.22)");
+    expect(previewHc.backgroundImage).toBe("none");
+    expect(previewHc.boxShadow).toBe("none");
+    expect(previewHc.border).toContain("2px solid");
+  });
+
+  it("wires all five tactileBevelSurfaces forwarding surfaces with disabled and High Contrast state", () => {
+    const darkTokens = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "ink",
+      screen: "Chat",
+      device: "and",
+    });
+    const lightTokens = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "paper",
+      screen: "Chat",
+      device: "and",
+    });
+
+    // 1. THEMED_SURFACE (SurfacePanel)
+    const { container: surfContainer, unmount: unmountSurf } = render(
+      <ThemeContext.Provider value={{ ...darkTokens, layoutId: "skeuomorph" }}>
+        <SurfacePanel data-testid="surf-normal">Normal</SurfacePanel>
+        <SurfacePanel data-testid="surf-disabled" disabled>
+          Disabled
+        </SurfacePanel>
+        <SurfacePanel data-testid="surf-hc" highContrast>
+          High Contrast
+        </SurfacePanel>
+      </ThemeContext.Provider>
+    );
+    const surfNormal = surfContainer.querySelector(
+      '[data-testid="surf-normal"]'
+    );
+    const surfDisabled = surfContainer.querySelector(
+      '[data-testid="surf-disabled"]'
+    );
+    const surfHc = surfContainer.querySelector('[data-testid="surf-hc"]');
+    expect(surfNormal.style.backgroundImage).toContain(
+      "rgba(255, 255, 255, 0.08)"
+    );
+    expect(surfDisabled.style.backgroundImage).toMatch(/0\.03(04)?/);
+    expect(surfDisabled.getAttribute("aria-disabled")).toBe("true");
+    expect(surfDisabled.style.opacity).toBe("0.68");
+    expect(surfHc.style.backgroundImage).toBe("none");
+    expect(surfHc.style.boxShadow).toBe("none");
+    expect(surfHc.style.borderTopWidth).toBe("2px");
+    unmountSurf();
+
+    // 2. FLOATER_CAPTION_BUTTON (FloaterWindow)
+    const actions = {
+      flFocus: vi.fn(),
+      flDrag: vi.fn(),
+      flMove: vi.fn(),
+      dispatchIntent: vi.fn(),
+      flResize: vi.fn(),
+    };
+    const deskDark = computeThemeTokens({
+      layout: "skeuomorph",
+      palette: "ink",
+      screen: "Chat",
+      device: "desk",
+    });
+    const renderSkeuoFloater = (extraProps = {}) =>
+      render(
+        <FloaterWindow
+          floater={{ id: "Chat", title: "CHAT", icon: "message-square" }}
+          rect={{ x: 20, y: 24, w: 424, h: 296 }}
+          isActive={true}
+          isTopZ={true}
+          isShaded={false}
+          zIndexOffset={1}
+          rows={null}
+          titleBarHeight={28}
+          isTitlebarChrome={false}
+          isSweepDesk={false}
+          layoutId="skeuomorph"
+          V={deskDark.V}
+          t={deskDark.t}
+          LK={deskDark.LK}
+          ink={deskDark.ink}
+          actions={actions}
+          {...extraProps}
+        />
+      );
+    const floaterNormal = renderSkeuoFloater();
+    const captionBtns = floaterNormal.container.querySelectorAll(
+      '[data-floater-titlebar="true"] button'
+    );
+    expect(captionBtns.length).toBeGreaterThanOrEqual(4);
+    for (const btn of captionBtns) {
+      expect(btn.style.borderRadius).toBe(deskDark.V.rControl || deskDark.V.rs);
+      expect(btn.style.borderRadius).not.toBe("0px");
+      expect(btn.style.backgroundImage).toContain("linear-gradient");
+      expect(btn.style.boxShadow).toContain("inset 0 1px 0");
+    }
+    floaterNormal.unmount();
+
+    const floaterDisabled = renderSkeuoFloater({ disabled: true });
+    const disabledCaptionBtns = floaterDisabled.container.querySelectorAll(
+      '[data-floater-titlebar="true"] button'
+    );
+    for (const btn of disabledCaptionBtns) {
+      expect(btn.disabled).toBe(true);
+      expect(btn.style.backgroundImage).toMatch(/0\.03(04)?/);
+      expect(btn.style.opacity).toBe("0.55");
+    }
+    floaterDisabled.unmount();
+
+    const floaterHc = renderSkeuoFloater({ highContrast: true });
+    const hcCaptionBtns = floaterHc.container.querySelectorAll(
+      '[data-floater-titlebar="true"] button'
+    );
+    for (const btn of hcCaptionBtns) {
+      expect(btn.style.border).toContain("2px solid");
+      expect(btn.style.backgroundImage).toBe("none");
+      expect(btn.style.boxShadow).toBe("none");
+    }
+    floaterHc.unmount();
+
+    // 3. DESKTOP_TASKBAR_TOGGLE (FloatersDesktop)
+    function DesktopStateInit({ children }) {
+      const { actions: appActions } = useApp();
+      const didInit = useRef(false);
+      useEffect(() => {
+        if (didInit.current) return;
+        didInit.current = true;
+        appActions.setLayout("skeuomorph");
+        appActions.setPalette("ink");
+        appActions.setDevice("desk");
+        appActions.setScreen("Chat");
+      }, [appActions]);
+      return children;
+    }
+    const renderDesktop = (extraProps = {}) =>
+      render(
+        <AppProvider>
+          <DesktopStateInit>
+            <ThemeProvider>
+              <FloatersDesktop {...extraProps} />
+            </ThemeProvider>
+          </DesktopStateInit>
+        </AppProvider>
+      );
+    const desktopNormal = renderDesktop();
+    const activeTaskBtn =
+      desktopNormal.container.querySelector("#taskbar-btn-Chat");
+    const inactiveTaskBtn =
+      desktopNormal.container.querySelector("#taskbar-btn-Radar");
+    expect(activeTaskBtn).toBeTruthy();
+    expect(inactiveTaskBtn).toBeTruthy();
+    expect(activeTaskBtn.getAttribute("data-tactile-bevel")).toBe("sunken");
+    expect(inactiveTaskBtn.getAttribute("data-tactile-bevel")).toBe("raised");
+    expect(activeTaskBtn.style.borderRadius).toBe(
+      deskDark.V.rControl || deskDark.V.rs
+    );
+    expect(activeTaskBtn.style.backgroundImage).toContain("0.22");
+    expect(inactiveTaskBtn.style.backgroundImage).toContain("0.08");
+    desktopNormal.unmount();
+
+    const desktopDisabled = renderDesktop({ disabled: true });
+    const disabledTaskBtn =
+      desktopDisabled.container.querySelector("#taskbar-btn-Radar");
+    expect(disabledTaskBtn.disabled).toBe(true);
+    expect(disabledTaskBtn.style.backgroundImage).toMatch(/0\.03(04)?/);
+    expect(disabledTaskBtn.style.opacity).toBe("0.55");
+    desktopDisabled.unmount();
+
+    const desktopHc = renderDesktop({ highContrast: true });
+    const hcTaskBtn = desktopHc.container.querySelector("#taskbar-btn-Chat");
+    expect(hcTaskBtn.style.border).toContain("2px solid");
+    expect(hcTaskBtn.style.backgroundImage).toBe("none");
+    expect(hcTaskBtn.style.boxShadow).toBe("none");
+    desktopHc.unmount();
+
+    // 4. SEGMENTED_SELECTOR (SegmentedTabs)
+    const segState = {
+      layout: "skeuomorph",
+      palette: "ink",
+      screen: "Chat",
+      device: "and",
+      dense: false,
+      largeType: false,
+      tabs: { Chat: "LOCAL" },
+    };
+    const renderSeg = (extraProps = {}, tokens = darkTokens) =>
+      render(
+        <AppContext.Provider
+          value={{ state: segState, actions: { setSub: vi.fn() } }}
+        >
+          <ThemeContext.Provider
+            value={{
+              ...tokens,
+              nav: "tabs",
+              isFloat: false,
+              norm: true,
+              scr: "Chat",
+            }}
+          >
+            <SegmentedTabs {...extraProps} />
+          </ThemeContext.Provider>
+        </AppContext.Provider>
+      );
+    const segNormal = renderSeg();
+    const segTabs = segNormal.getAllByRole("tab");
+    expect(segTabs.length).toBeGreaterThanOrEqual(2);
+    expect(segTabs[0].getAttribute("data-tactile-bevel")).toBe("sunken");
+    expect(segTabs[1].getAttribute("data-tactile-bevel")).toBe("raised");
+    expect(segTabs[0].style.borderRadius).toBe(
+      darkTokens.V.rControl || darkTokens.V.rs
+    );
+    expect(segTabs[1].style.borderRadius).toBe(
+      darkTokens.V.rControl || darkTokens.V.rs
+    );
+    expect(segTabs[0].style.borderRadius).not.toBe("0px");
+    expect(segTabs[0].style.backgroundImage).toContain("0.22");
+    expect(segTabs[1].style.backgroundImage).toContain("0.08");
+    segNormal.unmount();
+
+    const segDisabled = renderSeg({ disabled: true });
+    const disabledSegTabs = segDisabled.getAllByRole("tab");
+    expect(disabledSegTabs[0].getAttribute("aria-disabled")).toBe("true");
+    expect(disabledSegTabs[1].style.backgroundImage).toMatch(/0\.03(04)?/);
+    expect(disabledSegTabs[1].style.opacity).toBe("0.55");
+    segDisabled.unmount();
+
+    const segHc = renderSeg({ highContrast: true });
+    const hcSegTabs = segHc.getAllByRole("tab");
+    expect(hcSegTabs[0].style.border).toContain("2px solid");
+    expect(hcSegTabs[0].style.backgroundImage).toBe("none");
+    expect(hcSegTabs[0].style.boxShadow).toBe("none");
+    segHc.unmount();
+
+    // 5. TEXT_FIELD_WELL (FormInput)
+    const { container: inputContainer, unmount: unmountInput } = render(
+      <ThemeContext.Provider value={{ ...lightTokens, layoutId: "skeuomorph" }}>
+        <FormInput data-testid="well-normal" type="text" aria-label="Normal" />
+        <FormInput
+          data-testid="well-disabled"
+          type="text"
+          disabled
+          aria-label="Disabled"
+        />
+        <FormInput
+          data-testid="well-hc"
+          type="text"
+          highContrast
+          aria-label="High Contrast"
+        />
+        <FormInput data-testid="well-range" type="range" aria-label="Range" />
+      </ThemeContext.Provider>
+    );
+    const wellNormal = inputContainer.querySelector(
+      '[data-testid="well-normal"]'
+    );
+    const wellDisabled = inputContainer.querySelector(
+      '[data-testid="well-disabled"]'
+    );
+    const wellHc = inputContainer.querySelector('[data-testid="well-hc"]');
+    const wellRange = inputContainer.querySelector(
+      '[data-testid="well-range"]'
+    );
+    expect(wellNormal.getAttribute("data-tactile-bevel")).toBe("sunken");
+    expect(wellNormal.style.borderRadius).toBe(
+      lightTokens.V.rControl || lightTokens.V.rs
+    );
+    expect(wellNormal.style.backgroundImage).toContain("0.14");
+    expect(wellNormal.style.boxShadow).toContain("inset 0 1px 0");
+    expect(wellDisabled.disabled).toBe(true);
+    expect(wellDisabled.style.backgroundImage).toMatch(/0\.053(2)?/);
+    expect(wellDisabled.style.opacity).toBe("0.6");
+    expect(wellHc.style.border).toContain("2px solid");
+    expect(wellHc.style.backgroundImage).toBe("none");
+    expect(wellHc.style.boxShadow).toBe("none");
+    expect(wellRange.getAttribute("data-tactile-bevel")).toBeNull();
+    unmountInput();
   });
 });
