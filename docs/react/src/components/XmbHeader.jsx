@@ -4,7 +4,9 @@ import { useShell } from "../context/ShellContext.jsx";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { PIVOT_SECTIONS } from "./PivotHeader.jsx";
+import Heading from "./Heading.jsx";
 import KInteractive from "./KInteractive.jsx";
+import { NavList, NavListItem } from "./NavList.jsx";
 import Icon from "./Icon.jsx";
 
 // Dedicated PSP XMB dot-axis header (PSP_XMB).
@@ -20,23 +22,6 @@ export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
 
   const secs = PIVOT_SECTIONS.slice(0, 5);
   const activeIndex = secs.findIndex((sec) => sec.screen === state.screen);
-
-  const handleKeyDown = (index, e) => {
-    let nextIndex = null;
-    if (e.key === "ArrowRight") {
-      nextIndex = (index + 1) % secs.length;
-    } else if (e.key === "ArrowLeft") {
-      nextIndex = (index - 1 + secs.length) % secs.length;
-    } else if (e.key === "Home") {
-      nextIndex = 0;
-    } else if (e.key === "End") {
-      nextIndex = secs.length - 1;
-    }
-    if (nextIndex !== null) {
-      e.preventDefault();
-      actions.setScreen(secs[nextIndex].screen);
-    }
-  };
 
   return (
     <div
@@ -101,7 +86,8 @@ export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
               <Icon name="arrow-left" size={16} />
             </KInteractive>
           ) : null}
-          <span
+          <Heading
+            level={1}
             style={{
               ...createTypographyStyle({
                 weight: "600",
@@ -115,7 +101,7 @@ export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
             }}
           >
             LINKPOINT · XMB
-          </span>
+          </Heading>
         </div>
         <KInteractive
           as="button"
@@ -143,9 +129,12 @@ export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
         </KInteractive>
       </div>
 
-      <div
-        role="tablist"
+      <NavList
         aria-label="XMB Categories"
+        count={secs.length}
+        activeIndex={activeIndex}
+        orientation="horizontal"
+        onNavigate={(nextIndex) => actions.setScreen(secs[nextIndex].screen)}
         style={{
           display: "flex",
           alignItems: "center",
@@ -157,14 +146,12 @@ export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
         {secs.map((sec, idx) => {
           const selected = idx === activeIndex;
           return (
-            <KInteractive
-              as="button"
+            <NavListItem
               key={sec.id}
-              role="tab"
-              aria-selected={selected ? "true" : "false"}
-              tabIndex={selected || (activeIndex < 0 && idx === 0) ? 0 : -1}
+              index={idx}
+              active={selected}
+              currentType="page"
               onClick={() => actions.setScreen(sec.screen)}
-              onKeyDown={(e) => handleKeyDown(idx, e)}
               label={sec.screen}
               style={{
                 flex: "0 0 auto",
@@ -198,10 +185,10 @@ export default function XmbHeader({ subtitle = "", subScreenBack = null }) {
                 }}
               />
               <span>{sec.screen}</span>
-            </KInteractive>
+            </NavListItem>
           );
         })}
-      </div>
+      </NavList>
 
       {subtitle ? (
         <div
