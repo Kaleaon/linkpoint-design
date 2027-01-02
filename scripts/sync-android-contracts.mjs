@@ -1034,7 +1034,9 @@ export function formatSyncPrBody({
     const retained = skinContract?.retainedDesignEntries?.total || 0;
     const retainedSuffix =
       retained > 0
-        ? `, ${retained} design-only entr${retained === 1 ? "y" : "ies"} retained`
+        ? `, ${retained} design-only entr${
+            retained === 1 ? "y" : "ies"
+          } retained`
         : "";
     return `hash \`${hash.slice(0, 19)}...\`${retainedSuffix}`;
   };
