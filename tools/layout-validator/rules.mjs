@@ -1863,9 +1863,9 @@ export function validateRetroOsInvariants({ pairedThemes = [], impl }) {
 }
 
 /**
- * Structural invariant validators for the remaining 10 layout archetypes:
+ * Structural invariant validators for the remaining layout archetypes:
  * frutiger_aero, art_deco, terminal, modern_glass, material3, cyberpunk,
- * press, swiss, brutalist, skeuomorph.
+ * press, swiss, brutalist, skeuomorph, winamp.
  */
 export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
   const checks = [];
@@ -2168,6 +2168,41 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
       break;
     }
 
+    case "winamp": {
+      const mono =
+        /monospace/i.test(layoutDef.font || "") &&
+        /monospace/i.test(layoutDef.displayFont || "");
+      const corners =
+        rsPx === 0 && navrPx === 0 && rlPx !== null && rlPx >= 0 && rlPx <= 2;
+      const ok =
+        layoutDef.navModel === "TABS" &&
+        layoutDef.cornerProfile === "SHARP" &&
+        layoutDef.densityProfile === "COMPACT" &&
+        layoutDef.cardLook === "bevel" &&
+        layoutDef.headLook === "stack" &&
+        layoutDef.segLook === "fill" &&
+        layoutDef.sliderTrackStyle === "TACTILE_GROOVE" &&
+        layoutDef.loginHeaderStyle === "WINAMP_DECK" &&
+        layoutDef.previewCardChrome === "BEVEL_3D" &&
+        mono &&
+        corners;
+      checks.push(
+        makeCheck({
+          id: "winamp.beveled-deck-contract",
+          category: "layout-invariant",
+          pass: ok,
+          message: ok
+            ? "Winamp Classic enforces TABS nav, SHARP micro-corners (rs=0px, navr=0px, rl<=2px), COMPACT density, beveled deck chrome, and monospaced type"
+            : `Winamp Classic structural invariant failed (nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, seg=${layoutDef.segLook}, slider=${layoutDef.sliderTrackStyle}, login=${layoutDef.loginHeaderStyle}, preview=${layoutDef.previewCardChrome}, rs=${s.rs}, navr=${s.navr}, rl=${s.rl}, mono=${mono})`,
+          source: src,
+          expected:
+            "TABS, SHARP (rs=0px, navr=0px, rl<=2px), COMPACT, cardLook=bevel, headLook=stack, segLook=fill, TACTILE_GROOVE, WINAMP_DECK, BEVEL_3D, monospace",
+          actual: `nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, seg=${layoutDef.segLook}, slider=${layoutDef.sliderTrackStyle}, login=${layoutDef.loginHeaderStyle}, preview=${layoutDef.previewCardChrome}, rs=${s.rs}, navr=${s.navr}, rl=${s.rl}, mono=${mono}`,
+        })
+      );
+      break;
+    }
+
     default:
       break;
   }
@@ -2320,6 +2355,55 @@ export function validateDesktopAdaptationCoherence({
           expected:
             "cornerStyle in [rounded, pill], panelRadius >= 6, controlRadius >= 4",
           actual: `cornerStyle=${cornerStyle}, panelRadius=${panelRadius}, controlRadius=${controlRadius}`,
+        })
+      );
+    }
+
+    if (
+      layoutDef.id === "winamp" &&
+      theme.id === "winamp-classic" &&
+      layoutDef.desktopAdaptation &&
+      typeof layoutDef.desktopAdaptation === "object"
+    ) {
+      const diffs = [];
+      const sections = [
+        "windowChrome",
+        "menuBar",
+        "taskbar",
+        "cameraHud",
+        "sweep",
+      ];
+      for (const section of sections) {
+        const expectedSection = layoutDef.desktopAdaptation[section] || {};
+        const actualSection = desktop[section] || {};
+        const keys = new Set([
+          ...Object.keys(expectedSection),
+          ...Object.keys(actualSection),
+        ]);
+        for (const key of keys) {
+          if (actualSection[key] !== expectedSection[key]) {
+            diffs.push(
+              `${section}.${key}: expected ${JSON.stringify(
+                expectedSection[key]
+              )}, got ${JSON.stringify(actualSection[key])}`
+            );
+          }
+        }
+      }
+      const parityPass = diffs.length === 0;
+      checks.push(
+        makeCheck({
+          id: "desktop-adaptation.winamp.winamp-classic.parity",
+          category: "layout-invariant",
+          pass: parityPass,
+          message: parityPass
+            ? "winamp-classic desktopAdaptation matches canonical winamp entry in docs/layout-variations.json"
+            : `winamp-classic desktopAdaptation drifted from docs/layout-variations.json (${diffs.join(
+                "; "
+              )})`,
+          source: src,
+          expected: JSON.stringify(layoutDef.desktopAdaptation),
+          actual: JSON.stringify(desktop),
         })
       );
     }

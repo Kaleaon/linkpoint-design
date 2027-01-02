@@ -1689,12 +1689,13 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
     };
   }
   if (profile === "WINAMP_CLASSIC") {
+    const borderWidth = resolveHighContrastHairlineWidth(highContrast, 1.5);
     return {
-      border: "2px solid " + (isActive ? V.pri : V.outv),
-      borderRadius: isShaded ? V.rs || "0px" : V.rp || V.rs || "0px",
+      border: `${borderWidth}px solid ${isActive ? V.pri : V.outv}`,
+      borderRadius: "2px",
       boxShadow: isActive
-        ? "0 10px 26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.70)"
-        : "0 4px 14px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.60)",
+        ? "inset 0 1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.70), inset -1px 0 0 rgba(0,0,0,.60)"
+        : "inset 0 1px 0 rgba(255,255,255,.16), inset 1px 0 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.60), inset -1px 0 0 rgba(0,0,0,.50)",
     };
   }
   if (profile === "PSP_XMB") {

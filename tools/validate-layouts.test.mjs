@@ -1022,6 +1022,26 @@ describe("layout-family structural invariants", () => {
           look: { chips: true },
         },
       },
+      {
+        layoutDef: {
+          id: "winamp",
+          navModel: "TABS",
+          cornerProfile: "SHARP",
+          densityProfile: "COMPACT",
+          cardLook: "bevel",
+          headLook: "stack",
+          segLook: "fill",
+          sliderTrackStyle: "TACTILE_GROOVE",
+          loginHeaderStyle: "WINAMP_DECK",
+          previewCardChrome: "BEVEL_3D",
+          font: '"JetBrains Mono", "IBM Plex Mono", monospace',
+          displayFont: '"JetBrains Mono", monospace',
+        },
+        reactLayout: {
+          s: { rs: "0px", rl: "2px", rp: "1px", navr: "0px" },
+          look: { card: "bevel", head: "stack", seg: "fill", chips: true },
+        },
+      },
     ];
 
     for (const c of cases) {
@@ -1044,6 +1064,33 @@ describe("layout-family structural invariants", () => {
         `Expected mutated ${c.layoutDef.id} to fail`
       );
     }
+
+    // Verify Winamp-specific contract check ID, category, and structural mutations
+    const winampCase = cases.find((c) => c.layoutDef.id === "winamp");
+    const winampPass = validateArchetypeInvariants(winampCase);
+    assert.equal(winampPass[0].id, "winamp.beveled-deck-contract");
+    assert.equal(winampPass[0].category, "layout-invariant");
+
+    const winampBadRadius = validateArchetypeInvariants({
+      layoutDef: winampCase.layoutDef,
+      reactLayout: {
+        ...winampCase.reactLayout,
+        s: { ...winampCase.reactLayout.s, rl: "8px" },
+      },
+    });
+    assert.equal(winampBadRadius[0].status, "FAIL");
+
+    const winampBadChrome = validateArchetypeInvariants({
+      layoutDef: { ...winampCase.layoutDef, previewCardChrome: "FLAT_CARD" },
+      reactLayout: winampCase.reactLayout,
+    });
+    assert.equal(winampBadChrome[0].status, "FAIL");
+
+    const winampBadFont = validateArchetypeInvariants({
+      layoutDef: { ...winampCase.layoutDef, font: '"Inter", sans-serif' },
+      reactLayout: winampCase.reactLayout,
+    });
+    assert.equal(winampBadFont[0].status, "FAIL");
   });
 });
 
@@ -1152,6 +1199,31 @@ describe("CLI, report formatters, and repository integration", () => {
     assert.equal(auditedPaletteSources.size, 64);
     assert.deepEqual(
       catalogStatusChecks.filter((c) => c.status === "FAIL"),
+      []
+    );
+
+    // Winamp layout report must run both winamp.beveled-deck-contract and surface-hierarchy.* checks
+    const winampReport = report.layouts.find((l) => l.id === "winamp");
+    assert.ok(winampReport, "Expected winamp layout report");
+    const winampDeckCheck = winampReport.checks.find(
+      (c) => c.id === "winamp.beveled-deck-contract"
+    );
+    assert.ok(
+      winampDeckCheck,
+      "Expected winamp.beveled-deck-contract check in winamp report"
+    );
+    assert.equal(winampDeckCheck.category, "layout-invariant");
+    assert.equal(winampDeckCheck.status, "PASS");
+
+    const winampSurfaceChecks = winampReport.checks.filter((c) =>
+      c.id.startsWith("surface-hierarchy.")
+    );
+    assert.ok(
+      winampSurfaceChecks.length >= 4,
+      `Expected surface-hierarchy.* checks in winamp report, got ${winampSurfaceChecks.length}`
+    );
+    assert.deepEqual(
+      winampSurfaceChecks.filter((c) => c.status === "FAIL"),
       []
     );
   });
@@ -1668,5 +1740,88 @@ describe("desktopAdaptation cornerProfile coherence and paired theme coverage", 
       ],
     });
     assert.equal(failChecks[0].status, "FAIL");
+  });
+
+  it("enforces exact desktopAdaptation parity between docs/winamp-classic.json and docs/layout-variations.json", () => {
+    const variations = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs/layout-variations.json"),
+        "utf8"
+      )
+    );
+    const winampDef = variations.layouts.find((l) => l.id === "winamp");
+    assert.ok(winampDef, "Missing winamp in docs/layout-variations.json");
+
+    const winampDoc = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "docs/winamp-classic.json"), "utf8")
+    );
+
+    const liveChecks = validateDesktopAdaptationCoherence({
+      layoutDef: winampDef,
+      pairedThemes: [
+        {
+          id: "winamp-classic",
+          source: "docs/winamp-classic.json",
+          data: winampDoc,
+        },
+      ],
+    });
+    const parityCheck = liveChecks.find(
+      (c) => c.id === "desktop-adaptation.winamp.winamp-classic.parity"
+    );
+    assert.ok(
+      parityCheck,
+      "Missing winamp-classic desktopAdaptation parity check"
+    );
+    assert.equal(
+      parityCheck.status,
+      "PASS",
+      `Expected winamp-classic parity PASS, got: ${parityCheck.message}`
+    );
+
+    const driftMutations = [
+      (d) => {
+        d.windowChrome.panelRadius = 0;
+      },
+      (d) => {
+        d.windowChrome.controlRadius = 0;
+      },
+      (d) => {
+        d.windowChrome.borderWidth = 2;
+      },
+      (d) => {
+        d.windowChrome.shadow = "3px 3px 0px rgba(0, 0, 0, 0.45)";
+      },
+      (d) => {
+        d.menuBar.dropdownShadow = "2px 2px 0px rgba(0, 0, 0, 0.4)";
+      },
+      (d) => {
+        d.cameraHud.shadow = "2px 2px 0px rgba(0, 0, 0, 0.4)";
+      },
+    ];
+
+    for (const mutate of driftMutations) {
+      const drifted = structuredClone(winampDoc);
+      mutate(drifted.adaptation.desktopAdaptation);
+      const driftedChecks = validateDesktopAdaptationCoherence({
+        layoutDef: winampDef,
+        pairedThemes: [
+          {
+            id: "winamp-classic",
+            source: "docs/winamp-classic.json",
+            data: drifted,
+          },
+        ],
+      });
+      const failedParity = driftedChecks.find(
+        (c) => c.id === "desktop-adaptation.winamp.winamp-classic.parity"
+      );
+      assert.ok(failedParity);
+      assert.equal(
+        failedParity.status,
+        "FAIL",
+        `Expected drifted winamp-classic desktopAdaptation to fail parity check`
+      );
+    }
   });
 });
