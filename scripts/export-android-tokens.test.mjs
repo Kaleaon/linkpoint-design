@@ -1484,7 +1484,9 @@ describe("Android schema v6 token exporter", () => {
     assert.equal(result.valid, false);
     assert.ok(
       result.errors.some((e) =>
-        /forest.*colors\.ok \(#6A996A\).*colors\.surf2.*2\.91:1 < 4\.5:1/.test(e)
+        /forest.*colors\.ok \(#6A996A\).*colors\.surf2.*2\.91:1 < 4\.5:1/.test(
+          e
+        )
       ),
       `Expected WCAG 2.1 contrast failure for forest ok on surf2, got: ${result.errors.join(
         "; "
