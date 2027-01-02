@@ -61,7 +61,12 @@ function FloaterWindow({
   const isOrbital = chromeProfile === "ORBITAL_HUD";
   const isPolished = chromeProfile === "BOTTOM_DOCK";
   const isCompact = chromeProfile === "COMPACT_DOCK";
+  const isArtDeco = chromeProfile === "LEFT_RAIL";
   const cyberpunkBorderWidth = resolveHighContrastHairlineWidth(
+    effectiveHighContrast,
+    1
+  );
+  const artDecoBorderWidth = resolveHighContrastHairlineWidth(
     effectiveHighContrast,
     1
   );
@@ -70,6 +75,12 @@ function FloaterWindow({
     : isTitlebarChrome
       ? V.sec
       : V.surf2;
+  const titlebarColor = isActive
+    ? ink(V.pri, [V.onpri, V.bg, V.ink])
+    : isTitlebarChrome
+      ? ink(V.sec, [V.onsec, V.ink, V.bg])
+      : V.ink2;
+  const artDecoDividerColor = isActive ? titlebarColor : V.outv;
   const cyberpunkFrameColors = isCyberpunk
     ? resolveCyberpunkTacticalFrameColors({
         accentColor: isActive ? V.pri : V.outv,
@@ -188,12 +199,19 @@ function FloaterWindow({
                 background: "transparent",
                 opacity: 0.96,
               }
-            : {
-                border: "1px solid currentColor",
-                borderRadius:
-                  isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
-                opacity: 0.85,
-              };
+            : isArtDeco
+              ? {
+                  border: `${artDecoBorderWidth}px solid currentColor`,
+                  borderRadius: "0px",
+                  background: "transparent",
+                  opacity: 0.94,
+                }
+              : {
+                  border: "1px solid currentColor",
+                  borderRadius:
+                    isLcarsDesk || isOrbital || isPspXmb ? "999px" : V.rs,
+                  opacity: 0.85,
+                };
 
   const titlebarStyle = {
     flex: "none",
@@ -210,11 +228,7 @@ function FloaterWindow({
             ? "0 4px 0 6px"
             : "0 5px 0 9px",
     background: titlebarBackground,
-    color: isActive
-      ? ink(V.pri, [V.onpri, V.bg, V.ink])
-      : isTitlebarChrome
-        ? ink(V.sec, [V.onsec, V.ink, V.bg])
-        : V.ink2,
+    color: titlebarColor,
     ...createTypographyStyle({
       weight: "700",
       size: "var(--ktheme-font-size-micro, 10px)",
@@ -222,8 +236,12 @@ function FloaterWindow({
       family: t.dfont,
     }),
     letterSpacing:
-      isTitlebarChrome || isCompact ? ".04em" : isCyberpunk ? ".18em" : ".14em",
-    ...(isCyberpunk ? { textTransform: "uppercase" } : null),
+      isTitlebarChrome || isCompact
+        ? ".04em"
+        : isCyberpunk || isArtDeco
+          ? ".18em"
+          : ".14em",
+    ...(isCyberpunk || isArtDeco ? { textTransform: "uppercase" } : null),
     cursor: "move",
     userSelect: "none",
     touchAction: "none",
@@ -265,7 +283,12 @@ function FloaterWindow({
                   ? {
                       borderBottom: `${cyberpunkBorderWidth}px solid ${cyberpunkFrameColors.topBorderColor}`,
                     }
-                  : null),
+                  : isArtDeco
+                    ? {
+                        borderBottom: `${artDecoBorderWidth}px solid ${artDecoDividerColor}`,
+                        boxShadow: `inset 0 -${artDecoBorderWidth}px 0 ${titlebarBackground}, inset 0 -${artDecoBorderWidth * 2}px 0 ${artDecoDividerColor}`,
+                      }
+                    : null),
   };
 
   return (
@@ -378,6 +401,28 @@ function FloaterWindow({
             {isActive ? "SGC" : "CHEV"}
           </span>
         )}
+        {isArtDeco && (
+          <span
+            aria-hidden="true"
+            data-testid="art-deco-floater-badge"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flex: "none",
+              color: "currentColor",
+              ...createTypographyStyle({
+                weight: "700",
+                size: "var(--ktheme-font-size-micro, 10px)",
+                lineHeight: "1",
+                family: t.dfont,
+              }),
+              letterSpacing: "0",
+            }}
+          >
+            ◆
+          </span>
+        )}
         <Icon name={floater.icon} size={13} />
         <Heading
           level={isActive ? 1 : 2}
@@ -431,11 +476,17 @@ function FloaterWindow({
                   borderRadius: "0px",
                   ...retroBevelRaised(),
                 }
-              : {
-                  border: "1px solid currentColor",
-                  borderRadius: isSweepDesk ? "999px" : V.rs,
-                  opacity: controlsOpen ? 1 : 0.85,
-                }),
+              : isArtDeco
+                ? {
+                    border: `${artDecoBorderWidth}px solid currentColor`,
+                    borderRadius: "0px",
+                    opacity: controlsOpen ? 1 : 0.94,
+                  }
+                : {
+                    border: "1px solid currentColor",
+                    borderRadius: isSweepDesk ? "999px" : V.rs,
+                    opacity: controlsOpen ? 1 : 0.85,
+                  }),
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",

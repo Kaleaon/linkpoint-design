@@ -1612,6 +1612,29 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
         : "0 3px 10px rgba(0,0,0,.28)",
     };
   }
+  if (profile === "LEFT_RAIL") {
+    const outerBorderWidth = resolveHighContrastHairlineWidth(
+      highContrast,
+      isActive ? 2 : 1
+    );
+    const innerRuleWidth = resolveHighContrastHairlineWidth(highContrast, 1);
+    const outerBorderColor = isActive
+      ? tokenOf(V, "pri", "var(--ktheme-pri, #d4af37)")
+      : tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const innerGapColor = tokenOf(V, "bg", "var(--ktheme-bg, #0a1112)");
+    const innerRuleColor = tokenOf(V, "outv", "var(--ktheme-outv, #365047)");
+    const elevationShadow = isActive
+      ? "0 14px 36px rgba(0,0,0,.48)"
+      : "0 6px 18px rgba(0,0,0,.30)";
+    const steppedInset = `inset 0 0 0 3px ${innerGapColor}, inset 0 0 0 ${
+      3 + innerRuleWidth
+    }px ${innerRuleColor}`;
+    return {
+      border: `${outerBorderWidth}px solid ${outerBorderColor}`,
+      borderRadius: "0px",
+      boxShadow: `${elevationShadow}, ${steppedInset}`,
+    };
+  }
   const shadowPolicy =
     LK?.shadowPolicy ||
     (LK?.head === "titlebar"
