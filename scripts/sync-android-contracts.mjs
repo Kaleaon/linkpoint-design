@@ -148,6 +148,361 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function parseSemver(version) {
+  if (typeof version !== "string") return null;
+  const trimmed = version.trim().replace(/^v/i, "");
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(trimmed);
+  if (!match) return null;
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+    prerelease: match[4] || null,
+  };
+}
+
+function pickHigherSemver(designVersion, androidVersion) {
+  const d = parseSemver(designVersion);
+  const a = parseSemver(androidVersion);
+  if (d && a) {
+    if (d.major !== a.major) {
+      return d.major > a.major ? designVersion : androidVersion;
+    }
+    if (d.minor !== a.minor) {
+      return d.minor > a.minor ? designVersion : androidVersion;
+    }
+    if (d.patch !== a.patch) {
+      return d.patch > a.patch ? designVersion : androidVersion;
+    }
+    if (d.prerelease === a.prerelease) {
+      return designVersion;
+    }
+    if (d.prerelease === null) return designVersion;
+    if (a.prerelease === null) return androidVersion;
+    return d.prerelease >= a.prerelease ? designVersion : androidVersion;
+  }
+  if (d) return designVersion;
+  if (a) return androidVersion;
+  return androidVersion !== undefined ? androidVersion : designVersion;
+}
+
+function mergeNamedArray(designItems = [], androidItems = []) {
+  const safeAndroid = Array.isArray(androidItems) ? androidItems : [];
+  const safeDesign = Array.isArray(designItems) ? designItems : [];
+  const androidNames = new Set(
+    safeAndroid
+      .map((item) => (isPlainObject(item) ? item.name : undefined))
+      .filter((name) => typeof name === "string")
+  );
+  const retained = safeDesign.filter(
+    (item) =>
+      !(
+        isPlainObject(item) &&
+        typeof item.name === "string" &&
+        androidNames.has(item.name)
+      )
+  );
+  return {
+    merged: [
+      ...safeAndroid.map((item) => structuredClone(item)),
+      ...retained.map((item) => structuredClone(item)),
+    ],
+    retainedCount: retained.length,
+  };
+}
+
+function mergePlainObjectPreservingDesign(designObj, androidObj) {
+  const merged = structuredClone(designObj);
+  let retainedKeyCount = 0;
+
+  for (const key of Object.keys(designObj)) {
+    if (!Object.prototype.hasOwnProperty.call(androidObj, key)) {
+      retainedKeyCount += 1;
+    }
+  }
+
+  for (const [key, androidVal] of Object.entries(androidObj)) {
+    if (androidVal === undefined) continue;
+    const designVal = designObj[key];
+    if (isPlainObject(designVal) && isPlainObject(androidVal)) {
+      const nested = mergePlainObjectPreservingDesign(designVal, androidVal);
+      merged[key] = nested.merged;
+      retainedKeyCount += nested.retainedKeyCount;
+    } else {
+      merged[key] = structuredClone(androidVal);
+    }
+  }
+
+  return { merged, retainedKeyCount };
+}
+
+function mergeShaderDefinition(designShader, androidShader) {
+  const merged = structuredClone(designShader);
+  let retainedFieldCount = 0;
+
+  for (const key of Object.keys(designShader)) {
+    if (!Object.prototype.hasOwnProperty.call(androidShader, key)) {
+      retainedFieldCount += 1;
+    }
+  }
+
+  for (const [key, androidVal] of Object.entries(androidShader)) {
+    if (androidVal === undefined) continue;
+    const designVal = designShader[key];
+    if (
+      key === "uniforms" &&
+      Array.isArray(designVal) &&
+      Array.isArray(androidVal)
+    ) {
+      const { merged: mergedUniforms, retainedCount } = mergeNamedArray(
+        designVal,
+        androidVal
+      );
+      merged.uniforms = mergedUniforms;
+      retainedFieldCount += retainedCount;
+    } else if (isPlainObject(designVal) && isPlainObject(androidVal)) {
+      const nested = mergePlainObjectPreservingDesign(designVal, androidVal);
+      merged[key] = nested.merged;
+      retainedFieldCount += nested.retainedKeyCount;
+    } else {
+      merged[key] = structuredClone(androidVal);
+    }
+  }
+
+  return { merged, retainedFieldCount };
+}
+
+/**
+ * Non-destructively union-merge an upstream Android skin-contracts.v{1,2}.json
+ * document into linkpoint-design's copy, retaining design-only enum values,
+ * enum groups, navChrome/surfaceTreatments entries, shader definitions and
+ * nested shader policies (e.g. wearablePolicy), metadata.references keys,
+ * top-level sections, and the higher schemaVersion / metadata.version.
+ */
+export function mergeSkinContracts(designDoc, androidDoc) {
+  const cleanDesign = stripProvenance(designDoc || {});
+  const cleanAndroid = stripProvenance(androidDoc || {});
+  const merged = structuredClone(cleanDesign);
+
+  const retainedDesignEntries = {
+    chromeEnumValues: 0,
+    chromeEnumGroups: 0,
+    navChrome: 0,
+    surfaceTreatments: 0,
+    shaders: 0,
+    shaderFields: 0,
+    metadataReferences: 0,
+    topLevelSections: 0,
+    total: 0,
+  };
+
+  const handledTopLevelKeys = new Set([
+    "schemaVersion",
+    "metadata",
+    "shaders",
+    "navChrome",
+    "chromeEnums",
+    "surfaceTreatments",
+  ]);
+
+  // Retain design-only top-level sections and merge shared top-level sections.
+  for (const key of Object.keys(cleanDesign)) {
+    if (handledTopLevelKeys.has(key)) continue;
+    if (!Object.prototype.hasOwnProperty.call(cleanAndroid, key)) {
+      retainedDesignEntries.topLevelSections += 1;
+    }
+  }
+
+  for (const [key, androidVal] of Object.entries(cleanAndroid)) {
+    if (handledTopLevelKeys.has(key) || androidVal === undefined) continue;
+    const designVal = cleanDesign[key];
+    if (isPlainObject(designVal) && isPlainObject(androidVal)) {
+      const { merged: mergedSection } = mergePlainObjectPreservingDesign(
+        designVal,
+        androidVal
+      );
+      merged[key] = mergedSection;
+    } else {
+      merged[key] = structuredClone(androidVal);
+    }
+  }
+
+  // Preserve the higher schemaVersion.
+  if (
+    typeof cleanDesign.schemaVersion === "number" &&
+    typeof cleanAndroid.schemaVersion === "number"
+  ) {
+    merged.schemaVersion = Math.max(
+      cleanDesign.schemaVersion,
+      cleanAndroid.schemaVersion
+    );
+  } else if (cleanAndroid.schemaVersion !== undefined) {
+    merged.schemaVersion = cleanAndroid.schemaVersion;
+  }
+
+  // Merge metadata: preserve design-only keys, merge references, keep higher semver.
+  if (
+    isPlainObject(cleanDesign.metadata) ||
+    isPlainObject(cleanAndroid.metadata)
+  ) {
+    const designMeta = isPlainObject(cleanDesign.metadata)
+      ? cleanDesign.metadata
+      : {};
+    const androidMeta = isPlainObject(cleanAndroid.metadata)
+      ? cleanAndroid.metadata
+      : {};
+    const mergedMeta = {
+      ...structuredClone(designMeta),
+      ...structuredClone(androidMeta),
+    };
+
+    const version = pickHigherSemver(designMeta.version, androidMeta.version);
+    if (version !== undefined) {
+      mergedMeta.version = version;
+    }
+
+    if (
+      isPlainObject(designMeta.references) ||
+      isPlainObject(androidMeta.references)
+    ) {
+      const designRefs = isPlainObject(designMeta.references)
+        ? designMeta.references
+        : {};
+      const androidRefs = isPlainObject(androidMeta.references)
+        ? androidMeta.references
+        : {};
+      for (const refKey of Object.keys(designRefs)) {
+        if (!Object.prototype.hasOwnProperty.call(androidRefs, refKey)) {
+          retainedDesignEntries.metadataReferences += 1;
+        }
+      }
+      mergedMeta.references = {
+        ...structuredClone(designRefs),
+        ...structuredClone(androidRefs),
+      };
+    }
+
+    merged.metadata = mergedMeta;
+  }
+
+  // Merge shaders by shader ID, preserving design-only shaders and nested fields.
+  if (
+    isPlainObject(cleanDesign.shaders) ||
+    isPlainObject(cleanAndroid.shaders)
+  ) {
+    const designShaders = isPlainObject(cleanDesign.shaders)
+      ? cleanDesign.shaders
+      : {};
+    const androidShaders = isPlainObject(cleanAndroid.shaders)
+      ? cleanAndroid.shaders
+      : {};
+    const mergedShaders = {};
+
+    for (const [shaderId, androidShader] of Object.entries(androidShaders)) {
+      const designShader = designShaders[shaderId];
+      if (isPlainObject(designShader) && isPlainObject(androidShader)) {
+        const { merged: mergedShader, retainedFieldCount } =
+          mergeShaderDefinition(designShader, androidShader);
+        mergedShaders[shaderId] = mergedShader;
+        retainedDesignEntries.shaderFields += retainedFieldCount;
+      } else {
+        mergedShaders[shaderId] = structuredClone(androidShader);
+      }
+    }
+
+    for (const [shaderId, designShader] of Object.entries(designShaders)) {
+      if (!Object.prototype.hasOwnProperty.call(androidShaders, shaderId)) {
+        mergedShaders[shaderId] = structuredClone(designShader);
+        retainedDesignEntries.shaders += 1;
+      }
+    }
+
+    merged.shaders = mergedShaders;
+  }
+
+  // Merge navChrome array by entry name.
+  if (
+    Array.isArray(cleanDesign.navChrome) ||
+    Array.isArray(cleanAndroid.navChrome)
+  ) {
+    const { merged: mergedNavChrome, retainedCount } = mergeNamedArray(
+      cleanDesign.navChrome,
+      cleanAndroid.navChrome
+    );
+    merged.navChrome = mergedNavChrome;
+    retainedDesignEntries.navChrome = retainedCount;
+  }
+
+  // Merge chromeEnums per enum group by entry name, preserving design-only values and groups.
+  if (
+    isPlainObject(cleanDesign.chromeEnums) ||
+    isPlainObject(cleanAndroid.chromeEnums)
+  ) {
+    const designEnums = isPlainObject(cleanDesign.chromeEnums)
+      ? cleanDesign.chromeEnums
+      : {};
+    const androidEnums = isPlainObject(cleanAndroid.chromeEnums)
+      ? cleanAndroid.chromeEnums
+      : {};
+    const mergedEnums = {};
+
+    for (const [groupName, androidEntries] of Object.entries(androidEnums)) {
+      const designEntries = designEnums[groupName];
+      if (Array.isArray(androidEntries)) {
+        const { merged: mergedGroup, retainedCount } = mergeNamedArray(
+          Array.isArray(designEntries) ? designEntries : [],
+          androidEntries
+        );
+        mergedEnums[groupName] = mergedGroup;
+        retainedDesignEntries.chromeEnumValues += retainedCount;
+      } else {
+        mergedEnums[groupName] = structuredClone(androidEntries);
+      }
+    }
+
+    for (const [groupName, designEntries] of Object.entries(designEnums)) {
+      if (!Object.prototype.hasOwnProperty.call(androidEnums, groupName)) {
+        mergedEnums[groupName] = structuredClone(designEntries);
+        retainedDesignEntries.chromeEnumGroups += 1;
+      }
+    }
+
+    merged.chromeEnums = mergedEnums;
+  }
+
+  // Merge surfaceTreatments array by entry name.
+  if (
+    Array.isArray(cleanDesign.surfaceTreatments) ||
+    Array.isArray(cleanAndroid.surfaceTreatments)
+  ) {
+    const { merged: mergedTreatments, retainedCount } = mergeNamedArray(
+      cleanDesign.surfaceTreatments,
+      cleanAndroid.surfaceTreatments
+    );
+    merged.surfaceTreatments = mergedTreatments;
+    retainedDesignEntries.surfaceTreatments = retainedCount;
+  }
+
+  retainedDesignEntries.total =
+    retainedDesignEntries.chromeEnumValues +
+    retainedDesignEntries.chromeEnumGroups +
+    retainedDesignEntries.navChrome +
+    retainedDesignEntries.surfaceTreatments +
+    retainedDesignEntries.shaders +
+    retainedDesignEntries.shaderFields +
+    retainedDesignEntries.metadataReferences +
+    retainedDesignEntries.topLevelSections;
+
+  return {
+    merged: stripProvenance(merged),
+    retainedDesignEntries,
+  };
+}
+
 /**
  * Render docs/shared/navigationTaxonomy.js from docs/navigation-taxonomy.v1.json
  * so runtime ESM consumers stay in exact parity with the JSON contract.
@@ -303,11 +658,17 @@ export async function diffAndroidContracts(
   );
   const designSkinsHash = computeSkinContractsHash(designSkins);
   const androidSkinsHash = computeSkinContractsHash(androidSkins);
+  const { merged: mergedSkins, retainedDesignEntries: retainedSkins } =
+    mergeSkinContracts(designSkins, androidSkins);
+  const mergedSkinsHash = computeSkinContractsHash(mergedSkins);
   contracts.skinContracts = {
     name: "skin-contracts.v1.json",
-    changed: designSkinsHash !== androidSkinsHash,
+    changed: designSkinsHash !== mergedSkinsHash,
     designHash: designSkinsHash,
     androidHash: androidSkinsHash,
+    mergedHash: mergedSkinsHash,
+    retainedDesignEntries: retainedSkins,
+    mergedDoc: mergedSkins,
     androidDoc: androidSkins,
   };
 
@@ -325,11 +686,17 @@ export async function diffAndroidContracts(
     const designSkinsV2 = stripProvenance(readJson(designSkinsV2Path));
     const designSkinsV2Hash = computeSkinContractsHash(designSkinsV2);
     const androidSkinsV2Hash = computeSkinContractsHash(androidSkinsV2);
+    const { merged: mergedSkinsV2, retainedDesignEntries: retainedSkinsV2 } =
+      mergeSkinContracts(designSkinsV2, androidSkinsV2);
+    const mergedSkinsV2Hash = computeSkinContractsHash(mergedSkinsV2);
     contracts.skinContractsV2 = {
       name: "skin-contracts.v2.json",
-      changed: designSkinsV2Hash !== androidSkinsV2Hash,
+      changed: designSkinsV2Hash !== mergedSkinsV2Hash,
       designHash: designSkinsV2Hash,
       androidHash: androidSkinsV2Hash,
+      mergedHash: mergedSkinsV2Hash,
+      retainedDesignEntries: retainedSkinsV2,
+      mergedDoc: mergedSkinsV2,
       androidDoc: androidSkinsV2,
     };
   } else {
@@ -338,6 +705,9 @@ export async function diffAndroidContracts(
       changed: false,
       designHash: null,
       androidHash: null,
+      mergedHash: null,
+      retainedDesignEntries: null,
+      mergedDoc: null,
       androidDoc: null,
     };
   }
@@ -498,20 +868,20 @@ export async function applyAndroidContractSync(
       designRoot,
       DESIGN_CONTRACT_REL_PATHS.skinContracts
     );
-    writeJson(skinsPath, diff.contracts.skinContracts.androidDoc);
+    writeJson(skinsPath, diff.contracts.skinContracts.mergedDoc);
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.skinContracts);
   }
 
   // 4. skin-contracts.v2.json
   if (
     diff.contracts.skinContractsV2?.changed &&
-    diff.contracts.skinContractsV2.androidDoc
+    diff.contracts.skinContractsV2.mergedDoc
   ) {
     const skinsV2Path = path.join(
       designRoot,
       DESIGN_CONTRACT_REL_PATHS.skinContractsV2
     );
-    writeJson(skinsV2Path, diff.contracts.skinContractsV2.androidDoc);
+    writeJson(skinsV2Path, diff.contracts.skinContractsV2.mergedDoc);
     updatedFiles.push(DESIGN_CONTRACT_REL_PATHS.skinContractsV2);
   }
 
@@ -658,6 +1028,18 @@ export function formatSyncPrBody({
     "| --- | --- | --- |"
   );
   const c = diff.contracts;
+  const formatSkinDetails = (skinContract) => {
+    const hash = skinContract?.mergedHash || skinContract?.androidHash;
+    if (!hash) return "n/a";
+    const retained = skinContract?.retainedDesignEntries?.total || 0;
+    const retainedSuffix =
+      retained > 0
+        ? `, ${retained} design-only entr${
+            retained === 1 ? "y" : "ies"
+          } retained`
+        : "";
+    return `hash \`${hash.slice(0, 19)}...\`${retainedSuffix}`;
+  };
   lines.push(
     `| \`canonical-tokens.json\` | ${
       c.canonicalTokens.changed ? "Updated" : "In sync"
@@ -671,14 +1053,10 @@ export function formatSyncPrBody({
     } -> ${c.iconRegistry.designCount + c.iconRegistry.addedIcons.length}) |`,
     `| \`skin-contracts.v1.json\` | ${
       c.skinContracts.changed ? "Updated" : "In sync"
-    } | hash \`${c.skinContracts.androidHash.slice(0, 19)}...\` |`,
+    } | ${formatSkinDetails(c.skinContracts)} |`,
     `| \`skin-contracts.v2.json\` | ${
       c.skinContractsV2?.changed ? "Updated" : "In sync"
-    } | ${
-      c.skinContractsV2?.androidHash
-        ? `hash \`${c.skinContractsV2.androidHash.slice(0, 19)}...\``
-        : "n/a"
-    } |`,
+    } | ${formatSkinDetails(c.skinContractsV2)} |`,
     `| \`screen-catalog.json\` | ${
       c.screenCatalog.changed ? "Updated" : "In sync"
     } | +${c.screenCatalog.addedScreens.length} unmodeled screen(s) |`,
