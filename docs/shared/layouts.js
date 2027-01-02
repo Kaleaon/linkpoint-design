@@ -561,7 +561,7 @@ export const LAYOUTS = {
       gap: "8px",
       measure: null,
       shadowPolicy: "bevel",
-      sliderTrackStyle: "TACTILE_GROOVE",
+      sliderTrackStyle: "SHARP",
       loginHeaderStyle: "WINAMP_DECK",
       previewCardChrome: "BEVEL_3D",
     },

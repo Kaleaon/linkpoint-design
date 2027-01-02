@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS,
   validateBrandSkinContracts,
   validateDeclutterContracts,
   validateFormFactorTokens,
@@ -1478,6 +1479,46 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
             e.includes('sliderTrackStyle "SHARP"')
         ),
         `Expected COMPACT_DOCK cross-version sliderTrackStyle mismatch error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when WINAMP_CLASSIC sliderTrackStyle in v1 disagrees with v2 controlProfile.sliderTrackStyle", () => {
+    assert.equal(
+      LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS.has("WINAMP_CLASSIC"),
+      false,
+      "WINAMP_CLASSIC must not be exempted from v1/v2 sliderTrackStyle parity"
+    );
+    assert.deepEqual([...LEGACY_V1_V2_SLIDER_TRACK_STYLE_EXCEPTIONS].sort(), [
+      "MAC_AQUA",
+      "ORBITAL_HUD",
+      "PSP_XMB",
+      "WIN95_CLASSIC",
+    ]);
+
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const v1Path = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const v1 = JSON.parse(fs.readFileSync(v1Path, "utf8"));
+      const winamp = v1.navChrome.find((n) => n.name === "WINAMP_CLASSIC");
+      assert.equal(winamp.sliderTrackStyle, "SHARP");
+      winamp.sliderTrackStyle = "TACTILE_GROOVE";
+      fs.writeFileSync(v1Path, JSON.stringify(v1, null, 2));
+
+      const result = validateSkinContractsV2(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes('NavChrome "WINAMP_CLASSIC"') &&
+            e.includes('controlProfile.sliderTrackStyle "SHARP"') &&
+            e.includes('sliderTrackStyle "TACTILE_GROOVE"')
+        ),
+        `Expected WINAMP_CLASSIC cross-version sliderTrackStyle mismatch error, got: ${result.errors.join(
           "; "
         )}`
       );
