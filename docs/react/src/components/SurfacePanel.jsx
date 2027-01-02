@@ -60,8 +60,8 @@ export const SurfacePanel = React.forwardRef(function SurfacePanel(
   );
   const effectiveDisabled = Boolean(
     disabled ||
-    props["aria-disabled"] === true ||
-    props["aria-disabled"] === "true"
+      props["aria-disabled"] === true ||
+      props["aria-disabled"] === "true"
   );
   const lookStyle = panelLook(V, LK, effectivePad, accent, {
     layoutId,
