@@ -3113,7 +3113,7 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
     );
   }
 
-  // Verify Mac Aqua, Liquid Glass, Pip-Boy high-contrast floors
+  // Verify Mac Aqua, Liquid Glass, Pip-Boy, and Winamp Classic high-contrast floors
   const macAqua = data.themeContrastPolicies?.macAqua;
   if (
     macAqua &&
@@ -3121,6 +3121,16 @@ export function validateSkinContractsV2(repoRoot = DEFAULT_REPO_ROOT) {
   ) {
     errors.push(
       `docs/skin-contracts.v2.json: themeContrastPolicies.macAqua must preserve 7.0:1 text and 4.5:1 chrome high-contrast floors`
+    );
+  }
+  const winampClassic = data.themeContrastPolicies?.winampClassic;
+  if (
+    !winampClassic ||
+    winampClassic.highContrastTextFloor < 7 ||
+    winampClassic.highContrastChromeFloor < 4.5
+  ) {
+    errors.push(
+      `docs/skin-contracts.v2.json: themeContrastPolicies.winampClassic must preserve 7.0:1 text and 4.5:1 chrome high-contrast floors`
     );
   }
 

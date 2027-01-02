@@ -657,6 +657,32 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     }
   });
 
+  it("fails when themeContrastPolicies.winampClassic regresses below 7.0:1 text or 4.5:1 chrome floors", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const v2Path = path.join(tmpRoot, "docs", "skin-contracts.v2.json");
+      const v2 = JSON.parse(fs.readFileSync(v2Path, "utf8"));
+      v2.themeContrastPolicies.winampClassic.highContrastTextFloor = 4.5;
+      v2.themeContrastPolicies.winampClassic.highContrastChromeFloor = 3;
+      fs.writeFileSync(v2Path, JSON.stringify(v2, null, 2));
+
+      const result = validateSkinContractsV2(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("themeContrastPolicies.winampClassic") &&
+            e.includes("7.0:1 text and 4.5:1 chrome")
+        ),
+        `Expected winampClassic contrast floor error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it("fails when docs/shared/motionContracts.js drifts from docs/motion-contracts.v1.json", () => {
     const tmpRoot = makeTempContractsRepo();
     try {
