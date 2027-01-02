@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Reviewed non-catalog allowlist for Linkpoint-Android app/src/main/kotlin/**/*(Sheet|Overlay|Dialog).kt files that are either non-sheet viewport/HUD primitives (aligned with OverlayMatrixCompletenessTest.kt) or legacy overlays pending follow-up AdaptiveSheetArchetype migration.",
+  "description": "Reviewed non-catalog allowlist for Linkpoint-Android app/src/main/kotlin/ and feature-*/src/main/kotlin/ *(Sheet|Overlay|Dialog).kt files that are either non-sheet viewport/HUD primitives (aligned with OverlayMatrixCompletenessTest.kt) or legacy overlays pending follow-up AdaptiveSheetArchetype migration.",
   "viewportAndHudPrimitives": [
     {
       "androidSource": "GamepadActionWheelOverlay.kt",
@@ -81,10 +81,6 @@
       "reason": "Legacy abuse report dialog pending follow-up migration to AdaptiveSheetArchetype."
     },
     {
-      "androidSource": "ResidentPassSheet.kt",
-      "reason": "Legacy resident pass QR sheet pending follow-up migration to AdaptiveSheetArchetype."
-    },
-    {
       "androidSource": "SoundParcelVideoDialog.kt",
       "reason": "Legacy parcel video playback dialog pending follow-up migration to AdaptiveSheetArchetype."
     },
@@ -115,10 +111,6 @@
     {
       "androidSource": "WorldObjectDetailsDialog.kt",
       "reason": "Legacy world object details dialog pending follow-up migration to AdaptiveSheetArchetype."
-    },
-    {
-      "androidSource": "WorldTargetPickerSheet.kt",
-      "reason": "Legacy world target picker sheet pending follow-up migration to AdaptiveSheetArchetype."
     }
   ],
   "legacyArchetypeExemptions": [

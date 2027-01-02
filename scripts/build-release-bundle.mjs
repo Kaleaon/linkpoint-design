@@ -7,11 +7,12 @@
  *   - icon-registry.v1.json       (schema v1, stamped with provenance)
  *   - skin-contracts.v1.json      (schema v1, stamped with provenance)
  *   - skin-contracts.v2.json      (schema v2, stamped with provenance)
- *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
- *   - screen-catalog.json         (schema v1, stamped with provenance)
- *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
- *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
- *   - SHA256SUMS.txt              (standard sha256sum file covering all 8 JSON release files)
+ *   - navigation-taxonomy.v1.json  (schema v1, stamped with provenance)
+ *   - screen-catalog.json          (schema v1, stamped with provenance)
+ *   - android-overlay-allowlist.json (schema v1, stamped with provenance)
+ *   - declutter-contracts.v1.json  (schema v1, stamped with provenance)
+ *   - manifest.json                (release tag, sourceCommit, schema versions, SHA-256 checksums)
+ *   - SHA256SUMS.txt               (standard sha256sum file covering all 9 JSON release files)
  *
  * Usage:
  *   node scripts/build-release-bundle.mjs --tag v1.0.0 [--out dist/release] [--source-commit <sha>] [--timestamp <iso>] [--verify]
@@ -56,6 +57,7 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "skin-contracts.v2.json",
   "navigation-taxonomy.v1.json",
   "screen-catalog.json",
+  "android-overlay-allowlist.json",
   "declutter-contracts.v1.json",
 ]);
 
@@ -123,7 +125,7 @@ function writeDeterministicBundle(outDir, filename, serializedText, parsedDoc) {
 }
 
 /**
- * Build all 7 deterministic release bundles and manifest.json in `outDir`.
+ * Build all 8 deterministic release bundles and manifest.json in `outDir`.
  */
 export async function buildReleaseBundle({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -203,7 +205,7 @@ export async function buildReleaseBundle({
   });
 
   // 4. Prepare stamped icon-registry.v1.json, navigation-taxonomy.v1.json,
-  //    screen-catalog.json, and declutter-contracts.v1.json.
+  //    screen-catalog.json, android-overlay-allowlist.json, and declutter-contracts.v1.json.
   const iconRegistryRaw = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "docs", "icon-registry.v1.json"),
@@ -224,6 +226,17 @@ export async function buildReleaseBundle({
     fs.readFileSync(path.join(repoRoot, "docs", "screen-catalog.json"), "utf8")
   );
   const screenCatalog = stampContractDocument(screenCatalogRaw, resolvedCommit);
+
+  const androidOverlayAllowlistRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "android-overlay-allowlist.json"),
+      "utf8"
+    )
+  );
+  const androidOverlayAllowlist = stampContractDocument(
+    androidOverlayAllowlistRaw,
+    resolvedCommit
+  );
 
   const declutterContractsRaw = JSON.parse(
     fs.readFileSync(
@@ -274,6 +287,12 @@ export async function buildReleaseBundle({
       "screen-catalog.json",
       `${JSON.stringify(screenCatalog, null, 2)}\n`,
       screenCatalog
+    ),
+    "android-overlay-allowlist.json": writeDeterministicBundle(
+      outDir,
+      "android-overlay-allowlist.json",
+      `${JSON.stringify(androidOverlayAllowlist, null, 2)}\n`,
+      androidOverlayAllowlist
     ),
     "declutter-contracts.v1.json": writeDeterministicBundle(
       outDir,
