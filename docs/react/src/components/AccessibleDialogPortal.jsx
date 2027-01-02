@@ -114,7 +114,8 @@ export default function AccessibleDialogPortal({
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape" || e.key === "Esc") {
-        if (!focusStack.isTopPortal(portalId)) return;
+        if (!focusStack.isTopPortal(portalId) || focusStack.hasActivePopup?.())
+          return;
         e.preventDefault();
         e.stopPropagation();
         if (typeof onClose === "function") {
