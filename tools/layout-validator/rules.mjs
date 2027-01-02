@@ -2181,7 +2181,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
         layoutDef.cardLook === "bevel" &&
         layoutDef.headLook === "stack" &&
         layoutDef.segLook === "fill" &&
-        layoutDef.sliderTrackStyle === "TACTILE_GROOVE" &&
+        layoutDef.sliderTrackStyle === "SHARP" &&
         layoutDef.loginHeaderStyle === "WINAMP_DECK" &&
         layoutDef.previewCardChrome === "BEVEL_3D" &&
         mono &&
@@ -2196,7 +2196,7 @@ export function validateArchetypeInvariants({ layoutDef, reactLayout }) {
             : `Winamp Classic structural invariant failed (nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, seg=${layoutDef.segLook}, slider=${layoutDef.sliderTrackStyle}, login=${layoutDef.loginHeaderStyle}, preview=${layoutDef.previewCardChrome}, rs=${s.rs}, navr=${s.navr}, rl=${s.rl}, mono=${mono})`,
           source: src,
           expected:
-            "TABS, SHARP (rs=0px, navr=0px, rl<=2px), COMPACT, cardLook=bevel, headLook=stack, segLook=fill, TACTILE_GROOVE, WINAMP_DECK, BEVEL_3D, monospace",
+            "TABS, SHARP (rs=0px, navr=0px, rl<=2px), COMPACT, cardLook=bevel, headLook=stack, segLook=fill, SHARP, WINAMP_DECK, BEVEL_3D, monospace",
           actual: `nav=${layoutDef.navModel}, corner=${layoutDef.cornerProfile}, density=${layoutDef.densityProfile}, card=${layoutDef.cardLook}, head=${layoutDef.headLook}, seg=${layoutDef.segLook}, slider=${layoutDef.sliderTrackStyle}, login=${layoutDef.loginHeaderStyle}, preview=${layoutDef.previewCardChrome}, rs=${s.rs}, navr=${s.navr}, rl=${s.rl}, mono=${mono}`,
         })
       );

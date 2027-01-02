@@ -1031,7 +1031,7 @@ describe("layout-family structural invariants", () => {
           cardLook: "bevel",
           headLook: "stack",
           segLook: "fill",
-          sliderTrackStyle: "TACTILE_GROOVE",
+          sliderTrackStyle: "SHARP",
           loginHeaderStyle: "WINAMP_DECK",
           previewCardChrome: "BEVEL_3D",
           font: '"JetBrains Mono", "IBM Plex Mono", monospace',
