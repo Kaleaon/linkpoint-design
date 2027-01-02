@@ -220,6 +220,7 @@ jobs:
             skin-contracts.v2.json
             navigation-taxonomy.v1.json
             screen-catalog.json
+            android-overlay-allowlist.json
             declutter-contracts.v1.json
             form-factor-tokens.v1.json
             guardrail-contracts.v1.json
@@ -263,6 +264,7 @@ jobs:
             dist/release/skin-contracts.v2.json
             dist/release/navigation-taxonomy.v1.json
             dist/release/screen-catalog.json
+            dist/release/android-overlay-allowlist.json
             dist/release/declutter-contracts.v1.json
             dist/release/form-factor-tokens.v1.json
             dist/release/guardrail-contracts.v1.json
@@ -288,6 +290,7 @@ jobs:
             dist/release/skin-contracts.v2.json
             dist/release/navigation-taxonomy.v1.json
             dist/release/screen-catalog.json
+            dist/release/android-overlay-allowlist.json
             dist/release/declutter-contracts.v1.json
             dist/release/form-factor-tokens.v1.json
             dist/release/guardrail-contracts.v1.json
@@ -361,5 +364,5 @@ jobs:
             echo "- **Reason:** \`${REASON}\`"
             echo "- **Source commit:** \`${SOURCE_COMMIT}\`"
             echo "- **Checksums:** \`SHA256SUMS.txt\` verified and uploaded"
-            echo "- **Provenance:** SLSA build provenance attested for all 13 JSON bundles and \`SHA256SUMS.txt\`"
+            echo "- **Provenance:** SLSA build provenance attested for all 14 JSON bundles and \`SHA256SUMS.txt\`"
           } >> "$GITHUB_STEP_SUMMARY"

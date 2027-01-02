@@ -79,7 +79,7 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
 
     const verify = verifyReleaseBundle(dirA);
     assert.equal(verify.valid, true, verify.errors.join("; "));
-    assert.equal(Object.keys(resA.manifest.bundles).length, 12);
+    assert.equal(Object.keys(resA.manifest.bundles).length, 13);
     assert.equal(
       resA.manifest.bundles["canonical-tokens.json"].schemaVersion,
       7
@@ -101,6 +101,10 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
       1
     );
     assert.equal(resA.manifest.bundles["screen-catalog.json"].schemaVersion, 1);
+    assert.equal(
+      resA.manifest.bundles["android-overlay-allowlist.json"].schemaVersion,
+      1
+    );
     assert.equal(
       resA.manifest.bundles["declutter-contracts.v1.json"].schemaVersion,
       1
@@ -140,6 +144,13 @@ test("buildReleaseBundle produces deterministic bundles and valid manifest.json"
         `${filename} must stamp contentHash`
       );
     }
+    const stampedAllowlist = JSON.parse(
+      fs.readFileSync(path.join(dirA, "android-overlay-allowlist.json"), "utf8")
+    );
+    assert.equal(
+      stampedAllowlist.sourceContentHash,
+      stampedAllowlist.contentHash
+    );
     assert.ok(
       resB.manifest.bundles["canonical-tokens.json"].sha256.length === 64
     );
@@ -281,6 +292,7 @@ test("release-design-bundles.yml splits read-only build from isolated publish wi
     publishJob,
     /uses:\s*actions\/attest-build-provenance@[0-9a-f]{40}\s+#\s+\S+/
   );
+  assert.match(publishJob, /dist\/release\/android-overlay-allowlist\.json/);
   assert.match(publishJob, /dist\/release\/SHA256SUMS\.txt/);
   for (const filename of REQUIRED_BUNDLE_FILES) {
     assert.ok(

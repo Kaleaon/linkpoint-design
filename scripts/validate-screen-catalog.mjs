@@ -252,13 +252,12 @@ export function parseAndroidSourceFiles(androidSource) {
 }
 
 /**
- * Collects all `*(Sheet|Overlay|Dialog).kt` filenames under `<repoDir>/app/src/main/kotlin/`.
+ * Collects all `*(Sheet|Overlay|Dialog).kt` filenames under `<repoDir>/app/src/main/kotlin/`
+ * and feature module UI source roots (`<repoDir>/feature-<name>/src/main/kotlin/`).
  */
 export function discoverAndroidAppOverlayFiles(repoDir) {
   const discovered = new Set();
-  if (!repoDir) return discovered;
-  const appKotlinDir = path.join(repoDir, "app/src/main/kotlin");
-  if (!fs.existsSync(appKotlinDir)) return discovered;
+  if (!repoDir || !fs.existsSync(repoDir)) return discovered;
 
   const walk = (dir) => {
     let entries;
@@ -270,6 +269,13 @@ export function discoverAndroidAppOverlayFiles(repoDir) {
     for (const entry of entries) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
+        if (
+          entry.name === "build" ||
+          entry.name === ".git" ||
+          entry.name === ".gradle"
+        ) {
+          continue;
+        }
         walk(fullPath);
       } else if (
         entry.isFile() &&
@@ -279,14 +285,32 @@ export function discoverAndroidAppOverlayFiles(repoDir) {
       }
     }
   };
-  walk(appKotlinDir);
+
+  const scanRoots = [path.join(repoDir, "app/src/main/kotlin")];
+  let topEntries = [];
+  try {
+    topEntries = fs.readdirSync(repoDir, { withFileTypes: true });
+  } catch {
+    topEntries = [];
+  }
+  for (const entry of topEntries) {
+    if (!entry.isDirectory() || !entry.name.startsWith("feature-")) continue;
+    scanRoots.push(path.join(repoDir, entry.name, "src/main/kotlin"));
+  }
+
+  for (const root of scanRoots) {
+    if (fs.existsSync(root)) {
+      walk(root);
+    }
+  }
   return discovered;
 }
 
 /**
  * Validates `androidOverlays[]` source file existence, AdaptiveSheetArchetype usage,
- * and reverse discovery of `app/src/main/kotlin/** /*(Sheet|Overlay|Dialog).kt` files
- * against a local Linkpoint-Android checkout.
+ * and reverse discovery of `app/src/main/kotlin/** /*(Sheet|Overlay|Dialog).kt` and
+ * `feature-* /src/main/kotlin/** /*(Sheet|Overlay|Dialog).kt` files against a local
+ * Linkpoint-Android checkout.
  */
 export function validateAndroidOverlays(
   repoDir,
@@ -323,11 +347,17 @@ export function validateAndroidOverlays(
     for (const paths of index.values()) {
       for (const p of paths) {
         const src = readKt(p);
-        if (
-          src.includes(archetypeConst) &&
-          exportedFns.some((fn) => src.includes(`${fn}(`))
-        ) {
+        if (!src.includes(archetypeConst)) continue;
+        if (exportedFns.some((fn) => src.includes(`${fn}(`))) {
           return true;
+        }
+        for (const m of src.matchAll(
+          /^\s*(?:public\s+|internal\s+)?fun\s+([A-Z][A-Za-z0-9_]*)\s*\(/gm
+        )) {
+          const hostFn = m[1];
+          if (sources.some((overlaySrc) => overlaySrc.includes(`${hostFn}(`))) {
+            return true;
+          }
         }
       }
     }
@@ -381,7 +411,8 @@ export function validateAndroidOverlays(
   }
 
   // Reverse discovery: every *(Sheet|Overlay|Dialog).kt under app/src/main/kotlin/
-  // must be registered in catalog.androidOverlays or the versioned allowlist.
+  // or feature-*/src/main/kotlin/ must be registered in catalog.androidOverlays
+  // or the versioned allowlist.
   const discoveredAppOverlays = discoverAndroidAppOverlayFiles(repoDir);
   const allowlistedSources = new Set([
     ...(overlayAllowlist?.viewportAndHudPrimitives || []).map(
@@ -398,7 +429,7 @@ export function validateAndroidOverlays(
       !allowlistedSources.has(filename)
     ) {
       errors.push(
-        `Cross-repo (android): uncataloged Android overlay "${filename}" under app/src/main/kotlin/ must be registered in docs/screen-catalog.json androidOverlays or documented in docs/android-overlay-allowlist.json`
+        `Cross-repo (android): uncataloged Android overlay "${filename}" under app/src/main/kotlin/ or feature-*/src/main/kotlin/ must be registered in docs/screen-catalog.json androidOverlays or documented in docs/android-overlay-allowlist.json`
       );
     }
   }
@@ -411,7 +442,7 @@ export function validateAndroidOverlays(
         );
       } else if (!discoveredAppOverlays.has(filename)) {
         errors.push(
-          `Cross-repo (android): stale docs/android-overlay-allowlist.json entry "${filename}" not found under app/src/main/kotlin/`
+          `Cross-repo (android): stale docs/android-overlay-allowlist.json entry "${filename}" not found under app/src/main/kotlin/ or feature-*/src/main/kotlin/`
         );
       }
     }
@@ -733,6 +764,31 @@ export async function validateScreenCatalog({
       errors.push(
         `docs/screen-catalog.json: overlay "${overlay.id}" references unknown archetype "${overlay.archetype}"`
       );
+    }
+  }
+  const allowlistFilePath = path.join(
+    rootDir,
+    "docs/android-overlay-allowlist.json"
+  );
+  if (fs.existsSync(allowlistFilePath)) {
+    const standaloneAllowlist = JSON.parse(
+      fs.readFileSync(allowlistFilePath, "utf8")
+    );
+    const catalogAndroidSources = new Set(
+      (catalog.androidOverlays || []).map((o) => o.androidSource)
+    );
+    const nonCatalogAllowlistSources = [
+      ...(standaloneAllowlist?.viewportAndHudPrimitives || []),
+      ...(standaloneAllowlist?.legacyNonArchetypeOverlays || []),
+    ].map((e) => e.androidSource);
+    for (const filename of sortedCopy(
+      Array.from(new Set(nonCatalogAllowlistSources))
+    )) {
+      if (catalogAndroidSources.has(filename)) {
+        errors.push(
+          `docs/android-overlay-allowlist.json: overlay "${filename}" appears in both docs/screen-catalog.json androidOverlays and docs/android-overlay-allowlist.json`
+        );
+      }
     }
   }
   const seenAppleOverlayIds = new Set();

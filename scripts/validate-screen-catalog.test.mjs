@@ -549,4 +549,129 @@ class ScreenSubViewRegistry {
       fs.rmSync(tmpAndroid, { recursive: true, force: true });
     }
   });
+
+  it("discovers uncataloged overlays under feature-*/src/main/kotlin/ and accepts delegated archetype hosts", () => {
+    const tmpAndroid = fs.mkdtempSync(
+      path.join(os.tmpdir(), "linkpoint-android-feature-reverse-")
+    );
+    try {
+      const appQrDir = path.join(
+        tmpAndroid,
+        "app/src/main/kotlin/app/linkpoint/viewer/ui/qr"
+      );
+      const featureUiDir = path.join(
+        tmpAndroid,
+        "feature-world-tools/src/main/kotlin/app/linkpoint/viewer/ui"
+      );
+      fs.mkdirSync(appQrDir, { recursive: true });
+      fs.mkdirSync(featureUiDir, { recursive: true });
+
+      fs.writeFileSync(
+        path.join(appQrDir, "QrPairingSheet.kt"),
+        "package app.linkpoint.viewer.ui.qr\nfun QrPairingSheet() { ThemedBottomSheet(archetype = AdaptiveSheetArchetype.CONTENT_READER) }\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(appQrDir, "ResidentPassSheet.kt"),
+        "package app.linkpoint.viewer.ui.qr\nfun ResidentPassSheet() { QrPairingSheet() }\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(featureUiDir, "AllowedFeatureOverlay.kt"),
+        "package app.linkpoint.viewer.ui\nfun AllowedFeatureOverlay() {}\n",
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(featureUiDir, "UncatalogedFeatureSheet.kt"),
+        "package app.linkpoint.viewer.ui\nfun UncatalogedFeatureSheet() {}\n",
+        "utf8"
+      );
+
+      const stubCatalog = {
+        androidOverlays: [
+          {
+            id: "qr-pairing-sheet",
+            androidSource: "QrPairingSheet.kt",
+            archetype: "content-reader-sheet",
+          },
+          {
+            id: "resident-pass-sheet",
+            androidSource: "ResidentPassSheet.kt",
+            archetype: "content-reader-sheet",
+          },
+        ],
+      };
+      const allowlist = {
+        viewportAndHudPrimitives: [
+          {
+            androidSource: "AllowedFeatureOverlay.kt",
+            reason: "Feature HUD overlay",
+          },
+        ],
+        legacyNonArchetypeOverlays: [],
+      };
+
+      const errors = validateAndroidOverlays(
+        tmpAndroid,
+        stubCatalog,
+        null,
+        allowlist
+      );
+      assert.ok(
+        errors.some((e) =>
+          e.includes('uncataloged Android overlay "UncatalogedFeatureSheet.kt"')
+        ),
+        `Expected uncataloged feature-module overlay error, got: ${errors.join(
+          "\n"
+        )}`
+      );
+      assert.equal(
+        errors.some((e) => e.includes("AllowedFeatureOverlay.kt")),
+        false,
+        "Allowlisted feature-module overlay should not fail"
+      );
+      assert.equal(
+        errors.some((e) => e.includes("ResidentPassSheet.kt")),
+        false,
+        "Delegated content-reader overlay should pass archetype check"
+      );
+    } finally {
+      fs.rmSync(tmpAndroid, { recursive: true, force: true });
+    }
+  });
+
+  it("fails standalone validation when an overlay appears in both screen-catalog.json and android-overlay-allowlist.json", async () => {
+    const tmpRoot = createTempRepoCopy();
+    try {
+      const allowlistPath = path.join(
+        tmpRoot,
+        "docs/android-overlay-allowlist.json"
+      );
+      const allowlist = JSON.parse(fs.readFileSync(allowlistPath, "utf8"));
+      allowlist.legacyNonArchetypeOverlays.push({
+        androidSource: "ResidentPassSheet.kt",
+        reason: "Duplicate test entry",
+      });
+      fs.writeFileSync(
+        allowlistPath,
+        JSON.stringify(allowlist, null, 2),
+        "utf8"
+      );
+
+      const result = await validateScreenCatalog({ rootDir: tmpRoot });
+      assert.equal(result.ok, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("ResidentPassSheet.kt") &&
+            e.includes("appears in both docs/screen-catalog.json")
+        ),
+        `Expected duplicate catalog/allowlist error, got: ${result.errors.join(
+          "\n"
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });

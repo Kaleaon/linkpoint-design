@@ -2251,6 +2251,48 @@
         "tablet": "480px trailing detail sheet",
         "desktop": "560px centered reader modal"
       }
+    },
+    {
+      "id": "resident-pass-sheet",
+      "label": "Resident Pass Sheet",
+      "androidSource": "ResidentPassSheet.kt",
+      "archetype": "content-reader-sheet",
+      "parentScreen": "Profile",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "reader-header",
+        "metadata-bar",
+        "scrollable-content",
+        "utility-actions"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Expandable 88vh bottom sheet",
+        "tablet": "480px trailing detail sheet",
+        "desktop": "560px centered reader modal"
+      }
+    },
+    {
+      "id": "world-target-picker-sheet",
+      "label": "World Target Picker Sheet",
+      "androidSource": "WorldTargetPickerSheet.kt",
+      "archetype": "world-hud-drawer",
+      "parentScreen": "3D View",
+      "tier": "secondary",
+      "platforms": ["android"],
+      "slots": [
+        "header-title",
+        "live-viewport-peek",
+        "control-strip",
+        "preset-footer"
+      ],
+      "dismissal": "Backdrop tap, Escape key, close button, or phone swipe-down",
+      "breakpointBehavior": {
+        "phone": "Half-height bottom sheet over 3D viewport",
+        "tablet": "340px trailing HUD drawer preserving 3D canvas",
+        "desktop": "Floating non-modal HUD panel"
+      }
     }
   ],
   "appleUnmodeledScreens": [
