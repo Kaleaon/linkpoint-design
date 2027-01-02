@@ -1800,9 +1800,11 @@ export function floaterWindowChromeStyle(V, LK, options = {}) {
         ? "0 18px 48px rgba(0,0,0,.65)"
         : "0 6px 18px rgba(0,0,0,.34)";
 
+  const lcarsBorderWidth = highContrast ? HIGH_CONTRAST_STROKE_FLOOR_PX : 0;
+
   return {
     border:
-      (isLcarsSweep ? "2px solid " : "1px solid ") +
+      (isLcarsSweep ? `${lcarsBorderWidth}px solid ` : "1px solid ") +
       (isActive ? V.pri : V.outv),
     borderRadius: isLcarsSweep
       ? isShaded

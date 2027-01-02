@@ -1683,6 +1683,63 @@ export function validateLayoutDesktopAdaptation(
   return errors;
 }
 
+const PALETTE_HEADER_STYLE_LAYOUT_PARITY = Object.freeze({
+  LCARS_ELBOW: {
+    layoutId: "lcars",
+    fallbackBorderWidthDp: 0,
+    fallbackShadowsEnabled: false,
+  },
+});
+
+export function validatePaletteDesktopAdaptation(
+  canonicalId,
+  paletteDesktopAdaptation,
+  layoutsById = new Map()
+) {
+  const errors = [];
+  const prefix = `palettes.${canonicalId}.desktopAdaptation`;
+  const wc = paletteDesktopAdaptation.windowChrome;
+  const mb = paletteDesktopAdaptation.menuBar;
+  const hud = paletteDesktopAdaptation.cameraHud;
+
+  const parityRule = PALETTE_HEADER_STYLE_LAYOUT_PARITY[wc.headerStyle];
+  if (!parityRule) {
+    return errors;
+  }
+
+  const canonicalLayout =
+    layoutsById instanceof Map
+      ? layoutsById.get(parityRule.layoutId)
+      : layoutsById?.[parityRule.layoutId];
+  const expectedBorderWidthDp =
+    canonicalLayout?.desktopAdaptation?.windowChrome?.borderWidthDp ??
+    parityRule.fallbackBorderWidthDp;
+  const expectedShadowsEnabled =
+    canonicalLayout?.desktopAdaptation?.windowChrome?.shadow?.enabled ??
+    parityRule.fallbackShadowsEnabled;
+
+  if (wc.borderWidthDp !== expectedBorderWidthDp) {
+    errors.push(
+      `${prefix}.windowChrome.borderWidthDp: expected ${expectedBorderWidthDp} to match canonical "${parityRule.layoutId}" layout borderWidthDp for headerStyle "${wc.headerStyle}", got ${wc.borderWidthDp}`
+    );
+  }
+
+  const shadowChecks = [
+    ["windowChrome.shadow", wc.shadow],
+    ["menuBar.dropdownShadow", mb.dropdownShadow],
+    ["cameraHud.shadow", hud.shadow],
+  ];
+  for (const [shadowPath, shadowSpec] of shadowChecks) {
+    if (shadowSpec.enabled !== expectedShadowsEnabled) {
+      errors.push(
+        `${prefix}.${shadowPath}.enabled: expected ${expectedShadowsEnabled} to match canonical "${parityRule.layoutId}" layout shadow policy for headerStyle "${wc.headerStyle}", got ${shadowSpec.enabled}`
+      );
+    }
+  }
+
+  return errors;
+}
+
 function buildPaletteJsonMap(docsDir, paletteAliases) {
   const keyToJsonId = new Map();
   for (const [alias, canonicalKey] of Object.entries(paletteAliases)) {
@@ -1989,6 +2046,9 @@ export async function readCanonicalTokenSources({
   });
 
   // Export 64 canonical palettes in deterministic PALETTES order
+  const layoutsById = new Map(
+    layouts.map((layout) => [layout.canonicalId, layout])
+  );
   const keyToJsonId = buildPaletteJsonMap(docsDir, registry.PALETTE_ALIASES);
   const palettes = Object.entries(PALETTES).map(([canonicalId, pal]) => {
     const family = familyByPaletteKey.get(canonicalId);
@@ -2038,6 +2098,18 @@ export async function readCanonicalTokenSources({
       canonicalJson.adaptation?.desktopAdaptation,
       `palettes.${canonicalId}.desktopAdaptation`
     );
+    const paletteDesktopAdaptationErrors = validatePaletteDesktopAdaptation(
+      canonicalId,
+      paletteDesktopAdaptation,
+      layoutsById
+    );
+    if (paletteDesktopAdaptationErrors.length > 0) {
+      throw new Error(
+        `Palette "${canonicalId}" desktopAdaptation contradicts canonical layout tokens:\n  - ${paletteDesktopAdaptationErrors.join(
+          "\n  - "
+        )}`
+      );
+    }
     const paletteWearableAdaptation = convertWearableAdaptation(
       canonicalJson.adaptation?.wearableAdaptation,
       `palettes.${canonicalId}.wearableAdaptation`
