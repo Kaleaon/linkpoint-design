@@ -17,6 +17,7 @@ import { createTypographyStyle } from "../theme/computeTheme.js";
 import ScreenContainer from "../components/ScreenContainer.jsx";
 import SurfacePanel from "../components/SurfacePanel.jsx";
 import ActionButton from "../components/ActionButton.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 
 const bandTone = (V, dm) =>
   dm <= 10 ? V.pri : dm <= 20 ? V.ok : dm <= 100 ? V.info : V.ink2;
@@ -397,7 +398,8 @@ export default function Radar() {
             r.ageDays <= YOUNG_AVATAR_THRESHOLD_DAYS;
           const tone = bandTone(V, dm),
             open = state.rOpen === name,
-            menu = state.rMenu === name;
+            menu = state.rMenu === name,
+            isOverflowOpen = Boolean(menu || overflowTarget?.name === name);
           const acts = objMode
             ? ["INSPECT", "TOUCH", "TRACK", "FOCUS"]
             : ["PROFILE", "IM", "TRACK", "TELEPORT TO", "OFFER TELEPORT"];
@@ -711,132 +713,139 @@ export default function Radar() {
                   ))}
                   <ActionButton
                     data-testid="radar-action-more"
-                    onClick={() =>
-                      openOverflow({
-                        name,
-                        objMode,
-                        secondaryActs,
-                        mods,
-                        handleAction,
-                        handleModeration,
-                      })
-                    }
+                    aria-expanded={isOverflowOpen}
+                    onClick={() => {
+                      if (isOverflowOpen) {
+                        closeOverflow();
+                      } else {
+                        openOverflow({
+                          name,
+                          objMode,
+                          secondaryActs,
+                          mods,
+                          handleAction,
+                          handleModeration,
+                        });
+                      }
+                    }}
                     label={`More actions for ${name}`}
                   >
                     MORE
                   </ActionButton>
                 </div>
               ) : null}
-              {menu || overflowTarget?.name === name ? (
+              <AccessibleDialogPortal
+                isOpen={isOverflowOpen}
+                isModal={false}
+                inline={true}
+                closeOnEscape={true}
+                onClose={closeOverflow}
+                role="dialog"
+                ariaLabel={`More actions for ${name}`}
+                contentTestId="radar-overflow-sheet"
+                contentStyle={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                  margin: "0 " + pad,
+                  padding: pad,
+                  borderRadius: V.rs,
+                  background: V.surf2,
+                  border: "1px solid " + V.outv,
+                }}
+              >
                 <div
-                  role="dialog"
-                  aria-label={`More actions for ${name}`}
-                  data-testid="radar-overflow-sheet"
                   style={{
                     display: "flex",
-                    flexDirection: "column",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                    margin: "0 " + pad,
-                    padding: pad,
-                    borderRadius: V.rs,
-                    background: V.surf2,
-                    border: "1px solid " + V.outv,
+                    alignItems: "center",
+                    justifyContent: "space-between",
                   }}
+                >
+                  <span
+                    style={{
+                      ...createTypographyStyle({
+                        weight: "700",
+                        size: "var(--ktheme-font-size-micro, 10px)",
+                        lineHeight: "1",
+                        family: t.dfont,
+                      }),
+                      letterSpacing: ".16em",
+                      color: V.pri,
+                    }}
+                  >
+                    {objMode ? "MORE OBJECT ACTIONS" : "MORE ACTIONS"} — {name}
+                  </span>
+                  <ActionButton
+                    compact
+                    onClick={closeOverflow}
+                    label="Close more actions sheet"
+                  >
+                    <Icon name="x" size={13} />
+                  </ActionButton>
+                </div>
+                <AccordionSection
+                  id="secondary"
+                  testIdPrefix="radar-overflow"
+                  title={objMode ? "OBJECT ACTIONS" : "SECONDARY ACTIONS"}
+                  count={secondaryActs.length}
+                  expanded={secondaryExpanded}
+                  onToggle={() => setSecondaryExpanded((prev) => !prev)}
                 >
                   <div
                     style={{
                       display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
                     }}
                   >
-                    <span
-                      style={{
-                        ...createTypographyStyle({
-                          weight: "700",
-                          size: "var(--ktheme-font-size-micro, 10px)",
-                          lineHeight: "1",
-                          family: t.dfont,
-                        }),
-                        letterSpacing: ".16em",
-                        color: V.pri,
-                      }}
-                    >
-                      {objMode ? "MORE OBJECT ACTIONS" : "MORE ACTIONS"} —{" "}
-                      {name}
-                    </span>
-                    <ActionButton
-                      compact
-                      onClick={closeOverflow}
-                      label="Close more actions sheet"
-                    >
-                      <Icon name="x" size={13} />
-                    </ActionButton>
+                    {secondaryActs.map((label, i) => (
+                      <ActionButton
+                        key={i}
+                        onClick={() => {
+                          handleAction(label);
+                          closeOverflow();
+                        }}
+                        label={label}
+                        style={{ minHeight: "44px" }}
+                      >
+                        {label}
+                      </ActionButton>
+                    ))}
                   </div>
-                  <AccordionSection
-                    id="secondary"
-                    testIdPrefix="radar-overflow"
-                    title={objMode ? "OBJECT ACTIONS" : "SECONDARY ACTIONS"}
-                    count={secondaryActs.length}
-                    expanded={secondaryExpanded}
-                    onToggle={() => setSecondaryExpanded((prev) => !prev)}
+                </AccordionSection>
+                <AccordionSection
+                  id="moderation"
+                  testIdPrefix="radar-overflow"
+                  title={objMode ? "OBJECT MODERATION" : "MODERATION"}
+                  danger
+                  count={mods.length}
+                  expanded={moderationExpanded}
+                  onToggle={() => setModerationExpanded((prev) => !prev)}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                    }}
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      {secondaryActs.map((label, i) => (
-                        <ActionButton
-                          key={i}
-                          onClick={() => {
-                            handleAction(label);
-                            closeOverflow();
-                          }}
-                          label={label}
-                          style={{ minHeight: "44px" }}
-                        >
-                          {label}
-                        </ActionButton>
-                      ))}
-                    </div>
-                  </AccordionSection>
-                  <AccordionSection
-                    id="moderation"
-                    testIdPrefix="radar-overflow"
-                    title={objMode ? "OBJECT MODERATION" : "MODERATION"}
-                    danger
-                    count={mods.length}
-                    expanded={moderationExpanded}
-                    onToggle={() => setModerationExpanded((prev) => !prev)}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                      }}
-                    >
-                      {mods.map((label, i) => (
-                        <ActionButton
-                          key={i}
-                          danger
-                          onClick={() => {
-                            handleModeration(label);
-                            closeOverflow();
-                          }}
-                          label={label}
-                          style={{ minHeight: "44px" }}
-                        >
-                          {label}
-                        </ActionButton>
-                      ))}
-                    </div>
-                  </AccordionSection>
-                </div>
-              ) : null}
+                    {mods.map((label, i) => (
+                      <ActionButton
+                        key={i}
+                        danger
+                        onClick={() => {
+                          handleModeration(label);
+                          closeOverflow();
+                        }}
+                        label={label}
+                        style={{ minHeight: "44px" }}
+                      >
+                        {label}
+                      </ActionButton>
+                    ))}
+                  </div>
+                </AccordionSection>
+              </AccessibleDialogPortal>
             </SurfacePanel>
           );
         })}
