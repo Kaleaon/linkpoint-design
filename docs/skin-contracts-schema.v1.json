@@ -424,7 +424,7 @@
         },
         "PresetGroupHeaderIndicator": {
           "type": "array",
-          "minItems": 16,
+          "minItems": 17,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/chromeEnumEntry" }
         },
