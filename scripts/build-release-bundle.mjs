@@ -9,9 +9,14 @@
  *   - skin-contracts.v2.json      (schema v2, stamped with provenance)
  *   - navigation-taxonomy.v1.json (schema v1, stamped with provenance)
  *   - screen-catalog.json         (schema v1, stamped with provenance)
- *   - declutter-contracts.v1.json (schema v1, stamped with provenance)
- *   - manifest.json               (release tag, sourceCommit, schema versions, SHA-256 checksums)
- *   - SHA256SUMS.txt              (standard sha256sum file covering all 8 JSON release files)
+ *   - declutter-contracts.v1.json         (schema v1, stamped with provenance)
+ *   - form-factor-tokens.v1.json          (schema v1, stamped with provenance)
+ *   - guardrail-contracts.v1.json         (schema v1, stamped with provenance)
+ *   - wear-companion-tokens.v1.json       (schema v1, stamped with provenance)
+ *   - wearable-component-states.v1.json   (schema v1, stamped with provenance)
+ *   - wearable-ergonomics.v1.json         (schema v1, stamped with provenance)
+ *   - manifest.json                       (release tag, sourceCommit, schema versions, SHA-256 checksums)
+ *   - SHA256SUMS.txt                      (standard sha256sum file covering all 13 JSON release files)
  *
  * Usage:
  *   node scripts/build-release-bundle.mjs --tag v1.0.0 [--out dist/release] [--source-commit <sha>] [--timestamp <iso>] [--verify]
@@ -34,10 +39,15 @@ import {
 } from "./export-android-tokens.mjs";
 import {
   validateDeclutterContracts,
+  validateFormFactorTokens,
+  validateGuardrailContracts,
   validateIconRegistry,
   validateSkinContracts,
   validateSkinContractsV2,
+  validateWearableComponentStates,
+  validateWearableErgonomics,
 } from "../tools/contracts-validator.mjs";
+import { validateWearCompanionTokens } from "../tools/wear-companion-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,6 +67,11 @@ export const REQUIRED_BUNDLE_FILES = Object.freeze([
   "navigation-taxonomy.v1.json",
   "screen-catalog.json",
   "declutter-contracts.v1.json",
+  "form-factor-tokens.v1.json",
+  "guardrail-contracts.v1.json",
+  "wear-companion-tokens.v1.json",
+  "wearable-component-states.v1.json",
+  "wearable-ergonomics.v1.json",
 ]);
 
 export const REQUIRED_CHECKSUM_FILES = Object.freeze(
@@ -123,7 +138,7 @@ function writeDeterministicBundle(outDir, filename, serializedText, parsedDoc) {
 }
 
 /**
- * Build all 7 deterministic release bundles and manifest.json in `outDir`.
+ * Build all 12 deterministic release bundles and manifest.json in `outDir`.
  */
 export async function buildReleaseBundle({
   repoRoot = DEFAULT_REPO_ROOT,
@@ -167,6 +182,47 @@ export async function buildReleaseBundle({
   if (!declutterValidation.valid) {
     throw new Error(
       `declutter-contracts.v1.json validation failed:\n  - ${declutterValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const formFactorValidation = validateFormFactorTokens(repoRoot);
+  if (!formFactorValidation.valid) {
+    throw new Error(
+      `form-factor-tokens.v1.json validation failed:\n  - ${formFactorValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const guardrailValidation = validateGuardrailContracts(repoRoot);
+  if (!guardrailValidation.valid) {
+    throw new Error(
+      `guardrail-contracts.v1.json validation failed:\n  - ${guardrailValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const wearCompanionValidation = validateWearCompanionTokens(repoRoot);
+  if (!wearCompanionValidation.valid) {
+    throw new Error(
+      `wear-companion-tokens.v1.json validation failed:\n  - ${wearCompanionValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const wearableComponentStatesValidation =
+    validateWearableComponentStates(repoRoot);
+  if (!wearableComponentStatesValidation.valid) {
+    throw new Error(
+      `wearable-component-states.v1.json validation failed:\n  - ${wearableComponentStatesValidation.errors.join(
+        "\n  - "
+      )}`
+    );
+  }
+  const wearableErgonomicsValidation = validateWearableErgonomics(repoRoot);
+  if (!wearableErgonomicsValidation.valid) {
+    throw new Error(
+      `wearable-ergonomics.v1.json validation failed:\n  - ${wearableErgonomicsValidation.errors.join(
         "\n  - "
       )}`
     );
@@ -236,6 +292,61 @@ export async function buildReleaseBundle({
     resolvedCommit
   );
 
+  const formFactorTokensRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "form-factor-tokens.v1.json"),
+      "utf8"
+    )
+  );
+  const formFactorTokens = stampContractDocument(
+    formFactorTokensRaw,
+    resolvedCommit
+  );
+
+  const guardrailContractsRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "guardrail-contracts.v1.json"),
+      "utf8"
+    )
+  );
+  const guardrailContracts = stampContractDocument(
+    guardrailContractsRaw,
+    resolvedCommit
+  );
+
+  const wearCompanionTokensRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "wear-companion-tokens.v1.json"),
+      "utf8"
+    )
+  );
+  const wearCompanionTokens = stampContractDocument(
+    wearCompanionTokensRaw,
+    resolvedCommit
+  );
+
+  const wearableComponentStatesRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "wearable-component-states.v1.json"),
+      "utf8"
+    )
+  );
+  const wearableComponentStates = stampContractDocument(
+    wearableComponentStatesRaw,
+    resolvedCommit
+  );
+
+  const wearableErgonomicsRaw = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "docs", "wearable-ergonomics.v1.json"),
+      "utf8"
+    )
+  );
+  const wearableErgonomics = stampContractDocument(
+    wearableErgonomicsRaw,
+    resolvedCommit
+  );
+
   fs.mkdirSync(outDir, { recursive: true });
 
   const bundles = {
@@ -280,6 +391,36 @@ export async function buildReleaseBundle({
       "declutter-contracts.v1.json",
       `${JSON.stringify(declutterContracts, null, 2)}\n`,
       declutterContracts
+    ),
+    "form-factor-tokens.v1.json": writeDeterministicBundle(
+      outDir,
+      "form-factor-tokens.v1.json",
+      `${JSON.stringify(formFactorTokens, null, 2)}\n`,
+      formFactorTokens
+    ),
+    "guardrail-contracts.v1.json": writeDeterministicBundle(
+      outDir,
+      "guardrail-contracts.v1.json",
+      `${JSON.stringify(guardrailContracts, null, 2)}\n`,
+      guardrailContracts
+    ),
+    "wear-companion-tokens.v1.json": writeDeterministicBundle(
+      outDir,
+      "wear-companion-tokens.v1.json",
+      `${JSON.stringify(wearCompanionTokens, null, 2)}\n`,
+      wearCompanionTokens
+    ),
+    "wearable-component-states.v1.json": writeDeterministicBundle(
+      outDir,
+      "wearable-component-states.v1.json",
+      `${JSON.stringify(wearableComponentStates, null, 2)}\n`,
+      wearableComponentStates
+    ),
+    "wearable-ergonomics.v1.json": writeDeterministicBundle(
+      outDir,
+      "wearable-ergonomics.v1.json",
+      `${JSON.stringify(wearableErgonomics, null, 2)}\n`,
+      wearableErgonomics
     ),
   };
 

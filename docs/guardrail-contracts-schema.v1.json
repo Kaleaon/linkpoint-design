@@ -293,13 +293,8 @@
         "android": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "allowlistsFile",
-            "exemptionManifestFile",
-            "downwardOnly"
-          ],
+          "required": ["exemptionManifestFile", "downwardOnly"],
           "properties": {
-            "allowlistsFile": { "type": "string", "minLength": 1 },
             "exemptionManifestFile": { "type": "string", "minLength": 1 },
             "downwardOnly": { "type": "boolean", "const": true }
           }
