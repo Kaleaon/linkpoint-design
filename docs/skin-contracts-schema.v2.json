@@ -1185,7 +1185,7 @@
     "themeContrastPolicies": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["macAqua", "liquidGlass", "pipBoy"],
+      "required": ["macAqua", "liquidGlass", "pipBoy", "winampClassic"],
       "properties": {
         "macAqua": {
           "type": "object",
@@ -1378,6 +1378,34 @@
             "standardChromeFloor": {
               "type": "number",
               "minimum": 3
+            },
+            "highContrastChromeFloor": {
+              "type": "number",
+              "minimum": 4.5
+            }
+          }
+        },
+        "winampClassic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "standardTextFloor",
+            "standardChromeFloor",
+            "highContrastTextFloor",
+            "highContrastChromeFloor"
+          ],
+          "properties": {
+            "standardTextFloor": {
+              "type": "number",
+              "minimum": 4.5
+            },
+            "standardChromeFloor": {
+              "type": "number",
+              "minimum": 3
+            },
+            "highContrastTextFloor": {
+              "type": "number",
+              "minimum": 7
             },
             "highContrastChromeFloor": {
               "type": "number",
