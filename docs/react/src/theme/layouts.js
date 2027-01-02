@@ -6,5 +6,8 @@ export {
   LAYOUT_ALIASES,
   Z_INDEX,
   ELEVATION,
+  STARGATE_TELEMETRY,
+  STARGATE_PERIMETER_ANGLES,
+  getStargatePerimeterAngles,
   resolveLayout,
 } from "../../../shared/layouts.js";
