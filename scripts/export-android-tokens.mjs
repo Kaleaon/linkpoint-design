@@ -28,6 +28,9 @@ import {
   DEFAULT_REPO_ROOT,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
+  PALETTE_CONTRAST_BG_KEYS,
+  PALETTE_CONTRAST_FG_KEYS,
+  PALETTE_CONTRAST_MIN_RATIO,
   SOURCE_URL,
   STARGATE_DESKTOP_ADAPTATION,
   STARGATE_TELEMETRY,
@@ -42,6 +45,7 @@ import {
   WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
+  contrastRatioWcag21,
   convertDesktopAdaptation,
   convertWearableAdaptation,
   parseCornerRadiiDp,
@@ -49,9 +53,11 @@ import {
   parseMeasureToDp,
   parsePxToDp,
   readCanonicalTokenSources,
+  relativeLuminanceWcag21,
   resolveSourceCommit,
   serializeCanonicalTokenBundle,
   toEnumToken,
+  validatePaletteContrast,
   validateShadowPolicyParity,
 } from "./export-canonical-tokens.mjs";
 import { validateJsonAgainstSchema } from "../tools/v2-schema-validator.mjs";
@@ -68,6 +74,9 @@ export {
   COLOR_SCHEME_OVERRIDE_KEYS,
   MEASURE_CH_TO_DP,
   PALETTE_COLOR_KEYS,
+  PALETTE_CONTRAST_BG_KEYS,
+  PALETTE_CONTRAST_FG_KEYS,
+  PALETTE_CONTRAST_MIN_RATIO,
   SOURCE_URL,
   STARGATE_DESKTOP_ADAPTATION,
   STARGATE_TELEMETRY,
@@ -82,14 +91,17 @@ export {
   WEARABLE_DERIVED_DARK_TOKEN_KEYS,
   canonicalizeJsonForContentHash,
   computeContentHash,
+  contrastRatioWcag21,
   convertDesktopAdaptation,
   convertWearableAdaptation,
   parseCornerRadiiDp,
   parseCssShadow,
   parseMeasureToDp,
   parsePxToDp,
+  relativeLuminanceWcag21,
   resolveSourceCommit,
   toEnumToken,
+  validatePaletteContrast,
 };
 
 export const SCHEMA_VERSION = 7;
@@ -383,6 +395,7 @@ export function validateAndroidTokenBundle(
   const errors = [
     ...validateJsonAgainstSchema(bundle, schema),
     ...validateShadowPolicyParity(bundle, resolvedLayoutVariationsPath),
+    ...validatePaletteContrast(bundle),
   ];
 
   const allowedSurfaceVariantExceptions =

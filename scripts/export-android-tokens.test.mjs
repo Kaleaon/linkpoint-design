@@ -1482,4 +1482,24 @@ describe("Android schema v6 token exporter", () => {
       }
     }
   });
+
+  it("rejects Android token bundles when any palette foreground token falls below WCAG 2.1 4.5:1 contrast", async () => {
+    const bundle = await exportAndroidTokens({ repoRoot: REPO_ROOT });
+    const tampered = structuredClone(bundle);
+    const forest = tampered.palettes.find((p) => p.canonicalId === "forest");
+    forest.colors.ok = "#6A996A";
+
+    const result = validateAndroidTokenBundle(tampered);
+    assert.equal(result.valid, false);
+    assert.ok(
+      result.errors.some((e) =>
+        /forest.*colors\.ok \(#6A996A\).*colors\.surf2.*2\.91:1 < 4\.5:1/.test(
+          e
+        )
+      ),
+      `Expected WCAG 2.1 contrast failure for forest ok on surf2, got: ${result.errors.join(
+        "; "
+      )}`
+    );
+  });
 });

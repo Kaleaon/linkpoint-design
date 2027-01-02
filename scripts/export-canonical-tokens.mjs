@@ -258,6 +258,21 @@ export const SURFACE_TOKEN_KEYS = [
   "surfaceBright",
 ];
 
+export const PALETTE_CONTRAST_FG_KEYS = Object.freeze([
+  "ink",
+  "ink2",
+  "muted",
+  "ok",
+  "info",
+  "err",
+  "warn",
+]);
+
+export const PALETTE_CONTRAST_BG_KEYS = Object.freeze(["bg", "surf", "surf2"]);
+
+export const PALETTE_CONTRAST_MIN_RATIO = 4.5;
+export const WCAG21_SRGB_LINEARIZATION_THRESHOLD = 0.04045;
+
 export const VALID_FONT_TOKENS = Object.freeze([
   "ANTONIO",
   "INTER",
@@ -2129,6 +2144,89 @@ export async function exportCanonicalTokens({
   };
 }
 
+function linearizeSrgbWcag21(channelByte) {
+  const v = channelByte / 255;
+  return v <= WCAG21_SRGB_LINEARIZATION_THRESHOLD
+    ? v / 12.92
+    : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+/**
+ * Compute WCAG 2.1 relative luminance for a 6-digit hex color using the
+ * standard 0.04045 sRGB linearization threshold (matching Android's
+ * ColorContrast.linearize / contrastRatio).
+ */
+export function relativeLuminanceWcag21(hex) {
+  if (typeof hex !== "string" || !HEX6_RE.test(hex)) {
+    throw new Error(
+      `Invalid 6-digit hex color for WCAG 2.1 luminance: ${JSON.stringify(hex)}`
+    );
+  }
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (
+    0.2126 * linearizeSrgbWcag21(r) +
+    0.7152 * linearizeSrgbWcag21(g) +
+    0.0722 * linearizeSrgbWcag21(b)
+  );
+}
+
+/**
+ * Compute WCAG 2.1 contrast ratio between two 6-digit hex colors.
+ */
+export function contrastRatioWcag21(hexA, hexB) {
+  const la = relativeLuminanceWcag21(hexA);
+  const lb = relativeLuminanceWcag21(hexB);
+  const lighter = Math.max(la, lb);
+  const darker = Math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Strict, zero-waiver WCAG 2.1 AA (4.5:1) contrast gate verifying that every
+ * canonical palette's ink, ink2, muted, ok, info, err, and warn tokens meet
+ * >= 4.5:1 contrast against bg, surf, and surf2.
+ */
+export function validatePaletteContrast(bundle) {
+  const errors = [];
+  if (!Array.isArray(bundle?.palettes)) {
+    return errors;
+  }
+
+  for (let idx = 0; idx < bundle.palettes.length; idx += 1) {
+    const palette = bundle.palettes[idx];
+    const paletteId = palette?.canonicalId ?? palette?.key ?? `index_${idx}`;
+    const colors = palette?.colors;
+    if (!colors || typeof colors !== "object") {
+      continue;
+    }
+
+    for (const fgKey of PALETTE_CONTRAST_FG_KEYS) {
+      const fgHex = colors[fgKey];
+      if (typeof fgHex !== "string" || !HEX6_RE.test(fgHex)) {
+        continue;
+      }
+      for (const bgKey of PALETTE_CONTRAST_BG_KEYS) {
+        const bgHex = colors[bgKey];
+        if (typeof bgHex !== "string" || !HEX6_RE.test(bgHex)) {
+          continue;
+        }
+        const actual = contrastRatioWcag21(fgHex, bgHex);
+        if (actual < PALETTE_CONTRAST_MIN_RATIO) {
+          errors.push(
+            `palettes[${idx}] (${paletteId}): colors.${fgKey} (${fgHex}) on colors.${bgKey} (${bgHex}) contrast ${actual.toFixed(
+              2
+            )}:1 < ${PALETTE_CONTRAST_MIN_RATIO.toFixed(1)}:1 (WCAG 2.1 AA)`
+          );
+        }
+      }
+    }
+  }
+
+  return errors;
+}
+
 /**
  * Validate an exported platform-neutral schema v7 token bundle against
  * schemas/canonical-tokens.schema.v7.json.
@@ -2150,6 +2248,7 @@ export function validateCanonicalTokenBundle(
   const errors = [
     ...validateJsonAgainstSchema(bundle, schema),
     ...validateShadowPolicyParity(bundle, layoutVariationsPath),
+    ...validatePaletteContrast(bundle),
   ];
   return {
     valid: errors.length === 0,
