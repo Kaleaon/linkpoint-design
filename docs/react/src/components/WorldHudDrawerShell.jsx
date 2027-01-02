@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { stargateChamferStyle } from "../theme/look.js";
 import Icon from "./Icon.jsx";
 import KInteractive from "./KInteractive.jsx";
 import SurfacePanel from "./SurfacePanel.jsx";
@@ -71,6 +72,11 @@ export function HudDrawerSection({
   const ctx = tokensCtx || themeCtx;
   const V = { ...FALLBACK_V, ...(ctx?.V || {}) };
   const t = ctx?.t || { font: "var(--ktheme-font, system-ui, sans-serif)" };
+  const stargateToggleChamfer = stargateChamferStyle(V, {
+    layoutId: ctx?.layoutId,
+    LK: ctx?.LK,
+    variant: "compact",
+  });
   const [uncontrolledExpanded, setUncontrolledExpanded] =
     useState(defaultExpanded);
   const isControlled = typeof controlledExpanded === "boolean";
@@ -153,6 +159,7 @@ export function HudDrawerSection({
             color: V.ink,
             cursor: "pointer",
             textAlign: "left",
+            ...stargateToggleChamfer,
           }}
         >
           <span
@@ -265,6 +272,11 @@ export function WorldHudDrawerShell({
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const bodyId = `hud-drawer-body-${drawerId}`;
   const overlayZ = V.z?.overlay ?? 100;
+  const stargateHeaderBtnChamfer = stargateChamferStyle(V, {
+    layoutId: ctx?.layoutId,
+    LK: ctx?.LK,
+    variant: "compact",
+  });
 
   const panel = (
     <SurfacePanel
@@ -357,6 +369,7 @@ export function WorldHudDrawerShell({
             border: "1px solid " + V.outv,
             color: V.ink,
             cursor: "pointer",
+            ...stargateHeaderBtnChamfer,
           }}
         >
           <Icon name={collapsed ? "chevron-up" : "chevron-down"} size={16} />
@@ -377,6 +390,7 @@ export function WorldHudDrawerShell({
             border: "1px solid " + V.outv,
             color: V.ink,
             cursor: "pointer",
+            ...stargateHeaderBtnChamfer,
           }}
         >
           <Icon name="x" size={16} />

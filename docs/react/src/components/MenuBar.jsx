@@ -11,6 +11,11 @@ import {
   stargateDesktopControlStyle,
   stargateMenuTriggerStyle,
 } from "../theme/look.js";
+import {
+  STARGATE_TELEMETRY,
+  resolveActiveStargateDesktopTarget,
+  resolveDesktopMenuStargateTelemetryLayout,
+} from "../../../shared/stargateTelemetry.js";
 
 const DEFAULT_MENU_BAR_HEIGHT = "32px";
 
@@ -22,6 +27,7 @@ export default function MenuBar() {
   const {
     V,
     t,
+    d,
     LK,
     desktopAdaptation,
     ink,
@@ -37,6 +43,18 @@ export default function MenuBar() {
       ? `${menuBarTokens.height}px`
       : DEFAULT_MENU_BAR_HEIGHT;
   const stargateLayoutId = state.layout || (isStargateDesk ? "stargate" : null);
+
+  const isLargeType = Boolean(state.largeType || state.toggles?.largeType);
+  const stargateMenuLayout = isStargateDesk
+    ? resolveDesktopMenuStargateTelemetryLayout({
+        menuBarWidth: d?.w || 1440,
+        fontScale: isLargeType ? 1.38 : 1.0,
+        telemetry: STARGATE_TELEMETRY,
+      })
+    : null;
+  const activeStargateTarget = isStargateDesk
+    ? resolveActiveStargateDesktopTarget(state)
+    : null;
 
   const handleMenuClick = (menuLabel, itemLabel) => {
     actions.setMenu(null);
@@ -279,7 +297,15 @@ export default function MenuBar() {
           letterSpacing: ".06em",
         }}
       >
-        {isStargateDesk ? <StargateChevronStrip compact /> : null}
+        {isStargateDesk && stargateMenuLayout?.showChevronStrip ? (
+          <StargateChevronStrip
+            compact
+            screen={activeStargateTarget}
+            stripWidth={stargateMenuLayout.stripWidth}
+            showReadout={stargateMenuLayout.showReadout}
+            readoutMaxWidth={stargateMenuLayout.readoutMaxWidth}
+          />
+        ) : null}
         <span>
           {`L$ ${(typeof state.lindenBalance === "number"
             ? state.lindenBalance

@@ -326,6 +326,65 @@ export function validateStructurePaletteDecoupling({
         actual: mismatches.length === 0 ? "parity" : mismatches.join("; "),
       })
     );
+
+    if (
+      layoutDef.stargateTelemetry &&
+      typeof layoutDef.stargateTelemetry === "object"
+    ) {
+      const expectedKeys = Object.keys(layoutDef.stargateTelemetry).sort();
+      const reactTelemetry = reactLayout.stargateTelemetry;
+      const telemetryMismatches = [];
+
+      if (!reactTelemetry || typeof reactTelemetry !== "object") {
+        telemetryMismatches.push(
+          `missing stargateTelemetry (${expectedKeys.length} keys expected)`
+        );
+      } else {
+        const actualKeys = Object.keys(reactTelemetry).sort();
+        for (const key of expectedKeys) {
+          if (!Object.prototype.hasOwnProperty.call(reactTelemetry, key)) {
+            telemetryMismatches.push(`missing key ${key}`);
+          } else if (
+            typeof reactTelemetry[key] !== "number" ||
+            reactTelemetry[key] !== layoutDef.stargateTelemetry[key]
+          ) {
+            telemetryMismatches.push(
+              `${key}(${layoutDef.stargateTelemetry[key]} != ${reactTelemetry[key]})`
+            );
+          }
+        }
+        for (const key of actualKeys) {
+          if (
+            !Object.prototype.hasOwnProperty.call(
+              layoutDef.stargateTelemetry,
+              key
+            )
+          ) {
+            telemetryMismatches.push(`unexpected key ${key}`);
+          }
+        }
+      }
+
+      checks.push(
+        makeCheck({
+          id: "decoupling.stargate-telemetry-parity",
+          category: "decoupling",
+          pass: telemetryMismatches.length === 0,
+          message:
+            telemetryMismatches.length === 0
+              ? `LAYOUTS.${layoutDef.id}.stargateTelemetry matches all ${expectedKeys.length} canonical tokens in docs/layout-variations.json`
+              : `stargateTelemetry parity mismatch for "${
+                  layoutDef.id
+                }": ${telemetryMismatches.join("; ")}`,
+          source: "docs/shared/layouts.js",
+          expected: `${expectedKeys.length} exact numeric stargateTelemetry tokens`,
+          actual:
+            telemetryMismatches.length === 0
+              ? `${expectedKeys.length} matching tokens`
+              : telemetryMismatches.join("; "),
+        })
+      );
+    }
   } else if (layoutDef && !reactLayout) {
     checks.push(
       makeCheck({

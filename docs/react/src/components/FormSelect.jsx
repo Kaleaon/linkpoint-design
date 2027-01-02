@@ -2,6 +2,7 @@ import { forwardRef, useContext } from "react";
 import { FormFieldContext } from "./FormField.jsx";
 import { ThemeContext, ThemeTokensContext } from "../context/ThemeContext.jsx";
 import { createTypographyStyle } from "../theme/computeTheme.js";
+import { stargateChamferStyle } from "../theme/look.js";
 
 const FALLBACK_V = {
   surf: "var(--ktheme-surf, #0E1719)",
@@ -41,6 +42,11 @@ const FormSelect = forwardRef(function FormSelect(
   const borderColor = ariaInvalid
     ? V.err || FALLBACK_V.err
     : V.outv || FALLBACK_V.outv;
+  const stargateChamfer = stargateChamferStyle(V, {
+    layoutId: ctx?.layoutId,
+    LK: ctx?.LK,
+    variant: "compact",
+  });
 
   return (
     <select
@@ -51,6 +57,7 @@ const FormSelect = forwardRef(function FormSelect(
       aria-invalid={ariaInvalid}
       aria-errormessage={ariaErrorMessage}
       data-form-select="true"
+      data-stargate-chamfer={stargateChamfer.clipPath ? "true" : undefined}
       className={`form-select ${className}`.trim()}
       style={{
         background: V.surf || FALLBACK_V.surf,
@@ -68,6 +75,7 @@ const FormSelect = forwardRef(function FormSelect(
         boxSizing: "border-box",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,
+        ...stargateChamfer,
         ...style,
       }}
       {...props}

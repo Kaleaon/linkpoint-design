@@ -250,6 +250,8 @@ export const STARGATE_CHAMFER_CLIPS = Object.freeze({
   control: chamferClipPath("6px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
   compact: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
   chevron: chamferClipPath("4px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  thumb: chamferClipPath("3px", CHAMFER_MODES.SYMMETRIC_FOUR_CORNER),
+  trapezoidChevron: "polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%)",
 });
 
 export function isStargateChrome(layoutId, LK, V) {

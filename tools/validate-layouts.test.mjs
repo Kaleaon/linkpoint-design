@@ -1824,4 +1824,59 @@ describe("desktopAdaptation cornerProfile coherence and paired theme coverage", 
       );
     }
   });
+
+  it("enforces exact 38-field stargateTelemetry parity between layout-variations.json and docs/shared/layouts.js", async () => {
+    const layoutVariations = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, "docs/layout-variations.json"),
+        "utf8"
+      )
+    );
+    const stargateDef = layoutVariations.layouts.find(
+      (l) => l.id === "stargate"
+    );
+    assert.ok(stargateDef?.stargateTelemetry, "Missing stargateTelemetry");
+    assert.equal(Object.keys(stargateDef.stargateTelemetry).length, 38);
+
+    const { LAYOUTS } = await import("../docs/shared/layouts.js");
+    const liveChecks = validateStructurePaletteDecoupling({
+      layoutDef: stargateDef,
+      reactLayout: LAYOUTS.stargate,
+      source: "docs/layout-variations.json",
+    });
+    const parityCheck = liveChecks.find(
+      (c) => c.id === "decoupling.stargate-telemetry-parity"
+    );
+    assert.ok(
+      parityCheck,
+      "Missing decoupling.stargate-telemetry-parity check"
+    );
+    assert.equal(parityCheck.status, "PASS");
+
+    const driftedReactLayout = structuredClone(LAYOUTS.stargate);
+    driftedReactLayout.stargateTelemetry.headerFullStripMaxWidthDp = 999;
+    const driftedChecks = validateStructurePaletteDecoupling({
+      layoutDef: stargateDef,
+      reactLayout: driftedReactLayout,
+      source: "docs/layout-variations.json",
+    });
+    const failedDrift = driftedChecks.find(
+      (c) => c.id === "decoupling.stargate-telemetry-parity"
+    );
+    assert.ok(failedDrift);
+    assert.equal(failedDrift.status, "FAIL");
+
+    const missingTelemetryLayout = structuredClone(LAYOUTS.stargate);
+    delete missingTelemetryLayout.stargateTelemetry;
+    const missingChecks = validateStructurePaletteDecoupling({
+      layoutDef: stargateDef,
+      reactLayout: missingTelemetryLayout,
+      source: "docs/layout-variations.json",
+    });
+    const failedMissing = missingChecks.find(
+      (c) => c.id === "decoupling.stargate-telemetry-parity"
+    );
+    assert.ok(failedMissing);
+    assert.equal(failedMissing.status, "FAIL");
+  });
 });
