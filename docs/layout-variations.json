@@ -1030,7 +1030,7 @@
       "headLook": "stack",
       "segLook": "fill",
       "shadowPolicy": "bevel",
-      "sliderTrackStyle": "TACTILE_GROOVE",
+      "sliderTrackStyle": "SHARP",
       "loginHeaderStyle": "WINAMP_DECK",
       "previewCardChrome": "BEVEL_3D",
       "description": "3D beveled audio chassis with compact monospaced readout, sharp micro-corners, and transport dock.",

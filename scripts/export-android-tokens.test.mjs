@@ -814,6 +814,10 @@ describe("Android schema v6 token exporter", () => {
       assert.equal(layout.loginHeaderStyle, contractEntry.loginHeaderStyle);
       assert.equal(layout.previewCardChrome, contractEntry.previewCardChrome);
     }
+
+    const winampLayout = bundle.layouts.find((l) => l.canonicalId === "winamp");
+    assert.ok(winampLayout, 'Missing exported layout "winamp"');
+    assert.equal(winampLayout.sliderTrackStyle, "SHARP");
   });
 
   it("derives shadowPolicy from docs/layout-variations.json across all 21 layouts and rejects mismatches", async () => {
