@@ -1531,7 +1531,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
               e.includes("REFRACTIVE_GLASS_AGSL") &&
               e.includes('missing required uniform "uDensity"')
           ),
-          `Expected missing uDensity error for ${fileName}, got: ${result.errors.join("; ")}`
+          `Expected missing uDensity error for ${fileName}, got: ${result.errors.join(
+            "; "
+          )}`
         );
         assert.ok(
           result.errors.some(
@@ -1539,7 +1541,9 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
               e.includes("REFRACTIVE_GLASS_AGSL") &&
               e.includes('removed legacy uniform "uCornerRadius"')
           ),
-          `Expected legacy uCornerRadius error for ${fileName}, got: ${result.errors.join("; ")}`
+          `Expected legacy uCornerRadius error for ${fileName}, got: ${result.errors.join(
+            "; "
+          )}`
         );
         assert.ok(
           result.errors.some(
@@ -1547,19 +1551,27 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
               e.includes("REFRACTIVE_GLASS_AGSL") &&
               e.includes('removed legacy uniform "uBottomCornerRadius"')
           ),
-          `Expected legacy uBottomCornerRadius error for ${fileName}, got: ${result.errors.join("; ")}`
+          `Expected legacy uBottomCornerRadius error for ${fileName}, got: ${result.errors.join(
+            "; "
+          )}`
         );
         assert.ok(
           result.errors.some((e) => e.includes("fresnelRimMinPx")),
-          `Expected deprecated fresnelRimMinPx error for ${fileName}, got: ${result.errors.join("; ")}`
+          `Expected deprecated fresnelRimMinPx error for ${fileName}, got: ${result.errors.join(
+            "; "
+          )}`
         );
         assert.ok(
           result.errors.some((e) => e.includes("fresnelRimMinDp")),
-          `Expected missing fresnelRimMinDp error for ${fileName}, got: ${result.errors.join("; ")}`
+          `Expected missing fresnelRimMinDp error for ${fileName}, got: ${result.errors.join(
+            "; "
+          )}`
         );
         assert.ok(
           result.errors.some((e) => e.includes("innerRimWidthDp")),
-          `Expected missing innerRimWidthDp error for ${fileName}, got: ${result.errors.join("; ")}`
+          `Expected missing innerRimWidthDp error for ${fileName}, got: ${result.errors.join(
+            "; "
+          )}`
         );
       }
     } finally {
