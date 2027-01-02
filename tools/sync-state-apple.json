@@ -1,0 +1,166 @@
+{
+  "generated": "2027-01-02T06:55:29Z",
+  "items": [
+    {
+      "also": [],
+      "area": "navigation",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "LinkpointTests/Resources/navigation-taxonomy.v1.json"
+      ],
+      "sha": "2d4cc195ef5bf9bb08dc611404e4b34c54bac5d2",
+      "short": "2d4cc195",
+      "subject": "Align Apple navigation, icons, and contract tests with v1 design catalogs",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/2d4cc195ef5bf9bb08dc611404e4b34c54bac5d2"
+    },
+    {
+      "also": [
+        "contracts"
+      ],
+      "area": "tokens",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "DesignTokens/canonical-tokens.json",
+        "Linkpoint/Palettes.swift",
+        "Linkpoint/SettingsThemeStyle.swift",
+        "Linkpoint/Theme.swift",
+        "Linkpoint/ThemedToolChrome.swift",
+        "LinkpointTestContracts/DesignTokenContractPolicy.swift"
+      ],
+      "sha": "8b33b0883299a37f5be72ad6a4708143d6293608",
+      "short": "8b33b088",
+      "subject": "feat(theme): vendor schema v6 canonical tokens and Swift codegen",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/8b33b0883299a37f5be72ad6a4708143d6293608"
+    },
+    {
+      "also": [],
+      "area": "tokens",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "Linkpoint/Theme.swift"
+      ],
+      "sha": "aba927ada13dd57eaed77f10053f3071ce57a2c6",
+      "short": "aba927ad",
+      "subject": "feat: mirror skin-contracts v2 control profiles, chamfer modes, border floors, and search preset",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/aba927ada13dd57eaed77f10053f3071ce57a2c6"
+    },
+    {
+      "also": [],
+      "area": "tokens",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "Linkpoint/Theme.swift"
+      ],
+      "sha": "1ca350f4cb22b09e3489d155a6fed2f9def6d71a",
+      "short": "1ca350f4",
+      "subject": "Add semantic geometry modifiers, migrate priority views, and add ratchet guardrail",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/1ca350f4cb22b09e3489d155a6fed2f9def6d71a"
+    },
+    {
+      "also": [],
+      "area": "tokens",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "Linkpoint/Theme.swift"
+      ],
+      "sha": "6d9cb596264770839b346597419d326dd96ef2f9",
+      "short": "6d9cb596",
+      "subject": "Unify modal sheet chrome, card surfaces, and theme corner CI guardrails",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/6d9cb596264770839b346597419d326dd96ef2f9"
+    },
+    {
+      "also": [
+        "contracts"
+      ],
+      "area": "tokens",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "Linkpoint/Palettes.swift",
+        "Linkpoint/SettingsThemeStyle.swift",
+        "Linkpoint/Theme.swift",
+        "Linkpoint/ThemedToolChrome.swift",
+        "LinkpointTestContracts/DesignTokenContractPolicy.swift"
+      ],
+      "sha": "58d40ba498935b226674170c8c2d169bb5f8e247",
+      "short": "58d40ba4",
+      "subject": "Sync design tokens to schema v4 with codegen, CI parity gate, and 21 pack shells",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/58d40ba498935b226674170c8c2d169bb5f8e247"
+    },
+    {
+      "also": [],
+      "area": "tokens",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "Linkpoint/Theme.swift"
+      ],
+      "sha": "4dfcfbf1e34f3998f5cfa5bd7ab70f28b2a45bf0",
+      "short": "4dfcfbf1",
+      "subject": "Align Apple LayoutPack and AccessibilityMotion with motion-contracts.v1",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/4dfcfbf1e34f3998f5cfa5bd7ab70f28b2a45bf0"
+    },
+    {
+      "also": [],
+      "area": "contracts",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "Linkpoint/ThemedToolChrome.swift"
+      ],
+      "sha": "36193288337bddde541a656f0e6d581b6d64e52b",
+      "short": "36193288",
+      "subject": "feat: add Swift schema v7 token codegen and skin-contracts v2 compliance tests",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/36193288337bddde541a656f0e6d581b6d64e52b"
+    },
+    {
+      "also": [],
+      "area": "navigation",
+      "author": "google-labs-stitch[bot]",
+      "date": "2026-12-31",
+      "done": false,
+      "files": [
+        "LinkpointTests/Resources/navigation-taxonomy.v1.json"
+      ],
+      "sha": "52714acb48206b499dec89df052e4718b4acec90",
+      "short": "52714acb",
+      "subject": "Unify PrimaryNavDestination/DesignPackTab, align MoreHubStyle, and enforce taxonomy provenance",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/52714acb48206b499dec89df052e4718b4acec90"
+    },
+    {
+      "also": [],
+      "area": "tokens",
+      "author": "Kaleaon",
+      "date": "2027-01-01",
+      "done": false,
+      "files": [
+        "DesignTokens/canonical-tokens.json",
+        "Linkpoint/Palettes.swift"
+      ],
+      "sha": "d8ac1c10e22d19c594e8673766c29fc15688f69c",
+      "short": "d8ac1c10",
+      "subject": "Mirror cycle 1277 (iOS): Metro Cyan muted/err token sync (D1392)",
+      "url": "https://github.com/Kaleaon/Linkpoint-Apple/commit/d8ac1c10e22d19c594e8673766c29fc15688f69c"
+    }
+  ],
+  "last_sha": "d8ac1c10e22d19c594e8673766c29fc15688f69c",
+  "pruned": [],
+  "upstream": {
+    "branch": "main",
+    "url": "https://github.com/Kaleaon/Linkpoint-Apple"
+  },
+  "version": 2
+}
