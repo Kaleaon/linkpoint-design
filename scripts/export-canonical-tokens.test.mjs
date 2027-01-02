@@ -448,7 +448,9 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
 
   it("enforces LCARS palette desktopAdaptation parity (0dp border and disabled shadows) across all four LCARS palettes", async () => {
     const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
-    const palettesById = new Map(bundle.palettes.map((p) => [p.canonicalId, p]));
+    const palettesById = new Map(
+      bundle.palettes.map((p) => [p.canonicalId, p])
+    );
     const layoutsById = new Map(bundle.layouts.map((l) => [l.canonicalId, l]));
 
     for (const lcarsPaletteId of [
@@ -523,10 +525,7 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
       }
 
       const originalLcarsBlue = JSON.parse(
-        fs.readFileSync(
-          path.join(REPO_ROOT, "docs", "lcars-blue.json"),
-          "utf8"
-        )
+        fs.readFileSync(path.join(REPO_ROOT, "docs", "lcars-blue.json"), "utf8")
       );
 
       const brokenBorder = structuredClone(originalLcarsBlue);
