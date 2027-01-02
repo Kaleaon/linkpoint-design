@@ -12,15 +12,20 @@ import {
   CANONICAL_SCHEMA_ID,
   COLOR_SCHEME_OVERRIDE_KEYS,
   PALETTE_COLOR_KEYS,
+  PALETTE_CONTRAST_BG_KEYS,
+  PALETTE_CONTRAST_FG_KEYS,
+  PALETTE_CONTRAST_MIN_RATIO,
   SCHEMA_VERSION,
   SOURCE_URL,
   STARGATE_TELEMETRY_KEYS,
   SURFACE_TOKEN_KEYS,
+  contrastRatioWcag21,
   convertWearableAdaptation,
   exportCanonicalTokens,
   serializeCanonicalTokenBundle,
   validateCanonicalTokenBundle,
   validateLayoutDesktopAdaptation,
+  validatePaletteContrast,
 } from "./export-canonical-tokens.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -468,5 +473,69 @@ describe("Platform-neutral schema v7 canonical token exporter", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("enforces strict zero-waiver WCAG 2.1 4.5:1 contrast across all 64 palettes and rejects sub-4.5:1 pairs", async () => {
+    const bundle = await exportCanonicalTokens({ repoRoot: REPO_ROOT });
+    assert.deepEqual(
+      validatePaletteContrast(bundle),
+      [],
+      "All 64 canonical palettes must pass 4.5:1 WCAG 2.1 AA contrast on bg, surf, and surf2"
+    );
+
+    for (const palette of bundle.palettes) {
+      for (const fgKey of PALETTE_CONTRAST_FG_KEYS) {
+        for (const bgKey of PALETTE_CONTRAST_BG_KEYS) {
+          const actual = contrastRatioWcag21(
+            palette.colors[fgKey],
+            palette.colors[bgKey]
+          );
+          assert.ok(
+            actual >= PALETTE_CONTRAST_MIN_RATIO,
+            `Expected ${palette.canonicalId} ${fgKey} (${palette.colors[fgKey]}) on ${bgKey} (${palette.colors[bgKey]}) >= 4.5:1, got ${actual.toFixed(
+              2
+            )}:1`
+          );
+        }
+      }
+    }
+
+    // Mutating a muted token below 4.5:1 must fail validateCanonicalTokenBundle
+    const brokenMuted = structuredClone(bundle);
+    const mdDark = brokenMuted.palettes.find(
+      (p) => p.canonicalId === "material_design_dark"
+    );
+    mdDark.colors.muted = "#877995";
+    const mutedResult = validateCanonicalTokenBundle(brokenMuted);
+    assert.equal(mutedResult.valid, false);
+    assert.ok(
+      mutedResult.errors.some((e) =>
+        /material_design_dark.*colors\.muted \(#877995\).*colors\.surf2.*2\.31:1 < 4\.5:1/.test(
+          e
+        )
+      ),
+      `Expected contrast failure for material_design_dark muted on surf2, got: ${mutedResult.errors.join(
+        "; "
+      )}`
+    );
+
+    // Mutating a semantic status token below 4.5:1 must also fail validation
+    const brokenStatus = structuredClone(bundle);
+    const cobalt = brokenStatus.palettes.find(
+      (p) => p.canonicalId === "cobalt"
+    );
+    cobalt.colors.info = "#F43F5E";
+    const statusResult = validateCanonicalTokenBundle(brokenStatus);
+    assert.equal(statusResult.valid, false);
+    assert.ok(
+      statusResult.errors.some((e) =>
+        /cobalt.*colors\.info \(#F43F5E\).*colors\.surf2.*4\.00:1 < 4\.5:1/.test(
+          e
+        )
+      ),
+      `Expected contrast failure for cobalt info on surf2, got: ${statusResult.errors.join(
+        "; "
+      )}`
+    );
   });
 });

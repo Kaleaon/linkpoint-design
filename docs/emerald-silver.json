@@ -13,7 +13,7 @@
   },
   "darkMode": true,
   "colorScheme": {
-    "error": "#FFA4BE",
+    "error": "#FFC3D4",
     "onError": "#1F0A12",
     "errorContainer": "#93000A",
     "onErrorContainer": "#FFDAD6",
