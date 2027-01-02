@@ -1265,7 +1265,6 @@ export default function Outfits() {
                   minHeight: "40px",
                   background: "transparent",
                   border: "none",
-                  outline: "none",
                   color: V.ink,
                   ...createTypographyStyle({
                     weight: "400",
