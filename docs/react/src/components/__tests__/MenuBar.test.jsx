@@ -374,4 +374,54 @@ describe("MenuBar Component Accessibility & Keyboard Navigation", () => {
 
     expect(screen.queryByRole("menubar")).not.toBeInTheDocument();
   });
+
+  it("renders at 32px height and dropdown top offset by default, and 28px when desktopAdaptation.menuBar.height is 28", () => {
+    const { unmount } = render(<StatefulMenuBarWrapper initialMenu="File" />);
+    const defaultHeader = screen.getByRole("banner", {
+      name: "Desktop Menu Bar",
+    });
+    expect(defaultHeader.style.height).toBe("32px");
+    expect(screen.getByRole("menu", { name: "File" }).style.top).toBe("32px");
+    unmount();
+
+    const stargateTheme = {
+      ...mockThemeContext,
+      LK: {
+        card: "chamfer",
+        head: "sweep",
+        previewCardChrome: "STARGATE_COMMAND",
+      },
+      layoutId: "stargate",
+      isStargateDesk: true,
+      desktopAdaptation: {
+        menuBar: {
+          height: 28,
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+        },
+      },
+    };
+    render(
+      <AppContext.Provider
+        value={{
+          state: { layout: "stargate", menu: "File", flOpen: {}, flMin: {} },
+          actions: {
+            setMenu: vi.fn(),
+            setScreen: vi.fn(),
+            notify: vi.fn(),
+            flFocus: vi.fn(),
+            flToggle: vi.fn(),
+          },
+        }}
+      >
+        <ThemeContext.Provider value={stargateTheme}>
+          <MenuBar />
+        </ThemeContext.Provider>
+      </AppContext.Provider>
+    );
+
+    const sgHeader = screen.getByRole("banner", { name: "Desktop Menu Bar" });
+    expect(sgHeader.style.height).toBe("28px");
+    expect(screen.getByRole("menu", { name: "File" }).style.top).toBe("28px");
+  });
 });

@@ -15,6 +15,8 @@ import {
   resolveHighContrastHairlineWidth,
   resolveStargateTacticalFrameColors,
   resolveTactileBevelStyle,
+  stargateDesktopControlStyle,
+  stargatePopoverStyle,
 } from "../theme/look.js";
 import CyberpunkTacticalFrameOverlay from "./CyberpunkTacticalFrameOverlay.jsx";
 import StargateTacticalFrameOverlay from "./StargateTacticalFrameOverlay.jsx";
@@ -59,6 +61,7 @@ function FloaterWindow({
   const isStargate =
     !isLcarsDesk &&
     (chromeProfile === "STARGATE_COMMAND" || Boolean(isStargateDesk));
+  const stargateLayoutId = resolvedLayoutId || (isStargate ? "stargate" : null);
   const isCyberpunk = chromeProfile === "CYBERPUNK";
   const isSkeuomorph = chromeProfile === "SKEUOMORPH";
   const isWinamp = chromeProfile === "WINAMP_CLASSIC";
@@ -226,12 +229,12 @@ function FloaterWindow({
           : isStargate
             ? {
                 border: "1px solid currentColor",
-                borderRadius: "0px",
-                clipPath: chamferClipPath(
-                  "4px",
-                  CHAMFER_MODES.SYMMETRIC_FOUR_CORNER
-                ),
-                opacity: 0.92,
+                ...stargateDesktopControlStyle(V, {
+                  layoutId: stargateLayoutId,
+                  LK,
+                  variant: "compact",
+                  opacity: 0.92,
+                }),
               }
             : isCyberpunk
               ? {
@@ -472,6 +475,39 @@ function FloaterWindow({
             {isActive ? "SGC" : "CHEV"}
           </span>
         )}
+        {isStargate && (
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            data-testid={`floater-stargate-chevron-badge-${floater.id}`}
+            data-focused={isActive ? "true" : "false"}
+            width="18"
+            height="10"
+            viewBox="0 0 18 10"
+            style={{
+              flex: "none",
+              display: "block",
+              color: titlebarColor,
+            }}
+          >
+            <polygon
+              data-chevron-badge-segment="0"
+              points="2,1 6,1 8,9 0,9"
+              fill={isActive ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth={effectiveHighContrast ? "1.75" : "1.25"}
+              strokeLinejoin="miter"
+            />
+            <polygon
+              data-chevron-badge-segment="1"
+              points="12,1 16,1 18,9 10,9"
+              fill={isActive ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth={effectiveHighContrast ? "1.75" : "1.25"}
+              strokeLinejoin="miter"
+            />
+          </svg>
+        )}
         {isArtDeco && (
           <span
             aria-hidden="true"
@@ -572,17 +608,22 @@ function FloaterWindow({
                       ...controlButtonChrome,
                       opacity: controlsOpen ? 1 : 0.92,
                     }
-                  : isArtDeco
+                  : isStargate
                     ? {
-                        border: `${artDecoBorderWidth}px solid currentColor`,
-                        borderRadius: "0px",
-                        opacity: controlsOpen ? 1 : 0.94,
+                        ...controlButtonChrome,
+                        opacity: controlsOpen ? 1 : 0.92,
                       }
-                    : {
-                        border: "1px solid currentColor",
-                        borderRadius: isSweepDesk ? "999px" : V.rs,
-                        opacity: controlsOpen ? 1 : 0.85,
-                      }),
+                    : isArtDeco
+                      ? {
+                          border: `${artDecoBorderWidth}px solid currentColor`,
+                          borderRadius: "0px",
+                          opacity: controlsOpen ? 1 : 0.94,
+                        }
+                      : {
+                          border: "1px solid currentColor",
+                          borderRadius: isSweepDesk ? "999px" : V.rs,
+                          opacity: controlsOpen ? 1 : 0.85,
+                        }),
             ...createTypographyStyle({
               weight: "700",
               size: "var(--ktheme-font-size-micro, 10px)",
@@ -729,6 +770,13 @@ function FloaterWindow({
             border: "1px solid " + V.outv,
             borderRadius: isSweepDesk ? "14px" : V.rs,
             boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
+            ...(isStargate
+              ? stargatePopoverStyle(V, {
+                  layoutId: stargateLayoutId,
+                  LK,
+                  variant: "hud",
+                })
+              : null),
             display: "flex",
             flexDirection: "column",
             gap: "6px",
@@ -776,6 +824,14 @@ function FloaterWindow({
                 cursor: "pointer",
                 color: V.ink2,
                 borderRadius: isSweepDesk ? "999px" : V.rs,
+                ...(isStargate
+                  ? stargateDesktopControlStyle(V, {
+                      layoutId: stargateLayoutId,
+                      LK,
+                      variant: "compact",
+                      borderColor: V.outv,
+                    })
+                  : null),
               }}
             >
               <Icon name="x" size={11} />
@@ -927,6 +983,64 @@ function FloaterWindow({
       )}
       {!isShaded && (
         <>
+          {isStargate && (
+            <div
+              aria-hidden="true"
+              data-testid={`floater-stargate-header-divider-${floater.id}`}
+              style={{
+                flex: "none",
+                display: "flex",
+                flexDirection: "column",
+                background: V.surf,
+              }}
+            >
+              <div
+                data-testid={`floater-stargate-chevron-accent-${floater.id}`}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                  gap: "4px",
+                  padding: "3px 8px",
+                  height: "10px",
+                  boxSizing: "border-box",
+                }}
+              >
+                {[0, 1, 2, 3, 4, 5, 6].map((idx) => {
+                  const activeChevron = isActive ? 4 : 1;
+                  const segColor =
+                    idx === activeChevron
+                      ? V.pri
+                      : idx < activeChevron
+                        ? isActive
+                          ? V.sec || V.pri
+                          : V.outv
+                        : V.surf2 || V.outv;
+                  return (
+                    <span
+                      key={idx}
+                      data-header-chevron-index={String(idx + 1)}
+                      style={{
+                        display: "block",
+                        height: "100%",
+                        background: segColor,
+                        borderRadius: "0px",
+                        clipPath:
+                          "polygon(2px 0, calc(100% - 2px) 0, 100% 100%, 0 100%)",
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              <div
+                data-testid={`floater-stargate-divider-${floater.id}`}
+                style={{
+                  height: effectiveHighContrast ? "2px" : "1px",
+                  width: "100%",
+                  background: isActive ? V.pri : V.outv,
+                }}
+              />
+            </div>
+          )}
           {rows ? (
             <FocusableScrollRegion
               ref={previewRef}

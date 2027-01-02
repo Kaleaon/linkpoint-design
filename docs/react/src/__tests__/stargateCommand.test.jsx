@@ -49,6 +49,9 @@ import {
   stargateDialogStyle,
   stargateToastStyle,
   stargateTaskbarControlStyle,
+  stargateDesktopControlStyle,
+  stargateMenuTriggerStyle,
+  stargatePopoverStyle,
   stargateSegmentedBarStyle,
   stargateHeaderChromeStyle,
   stargateChipStyle,
@@ -756,6 +759,13 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(stargateTaskbarControlStyle).toBe(
         sharedLook.stargateTaskbarControlStyle
       );
+      expect(stargateDesktopControlStyle).toBe(
+        sharedLook.stargateDesktopControlStyle
+      );
+      expect(stargateMenuTriggerStyle).toBe(
+        sharedLook.stargateMenuTriggerStyle
+      );
+      expect(stargatePopoverStyle).toBe(sharedLook.stargatePopoverStyle);
       expect(stargateSegmentedBarStyle).toBe(
         sharedLook.stargateSegmentedBarStyle
       );
@@ -839,6 +849,48 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(taskbar.clipPath).toContain("polygon(");
       expect(
         stargateTaskbarControlStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+
+      const desktopCtrl = stargateDesktopControlStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(desktopCtrl.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(desktopCtrl.clipPath, "4px");
+      expect(
+        stargateDesktopControlStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+
+      const menuTrigger = stargateMenuTriggerStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+        open: true,
+      });
+      expect(menuTrigger.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(menuTrigger.clipPath, "4px");
+      expect(menuTrigger.border).toContain(sgTokens.V.pri);
+      expect(
+        stargateMenuTriggerStyle(termTokens.V, {
+          layoutId: "terminal",
+          LK: termTokens.LK,
+        })
+      ).toEqual({});
+
+      const popover = stargatePopoverStyle(sgTokens.V, {
+        layoutId: "stargate",
+        LK: sgTokens.LK,
+      });
+      expect(popover.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(popover.clipPath, "8px");
+      expect(popover.border).toContain(sgTokens.V.pri);
+      expect(
+        stargatePopoverStyle(termTokens.V, {
           layoutId: "terminal",
           LK: termTokens.LK,
         })
@@ -1157,6 +1209,134 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       expect(dockBtn).toBeTruthy();
       expect(dockBtn.style.borderRadius).toBe("0px");
       expect(dockBtn.style.clipPath).toContain("polygon(");
+    });
+
+    it("unifies Stargate desktop MenuBar height (28px), dropdown offset, triggers, THEME button, FloaterWindow 2-chevron badge/divider/popover, and FloatersDesktop HUD controls", () => {
+      const { container, unmount } = renderDeviceFrame({
+        layout: "stargate",
+        device: "desk",
+        screen: "Chat",
+        menu: "File",
+      });
+
+      // MenuBar uses canonical 28px height token and aligns dropdown top to 28px
+      const header = screen.getByRole("banner", { name: "Desktop Menu Bar" });
+      expect(header.style.height).toBe("28px");
+      const dropdown = screen.getByRole("menu", { name: "File" });
+      expect(dropdown.style.top).toBe("28px");
+
+      // Menu triggers and THEME button use symmetric 4px Stargate chamfers
+      const fileTrigger = screen.getByRole("menuitem", { name: "File" });
+      expect(fileTrigger.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(fileTrigger.style.clipPath, "4px");
+      expect(fileTrigger.style.letterSpacing).toBe("0.08em");
+      expect(fileTrigger.style.textTransform).toBe("uppercase");
+
+      const themeBtn = screen.getByRole("button", {
+        name: "Open Theme Studio",
+      });
+      expect(themeBtn.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(themeBtn.style.clipPath, "4px");
+
+      // FloaterWindow 2-chevron badge (filled when active, outlined when inactive)
+      const activeBadge = screen.getByTestId(
+        "floater-stargate-chevron-badge-Chat"
+      );
+      const activeSegments = activeBadge.querySelectorAll(
+        "[data-chevron-badge-segment]"
+      );
+      expect(activeSegments).toHaveLength(2);
+      for (const seg of activeSegments) {
+        expect(seg.getAttribute("fill")).toBe("currentColor");
+      }
+
+      const inactiveBadge = screen.getByTestId(
+        "floater-stargate-chevron-badge-Radar"
+      );
+      const inactiveSegments = inactiveBadge.querySelectorAll(
+        "[data-chevron-badge-segment]"
+      );
+      expect(inactiveSegments).toHaveLength(2);
+      for (const seg of inactiveSegments) {
+        expect(seg.getAttribute("fill")).toBe("none");
+      }
+
+      // Expanded floater renders tactical 7-chevron telemetry header divider
+      const headerDivider = screen.getByTestId(
+        "floater-stargate-header-divider-Chat"
+      );
+      expect(headerDivider).toBeInTheDocument();
+      expect(
+        headerDivider.querySelectorAll("[data-header-chevron-index]")
+      ).toHaveLength(7);
+      expect(
+        screen.getByTestId("floater-stargate-divider-Chat")
+      ).toBeInTheDocument();
+
+      // Move & Resize toggle, popover, close button, and embedded DirectionalPads use symmetric chamfers
+      const moveToggle = screen.getByTestId("floater-controls-toggle-Chat");
+      expect(moveToggle.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(moveToggle.style.clipPath, "4px");
+
+      fireEvent.click(moveToggle);
+      const popover = screen.getByTestId("floater-controls-popover-Chat");
+      expect(popover.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(popover.style.clipPath, "8px");
+
+      const popoverClose = screen.getByRole("button", {
+        name: /Close .* position controls/i,
+      });
+      expect(popoverClose.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(popoverClose.style.clipPath, "4px");
+
+      for (const padTestId of [
+        "floater-move-Chat-up",
+        "floater-move-Chat-reset",
+        "floater-resize-Chat-right",
+      ]) {
+        const padBtn = screen.getByTestId(padTestId);
+        expect(padBtn.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(padBtn.style.clipPath, "4px");
+      }
+
+      // FloatersDesktop scene context trigger, Camera HUD close button, and Camera HUD DirectionalPad
+      const sceneTrigger = screen.getByTestId("desktop-scene-context-trigger");
+      expect(sceneTrigger.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(sceneTrigger.style.clipPath, "4px");
+
+      const camClose = screen.getByRole("button", { name: "Close Camera HUD" });
+      expect(camClose.style.borderRadius).toBe("0px");
+      expectEightVertexSymmetricChamfer(camClose.style.clipPath, "4px");
+
+      for (const camPadId of [
+        "desktop-camera-pad-up",
+        "desktop-camera-pad-down",
+        "desktop-camera-pad-left",
+        "desktop-camera-pad-right",
+        "desktop-camera-pad-reset",
+      ]) {
+        const camBtn = screen.getByTestId(camPadId);
+        expect(camBtn.style.borderRadius).toBe("0px");
+        expectEightVertexSymmetricChamfer(camBtn.style.clipPath, "4px");
+      }
+
+      // Zero 999px pill controls across entire desktop chrome including open popover
+      expect(collectPillOrElbowViolations(container)).toEqual([]);
+      unmount();
+
+      // Shaded floater omits the expanded telemetry header divider
+      renderDeviceFrame({
+        layout: "stargate",
+        device: "desk",
+        screen: "Chat",
+        flShade: { Chat: true, Radar: false },
+      });
+      expect(
+        screen.queryByTestId("floater-stargate-header-divider-Chat")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("floater-stargate-header-divider-Radar")
+      ).toBeInTheDocument();
     });
 
     it("emits STARGATE_CHAMFER slider thumb discriminator in FormInput and defines 8-vertex WebKit/Firefox CSS rules while keeping Cyberpunk 6-vertex rules", () => {

@@ -231,10 +231,17 @@ export function computeThemeTokens(state) {
     t.mfont || '"JetBrains Mono", monospace'
   );
   t.typography = typography;
+  const desktopAdaptation = L.desktopAdaptation || null;
+  const desktopMenuBarHeight =
+    typeof desktopAdaptation?.menuBar?.height === "number" &&
+    Number.isFinite(desktopAdaptation.menuBar.height)
+      ? `${desktopAdaptation.menuBar.height}px`
+      : "32px";
   const V = t.v;
   V.z = z;
   V.elevation = elevation;
   V.layoutId = L.id;
+  V.desktopMenuBarHeight = desktopMenuBarHeight;
 
   // Runtime contrast fallback: keep authored palette colors for normal
   // surfaces, but guarantee readable text roles and filled-control text.
@@ -473,6 +480,7 @@ export function computeThemeTokens(state) {
     pad,
     LK,
     layoutId: L.id,
+    desktopAdaptation,
     ink,
     motion,
     icons,

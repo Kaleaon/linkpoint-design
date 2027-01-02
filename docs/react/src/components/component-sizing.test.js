@@ -11,11 +11,12 @@ test("MenuBar component sizing meets target requirements", () => {
     "utf8"
   );
 
-  // Outer menu bar height must be 32px
-  expect(fileContent).toMatch(/height:\s*"32px"/);
+  // Default fallback menu bar height must remain 32px for non-override layouts
+  expect(fileContent).toMatch(/DEFAULT_MENU_BAR_HEIGHT\s*=\s*"32px"/);
 
-  // Dropdown menu top position must be 32px
-  expect(fileContent).toMatch(/top:\s*"32px"/);
+  // Outer menu bar height and dropdown top offset must bind to the resolved menuBarHeight token
+  expect(fileContent).toMatch(/height:\s*(?:"32px"|menuBarHeight)/);
+  expect(fileContent).toMatch(/top:\s*(?:"32px"|menuBarHeight)/);
 
   // Dropdown item minHeight must be at least 32px
   expect(fileContent).toMatch(/minHeight:\s*"32px"/);

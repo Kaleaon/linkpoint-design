@@ -8,7 +8,9 @@ import ConsoleFrame from "../ConsoleFrame.jsx";
 import MapScreen from "../../screens/Map.jsx";
 import World3D from "../../screens/World3D.jsx";
 import { AppProvider, useApp } from "../../context/AppContext.jsx";
-import { ThemeProvider } from "../../context/ThemeContext.jsx";
+import { ThemeContext, ThemeProvider } from "../../context/ThemeContext.jsx";
+import { computeThemeTokens } from "../../theme/computeTheme.js";
+import { STARGATE_CHAMFER_CLIPS } from "../../theme/look.js";
 
 vi.mock("../ScreenBody.jsx", () => ({
   default: () => <div data-testid="screen-body-mock" />,
@@ -107,6 +109,53 @@ describe("DirectionalPad shared primitive", () => {
       expect(btn).toHaveAttribute("data-action-button", "true");
       expect(btn.style.width).toBe("44px");
       expect(btn.style.height).toBe("44px");
+    }
+  });
+
+  it("applies symmetric 4px Stargate chamfers with 0px borderRadius on both KInteractive and ActionButton paths without caller props", () => {
+    const sgTokens = computeThemeTokens({
+      layout: "stargate",
+      palette: "stargate_sg1",
+      device: "desk",
+      dense: false,
+    });
+
+    const { unmount } = render(
+      <ThemeContext.Provider value={sgTokens}>
+        <DirectionalPad
+          groupLabel="Stargate KInteractive pad"
+          onUp={vi.fn()}
+          onDown={vi.fn()}
+          onLeft={vi.fn()}
+          onRight={vi.fn()}
+          onReset={vi.fn()}
+        />
+      </ThemeContext.Provider>
+    );
+
+    for (const btn of screen.getAllByRole("button")) {
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.clipPath).toBe(STARGATE_CHAMFER_CLIPS.compact);
+    }
+    unmount();
+
+    render(
+      <ThemeContext.Provider value={sgTokens}>
+        <DirectionalPad
+          useActionButton
+          groupLabel="Stargate ActionButton pad"
+          onUp={vi.fn()}
+          onDown={vi.fn()}
+          onLeft={vi.fn()}
+          onRight={vi.fn()}
+        />
+      </ThemeContext.Provider>
+    );
+
+    for (const btn of screen.getAllByRole("button")) {
+      expect(btn).toHaveAttribute("data-action-button", "true");
+      expect(btn.style.borderRadius).toBe("0px");
+      expect(btn.style.clipPath).toBe(STARGATE_CHAMFER_CLIPS.compact);
     }
   });
 });
