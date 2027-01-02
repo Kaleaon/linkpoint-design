@@ -14,6 +14,7 @@ import FormField from "../components/FormField.jsx";
 import FormInput from "../components/FormInput.jsx";
 import FormSelect from "../components/FormSelect.jsx";
 import FormSwitch from "../components/FormSwitch.jsx";
+import AccessibleDialogPortal from "../components/AccessibleDialogPortal.jsx";
 import { isSettingsPanelExpanded } from "../theme/declutterContracts.js";
 import { DEFAULT_PREFS, DEFAULT_TOGGLES } from "../hooks/useAppState.js";
 import {
@@ -1809,70 +1810,102 @@ export default function Settings() {
                   <span>RESET ALL</span>
                 </ActionButton>
               </div>
-              {pendingResetCategories && (
-                <SurfacePanel
-                  data-testid="backup-reset-confirm-dialog"
-                  role="alertdialog"
-                  aria-label="Confirm settings reset"
-                  accent={V.err}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: LK?.gap || "var(--ktheme-gap, 8px)",
-                  }}
-                >
+              <AccessibleDialogPortal
+                isOpen={Boolean(pendingResetCategories)}
+                isModal={true}
+                closeOnEscape={true}
+                onClose={() => setPendingResetCategories(null)}
+                role="alertdialog"
+                ariaLabel="Confirm settings reset"
+              >
+                {pendingResetCategories && (
                   <div
-                    style={{
-                      ...createTypographyStyle({
-                        weight: "700",
-                        size: "var(--ktheme-font-size-small, 12px)",
-                        lineHeight: "1.3",
-                        family: t.font,
-                      }),
-                      color: V.err,
+                    data-testid="backup-reset-confirm-backdrop"
+                    onClick={(e) => {
+                      if (e.target === e.currentTarget) {
+                        setPendingResetCategories(null);
+                      }
                     }}
-                  >
-                    Confirm reset of {pendingResetCategories.length}{" "}
-                    category(ies)?
-                  </div>
-                  <div
                     style={{
-                      ...createTypographyStyle({
-                        weight: "500",
-                        size: "var(--ktheme-font-size-micro, 11px)",
-                        lineHeight: "1.35",
-                        family: t.font,
-                      }),
-                      color: V.ink2,
-                    }}
-                  >
-                    Selected settings will revert to defaults. Credentials and
-                    security toggles remain untouched. You can undo immediately.
-                  </div>
-                  <div
-                    style={{
+                      position: "fixed",
+                      inset: 0,
+                      zIndex: 1000,
+                      background: "rgba(0, 0, 0, 0.62)",
                       display: "flex",
-                      flexWrap: "wrap",
-                      gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: LK?.pad || "var(--ktheme-pad, 12px)",
                     }}
                   >
-                    <ActionButton
-                      variant="primary"
-                      data-testid="backup-confirm-reset-btn"
-                      onClick={handleConfirmReset}
+                    <SurfacePanel
+                      data-testid="backup-reset-confirm-dialog"
+                      accent={V.err}
+                      pad="18px 16px"
+                      elevation="floating"
+                      style={{
+                        width: "100%",
+                        maxWidth: "380px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                      }}
                     >
-                      <span>CONFIRM RESET</span>
-                    </ActionButton>
-                    <ActionButton
-                      variant="secondary"
-                      data-testid="backup-cancel-reset-btn"
-                      onClick={() => setPendingResetCategories(null)}
-                    >
-                      <span>CANCEL</span>
-                    </ActionButton>
+                      <div
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "700",
+                            size: "var(--ktheme-font-size-small, 12px)",
+                            lineHeight: "1.3",
+                            family: t.font,
+                          }),
+                          color: V.err,
+                        }}
+                      >
+                        Confirm reset of {pendingResetCategories.length}{" "}
+                        category(ies)?
+                      </div>
+                      <div
+                        style={{
+                          ...createTypographyStyle({
+                            weight: "500",
+                            size: "var(--ktheme-font-size-micro, 11px)",
+                            lineHeight: "1.35",
+                            family: t.font,
+                          }),
+                          color: V.ink2,
+                        }}
+                      >
+                        Selected settings will revert to defaults. Credentials
+                        and security toggles remain untouched. You can undo
+                        immediately.
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: LK?.gap || "var(--ktheme-gap, 8px)",
+                        }}
+                      >
+                        <ActionButton
+                          variant="primary"
+                          data-testid="backup-confirm-reset-btn"
+                          onClick={handleConfirmReset}
+                        >
+                          <span>CONFIRM RESET</span>
+                        </ActionButton>
+                        <ActionButton
+                          variant="secondary"
+                          data-testid="backup-cancel-reset-btn"
+                          data-primary="true"
+                          onClick={() => setPendingResetCategories(null)}
+                        >
+                          <span>CANCEL</span>
+                        </ActionButton>
+                      </div>
+                    </SurfacePanel>
                   </div>
-                </SurfacePanel>
-              )}
+                )}
+              </AccessibleDialogPortal>
             </SurfacePanel>
           </div>
         </SettingsAccordionPanel>
