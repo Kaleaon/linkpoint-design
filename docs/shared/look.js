@@ -578,7 +578,10 @@ export function stargateToggleStyle(V = {}, options = {}) {
   const outv = V.outv || pri;
   const borderColor = active ? pri : outv;
   if (variant === "chip") {
-    const bw = `${resolveHighContrastHairlineWidth(highContrast, active ? 2 : 1)}px`;
+    const bw = `${resolveHighContrastHairlineWidth(
+      highContrast,
+      active ? 2 : 1
+    )}px`;
     return {
       borderRadius: "0px",
       clipPath: STARGATE_CHAMFER_CLIPS.control,

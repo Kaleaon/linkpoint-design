@@ -320,7 +320,9 @@ export default function SegmentedTabs({
                   activeColor={stargateSeg.lockBar?.activeColor}
                   inactiveColor={stargateSeg.lockBar?.inactiveColor}
                   disabled={effectiveDisabled}
-                  testId={`segmented-tab-lock-${x.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                  testId={`segmented-tab-lock-${x.label
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")}`}
                 />
                 <span
                   style={{
