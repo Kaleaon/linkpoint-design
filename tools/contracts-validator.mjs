@@ -187,6 +187,7 @@ export const REQUIRED_CHROME_ENUMS = {
     "BRUTALIST_BLOCK",
     "TACTILE_DOT",
     "SOFT_BADGE_DOT",
+    "ART_DECO_DIAMOND",
   ],
   ToolPanelLeadingBadge: [
     "NONE",

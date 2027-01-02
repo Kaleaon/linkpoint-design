@@ -104,7 +104,7 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
     assert.equal(result.icons.counts.androidDrawables, 42);
     assert.equal(result.skins.counts.shaders, 2);
     assert.equal(result.skins.counts.navChrome, 21);
-    assert.equal(result.skins.counts.chromeEnumValues, 151);
+    assert.equal(result.skins.counts.chromeEnumValues, 152);
     assert.equal(result.skins.counts.surfaceTreatments, 5);
     assert.equal(result.skinsV2.counts.navChrome, 21);
     assert.equal(result.skinsV2.counts.controlVariants, 97);
@@ -565,6 +565,34 @@ describe("canonical brand, icon, and skin-shader contract validator", () => {
       assert.ok(
         result.errors.some((e) => e.includes("AQUA_PORCELAIN")),
         `Expected missing AQUA_PORCELAIN error, got: ${result.errors.join(
+          "; "
+        )}`
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("fails when PresetGroupHeaderIndicator.ART_DECO_DIAMOND is removed", () => {
+    const tmpRoot = makeTempContractsRepo();
+    try {
+      const skinPath = path.join(tmpRoot, "docs", "skin-contracts.v1.json");
+      const skin = JSON.parse(fs.readFileSync(skinPath, "utf8"));
+      skin.chromeEnums.PresetGroupHeaderIndicator =
+        skin.chromeEnums.PresetGroupHeaderIndicator.filter(
+          (c) => c.name !== "ART_DECO_DIAMOND"
+        );
+      fs.writeFileSync(skinPath, JSON.stringify(skin, null, 2));
+
+      const result = validateSkinContracts(tmpRoot);
+      assert.equal(result.valid, false);
+      assert.ok(
+        result.errors.some(
+          (e) =>
+            e.includes("PresetGroupHeaderIndicator") &&
+            e.includes("ART_DECO_DIAMOND")
+        ),
+        `Expected missing PresetGroupHeaderIndicator ART_DECO_DIAMOND error, got: ${result.errors.join(
           "; "
         )}`
       );
