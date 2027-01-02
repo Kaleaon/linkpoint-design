@@ -65,7 +65,26 @@ import layoutVariations from "../../../layout-variations.json";
 import * as sharedLook from "../../../shared/look.js";
 import { ratio } from "../theme/color.js";
 import { NAV_ALL } from "../data/content.js";
-import { DEVICES, CBTN } from "../theme/constants.js";
+import {
+  DEVICES,
+  CBTN,
+  SCREEN_REGISTRY,
+  MORE_HUB_ID,
+  EXTENDED_SCREEN_IDS,
+} from "../theme/constants.js";
+import layoutVariationsJson from "../../../layout-variations.json";
+import {
+  STARGATE_CHEVRON_SECTORS,
+  STARGATE_HEADER_CHEVRON_MODE,
+  resolveActiveStargateDesktopTarget,
+  resolveDesktopMenuStargateTelemetryLayout,
+  resolveStargateChevronPreferredGapPx,
+  resolveStargateChevronSector,
+  resolveStargateChevronStates,
+  resolveStargateChevronTipPx,
+  resolveStargateHeaderAvailableWidth,
+  resolveStargateHeaderChevronLayout,
+} from "../../../shared/stargateTelemetry.js";
 
 vi.mock("../components/ScreenBody.jsx", () => ({
   default: () => <div data-testid="screen-body-mock">SCREEN BODY</div>,
@@ -367,11 +386,12 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
 
   describe("Requirements 2, 3, 4: Mobile & Tablet StargateCommandFrame", () => {
     it.each(["and", "tab"])(
-      "mounts StargateCommandFrame instead of ConsoleFrame on %s with 7 chevrons, chamfered frames, and tactical sweep dock",
+      "mounts StargateCommandFrame instead of ConsoleFrame on %s with 7 trapezoid chevrons, chamfered frames, and responsive tactical navigation",
       (device) => {
         const setScreen = vi.fn();
+        const isWide = device === "tab";
         const { container } = renderDeviceFrame(
-          { layout: "stargate", device, screen: "Chat" },
+          { layout: "stargate", device, screen: "3D View" },
           { setScreen }
         );
 
@@ -381,17 +401,39 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         expect(screen.queryByText("4471-00")).not.toBeInTheDocument();
         expect(screen.queryByText(/LCARS/i)).not.toBeInTheDocument();
 
-        // 7-chevron telemetry strip with distinct locked and active states
+        // 7-chevron telemetry strip locks GATE ROOM (chevron 4) for 3D View with engaged, active, and idle states
         const strip = screen.getByTestId("stargate-chevron-strip");
+        expect(strip).toHaveAttribute("data-active-chevron", "4");
+        expect(strip).toHaveAttribute("data-active-sector", "GATE ROOM");
         const chevrons = strip.querySelectorAll("[data-chevron-index]");
         expect(chevrons).toHaveLength(7);
         const states = Array.from(chevrons).map((el) =>
           el.getAttribute("data-chevron-state")
         );
-        expect(states).toContain("locked");
-        expect(states).toContain("active");
+        expect(states).toEqual([
+          "engaged",
+          "engaged",
+          "engaged",
+          "active",
+          "idle",
+          "idle",
+          "idle",
+        ]);
+        const engagements = Array.from(chevrons).map((el) =>
+          el.getAttribute("data-chevron-engagement")
+        );
+        expect(engagements).toEqual([
+          "0.65",
+          "0.65",
+          "0.65",
+          "1.00",
+          "0.00",
+          "0.00",
+          "0.00",
+        ]);
 
-        // 8-vertex symmetric chamfered frames and items on header, plate, Theme Studio, viewport, dock, chevrons, and status
+        // 8-vertex symmetric chamfered frames and items on header, plate, Theme Studio, viewport, nav, and status;
+        // 4-vertex trapezoid geometry on chevron segments
         expectEightVertexSymmetricChamfer(
           screen.getByTestId("stargate-telemetry-header").style.clipPath,
           "10px"
@@ -409,40 +451,46 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
           screen.getByTestId("stargate-viewport").style.clipPath,
           "10px"
         );
-        expectEightVertexSymmetricChamfer(
-          screen.getByTestId("stargate-tactical-dock").style.clipPath,
-          "10px"
-        );
+        const navTestId = isWide
+          ? "stargate-tactical-rail"
+          : "stargate-tactical-dock";
+        const navContainer = screen.getByTestId(navTestId);
+        expectEightVertexSymmetricChamfer(navContainer.style.clipPath, "10px");
         for (const el of chevrons) {
-          expectEightVertexSymmetricChamfer(el.style.clipPath, "4px");
+          expect(countPolygonVertices(el.style.clipPath)).toBe(4);
+          expect(el.style.borderRadius).toBe("0px");
         }
         expectEightVertexSymmetricChamfer(
           screen.getByTestId("stargate-chevron-status").style.clipPath,
           "4px"
         );
+        expect(screen.getByTestId("stargate-chevron-status")).toHaveTextContent(
+          "CHV-04 · GATE ROOM"
+        );
 
-        // All primary navigation targets reachable in tactical sweep dock
-        const dock = screen.getByTestId("stargate-tactical-dock");
-        const dockButtons = dock.querySelectorAll("[data-dock-item]");
-        expect(dockButtons).toHaveLength(NAV_ALL.length);
-        for (const btn of dockButtons) {
+        // All primary navigation targets reachable in tactical nav
+        const navButtons = navContainer.querySelectorAll("[data-dock-item]");
+        expect(navButtons).toHaveLength(NAV_ALL.length);
+        for (const btn of navButtons) {
           expectEightVertexSymmetricChamfer(btn.style.clipPath, "6px");
         }
 
-        fireEvent.click(dockButtons[dockButtons.length - 1]);
+        fireEvent.click(navButtons[navButtons.length - 1]);
         expect(setScreen).toHaveBeenCalledWith(NAV_ALL[NAV_ALL.length - 1].id);
 
-        // Keyboard arrow navigation across dock buttons
-        dockButtons[0].focus();
-        fireEvent.keyDown(dockButtons[0], { key: "ArrowRight" });
-        expect(document.activeElement).toBe(dockButtons[1]);
+        // Keyboard arrow navigation across nav buttons (ArrowRight on dock, ArrowDown on rail)
+        navButtons[0].focus();
+        fireEvent.keyDown(navButtons[0], {
+          key: isWide ? "ArrowDown" : "ArrowRight",
+        });
+        expect(document.activeElement).toBe(navButtons[1]);
 
         // Zero LCARS pills or quarter-ellipse elbows
         expect(collectPillOrElbowViolations(container)).toEqual([]);
       }
     );
 
-    it("renders 3D View inside the chamfered viewport with sim status and advances telemetry on tick", () => {
+    it("renders 3D View inside the chamfered viewport with sim status and keeps chevron locked to GATE ROOM across timer ticks", () => {
       vi.useFakeTimers();
       renderDeviceFrame({
         layout: "stargate",
@@ -461,17 +509,19 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       ).map((el) => el.getAttribute("data-chevron-state"));
 
       act(() => {
-        vi.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(2000);
       });
 
       const afterStates = Array.from(
         strip.querySelectorAll("[data-chevron-index]")
       ).map((el) => el.getAttribute("data-chevron-state"));
 
-      expect(afterStates).not.toEqual(beforeStates);
+      expect(afterStates).toEqual(beforeStates);
+      expect(strip).toHaveAttribute("data-active-chevron", "4");
+      expect(strip).toHaveAttribute("data-active-sector", "GATE ROOM");
     });
 
-    it("freezes chevron transitions when prefers-reduced-motion is enabled", () => {
+    it("snaps directly to the active destination chevron without animation when prefers-reduced-motion is enabled", () => {
       const originalMatchMedia = window.matchMedia;
       window.matchMedia = vi.fn().mockImplementation((query) => ({
         matches: query === "(prefers-reduced-motion: reduce)",
@@ -488,15 +538,19 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         );
         const { container } = render(
           <ThemeContext.Provider value={tokens}>
-            <StargateChevronStrip tick={0} />
+            <StargateChevronStrip screen="3D View" />
           </ThemeContext.Provider>
         );
         const strip = container.querySelector(
           '[data-testid="stargate-chevron-strip"]'
         );
         expect(strip.getAttribute("data-reduced-motion")).toBe("true");
+        expect(strip.getAttribute("data-active-chevron")).toBe("4");
+        expect(strip.getAttribute("data-active-sector")).toBe("GATE ROOM");
         const chevrons = strip.querySelectorAll("[data-chevron-index]");
         expect(chevrons).toHaveLength(7);
+        expect(chevrons[3].getAttribute("data-chevron-state")).toBe("active");
+        expect(chevrons[6].getAttribute("data-chevron-state")).toBe("idle");
         for (const el of chevrons) {
           expect(el.style.transition).toBe("none");
         }
@@ -542,14 +596,18 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
         expectEightVertexSymmetricChamfer(btn.style.clipPath, "4px");
       }
 
-      // Compact 7-chevron status strip in MenuBar uses 8-vertex 4px chamfers
+      // Compact 7-chevron status strip in MenuBar uses 4-vertex trapezoid chevrons and locks focused floater (Chat -> COMMS)
       const compactStrip = screen.getByTestId("stargate-chevron-strip-compact");
+      expect(compactStrip).toHaveAttribute("data-active-chevron", "1");
+      expect(compactStrip).toHaveAttribute("data-active-sector", "COMMS");
+      expect(compactStrip).toHaveAttribute("data-strip-width", "96");
       const compactChevrons = compactStrip.querySelectorAll(
         "[data-chevron-index]"
       );
       expect(compactChevrons).toHaveLength(7);
       for (const el of compactChevrons) {
-        expectEightVertexSymmetricChamfer(el.style.clipPath, "4px");
+        expect(countPolygonVertices(el.style.clipPath)).toBe(4);
+        expect(el.style.borderRadius).toBe("0px");
       }
 
       // Zero 999px pill controls or quarter-ellipse elbows across entire desktop chrome
@@ -2155,6 +2213,344 @@ describe("Stargate Command Shell & Desktop Tactical Chrome", () => {
       }
 
       expect(failures).toEqual([]);
+    });
+  });
+
+  describe("Shared Canonical Telemetry Contract & Responsive Stargate Shell", () => {
+    it("exposes all 38 stargateTelemetry tokens on LAYOUTS.stargate with exact parity to layout-variations.json", () => {
+      const jsonStargate = layoutVariationsJson.layouts.find(
+        (l) => l.id === "stargate"
+      );
+      expect(jsonStargate?.stargateTelemetry).toBeDefined();
+      const expectedKeys = Object.keys(jsonStargate.stargateTelemetry).sort();
+      expect(expectedKeys).toHaveLength(38);
+
+      const runtimeTelemetry = LAYOUTS.stargate.stargateTelemetry;
+      expect(runtimeTelemetry).toBeDefined();
+      expect(Object.keys(runtimeTelemetry).sort()).toEqual(expectedKeys);
+      for (const key of expectedKeys) {
+        expect(runtimeTelemetry[key]).toBe(jsonStargate.stargateTelemetry[key]);
+      }
+      expect(STARGATE_TELEMETRY).toEqual(jsonStargate.stargateTelemetry);
+    });
+
+    it("maps all 7 SGC sectors and every SCREEN_REGISTRY, More, and extended route deterministically", () => {
+      const canonicalCases = [
+        ["Chat", 0, 1, "COMMS"],
+        ["Friends", 1, 2, "CONTACTS"],
+        ["Radar", 1, 2, "CONTACTS"],
+        ["Groups", 1, 2, "CONTACTS"],
+        ["Map", 2, 3, "CARTOGRAPHY"],
+        ["Parcel", 2, 3, "CARTOGRAPHY"],
+        ["3D View", 3, 4, "GATE ROOM"],
+        ["Inventory", 4, 5, "ARMORY"],
+        ["Outfits", 4, 5, "ARMORY"],
+        ["Objects", 5, 6, "OPERATIONS"],
+        ["Transactions", 5, 6, "OPERATIONS"],
+        ["Mute List", 6, 7, "COMMAND"],
+        ["More", 6, 7, "COMMAND"],
+        ["Settings", 6, 7, "COMMAND"],
+      ];
+
+      for (const [screenId, idx, num, label] of canonicalCases) {
+        const sector = resolveStargateChevronSector(screenId);
+        expect(sector.chevronIndex).toBe(idx);
+        expect(sector.chevronNumber).toBe(num);
+        expect(sector.label).toBe(label);
+      }
+
+      // Every screen in SCREEN_REGISTRY, More, and EXTENDED_SCREEN_IDS resolves to a valid sector
+      const validIds = new Set(STARGATE_CHEVRON_SECTORS.map((s) => s.id));
+      for (const id of [
+        ...SCREEN_REGISTRY.map((s) => s.id),
+        MORE_HUB_ID,
+        ...EXTENDED_SCREEN_IDS,
+      ]) {
+        const sector = resolveStargateChevronSector(id);
+        expect(validIds.has(sector.id)).toBe(true);
+      }
+
+      // Unbound callers default deterministically to COMMAND (chevron 7)
+      expect(resolveStargateChevronSector(undefined).id).toBe("COMMAND");
+      expect(resolveStargateChevronSector(null).id).toBe("COMMAND");
+    });
+
+    it("locks the matching SGC sector in StargateCommandFrame as the active screen changes", () => {
+      const destinations = [
+        ["Chat", "1", "COMMS"],
+        ["Friends", "2", "CONTACTS"],
+        ["Map", "3", "CARTOGRAPHY"],
+        ["3D View", "4", "GATE ROOM"],
+        ["Inventory", "5", "ARMORY"],
+        ["Objects", "6", "OPERATIONS"],
+        ["Settings", "7", "COMMAND"],
+      ];
+
+      for (const [screenId, expectedNum, expectedLabel] of destinations) {
+        const { unmount } = renderDeviceFrame({
+          layout: "stargate",
+          device: "and",
+          screen: screenId,
+        });
+        const strip = screen.getByTestId("stargate-chevron-strip");
+        expect(strip).toHaveAttribute("data-active-chevron", expectedNum);
+        expect(strip).toHaveAttribute("data-active-sector", expectedLabel);
+        expect(screen.getByTestId("stargate-chevron-status")).toHaveTextContent(
+          `CHV-0${expectedNum} · ${expectedLabel}`
+        );
+        unmount();
+      }
+    });
+
+    it("renders left tactical rail with SGC header, chevron lock bars, and vertical keyboard nav on tab and fold", () => {
+      for (const device of ["tab", "fold"]) {
+        const { container, unmount } = renderDeviceFrame({
+          layout: "stargate",
+          device,
+          screen: "Map",
+        });
+
+        const rail = screen.getByTestId("stargate-tactical-rail");
+        expect(rail).toBeInTheDocument();
+        expect(
+          screen.queryByTestId("stargate-tactical-dock")
+        ).not.toBeInTheDocument();
+        expect(screen.getByTestId("stargate-rail-header")).toHaveTextContent(
+          "SGC"
+        );
+
+        const activeLock = screen.getByTestId("stargate-chevron-lock-Map");
+        expect(activeLock).toHaveAttribute("data-lock-active", "true");
+        const inactiveLock = screen.getByTestId("stargate-chevron-lock-Chat");
+        expect(inactiveLock).toHaveAttribute("data-lock-active", "false");
+
+        const buttons = rail.querySelectorAll("[data-dock-item]");
+        buttons[0].focus();
+        fireEvent.keyDown(buttons[0], { key: "ArrowDown" });
+        expect(document.activeElement).toBe(buttons[1]);
+        fireEvent.keyDown(buttons[1], { key: "ArrowUp" });
+        expect(document.activeElement).toBe(buttons[0]);
+
+        expect(collectPillOrElbowViolations(container)).toEqual([]);
+        unmount();
+      }
+    });
+
+    it("renders bottom tactical dock on and and ios with horizontal keyboard nav", () => {
+      for (const device of ["and", "ios"]) {
+        const { unmount } = renderDeviceFrame({
+          layout: "stargate",
+          device,
+          screen: "Chat",
+        });
+
+        const dock = screen.getByTestId("stargate-tactical-dock");
+        expect(dock).toBeInTheDocument();
+        expect(
+          screen.queryByTestId("stargate-tactical-rail")
+        ).not.toBeInTheDocument();
+
+        const buttons = dock.querySelectorAll("[data-dock-item]");
+        buttons[0].focus();
+        fireEvent.keyDown(buttons[0], { key: "ArrowRight" });
+        expect(document.activeElement).toBe(buttons[1]);
+        fireEvent.keyDown(buttons[1], { key: "ArrowLeft" });
+        expect(document.activeElement).toBe(buttons[0]);
+
+        unmount();
+      }
+    });
+
+    it("degrades StargateCommandFrame header across FULL_ROW, COMPACT_INLINE, and COMPACT_HAIRLINE by width and largeType", () => {
+      // FULL_ROW on standard phone
+      const r1 = renderDeviceFrame({
+        layout: "stargate",
+        device: "and",
+        screen: "Inventory",
+        largeType: false,
+      });
+      expect(screen.getByTestId("stargate-telemetry-header")).toHaveAttribute(
+        "data-header-chevron-mode",
+        STARGATE_HEADER_CHEVRON_MODE.FULL_ROW
+      );
+      expect(screen.getByTestId("stargate-chevron-strip")).toHaveAttribute(
+        "data-strip-width",
+        String(STARGATE_TELEMETRY.headerFullStripMaxWidthDp)
+      );
+      r1.unmount();
+
+      // COMPACT_INLINE (wide 112px) on tablet with largeType
+      const r2 = renderDeviceFrame({
+        layout: "stargate",
+        device: "tab",
+        screen: "Inventory",
+        largeType: true,
+      });
+      expect(screen.getByTestId("stargate-telemetry-header")).toHaveAttribute(
+        "data-header-chevron-mode",
+        STARGATE_HEADER_CHEVRON_MODE.COMPACT_INLINE
+      );
+      expect(screen.getByTestId("stargate-chevron-strip")).toHaveAttribute(
+        "data-strip-width",
+        String(STARGATE_TELEMETRY.headerCompactInlineStripWideWidthDp)
+      );
+      expect(screen.getByTestId("stargate-chevron-status")).toHaveTextContent(
+        "CHV-05"
+      );
+      r2.unmount();
+
+      // COMPACT_INLINE (compact 92px) on foldable with largeType
+      const r3 = renderDeviceFrame({
+        layout: "stargate",
+        device: "fold",
+        screen: "Inventory",
+        largeType: true,
+      });
+      expect(screen.getByTestId("stargate-telemetry-header")).toHaveAttribute(
+        "data-header-chevron-mode",
+        STARGATE_HEADER_CHEVRON_MODE.COMPACT_INLINE
+      );
+      expect(screen.getByTestId("stargate-chevron-strip")).toHaveAttribute(
+        "data-strip-width",
+        String(STARGATE_TELEMETRY.headerCompactInlineStripCompactWidthDp)
+      );
+      r3.unmount();
+
+      // COMPACT_HAIRLINE (6px height) on narrow phone with largeType
+      const r4 = renderDeviceFrame({
+        layout: "stargate",
+        device: "ios",
+        screen: "Inventory",
+        largeType: true,
+      });
+      expect(screen.getByTestId("stargate-telemetry-header")).toHaveAttribute(
+        "data-header-chevron-mode",
+        STARGATE_HEADER_CHEVRON_MODE.COMPACT_HAIRLINE
+      );
+      expect(screen.getByTestId("stargate-chevron-strip")).toHaveAttribute(
+        "data-strip-height",
+        String(STARGATE_TELEMETRY.headerCompactHairlineStripHeightDp)
+      );
+      r4.unmount();
+    });
+
+    it("locks MenuBar compact chevron strip to focused floater and adapts to desktop telemetry breakpoints", () => {
+      // Focused floater Radar -> CONTACTS (chevron 2), full desktop width -> 96px + readout
+      const r1 = renderDeviceFrame({
+        layout: "stargate",
+        device: "desk",
+        screen: "Chat",
+        flOpen: { Chat: true, Radar: true },
+        flMin: { Chat: false, Radar: false },
+        flZ: ["Chat", "Radar"],
+      });
+      const strip = screen.getByTestId("stargate-chevron-strip-compact");
+      expect(strip).toHaveAttribute("data-active-chevron", "2");
+      expect(strip).toHaveAttribute("data-active-sector", "CONTACTS");
+      expect(strip).toHaveAttribute("data-strip-width", "96");
+      expect(screen.getByTestId("stargate-chevron-status")).toHaveTextContent(
+        "CHV-02 · CONTACTS"
+      );
+      r1.unmount();
+
+      // Pure desktop breakpoint resolver checks
+      expect(
+        resolveDesktopMenuStargateTelemetryLayout({
+          menuBarWidth: 1024,
+          fontScale: 1.0,
+        })
+      ).toEqual({
+        showChevronStrip: true,
+        showReadout: true,
+        stripWidth: 96,
+        readoutMaxWidth: 224,
+      });
+      expect(
+        resolveDesktopMenuStargateTelemetryLayout({
+          menuBarWidth: 840,
+          fontScale: 1.0,
+        })
+      ).toEqual({
+        showChevronStrip: true,
+        showReadout: false,
+        stripWidth: 76,
+        readoutMaxWidth: 0,
+      });
+      expect(
+        resolveDesktopMenuStargateTelemetryLayout({
+          menuBarWidth: 600,
+          fontScale: 1.0,
+        })
+      ).toEqual({
+        showChevronStrip: true,
+        showReadout: false,
+        stripWidth: 64,
+        readoutMaxWidth: 0,
+      });
+      expect(
+        resolveDesktopMenuStargateTelemetryLayout({
+          menuBarWidth: 500,
+          fontScale: 1.0,
+        })
+      ).toEqual({
+        showChevronStrip: false,
+        showReadout: false,
+        stripWidth: 0,
+        readoutMaxWidth: 0,
+      });
+    });
+
+    it("computes adaptive chevron gap, trapezoid tip inset, available header width, and desktop target accurately", () => {
+      expect(resolveStargateChevronPreferredGapPx(168)).toBe(6);
+      expect(resolveStargateChevronPreferredGapPx(140)).toBe(6);
+      expect(resolveStargateChevronPreferredGapPx(70)).toBe(2);
+      expect(resolveStargateChevronPreferredGapPx(120)).toBeCloseTo(
+        (120 / 140) * 3,
+        4
+      );
+
+      expect(resolveStargateChevronTipPx(20, 10)).toBe(4);
+      expect(resolveStargateChevronTipPx(10, 10)).toBeCloseTo(2.2, 4);
+      expect(resolveStargateChevronTipPx(20, 6)).toBeCloseTo(2.4, 4);
+
+      expect(
+        resolveStargateHeaderAvailableWidth({
+          viewportWidth: 1194,
+          useStartRail: true,
+          railWidth: 88,
+          dividerThickness: 2,
+          fontScale: 1,
+        })
+      ).toBe(1104);
+
+      expect(
+        resolveStargateHeaderChevronLayout({
+          collapseHeaderToSingleLine: false,
+          availableWidth: 412,
+          fontScale: 1,
+        }).mode
+      ).toBe(STARGATE_HEADER_CHEVRON_MODE.FULL_ROW);
+
+      expect(
+        resolveStargateChevronStates("GATE_ROOM").map((c) => c.engagement)
+      ).toEqual([0.65, 0.65, 0.65, 1, 0, 0, 0]);
+
+      expect(
+        resolveActiveStargateDesktopTarget({
+          screen: "Inventory",
+          flOpen: { Chat: true, Radar: true },
+          flMin: { Chat: false, Radar: true },
+          flZ: ["Chat", "Radar"],
+        })
+      ).toBe("Chat");
+      expect(
+        resolveActiveStargateDesktopTarget({
+          screen: "Login",
+          flOpen: { Chat: true },
+          flMin: { Chat: false },
+          flZ: ["Chat"],
+        })
+      ).toBe("Login");
     });
   });
 });

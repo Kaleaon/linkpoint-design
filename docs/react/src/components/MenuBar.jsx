@@ -7,14 +7,31 @@ import StargateChevronStrip from "./StargateChevronStrip.jsx";
 import { useMenuNavigation } from "../hooks/useMenuNavigation.js";
 import { createTypographyStyle } from "../theme/computeTheme.js";
 import { menuDropdownChromeStyle } from "../theme/look.js";
+import {
+  STARGATE_TELEMETRY,
+  resolveActiveStargateDesktopTarget,
+  resolveDesktopMenuStargateTelemetryLayout,
+} from "../../../shared/stargateTelemetry.js";
 
 // Ported from `fmBar`/`fmMenus` — the desktop-only File/Edit/View/World/
 // Build/Help bar with Firestorm-style interactive menu commands.
 export default function MenuBar() {
   const { state } = useAppStateContext();
   const actions = useAppActions();
-  const { V, t, LK, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
+  const { V, t, d, LK, ink, isFloat, isSweepDesk, isStargateDesk } = useTheme();
   const { openThemeStudio } = useShell();
+
+  const isLargeType = Boolean(state.largeType || state.toggles?.largeType);
+  const stargateMenuLayout = isStargateDesk
+    ? resolveDesktopMenuStargateTelemetryLayout({
+        menuBarWidth: d?.w || 1440,
+        fontScale: isLargeType ? 1.38 : 1.0,
+        telemetry: STARGATE_TELEMETRY,
+      })
+    : null;
+  const activeStargateTarget = isStargateDesk
+    ? resolveActiveStargateDesktopTarget(state)
+    : null;
 
   const handleMenuClick = (menuLabel, itemLabel) => {
     actions.setMenu(null);
@@ -248,7 +265,15 @@ export default function MenuBar() {
           letterSpacing: ".06em",
         }}
       >
-        {isStargateDesk ? <StargateChevronStrip compact /> : null}
+        {isStargateDesk && stargateMenuLayout?.showChevronStrip ? (
+          <StargateChevronStrip
+            compact
+            screen={activeStargateTarget}
+            stripWidth={stargateMenuLayout.stripWidth}
+            showReadout={stargateMenuLayout.showReadout}
+            readoutMaxWidth={stargateMenuLayout.readoutMaxWidth}
+          />
+        ) : null}
         <span>
           {`L$ ${(typeof state.lindenBalance === "number"
             ? state.lindenBalance
